@@ -1,0 +1,29 @@
+title: Passkey Registration Challenge
+description: >-
+  Response body for `POST /auth/credentials/registration-challenge`. The
+  existing passkey signs `challenge` with `navigator.credentials.get()`, and
+  the assertion goes in an `EXISTING_PASSKEY` request to
+  `POST /auth/credentials`.
+type: object
+required:
+  - challenge
+  - expiresAt
+properties:
+  challenge:
+    type: string
+    pattern: '^[0-9a-f]{64}$'
+    description: >-
+      32 random bytes as lowercase hex. Do not base64url-decode this field;
+      pass the UTF-8 bytes of the string (for example,
+      `new TextEncoder().encode(challenge)`) as the WebAuthn challenge to
+      `navigator.credentials.get()`. It is single-use and bound to the
+      `accountId` and `credentialId` it was issued for.
+    example: 9b0c5a3d7e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d6e8fe41f
+  expiresAt:
+    type: string
+    format: date-time
+    description: >-
+      Timestamp after which the challenge is no longer valid. The
+      `EXISTING_PASSKEY` request must reach `POST /auth/credentials` before
+      this time; otherwise request a new challenge.
+    example: '2026-04-08T15:35:00Z'

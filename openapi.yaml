@@ -8083,11 +8083,13 @@ paths:
 
         When a customer's embedded-wallet account opens under `AT_CUSTOMER_CREATE` (see `walletProvisioning`), Grid creates the wallet with an `EMAIL_OTP` credential tied to the customer email on the account. Use this endpoint to add another credential (`SMS_OTP`, `OAUTH`, or `PASSKEY`), or to add `EMAIL_OTP` / `SMS_OTP` back after it has been removed. The account holder may have one `EMAIL_OTP` and one `SMS_OTP` credential per internal account; multiple distinct `PASSKEY` credentials may be registered. Administrators' credentials, added with `POST /auth/admin-credentials`, are not counted.
 
-        On an account with no wallet and no wallet create under way, the first `EMAIL_OTP`, `OAUTH`, `PASSKEY` or `EVM_WALLET` credential needs no signature. It creates the wallet, with that credential as its only one, and returns `201`. While Grid is still creating the wallet, or for `SMS_OTP`, the call gets `409 WALLET_NOT_PROVISIONED`.
+        On an account with no wallet and no wallet create under way, the first `EMAIL_OTP`, `OAUTH`, `PASSKEY`, `EXISTING_PASSKEY` or `EVM_WALLET` credential needs no signature. It creates the wallet, with that credential as its only one, and returns `201`. While Grid is still creating the wallet, or for `SMS_OTP`, the call gets `409 WALLET_NOT_PROVISIONED`.
 
         Once the account has a wallet, adding a credential requires a signature from an existing verified credential on the same account. An administrator's session cannot sign it: a credential added here carries no `adminReference`, so it would outlive the administrator's removal. Grid refuses an administrator's signature with `403 FORBIDDEN`; administrators add their own credentials with `POST /auth/admin-credentials`. Call this endpoint with the new credential's details to receive `202` with `payloadToSign` and `requestId`. Use the session API keypair of an existing verified credential (the session signing key the client holds for it) to build an API-key stamp over `payloadToSign`, then retry the same request with that full stamp as the `Grid-Wallet-Signature` header and the `requestId` echoed back as the `Request-Id` header. The signed retry returns `201` with the created `AuthMethod`. For OTP credentials, the one-time password is triggered on the signed retry, and the credential must then be activated via `POST /auth/credentials/{id}/verify`.
 
         An `EVM_WALLET` credential first proves that the user controls the wallet. The first call returns `202` with a `payloadToSign` message and a `requestId`. Grid writes the message: plain text that opens with the platform's embedded-wallet `appName` ("<appName> wants to link this wallet to your account.") and names the address, the account, a random nonce, and when it was issued and expires. The client constructs nothing. Have the wallet sign that message as given, then retry the same request with the signature as the `Grid-Wallet-Ownership-Signature` header and the `requestId` as `Request-Id`. If the account has no wallet yet, that retry creates it, with this wallet as its only credential, and returns `201`. Otherwise it returns a second `202`, whose `payloadToSign` an existing verified credential's session stamps as above, and that retry returns `201`. The same wallet may be a credential on more than one internal account.
+
+        An `EXISTING_PASSKEY` request registers a passkey the user already holds, with no new `navigator.credentials.create()`. First call `POST /auth/credentials/registration-challenge` with the account and the passkey's `credentialId`, and have the passkey sign the returned `challenge` with `navigator.credentials.get()`. Then send that assertion here with the passkey's `publicKey`. Grid checks that the assertion is the passkey's signature over a challenge Grid issued for this account and passkey, and registers it as a `PASSKEY` credential. From there it follows the `PASSKEY` flow above: with a wallet, the first call returns `202` and the signed retry, with the same body, returns `201`. Each challenge starts one registration. After a failure, request a new challenge. A passkey that is already an active credential on another wallet is refused with `409 PASSKEY_CREDENTIAL_IN_USE`.
       operationId: createAuthCredential
       tags:
         - Embedded Wallet Auth
@@ -8169,6 +8171,18 @@ paths:
                   type: EVM_WALLET
                   accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
                   address: '0x2c7536E3605D9C16a7a3D7b1898e529396a65c23'
+              existingPasskey:
+                summary: Register an existing passkey
+                value:
+                  type: EXISTING_PASSKEY
+                  accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+                  nickname: iPhone Face-ID
+                  publicKey: pQECAyYgASFYID5PQTZQQg6haZFQWFzqfAOyQ_ENsMH8xxQ4GRiNPsqrIlggU8IVUOV8qpgk_Jh-OTaLuZL52KdX1fTht07X4DiQPow
+                  assertion:
+                    credentialId: KEbWNCc7NgaYnUyrNeFGX9_3Y-8oJ3KwzjnaiD1d1LVTxR7v3CaKfCz2Vy_g_MHSh7yJ8yL0Pxg6jo_o0hYiew
+                    clientDataJson: eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiT1dJd1l6VmhNMlEzWlRGbU1tRTBZalpqT0dRd1pUSm1OR0UyWWpoak1HUXlaVFJtTm1FNFlqQmpNbVEwWlRabU9HRXdZakpqTkdRMlpUaG1aVFF4WmciLCJvcmlnaW4iOiJodHRwczovL3dhbGxldC5leGFtcGxlLmNvbSIsImNyb3NzT3JpZ2luIjpmYWxzZX0
+                    authenticatorData: PdxHEOnAiLIp26idVjIguzn3Ipr_RlsKZWsa-5qK-KAFAAAAkA
+                    signature: MEUCIQDYXBOpCWSWq2Ll4558GJKD2RoWg958lvJSB_GdeokxogIgWuEVQ7ee6AswQY0OsuQ6y8Ks6jhd45bDx92wjXKs900
       responses:
         '200':
           description: 'An additional-credential setup leg''s underlying wallet-provider activity is still in flight — a `WalletOperationProcessing` body with `status: "PROCESSING"`. The client re-sends the byte-identical stamped retry (same `Request-Id`) until the credential is added; the backend also reconciles the activity to terminal on its own.'
@@ -8280,13 +8294,13 @@ paths:
                     requestId: Request:7c4a8d09-ca37-4e3e-9e0d-8c2b3e9a1f21
                     expiresAt: '2026-04-08T15:35:00Z'
         '400':
-          description: Bad request. Returned with `EMAIL_OTP_CREDENTIAL_ALREADY_EXISTS` when registering an email OTP credential while the account holder already has one (administrators' credentials are not counted), `SMS_OTP_CREDENTIAL_ALREADY_EXISTS` when registering an SMS OTP credential while one already exists, `PASSKEY_CREDENTIAL_ALREADY_EXISTS` when registering a passkey whose WebAuthn credentialId is already attached to the internal account, `WALLET_CREDENTIAL_ALREADY_EXISTS` when registering an EVM wallet already attached to the internal account, or `INVALID_INPUT` when an OAuth `oidcToken` is malformed or has an unsupported issuer, or when a passkey's key algorithm is not ES256 (-7) or RS256 (-257).
+          description: 'Bad request. Returned with `EMAIL_OTP_CREDENTIAL_ALREADY_EXISTS` when registering an email OTP credential while the account holder already has one (administrators'' credentials are not counted), `SMS_OTP_CREDENTIAL_ALREADY_EXISTS` when registering an SMS OTP credential while one already exists, `PASSKEY_CREDENTIAL_ALREADY_EXISTS` when registering a passkey whose WebAuthn credentialId is already attached to the internal account, `WALLET_CREDENTIAL_ALREADY_EXISTS` when registering an EVM wallet already attached to the internal account, or `INVALID_INPUT` when an OAuth `oidcToken` is malformed or has an unsupported issuer, or when a passkey''s key algorithm is not ES256 (-7) or RS256 (-257). For `EXISTING_PASSKEY`, `INVALID_INPUT` is also returned when `publicKey` is not a COSE key, when the assertion''s `clientDataJson` is not of `type: "webauthn.get"`, or when its `authenticatorData` does not have user presence and user verification set.'
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error400'
         '401':
-          description: Unauthorized. Returned when the provided `Grid-Wallet-Signature` is missing, malformed, or does not match a pending challenge for an additional credential on the target internal account, when the `Request-Id` does not match an unexpired pending challenge, when an `EVM_WALLET` credential's `Grid-Wallet-Ownership-Signature` is missing, malformed, or not made by `address` over the challenge, or when OAuth token authentication fails during credential registration.
+          description: Unauthorized. Returned when the provided `Grid-Wallet-Signature` is missing, malformed, or does not match a pending challenge for an additional credential on the target internal account, when the `Request-Id` does not match an unexpired pending challenge, when an `EVM_WALLET` credential's `Grid-Wallet-Ownership-Signature` is missing, malformed, or not made by `address` over the challenge, when OAuth token authentication fails during credential registration, or when an `EXISTING_PASSKEY` assertion does not verify against `publicKey`, or does not sign an unexpired, unused registration challenge issued for this `accountId` and `credentialId`.
           content:
             application/json:
               schema:
@@ -8304,7 +8318,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error404'
         '409':
-          description: Conflict. Returned with `OPERATION_IN_PROGRESS`, or with `WALLET_NOT_PROVISIONED` when the account has no wallet and this credential cannot create it.
+          description: Conflict. Returned with `OPERATION_IN_PROGRESS`, with `WALLET_NOT_PROVISIONED` when the account has no wallet and this credential cannot create it, or with `PASSKEY_CREDENTIAL_IN_USE` when an `EXISTING_PASSKEY` is already an active credential on another wallet.
           content:
             application/json:
               schema:
@@ -8398,17 +8412,91 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+  /auth/credentials/registration-challenge:
+    post:
+      summary: Issue a registration challenge for an existing passkey
+      description: |
+        Issue the challenge an existing passkey signs to prove the user holds it, before you register it with an `EXISTING_PASSKEY` request to `POST /auth/credentials`. Use this when the user already has a passkey, such as one created on your platform's site, and you want it on their wallet with no new `navigator.credentials.create()`.
+
+        Grid returns 32 random bytes as lowercase hex. Pass the UTF-8 bytes of the `challenge` string to `navigator.credentials.get()` on the site the passkey was created for, with `allowCredentials` set to the `credentialId` and `userVerification: "required"`. Then send the resulting assertion, with the passkey's `publicKey`, in the `EXISTING_PASSKEY` request.
+
+        The challenge is single-use and bound to the `accountId` and `credentialId` it was issued for. It expires 5 minutes after it is issued.
+      operationId: createPasskeyRegistrationChallenge
+      tags:
+        - Embedded Wallet Auth
+      security:
+        - BasicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasskeyRegistrationChallengeRequest'
+            examples:
+              existingPasskey:
+                summary: Challenge an existing passkey
+                value:
+                  accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+                  credentialId: KEbWNCc7NgaYnUyrNeFGX9_3Y-8oJ3KwzjnaiD1d1LVTxR7v3CaKfCz2Vy_g_MHSh7yJ8yL0Pxg6jo_o0hYiew
+      responses:
+        '200':
+          description: Challenge issued.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasskeyRegistrationChallenge'
+              examples:
+                existingPasskey:
+                  summary: Registration challenge issued
+                  value:
+                    challenge: 9b0c5a3d7e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d6e8fe41f
+                    expiresAt: '2026-04-08T15:35:00Z'
+        '400':
+          description: Bad request. Returned with `INVALID_INPUT` when `credentialId` is not base64url.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '404':
+          description: Internal account not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '429':
+          description: Too many requests. Returned with `RATE_LIMITED`.
+          headers:
+            Retry-After:
+              description: Number of seconds to wait before retrying the request.
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error429'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
   /auth/credentials/{id}:
     delete:
       summary: Revoke an authentication credential
       description: |
         Revoke an authentication credential on an Embedded Wallet internal account.
 
-        Revocation is a two-step flow because it must be authorized by a session on a *different* credential on the same internal account:
+        Revocation is a two-step flow because it must be authorized by an active session on the same internal account. The session may come from any of the account's verified credentials, including the one being revoked:
 
         1. Call `DELETE /auth/credentials/{id}` with no headers. The response is `202` with a `payloadToSign`, `requestId`, and `expiresAt`.
 
-        2. Use the session API keypair of an existing verified credential on the same internal account — other than the one being revoked — to build an API-key stamp over `payloadToSign`, then retry the same `DELETE` request with that full stamp as the `Grid-Wallet-Signature` header and the `requestId` echoed back as the `Request-Id` header. The signed retry returns `204`.
+        2. Use the session API keypair of an existing verified credential on the same internal account to build an API-key stamp over `payloadToSign`, then retry the same `DELETE` request with that full stamp as the `Grid-Wallet-Signature` header and the `requestId` echoed back as the `Request-Id` header. The signed retry returns `204`.
 
         The account must retain at least one authentication credential; an account with only a single credential cannot use this endpoint to revoke it.
 
@@ -8428,7 +8516,7 @@ paths:
         - name: Grid-Wallet-Signature
           in: header
           required: false
-          description: Full API-key stamp built over the prior `payloadToSign` with the session API keypair of an existing verified authentication credential on the same internal account (other than the one being revoked). Required on the signed retry; ignored on the initial call.
+          description: Full API-key stamp built over the prior `payloadToSign` with the session API keypair of an existing verified authentication credential on the same internal account, including the one being revoked. Required on the signed retry; ignored on the initial call.
           schema:
             type: string
           example: eyJwdWJsaWNLZXkiOiIwMmExYjIuLi4iLCJzY2hlbWUiOiJTSUdOQVRVUkVfU0NIRU1FX1RLX0FQSV9QMjU2Iiwic2lnbmF0dXJlIjoiMzA0NTAyMjEwMC4uLiJ9
@@ -8447,7 +8535,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/WalletOperationProcessing'
         '202':
-          description: Challenge issued. The response contains `payloadToSign` plus a `requestId`. Build an API-key stamp over `payloadToSign` with the session API keypair of an existing verified credential on the same internal account (other than the one being revoked), then echo `requestId` on the retry.
+          description: Challenge issued. The response contains `payloadToSign` plus a `requestId`. Build an API-key stamp over `payloadToSign` with the session API keypair of an existing verified credential on the same internal account, then echo `requestId` on the retry.
           content:
             application/json:
               schema:
@@ -23820,6 +23908,7 @@ components:
             | DUPLICATE_PAY_REQUEST | A pay request with this idempotency key already exists |
             | DUPLICATE_PLATFORM_TRANSACTION_ID | The `platformTransactionId` is already used by another transaction |
             | OPERATION_IN_PROGRESS | A conflicting Embedded Wallet operation is still in progress |
+            | PASSKEY_CREDENTIAL_IN_USE | The existing passkey is already an active credential on another Embedded Wallet. Register a different passkey |
             | SMS_OTP_PHONE_NUMBER_ALREADY_EXISTS | The phone number is already associated with an SMS_OTP credential |
             | STABLECOIN_SYMBOL_ALREADY_EXISTS | A stablecoin with this symbol is already registered |
             | STABLECOIN_TOKEN_IDENTIFIER_ALREADY_EXISTS | A stablecoin with this token identifier is already registered |
@@ -23854,6 +23943,7 @@ components:
             - DUPLICATE_PAY_REQUEST
             - DUPLICATE_PLATFORM_TRANSACTION_ID
             - OPERATION_IN_PROGRESS
+            - PASSKEY_CREDENTIAL_IN_USE
             - SMS_OTP_PHONE_NUMBER_ALREADY_EXISTS
             - STABLECOIN_SYMBOL_ALREADY_EXISTS
             - STABLECOIN_TOKEN_IDENTIFIER_ALREADY_EXISTS
@@ -37860,7 +37950,7 @@ components:
           example: iPhone Face-ID
         challenge:
           type: string
-          description: Base64url-encoded WebAuthn challenge issued by the platform backend and passed to the client before `navigator.credentials.create()`. Grid verifies it matches the challenge embedded in the attestation's `clientDataJson`, binding the attestation to this registration. Must be single-use.
+          description: Base64url-encoded WebAuthn challenge issued by the platform backend and passed to the client before `navigator.credentials.create()`. Your platform issues it and is responsible for keeping it single-use. Grid passes it through with the attestation and does not issue or track it.
           example: ArkQi2yAYHPlgnJNFBlneIwchQdWXBOTrdB-AmMUB21Lx
         attestation:
           $ref: '#/components/schemas/PasskeyAttestation'
@@ -38075,6 +38165,67 @@ components:
       allOf:
         - $ref: '#/components/schemas/AuthCredentialCreateRequest'
         - $ref: '#/components/schemas/EvmWalletCredentialCreateRequestFields'
+    PasskeyAssertion:
+      title: Passkey Assertion
+      type: object
+      description: WebAuthn assertion returned by `navigator.credentials.get()`. In sandbox, Grid validates the assertion against the registered passkey credential so the client-side flow can match production. In production, Grid validates the WebAuthn assertion.
+      required:
+        - credentialId
+        - clientDataJson
+        - authenticatorData
+        - signature
+      properties:
+        credentialId:
+          type: string
+          description: Base64url-encoded credential identifier returned during the WebAuthn assertion. Corresponds to `PublicKeyCredential.rawId`.
+          example: KEbWNCc7NgaYnUyrNeFGX9_3Y-8oJ3KwzjnaiD1d1LVTxR7v3CaKfCz2Vy_g_MHSh7yJ8yL0Pxg6jo_o0hYiew
+        clientDataJson:
+          type: string
+          description: 'Base64url-encoded JSON client data collected by the browser during the WebAuthn `navigator.credentials.get()` call. Corresponds to `AuthenticatorAssertionResponse.clientDataJSON` from the WebAuthn spec — Grid''s field name is intentionally camelCased as `clientDataJson` (lowercase JSON) for consistency with the rest of the API; the value is the same bytes the browser returns. Contains the challenge, origin, and `type: "webauthn.get"`.'
+          example: eyJjaGFsbGVuZ2UiOiJkRzkwWVd4c2VWVnVhWEYxWlZaaGJIVmxSWFpsY25sVWFXMWwiLCJjbGllbnRFeHRlbnNpb25zIjp7fSwiaGFzaEFsZ29yaXRobSI6IlNIQS0yNTYiLCJvcmlnaW4iOiJodHRwczovL2Rldi5kb250bmVlZGEucHciLCJ0eXBlIjoid2ViYXV0aG4uZ2V0In0
+        authenticatorData:
+          type: string
+          description: Base64url-encoded authenticator data returned by the authenticator during the assertion. Corresponds to `AuthenticatorAssertionResponse.authenticatorData`.
+          example: PdxHEOnAiLIp26idVjIguzn3Ipr_RlsKZWsa-5qK-KABAAAAkA
+        signature:
+          type: string
+          description: Base64url-encoded signature produced by the authenticator over `authenticatorData || SHA-256(clientDataJSON)`. Corresponds to `AuthenticatorAssertionResponse.signature`. The signature byte format follows the credential's public-key algorithm. It is DER-encoded ECDSA for ES256 (P-256, typical for passkeys) or PKCS#1 v1.5 for RS256.
+          example: MEUCIQDYXBOpCWSWq2Ll4558GJKD2RoWg958lvJSB_GdeokxogIgWuEVQ7ee6AswQY0OsuQ6y8Ks6jhd45bDx92wjXKs900
+        userHandle:
+          type: string
+          description: Base64url-encoded user handle returned by the authenticator. Corresponds to `AuthenticatorAssertionResponse.userHandle`. Populated (and required by the WebAuthn spec) for discoverable credentials — resident keys used in the "Sign in with passkey" autofill flow — and typically present for passkey registrations. Omit this field entirely for non-discoverable credentials specified via `allowCredentials` where the authenticator returns no user handle.
+          example: dXNlci1oYW5kbGUtZXhhbXBsZQ
+    ExistingPasskeyCredentialCreateRequest:
+      title: Existing Passkey Credential Create Request
+      description: Registers a passkey the user already holds, with no new `navigator.credentials.create()`. The user proves they hold it by signing a challenge from `POST /auth/credentials/registration-challenge`. The credential this creates is a `PASSKEY`.
+      type: object
+      required:
+        - type
+        - accountId
+        - nickname
+        - publicKey
+        - assertion
+      properties:
+        type:
+          type: string
+          enum:
+            - EXISTING_PASSKEY
+          description: Discriminator value identifying this as the registration of an existing passkey.
+        accountId:
+          type: string
+          description: Identifier of the internal account that this credential will authenticate. Must be the `accountId` the registration challenge was issued for.
+          example: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+        nickname:
+          type: string
+          description: 'Human-readable identifier for the passkey (e.g. "iPhone Face-ID", "YubiKey 5C"). Leading and trailing whitespace is ignored. Must be 1-100 characters and may contain Unicode letters, numbers, spaces, and the following separators: period, underscore, hyphen, apostrophe, and parentheses. Shown back on AuthMethod responses and in credential listings.'
+          example: iPhone Face-ID
+        publicKey:
+          type: string
+          description: 'Base64url-encoded COSE_Key of the passkey''s public key: the `credentialPublicKey` from the attested credential data your platform stored when the passkey was created. Grid checks `assertion.signature` against this key. Grid accepts ES256 (COSE algorithm -7) or RS256 (-257). Any other algorithm, or a value that is not a COSE key, is refused with `400 INVALID_INPUT` on `publicKey`.'
+          example: pQECAyYgASFYID5PQTZQQg6haZFQWFzqfAOyQ_ENsMH8xxQ4GRiNPsqrIlggU8IVUOV8qpgk_Jh-OTaLuZL52KdX1fTht07X4DiQPow
+        assertion:
+          $ref: '#/components/schemas/PasskeyAssertion'
+          description: 'The passkey''s `navigator.credentials.get()` assertion over the registration challenge. Its `clientDataJson` must have `type: "webauthn.get"` and carry that challenge, and its `authenticatorData` must have user presence and user verification set. `assertion.credentialId` must be the `credentialId` the challenge was issued for.'
     AuthCredentialCreateRequestOneOf:
       oneOf:
         - $ref: '#/components/schemas/EmailOtpCredentialCreateRequest'
@@ -38082,6 +38233,7 @@ components:
         - $ref: '#/components/schemas/OauthCredentialCreateRequest'
         - $ref: '#/components/schemas/PasskeyCredentialCreateRequest'
         - $ref: '#/components/schemas/EvmWalletCredentialCreateRequest'
+        - $ref: '#/components/schemas/ExistingPasskeyCredentialCreateRequest'
       discriminator:
         propertyName: type
         mapping:
@@ -38090,6 +38242,41 @@ components:
           OAUTH: '#/components/schemas/OauthCredentialCreateRequest'
           PASSKEY: '#/components/schemas/PasskeyCredentialCreateRequest'
           EVM_WALLET: '#/components/schemas/EvmWalletCredentialCreateRequest'
+          EXISTING_PASSKEY: '#/components/schemas/ExistingPasskeyCredentialCreateRequest'
+    PasskeyRegistrationChallengeRequest:
+      title: Passkey Registration Challenge Request
+      description: Request body for `POST /auth/credentials/registration-challenge`. Names the internal account and the existing passkey the challenge is for.
+      type: object
+      required:
+        - accountId
+        - credentialId
+      properties:
+        accountId:
+          type: string
+          description: Identifier of the internal account the passkey will be registered on.
+          example: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+        credentialId:
+          type: string
+          description: Base64url-encoded WebAuthn credential identifier of the existing passkey. Corresponds to `PublicKeyCredential.rawId`. A value that is not base64url is refused with `400 INVALID_INPUT` on `credentialId`.
+          example: KEbWNCc7NgaYnUyrNeFGX9_3Y-8oJ3KwzjnaiD1d1LVTxR7v3CaKfCz2Vy_g_MHSh7yJ8yL0Pxg6jo_o0hYiew
+    PasskeyRegistrationChallenge:
+      title: Passkey Registration Challenge
+      description: Response body for `POST /auth/credentials/registration-challenge`. The existing passkey signs `challenge` with `navigator.credentials.get()`, and the assertion goes in an `EXISTING_PASSKEY` request to `POST /auth/credentials`.
+      type: object
+      required:
+        - challenge
+        - expiresAt
+      properties:
+        challenge:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+          description: 32 random bytes as lowercase hex. Do not base64url-decode this field; pass the UTF-8 bytes of the string (for example, `new TextEncoder().encode(challenge)`) as the WebAuthn challenge to `navigator.credentials.get()`. It is single-use and bound to the `accountId` and `credentialId` it was issued for.
+          example: 9b0c5a3d7e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d6e8fe41f
+        expiresAt:
+          type: string
+          format: date-time
+          description: Timestamp after which the challenge is no longer valid. The `EXISTING_PASSKEY` request must reach `POST /auth/credentials` before this time; otherwise request a new challenge.
+          example: '2026-04-08T15:35:00Z'
     AuthCredentialVerifyRequest:
       type: object
       required:
@@ -38170,36 +38357,6 @@ components:
       allOf:
         - $ref: '#/components/schemas/AuthCredentialVerifyRequest'
         - $ref: '#/components/schemas/OauthCredentialVerifyRequestFields'
-    PasskeyAssertion:
-      title: Passkey Assertion
-      type: object
-      description: WebAuthn assertion returned by `navigator.credentials.get()`. In sandbox, Grid validates the assertion against the registered passkey credential so the client-side flow can match production. In production, Grid validates the WebAuthn assertion.
-      required:
-        - credentialId
-        - clientDataJson
-        - authenticatorData
-        - signature
-      properties:
-        credentialId:
-          type: string
-          description: Base64url-encoded credential identifier returned during the WebAuthn assertion. Corresponds to `PublicKeyCredential.rawId`.
-          example: KEbWNCc7NgaYnUyrNeFGX9_3Y-8oJ3KwzjnaiD1d1LVTxR7v3CaKfCz2Vy_g_MHSh7yJ8yL0Pxg6jo_o0hYiew
-        clientDataJson:
-          type: string
-          description: 'Base64url-encoded JSON client data collected by the browser during the WebAuthn `navigator.credentials.get()` call. Corresponds to `AuthenticatorAssertionResponse.clientDataJSON` from the WebAuthn spec — Grid''s field name is intentionally camelCased as `clientDataJson` (lowercase JSON) for consistency with the rest of the API; the value is the same bytes the browser returns. Contains the challenge, origin, and `type: "webauthn.get"`.'
-          example: eyJjaGFsbGVuZ2UiOiJkRzkwWVd4c2VWVnVhWEYxWlZaaGJIVmxSWFpsY25sVWFXMWwiLCJjbGllbnRFeHRlbnNpb25zIjp7fSwiaGFzaEFsZ29yaXRobSI6IlNIQS0yNTYiLCJvcmlnaW4iOiJodHRwczovL2Rldi5kb250bmVlZGEucHciLCJ0eXBlIjoid2ViYXV0aG4uZ2V0In0
-        authenticatorData:
-          type: string
-          description: Base64url-encoded authenticator data returned by the authenticator during the assertion. Corresponds to `AuthenticatorAssertionResponse.authenticatorData`.
-          example: PdxHEOnAiLIp26idVjIguzn3Ipr_RlsKZWsa-5qK-KABAAAAkA
-        signature:
-          type: string
-          description: Base64url-encoded signature produced by the authenticator over `authenticatorData || SHA-256(clientDataJSON)`. Corresponds to `AuthenticatorAssertionResponse.signature`. The signature byte format follows the credential's public-key algorithm. It is DER-encoded ECDSA for ES256 (P-256, typical for passkeys) or PKCS#1 v1.5 for RS256.
-          example: MEUCIQDYXBOpCWSWq2Ll4558GJKD2RoWg958lvJSB_GdeokxogIgWuEVQ7ee6AswQY0OsuQ6y8Ks6jhd45bDx92wjXKs900
-        userHandle:
-          type: string
-          description: Base64url-encoded user handle returned by the authenticator. Corresponds to `AuthenticatorAssertionResponse.userHandle`. Populated (and required by the WebAuthn spec) for discoverable credentials — resident keys used in the "Sign in with passkey" autofill flow — and typically present for passkey registrations. Omit this field entirely for non-discoverable credentials specified via `allowCredentials` where the authenticator returns no user handle.
-          example: dXNlci1oYW5kbGUtZXhhbXBsZQ
     PasskeyCredentialVerifyRequestFields:
       type: object
       required:

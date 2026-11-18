@@ -466,6 +466,8 @@ paths:
     $ref: paths/auth/auth_admin-credentials_{adminReference}.yaml
   /auth/credentials:
     $ref: paths/auth/auth_credentials.yaml
+  /auth/credentials/registration-challenge:
+    $ref: paths/auth/auth_credentials_registration-challenge.yaml
   /auth/credentials/{id}:
     $ref: paths/auth/auth_credentials_{id}.yaml
   /auth/credentials/{id}/verify:

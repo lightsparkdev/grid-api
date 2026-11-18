@@ -32,6 +32,7 @@ properties:
       | DUPLICATE_PAY_REQUEST | A pay request with this idempotency key already exists |
       | DUPLICATE_PLATFORM_TRANSACTION_ID | The `platformTransactionId` is already used by another transaction |
       | OPERATION_IN_PROGRESS | A conflicting Embedded Wallet operation is still in progress |
+      | PASSKEY_CREDENTIAL_IN_USE | The existing passkey is already an active credential on another Embedded Wallet. Register a different passkey |
       | SMS_OTP_PHONE_NUMBER_ALREADY_EXISTS | The phone number is already associated with an SMS_OTP credential |
       | STABLECOIN_SYMBOL_ALREADY_EXISTS | A stablecoin with this symbol is already registered |
       | STABLECOIN_TOKEN_IDENTIFIER_ALREADY_EXISTS | A stablecoin with this token identifier is already registered |
@@ -66,6 +67,7 @@ properties:
       - DUPLICATE_PAY_REQUEST
       - DUPLICATE_PLATFORM_TRANSACTION_ID
       - OPERATION_IN_PROGRESS
+      - PASSKEY_CREDENTIAL_IN_USE
       - SMS_OTP_PHONE_NUMBER_ALREADY_EXISTS
       - STABLECOIN_SYMBOL_ALREADY_EXISTS
       - STABLECOIN_TOKEN_IDENTIFIER_ALREADY_EXISTS

@@ -1,0 +1,21 @@
+title: Passkey Registration Challenge Request
+description: >-
+  Request body for `POST /auth/credentials/registration-challenge`. Names the
+  internal account and the existing passkey the challenge is for.
+type: object
+required:
+  - accountId
+  - credentialId
+properties:
+  accountId:
+    type: string
+    description: >-
+      Identifier of the internal account the passkey will be registered on.
+    example: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+  credentialId:
+    type: string
+    description: >-
+      Base64url-encoded WebAuthn credential identifier of the existing
+      passkey. Corresponds to `PublicKeyCredential.rawId`. A value that is
+      not base64url is refused with `400 INVALID_INPUT` on `credentialId`.
+    example: KEbWNCc7NgaYnUyrNeFGX9_3Y-8oJ3KwzjnaiD1d1LVTxR7v3CaKfCz2Vy_g_MHSh7yJ8yL0Pxg6jo_o0hYiew
