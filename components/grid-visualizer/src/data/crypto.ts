@@ -49,6 +49,8 @@ export const cryptoAssets: CryptoAsset[] = [
       { type: 'ETHEREUM_WALLET', label: 'Wallet', network: 'Ethereum' },
       { type: 'PLASMA_WALLET', label: 'Wallet', network: 'Plasma' },
       { type: 'ARBITRUM_WALLET', label: 'Wallet', network: 'Arbitrum' },
+      { type: 'SOLANA_WALLET', label: 'Wallet', network: 'Solana' },
+      { type: 'POLYGON_WALLET', label: 'Wallet', network: 'Polygon' },
     ],
     examplePerson: { fullName: 'Sam Chen', nationality: 'US' },
   },

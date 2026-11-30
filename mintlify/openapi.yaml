@@ -25835,10 +25835,7 @@ components:
         - type: object
           properties:
             assetType:
-              type: string
-              description: Type of asset
-              enum:
-                - USDC
+              $ref: '#/components/schemas/StablecoinAssetType'
     ArbitrumWalletInfo:
       type: object
       required:
