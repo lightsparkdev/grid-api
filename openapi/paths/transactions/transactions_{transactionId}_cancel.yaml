@@ -11,6 +11,10 @@ post:
     processed (or that is otherwise past its cancellation window) cannot be
     cancelled. Cancellation applies to bank-rail transfers; requests for
     transaction types that cannot be cancelled are rejected.
+
+    Once the partner confirms the cancellation, the transaction moves to
+    `FAILED` with `failureReason: CANCELED`, and any amount already debited is
+    refunded automatically.
   operationId: cancelTransaction
   tags:
     - Transactions
