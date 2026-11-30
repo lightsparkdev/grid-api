@@ -12,9 +12,10 @@ post:
     cancelled. Cancellation applies to bank-rail transfers; requests for
     transaction types that cannot be cancelled are rejected.
 
-    Once the partner confirms the cancellation, the transaction moves to
-    `FAILED` with `failureReason: CANCELED`, and any amount already debited is
-    refunded automatically.
+    Once the partner confirms the cancellation, an outgoing transaction moves
+    to `FAILED` with `failureReason: CANCELED`, and a refund of any amount
+    already debited starts automatically. A cancelled ACH pull is an incoming
+    transaction and moves to `FAILED`; its failure reason is unchanged by this.
   operationId: cancelTransaction
   tags:
     - Transactions
