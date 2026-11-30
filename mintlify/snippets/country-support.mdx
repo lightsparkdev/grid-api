@@ -1,4 +1,5 @@
 import { FeatureCard, FeatureCardGrid, FeatureCardList, FeatureCardContainer } from '/snippets/feature-card.mdx';
+import CountryPaymentRails, { payoutCountryCount, europeCountryCount, middleEastAndAfricaCountryCount, asiaPacificCountryCount, americasCountryCount } from '/snippets/country-payment-rails.mdx';
 
 <FeatureCardContainer>
   <FeatureCardList>
@@ -7,88 +8,23 @@ import { FeatureCard, FeatureCardGrid, FeatureCardList, FeatureCardContainer } f
     </FeatureCard>
     <FeatureCard icon="/images/icons/blocks.svg" title="Full Platform Access" tag="United States & Europe" tagPosition="inline" layout="horizontal" variant="flat">
       Onboard as a platform with complete access to APIs, hosted KYC/KYB, dashboard, and business integrations.
-      Send payments to 64 countries on local banking rails, in addition to BTC and stablecoins.
+      Send payments to {payoutCountryCount} countries on local banking rails, in addition to BTC and stablecoins.
     </FeatureCard>
-    <FeatureCard icon="/images/icons/globe.svg" title="Local Payment Rails" tag="64 Countries" tagPosition="inline" layout="horizontal" variant="flat">
+    <FeatureCard icon="/images/icons/globe.svg" title="Local Payment Rails" tag={`${payoutCountryCount} Countries`} tagPosition="inline" layout="horizontal" variant="flat">
       Receive payments via local rails like SEPA, PIX, UPI, and more.
     </FeatureCard>
   </FeatureCardList>
 </FeatureCardContainer>
 
-| Country | ISO Code | Payment Rails |
-|---|---|---:|
-| 🇦🇹 Austria | AT | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇧🇩 Bangladesh | BD | `Bank Transfer` `Mobile Money` (bKash, Nagad) `SWIFT` |
-| 🇧🇪 Belgium | BE | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇧🇯 Benin | BJ | `Mobile Money` (MTN, Moov) `SWIFT` |
-| 🇧🇷 Brazil | BR | `PIX` `SWIFT` |
-| 🇧🇬 Bulgaria | BG | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇨🇲 Cameroon | CM | `Mobile Money` (Orange, MTN) `SWIFT` |
-| 🇨🇳 China | CN | `AliPay` `WeChat Pay` `Bank Transfer` `SWIFT` |
-| 🇨🇴 Colombia | CO | `Bank Transfer` `Mobile Money` (Nequi, Daviplata) `SWIFT` |
-| 🇭🇷 Croatia | HR | `SEPA` `SEPA Instant` |
-| 🇨🇾 Cyprus | CY | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇨🇿 Czech Republic | CZ | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇩🇰 Denmark | DK | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇪🇬 Egypt | EG | `Bank Transfer` `Mobile Money` (Orange Cash, Vodafone Cash, Etisalat Cash, Meeza) `SWIFT` |
-| 🇪🇪 Estonia | EE | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇫🇮 Finland | FI | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇫🇷 France | FR | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇩🇪 Germany | DE | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇬🇭 Ghana | GH | `Bank Transfer` `Mobile Money` (MTN MoMo, AirtelTigo) `SWIFT` |
-| 🇬🇷 Greece | GR | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇭🇹 Haiti | HT | `Mobile Money` (MonCash) `SWIFT` |
-| 🇭🇺 Hungary | HU | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇮🇸 Iceland | IS | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇮🇳 India | IN | `UPI` `NEFT` `RTGS` `SWIFT` |
-| 🇮🇩 Indonesia | ID | `Bank Transfer` `SWIFT` |
-| 🇮🇪 Ireland | IE | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇮🇱 Israel | IL | `Bank Transfer` `SWIFT` |
-| 🇮🇹 Italy | IT | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇨🇮 Ivory Coast | CI | `Mobile Money` (Wave) `SWIFT` |
-| 🇰🇪 Kenya | KE | `Mobile Money` (M-PESA) `SWIFT` |
-| 🇱🇻 Latvia | LV | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇱🇮 Liechtenstein | LI | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇱🇹 Lithuania | LT | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇱🇺 Luxembourg | LU | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇲🇼 Malawi | MW | `Mobile Money` (Airtel, TNM) `SWIFT` |
-| 🇲🇾 Malaysia | MY | `Bank Transfer` `SWIFT` |
-| 🇲🇹 Malta | MT | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇲🇽 Mexico | MX | `SPEI` `SWIFT` |
-| 🇳🇱 Netherlands | NL | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇳🇬 Nigeria | NG | `Bank Transfer` `SWIFT` |
-| 🇳🇴 Norway | NO | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇵🇰 Pakistan | PK | `Bank Transfer` `Mobile Money` (JazzCash, EasyPaisa) `SWIFT` |
-| 🇵🇭 Philippines | PH | `Bank Transfer` `SWIFT` |
-| 🇵🇱 Poland | PL | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇵🇹 Portugal | PT | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇷🇴 Romania | RO | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇷🇼 Rwanda | RW | `Mobile Money` (MTN, Airtel) `SWIFT` |
-| 🇸🇳 Senegal | SN | `Mobile Money` (Orange Money, Wave) `SWIFT` |
-| 🇸🇬 Singapore | SG | `PayNow` `FAST` `Bank Transfer` `SWIFT` |
-| 🇸🇰 Slovakia | SK | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇸🇮 Slovenia | SI | `SEPA` `SEPA Instant` |
-| 🇿🇦 South Africa | ZA | `Bank Transfer` `SWIFT` |
-| 🇪🇸 Spain | ES | `SEPA`  `SEPA Instant` `SWIFT` |
-| 🇸🇪 Sweden | SE | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇨🇭 Switzerland | CH | `SEPA` `SEPA Instant` `SWIFT` |
-| 🇹🇿 Tanzania | TZ | `Mobile Money` (Airtel, Vodacom) `SWIFT` |
-| 🇹🇭 Thailand | TH | `Bank Transfer` `SWIFT` |
-| 🇹🇷 Turkey | TR | `Bank Transfer` `SWIFT` |
-| 🇺🇬 Uganda | UG | `Mobile Money` (Airtel, MTN) `SWIFT` |
-| 🇦🇪 United Arab Emirates | AE | `Bank Transfer` `SWIFT` |
-| 🇬🇧 United Kingdom | GB | `Faster Payments` `SWIFT` |
-| 🇺🇸 United States | US | `ACH` `Same-day ACH` `Wire Transfer` `RTP` `FedNow` `SWIFT` |
-| 🇻🇳 Vietnam | VN | `Bank Transfer` `SWIFT` |
-| 🇿🇲 Zambia | ZM | `Mobile Money` (Airtel, MTN, Zamtel) `SWIFT` |
+<CountryPaymentRails />
 
 <Note>
 `SWIFT` is the international-wire fallback, available in USD and EUR to nearly every
 destination — including the countries above, and many not listed here that have no local Grid
-rail. Prefer the local rail where one exists: it is faster and cheaper. `SWIFT` cannot reach
-sanctioned or prohibited destinations; Croatia and Slovenia are the two countries in this table
-it does not cover, and both are fully served by `SEPA`. Contact your Lightspark account manager
-to confirm coverage for a specific corridor.
+rail. The table lists only local rails. Prefer the local rail where one exists: it is faster and
+cheaper. `SWIFT` cannot reach sanctioned or prohibited destinations. It does not cover Croatia and
+Slovenia, which `SEPA` serves fully. Contact your Lightspark account manager to confirm
+coverage for a specific corridor.
 </Note>
 
 <Note>
@@ -103,34 +39,24 @@ exact accepted values and current coverage, since wallet availability changes ov
 </Note>
 
 <Note>
-China has two rails serving different beneficiaries. `AliPay` and `WeChat Pay` are
-consumer wallet payouts — use these to pay an individual. `Bank Transfer` is
+China has two rails serving different beneficiaries. `Mobile Money` pays an AliPay or
+WeChat Pay consumer wallet — use it to pay an individual. `Bank Transfer` is
 business-to-business only, so it cannot be used to pay an individual.
 </Note>
 
 Regional Summary
 
 <FeatureCardGrid cols={4}>
-  <FeatureCard icon="/images/icons/globe.svg" title="Europe" tag="32 countries">
+  <FeatureCard icon="/images/icons/globe.svg" title="Europe" tag={`${europeCountryCount} countries`}>
     Primary: SEPA/SEPA Instant
   </FeatureCard>
-  <FeatureCard icon="/images/icons/globe.svg" title="Middle East and Africa" tag="17 countries">
+  <FeatureCard icon="/images/icons/globe.svg" title="Middle East and Africa" tag={`${middleEastAndAfricaCountryCount} countries`}>
     Primary: Mobile Money and Bank Transfer
   </FeatureCard>
-  <FeatureCard icon="/images/icons/globe.svg" title="Asia-Pacific" tag="10 countries">
+  <FeatureCard icon="/images/icons/globe.svg" title="Asia-Pacific" tag={`${asiaPacificCountryCount} countries`}>
     Various instant payment systems
   </FeatureCard>
-  <FeatureCard icon="/images/icons/globe.svg" title="Americas" tag="5 countries">
+  <FeatureCard icon="/images/icons/globe.svg" title="Americas" tag={`${americasCountryCount} countries`}>
     PIX, SPEI, ACH, FedNow
   </FeatureCard>
 </FeatureCardGrid>
-
-## Coming Soon
-
-Grid is rapidly expanding. These corridors are next on our roadmap — get in touch to be first in line when they go live.
-
-| Country | ISO Code |
-|---|---|
-| 🇨🇦 Canada | CA |
-| 🇭🇰 Hong Kong | HK |
-| 🇰🇷 South Korea | KR |
