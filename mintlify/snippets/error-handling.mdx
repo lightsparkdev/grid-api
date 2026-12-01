@@ -300,9 +300,11 @@ async function createQuoteWithRetry(params, maxRetries = 3) {
       // Volume limits (DAILY_VOLUME_LIMIT_EXCEEDED) are NOT retryable
       const isRateLimited =
         error.status === 429 && error.code === "RATE_LIMITED";
-      // 424 and 5xx are transient, except 501 Not Implemented
+      // 424 and 5xx are transient, except 501 Not Implemented and a
+      // receiver that requires data Grid does not support
       const isRetryable =
-        error.status === 424 ||
+        (error.status === 424 &&
+          error.code !== "UNRECOGNIZED_MANDATORY_COUNTERPARTY_DATA_KEY") ||
         (error.status >= 500 && error.status !== 501) ||
         isRateLimited;
 

@@ -4951,7 +4951,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error412'
         '424':
-          description: Counterparty issue
+          description: The receiving counterparty failed, timed out, or required data Grid does not support
           content:
             application/json:
               schema:
@@ -4963,17 +4963,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error500'
         '502':
-          description: Counterparty returned an error or an invalid response
+          description: A Grid-hosted receiver returned a server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error502'
-        '504':
-          description: Counterparty could not be reached or timed out
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error504'
   /receiver/external-account/{accountId}:
     get:
       summary: Look up an external account for payment
@@ -5050,7 +5044,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error412'
         '424':
-          description: Counterparty issue
+          description: The receiving counterparty failed, timed out, or required data Grid does not support
           content:
             application/json:
               schema:
@@ -5062,17 +5056,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error500'
         '502':
-          description: Counterparty returned an error or an invalid response
+          description: A Grid-hosted receiver returned a server error
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error502'
-        '504':
-          description: Counterparty could not be reached or timed out
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error504'
   /payment-documents:
     post:
       summary: Upload a payment document
@@ -22481,11 +22469,9 @@ components:
             |------------|-------------|
             | UNRECOGNIZED_MANDATORY_PAYEE_DATA_KEY | Unrecognized mandatory payee data key |
             | NOT_IMPLEMENTED | Feature not implemented |
-            | UNRECOGNIZED_MANDATORY_COUNTERPARTY_DATA_KEY | The counterparty requires a data key Grid does not recognise |
           enum:
             - UNRECOGNIZED_MANDATORY_PAYEE_DATA_KEY
             - NOT_IMPLEMENTED
-            - UNRECOGNIZED_MANDATORY_COUNTERPARTY_DATA_KEY
         reason:
           type: string
           description: Error message
@@ -36278,12 +36264,16 @@ components:
             | COUNTERPARTY_PUBKEY_FETCH_ERROR | Error fetching counterparty public key |
             | NO_COMPATIBLE_UMA_VERSION | No compatible UMA version |
             | LNURLP_REQUEST_FAILED | LNURLP request failed |
+            | LOOKUP_REQUEST_FAILED | Network error or timeout reaching the counterparty during lookup. Retryable |
+            | UNRECOGNIZED_MANDATORY_COUNTERPARTY_DATA_KEY | The counterparty requires a data key Grid does not recognise |
             | PAYMENT_DOCUMENT_ATTACHMENT_FAILED | Grid could not attach a supporting document to the payment, so it created no quote. Retry the same request with the same `Idempotency-Key`. `details.documentIds` names the document that failed. It is absent when the failure was not caused by one document |
           enum:
             - PAYREQ_REQUEST_FAILED
             - COUNTERPARTY_PUBKEY_FETCH_ERROR
             - NO_COMPATIBLE_UMA_VERSION
             - LNURLP_REQUEST_FAILED
+            - LOOKUP_REQUEST_FAILED
+            - UNRECOGNIZED_MANDATORY_COUNTERPARTY_DATA_KEY
             - PAYMENT_DOCUMENT_ATTACHMENT_FAILED
         reason:
           type: string
@@ -36308,29 +36298,6 @@ components:
           enum:
             - INVALID_PAYREQ_RESPONSE
             - COUNTERPARTY_SERVER_ERROR
-        reason:
-          type: string
-          description: Error message
-        details:
-          type: object
-          description: Additional error details
-          additionalProperties: true
-    Error504:
-      type: object
-      required:
-        - reason
-        - code
-      properties:
-        code:
-          type: string
-          description: |
-            | Error Code | Description |
-            |------------|-------------|
-            | LOOKUP_REQUEST_FAILED | Network error or timeout reaching the counterparty during lookup. Retryable |
-            | QUOTE_REQUEST_FAILED | Network error or timeout sending the quote request to the counterparty. Retryable |
-          enum:
-            - LOOKUP_REQUEST_FAILED
-            - QUOTE_REQUEST_FAILED
         reason:
           type: string
           description: Error message
@@ -36854,6 +36821,27 @@ components:
         details:
           type: object
           description: Additional error details
+    Error504:
+      type: object
+      required:
+        - reason
+        - code
+      properties:
+        code:
+          type: string
+          description: |
+            | Error Code | Description |
+            |------------|-------------|
+            | QUOTE_REQUEST_FAILED | Network error or timeout sending the quote request to the counterparty. Retryable |
+          enum:
+            - QUOTE_REQUEST_FAILED
+        reason:
+          type: string
+          description: Error message
+        details:
+          type: object
+          description: Additional error details
+          additionalProperties: true
     ExecuteQuoteRequest:
       type: object
       description: Optional body for executing a quote. Only needed to request a specific Strong Customer Authentication factor (`scaFactor`) for the challenge this call issues; omit the body entirely otherwise.
