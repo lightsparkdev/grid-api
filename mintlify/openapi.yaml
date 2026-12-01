@@ -26970,35 +26970,40 @@ components:
       type: object
       required:
         - accountType
+        - accountNumber
         - bankCode
         - branchCode
-        - accountNumber
       properties:
         accountType:
           type: string
           enum:
             - CAD_ACCOUNT
-        bankCode:
-          type: string
-          description: Canadian financial institution number (3 digits)
-          example: '001'
-          minLength: 3
-          maxLength: 3
-          pattern: ^[0-9]{3}$
-        branchCode:
-          type: string
-          description: Transit number identifying the branch (5 digits)
-          example: '00012'
-          minLength: 5
-          maxLength: 5
-          pattern: ^[0-9]{5}$
         accountNumber:
           type: string
           description: Bank account number (7-12 digits)
-          example: '1234567'
           minLength: 7
           maxLength: 12
+          example: '1234567'
           pattern: ^[0-9]{7,12}$
+        bankCode:
+          type: string
+          description: Canadian financial institution number (3 digits)
+          minLength: 3
+          maxLength: 3
+          pattern: ^[0-9]{3}$
+          example: '001'
+        branchCode:
+          type: string
+          description: Transit number identifying the branch (5 digits)
+          minLength: 5
+          maxLength: 5
+          pattern: ^[0-9]{5}$
+          example: '00012'
+      example:
+        accountType: CAD_ACCOUNT
+        accountNumber: '1234567'
+        bankCode: '001'
+        branchCode: '00012'
     CadAccountInfo:
       allOf:
         - $ref: '#/components/schemas/CadAccountInfoBase'
@@ -27032,7 +27037,7 @@ components:
           description: The birth date of the beneficiary
         nationality:
           type: string
-          description: The nationality of the beneficiary
+          description: ISO 3166-1 alpha-2 country code, such as GB for the UK
         email:
           type: string
           maxLength: 320
@@ -27041,13 +27046,9 @@ components:
           type: string
           maxLength: 50
           description: The phone number of the beneficiary
-        registrationNumber:
-          type: string
-          maxLength: 100
-          description: The registration number of the beneficiary
         countryOfResidence:
           type: string
-          description: The country of residence of the beneficiary
+          description: ISO 3166-1 alpha-2 country code, such as GB for the UK
         address:
           $ref: '#/components/schemas/Address'
     CadExternalAccountInfo:
