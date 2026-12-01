@@ -9177,6 +9177,12 @@ paths:
                   internalAccountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
                   nickname: Card payments key
       responses:
+        '200':
+          description: 'A signed retry''s underlying wallet-provider activity is still in flight — a `WalletOperationProcessing` body with `status: "PROCESSING"`. The client re-sends the byte-identical stamped retry (same `Request-Id`) until the key is created; the backend also reconciles the activity to terminal on its own.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletOperationProcessing'
         '201':
           description: Delegated key activated or an existing wallet signer linked to this card. An active wallet signer returns 201 on the first request, without a challenge. The key is `ACTIVE` and Grid may use it to stamp card-payment quote executions or policy-approved actions for the selected agent.
           content:
@@ -9325,7 +9331,7 @@ paths:
     delete:
       summary: Revoke a delegated signing key
       description: |
-        Revoke an `ACTIVE` delegated signing key, or a `PENDING` card-specific or agent key. Revoking a `PENDING` key only discards Grid's key material and voids its outstanding challenge, so the key can never be completed. Revoking an `ACTIVE` card key moves an active card using this funding source to `PENDING_AUTH` with `statusReason: "DELEGATION_REQUIRED"`. Frozen and closed cards retain their status. Grid uses the custodied delegated key to authorize deleting its own signer identity. Deleting the identity also removes its API key, after which the delegated key can no longer sign. The response is `204` when revocation completes.
+        Revoke an `ACTIVE` or `PENDING` delegated signing key. Revoking a `PENDING` key, whether a card key, a wallet-wide card signer or an agent key, discards Grid's key material immediately and voids its outstanding challenge, so the key can never be completed. Revoking an `ACTIVE` card key moves an active card using this funding source to `PENDING_AUTH` with `statusReason: "DELEGATION_REQUIRED"`. Frozen and closed cards retain their status. Grid uses the custodied delegated key to authorize deleting its own signer identity. Deleting the identity also removes its API key, after which the delegated key can no longer sign. The response is `204` when revocation completes. Repeating the request for a card key that is already revoked also returns `204`.
 
         The underlying signing policies are left in place. Their consensus references the now-deleted signer identity, so they can never authorize anything, and deleting them is unnecessary for correctness or security.
 
@@ -9347,9 +9353,9 @@ paths:
           example: DelegatedKey:019542f5-b3e7-1d02-0000-000000000021
       responses:
         '204':
-          description: Delegated key revoked. The key can no longer authorize signing.
+          description: Delegated key revoked, a `PENDING` key discarded, or a card key that was already revoked. The key can no longer authorize signing.
         '400':
-          description: Bad request. Returned when the delegated key has already been revoked for a card-specific delegation, or is a pending card signer.
+          description: Bad request. Returned when the key is a `DYNAMIC` provider wallet key that has already been revoked.
           content:
             application/json:
               schema:
