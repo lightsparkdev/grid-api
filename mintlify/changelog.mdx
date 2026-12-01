@@ -9,6 +9,29 @@ mode: "wide"
 Follow along with the latest additions and improvements to the Grid API. For upcoming
 changes and roadmap, [contact our team](https://www.lightspark.com/contact).
 
+<Update label="December 2026">
+
+## Receiver lookup failures caused by the counterparty return `424`
+
+When the receiving counterparty causes a receiver lookup to fail, Grid now returns `424
+Failed Dependency`. This covers `GET /receiver/uma/{receiverUmaAddress}` and `GET
+/receiver/external-account/{accountId}`.
+
+- `LOOKUP_REQUEST_FAILED` returns `424` instead of `504`. A network error or timeout
+  stopped the lookup from reaching the counterparty. It is still retryable.
+- `UNRECOGNIZED_MANDATORY_COUNTERPARTY_DATA_KEY` returns `424` instead of `501`, on
+  lookups and on `POST /quotes`. The receiver requires data Grid does not support, so a
+  retry won't succeed.
+- An external receiver that answers a lookup with a server error now returns `424
+  LNURLP_REQUEST_FAILED` instead of `502 COUNTERPARTY_SERVER_ERROR`. A lookup returns
+  `502` only when a Grid-hosted receiver fails.
+
+`POST /quotes` keeps `504 QUOTE_REQUEST_FAILED` and `502 COUNTERPARTY_SERVER_ERROR`.
+Match on `code` rather than status to decide whether to retry. See
+[Error handling](/payouts-and-b2b/payment-flow/error-handling).
+
+</Update>
+
 <Update label="November 2026">
 
 ## Fund an EUR account by open banking

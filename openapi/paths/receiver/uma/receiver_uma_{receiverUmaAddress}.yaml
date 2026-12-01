@@ -90,7 +90,7 @@ get:
           schema:
             $ref: ../../../components/schemas/errors/Error412.yaml
     '424':
-      description: Counterparty issue
+      description: The receiving counterparty failed, timed out, or required data Grid does not support
       content:
         application/json:
           schema:
@@ -102,14 +102,8 @@ get:
           schema:
             $ref: ../../../components/schemas/errors/Error500.yaml
     '502':
-      description: Counterparty returned an error or an invalid response
+      description: A Grid-hosted receiver returned a server error
       content:
         application/json:
           schema:
             $ref: ../../../components/schemas/errors/Error502.yaml
-    '504':
-      description: Counterparty could not be reached or timed out
-      content:
-        application/json:
-          schema:
-            $ref: ../../../components/schemas/errors/Error504.yaml
