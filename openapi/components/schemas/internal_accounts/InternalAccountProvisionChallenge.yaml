@@ -1,6 +1,7 @@
 title: Internal Account Provision Challenge
 description: >-
-  `202` response from `POST /internal-accounts/{id}/provision`. Stamp
+  `202` response from `POST /internal-accounts/{id}/provision` and
+  `POST /customers/{customerId}/internal-accounts/provision`. Stamp
   `payloadToSign` with the session API keypair of a verified credential on
   any of the customer's Embedded Wallet internal accounts, then retry the
   same request with the full stamp in `Grid-Wallet-Signature` and the

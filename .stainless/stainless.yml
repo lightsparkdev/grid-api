@@ -149,6 +149,7 @@ resources:
       list_internal_accounts: get /customers/internal-accounts
       export: post /internal-accounts/{id}/export
       provision: post /internal-accounts/{id}/provision
+      provision_internal_accounts: post /customers/{customerId}/internal-accounts/provision
       update_internal_account:
         endpoint: patch /internal-accounts/{id}
         body_param_name: InternalAccountUpdateRequest

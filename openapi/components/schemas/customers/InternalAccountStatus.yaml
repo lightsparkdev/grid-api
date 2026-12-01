@@ -16,7 +16,9 @@ description: >-
   cannot send or receive payments until provisioning completes. For an
   `EMBEDDED_WALLET` account, check `provisioningRequired`: when it is `true`,
   the account is waiting for the customer, so call
-  `POST /internal-accounts/{id}/provision`.
+  `POST /internal-accounts/{id}/provision`, or
+  `POST /customers/{customerId}/internal-accounts/provision` to open every
+  waiting account.
 
   - `PENDING_AUTHORIZATION`: The account is provisioned but waiting for the
   account holder to satisfy its Strong Customer Authentication challenge

@@ -50,7 +50,10 @@ properties:
       `InternalAccount:<uuid>` whose wallet was exported; for
       `customer.contact_update` it's the `Customer:<uuid>` whose email or
       phone number changed; for `internal_account.provision` it's the
-      `InternalAccount:<uuid>` in the request path.
+      `InternalAccount:<uuid>` in the request path of
+      `POST /internal-accounts/{id}/provision`, or the `Customer:<uuid>` in
+      the request path of
+      `POST /customers/{customerId}/internal-accounts/provision`.
     example: InternalAccount:019542f5-b3e7-1d02-0000-00000000009a
   status:
     type: string

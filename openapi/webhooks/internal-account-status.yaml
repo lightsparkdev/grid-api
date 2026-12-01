@@ -37,7 +37,9 @@ post:
     - `INTERNAL_ACCOUNT.STATUS_UPDATED` — Fired when the status of an internal
     account changes (e.g., `OPEN` → `FROZEN`). Grid also sends it when an
     Embedded Wallet account is created with `provisioningRequired: true`, so
-    you can ask the customer to call `POST /internal-accounts/{id}/provision`.
+    you can ask the customer to call `POST /internal-accounts/{id}/provision`,
+    or `POST /customers/{customerId}/internal-accounts/provision` to open
+    every waiting account.
     The `data` payload contains the full internal account object.
 
     - `INTERNAL_ACCOUNT.FUNDING_INSTRUCTIONS_UPDATED` — Fired when the

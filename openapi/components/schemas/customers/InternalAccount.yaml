@@ -86,12 +86,14 @@ properties:
     description: >-
       Whether this `PENDING` Embedded Wallet account is waiting for the
       customer to authorize its wallet address. When `true`, call
-      `POST /internal-accounts/{id}/provision` while the customer has an active
-      session. `false` while Grid is still creating the customer's wallet and
-      once the account is `ACTIVE`. It stays `true` while the provision call
-      is refused with `409 DELEGATED_KEYS_REISSUE_REQUIRED`, and while the
-      signed provisioning is still adding the network to the wallet. A call to
-      `POST /internal-accounts/{id}/provision` meanwhile answers `200` with
+      `POST /internal-accounts/{id}/provision` to open this account, or
+      `POST /customers/{customerId}/internal-accounts/provision` to open every
+      waiting account, while the customer has an active session. `false`
+      while Grid is still creating the customer's wallet and once the account
+      is `ACTIVE`. It stays `true` while the provision call is refused with
+      `409 DELEGATED_KEYS_REISSUE_REQUIRED`, and while the signed
+      provisioning is still adding the network to the wallet. A provision
+      call without signature headers meanwhile answers `200` with
       `status: "PROCESSING"`. Only present for
       `EMBEDDED_WALLET` internal accounts.
     example: false

@@ -1,6 +1,7 @@
 title: Internal Account Provision Result
 description: >-
-  `200` response body of `POST /internal-accounts/{id}/provision`. Normally
+  `200` response body of `POST /internal-accounts/{id}/provision` and
+  `POST /customers/{customerId}/internal-accounts/provision`. Normally
   an `InternalAccountProvisionResponse`. When the wallet operation behind a
   signed retry is still in flight, this is instead a
   `WalletOperationProcessing` body with `status: "PROCESSING"`. Re-send the
