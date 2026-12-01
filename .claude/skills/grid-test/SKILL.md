@@ -6,13 +6,14 @@ description: >
   "test Ethereum flows", "test ETH L1", "test Tron flows", "test USDT on Tron", "test USDT on Ethereum",
   "test USDT on eth", "test USDT on eth L1", "test USDC on Ethereum", "test Plasma flows",
   "test USDT on Plasma", "test plasma", "test Arbitrum flows", "test arbitrum", "test USDC on Arbitrum",
-  "test USDT on Arbitrum", "test arb", "run e2e tests",
+  "test USDT on Arbitrum", "test arb", "test Optimism flows", "test optimism", "test USDC on Optimism",
+  "test OP", "test Avalanche flows", "test avalanche", "test USDC on Avalanche", "test avax", "run e2e tests",
   "test sandbox", "test USDC to USD", "test USDT to USD", "test USDC to MXN", "test USDT to MXN",
   "run all Grid tests", "test transfer out", "test realtime funding", "test quote flows",
   "test deposits and withdrawals", "run sandbox tests", "test USDC sandbox", "test USDT sandbox",
   "test Grid API", "run e2e USDC test", "run e2e USDT test", "test USDC on [chain]",
   "test USDT on [chain]", or wants to verify Grid's stablecoin deposit/withdrawal/quote pipeline
-  (USDC on Solana/Base/Polygon/Ethereum/Arbitrum, USDT on Ethereum/Arbitrum/Plasma/Tron).
+  (USDC on Solana/Base/Polygon/Ethereum/Arbitrum/Optimism/Avalanche, USDT on Ethereum/Arbitrum/Plasma/Tron).
   Even if the user mentions just one chain, one asset, one test, or one corridor, this skill applies.
   This replaces both grid-solana-usdc-sandbox and grid-base-usdc-test.
 allowed-tools:
@@ -25,7 +26,7 @@ allowed-tools:
 
 # Grid API Test Suite
 
-End-to-end tests for stablecoin flows: USDC on Solana, Base, Polygon, Ethereum L1, and Arbitrum, and USDT on Ethereum L1, Arbitrum, Plasma, and Tron. Covers deposits, withdrawals, and cross-currency quotes using real testnet (or mainnet) funds.
+End-to-end tests for stablecoin flows: USDC on Solana, Base, Polygon, Ethereum L1, Arbitrum, Optimism, and Avalanche C-Chain, and USDT on Ethereum L1, Arbitrum, Plasma, and Tron. Covers deposits, withdrawals, and cross-currency quotes using real testnet (or mainnet) funds.
 
 A **target** is a chain paired with a stablecoin — `ethereum-usdc` and `ethereum-usdt` are separate targets that share a chain, helper script, private key, and wallet address. The tests themselves are asset-agnostic, parameterized over the target's `STABLE_ASSET` / `STABLE_CURRENCY`.
 
@@ -34,8 +35,8 @@ A **target** is a chain paired with a stablecoin — `ethereum-usdc` and `ethere
 Determine what to run from the user's request:
 
 **Targets** (default: all available — see step 4 for which have keys):
-- `solana-usdc`, `base-usdc`, `polygon-usdc`, `ethereum-usdc`, `ethereum-usdt`, `arbitrum-usdc`, `arbitrum-usdt`, `plasma-usdt`, `tron-usdt`, or `all`
-- A bare chain name selects every target on that chain: "test ethereum" → `ethereum-usdc` + `ethereum-usdt`; "test arbitrum" / "test arb" → `arbitrum-usdc` + `arbitrum-usdt`; "test plasma" → `plasma-usdt`
+- `solana-usdc`, `base-usdc`, `polygon-usdc`, `ethereum-usdc`, `ethereum-usdt`, `arbitrum-usdc`, `arbitrum-usdt`, `optimism-usdc`, `avalanche-usdc`, `plasma-usdt`, `tron-usdt`, or `all`
+- A bare chain name selects every target on that chain: "test ethereum" → `ethereum-usdc` + `ethereum-usdt`; "test arbitrum" / "test arb" → `arbitrum-usdc` + `arbitrum-usdt`; "test optimism" / "test OP" → `optimism-usdc`; "test avalanche" / "test avax" → `avalanche-usdc`; "test plasma" → `plasma-usdt`
 - A bare asset name selects every target for that asset: "run USDT tests" → `ethereum-usdt` + `arbitrum-usdt` + `plasma-usdt` + `tron-usdt`
 - Chain + asset selects one: "test USDT on eth" → `ethereum-usdt`
 - Multiple targets: "test solana and base", "test USDT on plasma and tron"
@@ -117,6 +118,8 @@ For each target the user wants to test, set the target-specific variables and ve
 | `ethereum-usdt` | `ETHEREUM_WALLET` | `usdt` | `USDT` | `scripts/ethereum_helper.py` | `eth-balance` | ETH | 0.01 | 200000 | `web3` |
 | `arbitrum-usdc` | `ARBITRUM_WALLET` | `usdc` | `USDC` | `scripts/arbitrum_helper.py` | `eth-balance` | ETH | 0.001 | 200000 | `web3` |
 | `arbitrum-usdt` | `ARBITRUM_WALLET` | `usdt` | `USDT` | `scripts/arbitrum_helper.py` | `eth-balance` | ETH | 0.001 | 200000 | `web3` |
+| `optimism-usdc` | `OPTIMISM_WALLET` | `usdc` | `USDC` | `scripts/optimism_helper.py` | `eth-balance` | ETH | 0.001 | 200000 | `web3` |
+| `avalanche-usdc` | `AVALANCHE_WALLET` | `usdc` | `USDC` | `scripts/avalanche_helper.py` | `avax-balance` | AVAX | 0.05 | 200000 | `web3` |
 | `plasma-usdt` | `PLASMA_WALLET` | `usdt` | `USDT` | `scripts/plasma_helper.py` | `xpl-balance` | XPL | 0.01 | 200000 | `web3` |
 | `tron-usdt` | `TRON_WALLET` | `usdt` | `USDT` | `scripts/tron_helper.py` | `trx-balance` | TRX | 50 | 200000 | `tronpy` |
 
@@ -131,6 +134,8 @@ For each target the user wants to test, set the target-specific variables and ve
 | `ethereum-usdt` | `ETHEREUM_TESTNET` | `ETHEREUM_MAINNET` | `ethereumTestnetPrivateKey` | `ethereumMainnetPrivateKey` |
 | `arbitrum-usdc` | `ARBITRUM_TESTNET` | `ARBITRUM_MAINNET` | `arbitrumTestnetPrivateKey` | `arbitrumMainnetPrivateKey` |
 | `arbitrum-usdt` | `ARBITRUM_TESTNET` | `ARBITRUM_MAINNET` | `arbitrumTestnetPrivateKey` | `arbitrumMainnetPrivateKey` |
+| `optimism-usdc` | `OPTIMISM_TESTNET` | `OPTIMISM_MAINNET` | `optimismTestnetPrivateKey` | `optimismMainnetPrivateKey` |
+| `avalanche-usdc` | `AVALANCHE_TESTNET` | `AVALANCHE_MAINNET` | `avalancheTestnetPrivateKey` | `avalancheMainnetPrivateKey` |
 | `plasma-usdt` | `PLASMA` | `PLASMA` | `plasmaTestnetPrivateKey` | `plasmaMainnetPrivateKey` |
 | `tron-usdt` | `TRON_TESTNET` | `TRON_MAINNET` | `tronTestnetPrivateKey` | `tronMainnetPrivateKey` |
 
@@ -176,6 +181,32 @@ curl -s -u "$GRID_API_TOKEN_ID:$GRID_API_CLIENT_SECRET" \
 
 The gatekeeper covers both assets, so one failed probe skips both Arbitrum targets.
 
+**`optimism-usdc` / `avalanche-usdc` readiness (as of 2026-11-11):** both chains carry USDC only, and each is gated per platform by its own gatekeeper. They shipped separately, so probe each one.
+
+| | Avalanche C-Chain | Optimism |
+|---|---|---|
+| Backend | Merged to `webdev` `main`: #40980 (`926cee2164b`) | **Not merged** as of 2026-11-11: #40982 |
+| Sandbox deposit monitoring (Alchemy) | Merged: #40987 (`5744b609e98`) | **Not merged**: #40986 |
+| Gatekeeper | `GK.USDC_AVALANCHE_ENABLED` | `GK.USDC_OPTIMISM_ENABLED` |
+
+Probe each target before running it:
+
+| Response | Meaning |
+|---|---|
+| `MISSING_MANDATORY_USER_INFO: Beneficiary information is required for fiat accounts` | Deployed build predates the grid-api client regen that added these wallet types (#40979) |
+| `INVALID_INPUT: Unsupported wallet type AvalancheWalletExternalAccountInfo` (or `Optimism…`) | Build has the regen but not that chain's backend PR |
+| `INVALID_INPUT: USDC on Avalanche is not enabled for this platform.` (or `Optimism`) on external-account create, or `INVALID_INPUT: USDC on Avalanche is not enabled.` on quotes | Build is current; gatekeeper is off for this platform |
+| `201` with an account id | Ready — run the target |
+
+```bash
+curl -s -u "$GRID_API_TOKEN_ID:$GRID_API_CLIENT_SECRET" \
+  -X POST -H "Content-Type: application/json" \
+  -d "{\"customerId\":\"$CUSTOMER_ID\",\"currency\":\"USDC\",\"cryptoNetwork\":\"$CRYPTO_NETWORK\",\"accountInfo\":{\"accountType\":\"$WALLET_TYPE\",\"address\":\"$WALLET_ADDRESS\"}}" \
+  "$GRID_BASE_URL/customers/external-accounts"
+```
+
+On a sandbox platform, a `201` here does not prove deposits work. The sandbox credits USDC deposits from that chain's Alchemy webhook, so until the sandbox PR deploys, Test 2 and the realtime-funded tests (4-6, 10) time out waiting for a deposit that Grid never sees. If the probe passes but Test 2 times out on a confirmed send, check the sandbox PR's deploy status before you debug anything else.
+
 ### Per-target prerequisites
 
 For each selected target, run these checks. Skip a target (with a warning) if its private key is missing.
@@ -205,12 +236,22 @@ For each selected target, run these checks. Skip a target (with a warning) if it
    ```bash
    chain_helper $GAS_CMD
    ```
+   **Do not estimate gas cost from `eth_gasPrice` on Plasma.** The RPC quotes a base fee far below
+   what transactions actually pay — an observed mainnet USDT transfer was quoted 0.008 gwei but
+   settled at an `effectiveGasPrice` of 1.0 gwei, 125x higher. Estimating from the quote overstates
+   the remaining runway by the same factor and can lead you to call a nearly-empty wallet "ample".
+   Measure from a receipt's `gasUsed * effectiveGasPrice` instead. Observed mainnet cost per USDT
+   transfer: **~0.000061 XPL** (60912 gas @ 1.0 gwei), so `GAS_MIN` of 0.01 XPL is ~164 transfers —
+   deliberately conservative, since a full 11-test run makes several on-chain sends.
+
    If below `GAS_MIN`, warn the user with instructions for obtaining testnet gas:
    - Solana: `chain_helper airdrop-sol --amount 1000000000`
    - Base: https://www.alchemy.com/faucets/base-sepolia
    - Polygon: https://faucet.polygon.technology/
    - Ethereum: https://www.alchemy.com/faucets/ethereum-sepolia
    - Arbitrum: https://www.alchemy.com/faucets/arbitrum-sepolia (Arbitrum Sepolia ETH)
+   - Optimism: https://www.alchemy.com/faucets/optimism-sepolia (OP Sepolia ETH)
+   - Avalanche: https://core.app/tools/testnet-faucet/ (Fuji AVAX — select C-Chain)
    - Plasma: https://faucet.plasma.to/ (Plasma testnet XPL faucet)
    - Tron: https://shasta.tronex.io/ (Shasta testnet TRX faucet)
 
@@ -226,6 +267,8 @@ For each selected target, run these checks. Skip a target (with a warning) if it
    - `ethereum-usdt`: no public faucet. Acquire Sepolia USDT (ERC-20 contract `0xaA8E23Fb1079EA71e0a56F48a2aA51851D8433D0`, 6 decimals) by transferring from an existing test wallet or swapping on a Sepolia DEX.
    - `arbitrum-usdc`: https://faucet.circle.com/ (select Arbitrum Sepolia)
    - `arbitrum-usdt`: no public faucet. Acquire Arbitrum Sepolia USDT (ERC-20 contract `0xc6d73dc581a37fece4fa24f6e0dfb2fea406d534`, 6 decimals) by transferring from an existing test wallet.
+   - `optimism-usdc`: https://faucet.circle.com/ (select OP Sepolia)
+   - `avalanche-usdc`: https://faucet.circle.com/ (select Avalanche Fuji)
    - `plasma-usdt`: https://faucet.plasma.to/ (Plasma testnet faucet — dispenses XPL; for testnet USDT0, contract `0x502012b361AebCE43b26Ec812B74D9a51dB4D412`, transfer from an existing test wallet if the faucet does not dispense it)
    - `tron-usdt`: https://shasta.tronex.io/ (Shasta testnet faucet — request TRX, then swap or fund via the TRC-20 USDT contract `TG3XXyExBkPp9nzdajDZsozEu4BkaSJozs`)
 
@@ -255,6 +298,8 @@ If running a subset, create the customer (Test 1) silently as setup, then run on
 - `ethereum-usdt`: `CHAIN_PREFIX="ethereum-usdt-test"`
 - `arbitrum-usdc`: `CHAIN_PREFIX="arbitrum-usdc-test"`
 - `arbitrum-usdt`: `CHAIN_PREFIX="arbitrum-usdt-test"`
+- `optimism-usdc`: `CHAIN_PREFIX="optimism-usdc-test"`
+- `avalanche-usdc`: `CHAIN_PREFIX="avalanche-usdc-test"`
 - `plasma-usdt`: `CHAIN_PREFIX="plasma-usdt-test"`
 - `tron-usdt`: `CHAIN_PREFIX="tron-usdt-test"`
 
@@ -304,6 +349,8 @@ If multiple targets were tested, add an aggregate summary:
 | ethereum-usdt | 11/11  | 0      | 0       |
 | arbitrum-usdc | 11/11  | 0      | 0       |
 | arbitrum-usdt | 11/11  | 0      | 0       |
+| optimism-usdc | 11/11  | 0      | 0       |
+| avalanche-usdc| 11/11  | 0      | 0       |
 | plasma-usdt   | 11/11  | 0      | 0       |
 | tron-usdt     | 11/11  | 0      | 0       |
 ```
@@ -356,6 +403,10 @@ All tests use small amounts to conserve testnet funds. Amounts are denominated i
   "ethereumMainnetPrivateKey": "hex-private-key-with-or-without-0x",
   "arbitrumTestnetPrivateKey": "hex-private-key-with-or-without-0x",
   "arbitrumMainnetPrivateKey": "hex-private-key-with-or-without-0x",
+  "optimismTestnetPrivateKey": "hex-private-key-with-or-without-0x",
+  "optimismMainnetPrivateKey": "hex-private-key-with-or-without-0x",
+  "avalancheTestnetPrivateKey": "hex-private-key-with-or-without-0x",
+  "avalancheMainnetPrivateKey": "hex-private-key-with-or-without-0x",
   "plasmaTestnetPrivateKey": "hex-private-key-with-or-without-0x",
   "plasmaMainnetPrivateKey": "hex-private-key-with-or-without-0x",
   "tronTestnetPrivateKey": "hex-private-key-with-or-without-0x",
@@ -375,6 +426,8 @@ Each helper hardcodes the token contracts it sends and reads. For reference:
 | `ethereum-usdt` | `0xaA8E23Fb1079EA71e0a56F48a2aA51851D8433D0` (Sepolia) | `0xdAC17F958D2ee523a2206206994597C13D831ec7` |
 | `arbitrum-usdc` | `0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d` (Arbitrum Sepolia) | `0xaf88d065e77c8cC2239327C5EDb3A432268e5831` |
 | `arbitrum-usdt` | `0xc6d73dc581a37fece4fa24f6e0dfb2fea406d534` (Arbitrum Sepolia) | `0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9` |
+| `optimism-usdc` | `0x5fd84259d66Cd46123540766Be93DFE6D43130D7` (OP Sepolia) | `0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85` |
+| `avalanche-usdc` | `0x5425890298aed601595a70AB815c96711a31Bc65` (Fuji) | `0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E` |
 | `plasma-usdt` | `0x502012b361AebCE43b26Ec812B74D9a51dB4D412` | `0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb` |
 | `tron-usdt` | `TG3XXyExBkPp9nzdajDZsozEu4BkaSJozs` (Shasta) | `TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t` |
 
