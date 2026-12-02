@@ -92,6 +92,8 @@ tags:
     description: Card management endpoints. Issue debit cards against an internal account, freeze / unfreeze, close, manage a card's funding source, and list card transactions.
   - name: Stablecoins
     description: Stablecoin issuance endpoints. Link provider accounts, register provider-created stablecoins, create direct mint/burn issuer operations, and track operation status.
+  - name: ACH
+    description: Endpoints for monitoring ACH return rates across your platform and individual customers.
   - name: Embedded Care
     description: |
       A support chat between the cardholder and Lightspark's care agent, driven
@@ -18947,6 +18949,105 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error409'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /ach/return-rates:
+    get:
+      summary: Get ACH return rates
+      operationId: getAchReturnRates
+      description: |-
+        Retrieve 60-day rolling ACH return rates for your platform or for a single customer. Omit `customerId` to retrieve platform-wide rates across all of your customers. Pass `customerId` to retrieve rates for that customer only.
+
+        Grid evaluates three Nacha return-rate categories (`unauthorized`, `administrative`, and `overall`) over the same 60-day rolling window and debit count (`debitCount`). When `debitCount` is below 500, `lowVolume` is `true` and `thresholdState` stays `NORMAL`. When no ACH debit activity has been evaluated yet, `windowStart` and `windowEnd` are omitted, `debitCount` is `0`, `lowVolume` is `true`, and each metric in `rates` reports `returnCount: 0`, `ratePpm: 0`, and `thresholdState: NORMAL`.
+      tags:
+        - ACH
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: customerId
+          in: query
+          required: false
+          description: Scope the returned rates to this customer instead of your whole platform.
+          schema:
+            type: string
+          example: Customer:019542f5-b3e7-1d02-0000-000000000001
+      responses:
+        '200':
+          description: 60-day rolling ACH return rates
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AchReturnRatesResponse'
+              examples:
+                platformRates:
+                  summary: Platform-wide ACH return rates
+                  value:
+                    windowStart: '2026-10-03T06:00:00Z'
+                    windowEnd: '2026-12-02T06:00:00Z'
+                    debitCount: 1200
+                    lowVolume: false
+                    rates:
+                      unauthorized:
+                        returnCount: 3
+                        ratePpm: 2500
+                        thresholdState: EARLY_WARNING
+                      administrative:
+                        returnCount: 6
+                        ratePpm: 5000
+                        thresholdState: NORMAL
+                      overall:
+                        returnCount: 18
+                        ratePpm: 15000
+                        thresholdState: NORMAL
+                customerRates:
+                  summary: Customer-scoped ACH return rates
+                  value:
+                    customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
+                    windowStart: '2026-10-03T06:00:00Z'
+                    windowEnd: '2026-12-02T06:00:00Z'
+                    debitCount: 250
+                    lowVolume: true
+                    rates:
+                      unauthorized:
+                        returnCount: 1
+                        ratePpm: 4000
+                        thresholdState: NORMAL
+                      administrative:
+                        returnCount: 0
+                        ratePpm: 0
+                        thresholdState: NORMAL
+                      overall:
+                        returnCount: 1
+                        ratePpm: 4000
+                        thresholdState: NORMAL
+        '400':
+          description: Bad request, such as a malformed `customerId` query parameter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Customer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
         '500':
           description: Internal service error
           content:
@@ -45431,6 +45532,94 @@ components:
             - $ref: '#/components/schemas/SettlementRuleLimits'
             - type: 'null'
           description: Both limits, replacing the current ones. A limit left out is removed; `null` removes both.
+    AchReturnRateThresholdState:
+      type: string
+      enum:
+        - NORMAL
+        - EARLY_WARNING
+        - WARNING
+        - BREACH
+      description: |-
+        Status of the return rate relative to its Nacha compliance threshold.
+
+        | State | Meaning |
+        |-------|---------|
+        | `NORMAL` | Below 50% of the Nacha threshold, or `debitCount` is below 500. |
+        | `EARLY_WARNING` | At least 50% and below 75% of the Nacha threshold, with at least 500 debits. |
+        | `WARNING` | At least 75% and below 100% of the Nacha threshold, with at least 500 debits. |
+        | `BREACH` | At or above 100% of the Nacha threshold, with at least 500 debits. |
+      example: NORMAL
+    AchReturnRate:
+      type: object
+      description: A 60-day rolling ACH return rate for a single Nacha metric.
+      required:
+        - returnCount
+        - ratePpm
+        - thresholdState
+      properties:
+        returnCount:
+          type: integer
+          minimum: 0
+          description: Number of ACH returns matching this metric in the rolling window.
+          example: 1
+        ratePpm:
+          type: integer
+          minimum: 0
+          description: Return rate in parts per million (`floor(returnCount * 1,000,000 / debitCount)`). For example, `5000` equals 0.50%. Returns `0` when `debitCount` is `0`.
+          example: 4000
+        thresholdState:
+          $ref: '#/components/schemas/AchReturnRateThresholdState'
+    AchReturnRates:
+      type: object
+      description: 60-day rolling ACH return rates keyed by Nacha metric category (`unauthorized`, `administrative`, `overall`).
+      required:
+        - unauthorized
+        - administrative
+        - overall
+      properties:
+        unauthorized:
+          $ref: '#/components/schemas/AchReturnRate'
+          description: 'Unauthorized return rate (for example, R05, R07, R10, R11, R29, R51). Nacha threshold: 0.5%.'
+        administrative:
+          $ref: '#/components/schemas/AchReturnRate'
+          description: 'Administrative return rate (for example, R02, R03, R04). Nacha threshold: 3.0%.'
+        overall:
+          $ref: '#/components/schemas/AchReturnRate'
+          description: 'Overall return rate across all return reasons. Nacha threshold: 15.0%.'
+    AchReturnRatesResponse:
+      type: object
+      description: 60-day rolling ACH return rates for your platform or for a single customer.
+      required:
+        - debitCount
+        - lowVolume
+        - rates
+      properties:
+        customerId:
+          type: string
+          description: Customer identifier when rates are scoped to a customer via the `customerId` query parameter. Omitted for platform-wide rates.
+          example: Customer:019542f5-b3e7-1d02-0000-000000000001
+        windowStart:
+          type: string
+          format: date-time
+          description: Start of the 60-day rolling evaluation window in ISO 8601 UTC (exclusive lower bound). Omitted when no ACH debit activity has been evaluated yet.
+          example: '2026-10-03T06:00:00Z'
+        windowEnd:
+          type: string
+          format: date-time
+          description: Upper bound and evaluation timestamp (ISO 8601 UTC) of the 60-day rolling window. Omitted when no ACH debit activity has been evaluated yet.
+          example: '2026-12-02T06:00:00Z'
+        debitCount:
+          type: integer
+          minimum: 0
+          description: Total accepted ACH debits in the rolling window used as the denominator for every metric in `rates`.
+          example: 250
+        lowVolume:
+          type: boolean
+          description: '`true` when `debitCount` is below 500. Below 500 debits, Grid does not escalate `thresholdState` from the rolling rate and reports `NORMAL`.'
+          example: true
+        rates:
+          $ref: '#/components/schemas/AchReturnRates'
+          description: '60-day rolling return-rate metrics keyed by `unauthorized`, `administrative`, and `overall`. When no ACH debit activity has been evaluated yet, each metric reports `returnCount: 0`, `ratePpm: 0`, and `thresholdState: NORMAL`.'
     WebhookType:
       type: string
       enum:

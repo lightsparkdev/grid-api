@@ -1,0 +1,23 @@
+type: object
+description: >-
+  60-day rolling ACH return rates keyed by Nacha metric category
+  (`unauthorized`, `administrative`, `overall`).
+required:
+  - unauthorized
+  - administrative
+  - overall
+properties:
+  unauthorized:
+    $ref: ./AchReturnRate.yaml
+    description: >-
+      Unauthorized return rate (for example, R05, R07, R10, R11, R29, R51).
+      Nacha threshold: 0.5%.
+  administrative:
+    $ref: ./AchReturnRate.yaml
+    description: >-
+      Administrative return rate (for example, R02, R03, R04). Nacha threshold:
+      3.0%.
+  overall:
+    $ref: ./AchReturnRate.yaml
+    description: >-
+      Overall return rate across all return reasons. Nacha threshold: 15.0%.

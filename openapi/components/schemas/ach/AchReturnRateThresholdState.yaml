@@ -1,0 +1,16 @@
+type: string
+enum:
+  - NORMAL
+  - EARLY_WARNING
+  - WARNING
+  - BREACH
+description: |-
+  Status of the return rate relative to its Nacha compliance threshold.
+
+  | State | Meaning |
+  |-------|---------|
+  | `NORMAL` | Below 50% of the Nacha threshold, or `debitCount` is below 500. |
+  | `EARLY_WARNING` | At least 50% and below 75% of the Nacha threshold, with at least 500 debits. |
+  | `WARNING` | At least 75% and below 100% of the Nacha threshold, with at least 500 debits. |
+  | `BREACH` | At or above 100% of the Nacha threshold, with at least 500 debits. |
+example: NORMAL

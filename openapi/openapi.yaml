@@ -136,6 +136,10 @@ tags:
       Stablecoin issuance endpoints. Link provider accounts, register
       provider-created stablecoins, create direct mint/burn issuer operations,
       and track operation status.
+  - name: ACH
+    description: >-
+      Endpoints for monitoring ACH return rates across your platform and
+      individual customers.
   - name: Embedded Care
     description: |
       A support chat between the cardholder and Lightspark's care agent, driven
@@ -713,6 +717,8 @@ paths:
     $ref: paths/settlement-rules/settlement-rules_{settlementRuleId}_executions.yaml
   /settlement-rules/{settlementRuleId}/executions/{executionId}/cancel:
     $ref: paths/settlement-rules/settlement-rules_{settlementRuleId}_executions_{executionId}_cancel.yaml
+  /ach/return-rates:
+    $ref: paths/ach/ach_return-rates.yaml
 webhooks:
   agent-action:
     $ref: webhooks/agent-action.yaml
