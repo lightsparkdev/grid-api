@@ -40,15 +40,13 @@ description: >-
   **Business — Legal presence** — CERTIFICATE_OF_INCORPORATION,
   ARTICLES_OF_INCORPORATION, ARTICLES_OF_ASSOCIATION,
   STATE_REGISTRY_EXCERPT, CNPJ_CARD, JUNTA_COMERCIAL_CERTIFICATE,
-  CONTRATO_SOCIAL, CONTRATO_SOCIAL_AMENDMENT
+  CONTRATO_SOCIAL
 
   **Business — Control structure** — DIRECTOR_REGISTRY, TRUST_AGREEMENT,
-  STATE_COMPANY_REGISTRY, PARTNERSHIP_CONTROL_AGREEMENT, CONTRATO_SOCIAL,
-  CONTRATO_SOCIAL_AMENDMENT
+  STATE_COMPANY_REGISTRY, PARTNERSHIP_CONTROL_AGREEMENT, CONTRATO_SOCIAL
 
   **Business — Ownership structure** — SHAREHOLDER_REGISTER,
-  TRUST_AGREEMENT, PARTNERSHIP_AGREEMENT, CONTRATO_SOCIAL,
-  CONTRATO_SOCIAL_AMENDMENT
+  TRUST_AGREEMENT, PARTNERSHIP_AGREEMENT, CONTRATO_SOCIAL
 
   **Proof of address** — UTILITY_BILL, RENT_OR_LEASE_AGREEMENT,
   ELECTRICITY_BILL, BANK_STATEMENT, TAX_RETURN
@@ -58,5 +56,6 @@ description: >-
   is a certidão from the state commercial registry (Junta Comercial).
   CONTRATO_SOCIAL is the company's articles of association, and
   CONTRATO_SOCIAL_AMENDMENT is one of its amendments (alteração
-  contratual). Upload each amendment as its own document.
+  contratual). Upload each amendment as its own document. An amendment
+  supports the contrato social and does not meet a category on its own.
 example: PASSPORT
