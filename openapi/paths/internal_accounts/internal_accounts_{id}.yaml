@@ -10,8 +10,14 @@ parameters:
 patch:
   summary: Update internal account
   description: >
-    Update mutable fields on an internal account. Today this supports updating
-    the wallet privacy setting for an Embedded Wallet internal account.
+    Update mutable fields on an internal account. This supports updating
+    the wallet privacy setting for an Embedded Wallet internal account, and
+    the refund destinations of a `USDC` or `USDT` rule-based account.
+
+
+    Updating refund destinations is a single call: send
+    `{ "refundDestinations": [...] }` with no signature headers, and Grid
+    returns `200` with the updated internal account.
 
 
     Updating wallet privacy is a two-step signed-retry flow:
@@ -68,9 +74,19 @@ patch:
             summary: Update wallet privacy request (both steps)
             value:
               privateEnabled: true
+          updateRefundDestinations:
+            summary: Replace a rule-based account's refund destinations
+            value:
+              refundDestinations:
+                - cryptoNetwork: BASE
+                  address: '0xAbCDEF1234567890aBCdEf1234567890ABcDef12'
+                - cryptoNetwork: SOLANA
+                  address: 9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin
   responses:
     '200':
-      description: Signed retry accepted. Returns the updated internal account.
+      description: >-
+        The update was applied: the signed retry of a wallet privacy update,
+        or a refund destinations update. Returns the updated internal account.
       content:
         application/json:
           schema:
@@ -119,7 +135,10 @@ patch:
                 requestId: Request:019542f5-b3e7-1d02-0000-000000000010
                 expiresAt: '2026-04-08T15:35:00Z'
     '400':
-      description: Bad request
+      description: >-
+        Bad request. Returned when no update field is provided, when
+        `refundDestinations` is sent for an account that is not a `USDC` or
+        `USDT` rule-based account, or when a refund destination is invalid.
       content:
         application/json:
           schema:

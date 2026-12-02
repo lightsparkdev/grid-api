@@ -58,4 +58,4 @@ properties:
       Where a deposit is returned when its sweep cannot complete, one
       destination per network. A deposit on a network with no destination
       here is returned to the customer's internal account. Empty when none
-      are set.
+      are set. Replace them with `PATCH /internal-accounts/{id}`.

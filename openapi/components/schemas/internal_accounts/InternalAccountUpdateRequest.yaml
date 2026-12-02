@@ -10,3 +10,15 @@ properties:
     type: boolean
     description: Whether wallet privacy should be enabled for the Embedded Wallet.
     example: true
+  refundDestinations:
+    type: array
+    maxItems: 16
+    items:
+      $ref: ../crypto/CryptoRefundDestination.yaml
+    description: >-
+      For a `USDC` or `USDT` rule-based account only. Replaces the account's
+      `sweepRule.refundDestinations` in full; send an empty array to remove
+      them all. Applies to deposits whose sweep fails after the update. The
+      same rules apply as on create: Grid rejects a network the account does
+      not take deposits on, a network listed twice, or an address that is not
+      valid on its network.

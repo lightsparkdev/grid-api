@@ -146,7 +146,7 @@ By default, a deposit whose sweep can't complete moves to the account holder's i
 
 - Use an address the account holder controls. An exchange or custodian withdrawal address often can't credit a refund back to them.
 - Grid rejects a network the account doesn't take deposits on, a network listed twice, or an address that isn't valid on its network. To use one EVM address on several EVM networks, list it once for each.
-- Refund destinations are set when you create the account and can't be changed afterwards.
+- To change them later, call `PATCH /internal-accounts/{id}` with the full new `refundDestinations` list. An empty list removes them all. The change applies to deposits whose sweep fails after it.
 
 ## Track sweeps
 
