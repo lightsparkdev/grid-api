@@ -19,6 +19,9 @@ It never loosens Grid's own checks.
 4. Your handler returns `APPROVE` or `DECLINE` within 1.5 seconds.
 5. If you approve, Grid reserves the amount from the funding source. If the
    funding source cannot cover it, Grid declines with `INSUFFICIENT_FUNDS`.
+   If your platform has a card reserve, the reserve pays the shortfall, and
+   Grid declines with `RESERVE_INSUFFICIENT` only when the reserve cannot
+   cover it either.
 6. Grid sends the final outcome to your `webhookEndpoint` as
    `CARD_TRANSACTION.AUTHORIZED` or `CARD_TRANSACTION.DECLINED`.
 

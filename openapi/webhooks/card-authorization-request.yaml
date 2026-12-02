@@ -35,7 +35,9 @@ post:
 
     Grid reserves the authorized amount from the funding source after you
     approve. If the funding source cannot cover it, Grid still declines with
-    `INSUFFICIENT_FUNDS`. The final outcome arrives as a
+    `INSUFFICIENT_FUNDS`. If your platform has a card reserve, the reserve pays
+    the shortfall instead, and Grid declines with `RESERVE_INSUFFICIENT` only
+    when the reserve cannot cover it either. The final outcome arrives as a
     `CARD_TRANSACTION.AUTHORIZED` or `CARD_TRANSACTION.DECLINED` webhook. A decline you return arrives there with
     `cardDeclinedReason: PLATFORM_DECLINED` and your `declineReason` in
     `platformDeclineReason`.

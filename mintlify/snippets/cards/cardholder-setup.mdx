@@ -41,7 +41,10 @@ curl -X GET "$GRID_BASE_URL/customers/internal-accounts?customerId=Customer:0195
 
 Grid reserves the authorized amount from the funding source when it decides
 an authorization. If the source cannot cover it, the authorization is declined
-with `cardDeclinedReason: INSUFFICIENT_FUNDS`. Fund the source the same
+with `cardDeclinedReason: INSUFFICIENT_FUNDS`. If your platform has a card
+reserve, the reserve pays the shortfall instead, and the authorization is
+declined with `RESERVE_INSUFFICIENT` only when the reserve cannot cover it.
+Fund the source the same
 way you would for any other internal account — via the funding
 payment instructions or, in Sandbox, with
 `/sandbox/internal-accounts/{id}/fund`.
