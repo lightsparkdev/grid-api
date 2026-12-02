@@ -10,6 +10,7 @@ enum:
   - TEMPORARILY_UNAVAILABLE
   - PLATFORM_DECLINED
   - PLATFORM_UNAVAILABLE
+  - RESERVE_INSUFFICIENT
   - OTHER
 description: |
   Why Grid declined a card authorization. Present only when a card
@@ -27,4 +28,5 @@ description: |
   | `TEMPORARILY_UNAVAILABLE` | A temporary problem at Grid, the card processor, or the card network stopped the authorization. The cardholder can try again. |
   | `PLATFORM_DECLINED` | Your platform returned `decision: DECLINE`. `platformDeclineReason` carries the reason it gave. |
   | `PLATFORM_UNAVAILABLE` | Your platform did not return a valid decision to a `CARD_AUTHORIZATION.REQUEST` in time, and `cardConfigs.realTimeAuthorization.timeoutBehavior` is `DECLINE`. |
+  | `RESERVE_INSUFFICIENT` | The funding source balance did not cover the authorization, and your platform's card reserve could not cover the rest. The cardholder sees an insufficient funds decline. |
   | `OTHER` | Any other reason, including a security or fraud decline the card processor made. |

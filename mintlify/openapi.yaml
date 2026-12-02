@@ -35829,6 +35829,7 @@ components:
         - TEMPORARILY_UNAVAILABLE
         - PLATFORM_DECLINED
         - PLATFORM_UNAVAILABLE
+        - RESERVE_INSUFFICIENT
         - OTHER
       description: |
         Why Grid declined a card authorization. Present only when a card
@@ -35846,6 +35847,7 @@ components:
         | `TEMPORARILY_UNAVAILABLE` | A temporary problem at Grid, the card processor, or the card network stopped the authorization. The cardholder can try again. |
         | `PLATFORM_DECLINED` | Your platform returned `decision: DECLINE`. `platformDeclineReason` carries the reason it gave. |
         | `PLATFORM_UNAVAILABLE` | Your platform did not return a valid decision to a `CARD_AUTHORIZATION.REQUEST` in time, and `cardConfigs.realTimeAuthorization.timeoutBehavior` is `DECLINE`. |
+        | `RESERVE_INSUFFICIENT` | The funding source balance did not cover the authorization, and your platform's card reserve could not cover the rest. The cardholder sees an insufficient funds decline. |
         | `OTHER` | Any other reason, including a security or fraud decline the card processor made. |
     CardVelocityRuleOwner:
       type: string
@@ -36075,6 +36077,10 @@ components:
           $ref: '#/components/schemas/CurrencyAmount'
         refundedAmount:
           $ref: '#/components/schemas/CurrencyAmount'
+        reserveFundedAmount:
+          allOf:
+            - $ref: '#/components/schemas/CurrencyAmount'
+          description: What your platform's card reserve paid toward this purchase because the funding source was short, net of any part a reversal, expiry or release returned to the reserve. A merchant refund does not reduce it. Absent when the reserve paid nothing.
         accountId:
           type: string
           description: Internal account id that funded this transaction (the funding source selected by Authorization Decisioning at auth time).
