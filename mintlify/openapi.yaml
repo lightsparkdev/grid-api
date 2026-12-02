@@ -34483,7 +34483,17 @@ components:
         - APPROVED
         - REJECTED
         - READY_FOR_VERIFICATION
-      description: Current status of the KYC/KYB verification
+      description: |
+        Current status of the KYC/KYB verification.
+
+        | Status | Description |
+        |--------|-------------|
+        | `RESOLVE_ERRORS` | Blocked on missing, invalid, or rejected data. See `errors`. |
+        | `READY_FOR_VERIFICATION` | All requirements are met. Ready to submit. |
+        | `IN_PROGRESS` | Submitted. The verification provider is checking it, including any manual review by the provider's reviewers, which can take longer. |
+        | `PENDING_MANUAL_REVIEW` | Grid's compliance team is reviewing the verification before a decision. Uncommon. |
+        | `APPROVED` | Verification passed. |
+        | `REJECTED` | Verification failed. |
       example: RESOLVE_ERRORS
     VerificationErrorType:
       type: string

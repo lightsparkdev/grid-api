@@ -4,8 +4,8 @@ The `CUSTOMER.KYC_*` and `CUSTOMER.KYB_*` events above tell you the decision. Th
 |-------|---------|------------|
 | `VERIFICATION.RESOLVE_ERRORS` | Blocked on missing, invalid, or rejected data | Resolve every entry in `errors`, then re-submit |
 | `VERIFICATION.READY_FOR_VERIFICATION` | All requirements met — no missing data or rejected documents remain; ready to submit | Call `POST /verifications` if you have not already submitted |
-| `VERIFICATION.PENDING_MANUAL_REVIEW` | A reviewer is assessing the case | Nothing — wait for the terminal event |
-| `VERIFICATION.IN_PROGRESS` | Submitted; provider checks are running | Nothing — wait |
+| `VERIFICATION.PENDING_MANUAL_REVIEW` | Grid's compliance team is reviewing the verification before a decision. This is uncommon | Nothing — wait for the terminal event |
+| `VERIFICATION.IN_PROGRESS` | Submitted; the provider is checking it, including any manual review by the provider's reviewers, which can take longer | Nothing — wait |
 | `VERIFICATION.APPROVED` | Verification passed | Unlock funding and money movement |
 | `VERIFICATION.REJECTED` | Verification failed | Surface the outcome; see the non-recoverable errors below |
 
