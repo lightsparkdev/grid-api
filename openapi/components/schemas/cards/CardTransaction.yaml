@@ -103,7 +103,7 @@ properties:
   reserveFundedAmount:
     allOf:
       - $ref: ../common/CurrencyAmount.yaml
-    description: What your platform's card reserve paid toward this purchase because the funding source was short, net of any part a reversal, expiry or release returned to the reserve. A merchant refund does not reduce it. Absent when the reserve paid nothing.
+    description: What your platform's card reserve paid toward this purchase because the funding source was short, net of any part a reversal, expiry or release returned to the reserve. A merchant refund does not reduce it. Available only when card reserves are enabled for your platform, and absent when the reserve paid nothing. A return the reserve receives after a delayed release may not yet be netted out.
   accountId:
     type: string
     description: >-

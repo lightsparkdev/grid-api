@@ -35847,7 +35847,7 @@ components:
         | `TEMPORARILY_UNAVAILABLE` | A temporary problem at Grid, the card processor, or the card network stopped the authorization. The cardholder can try again. |
         | `PLATFORM_DECLINED` | Your platform returned `decision: DECLINE`. `platformDeclineReason` carries the reason it gave. |
         | `PLATFORM_UNAVAILABLE` | Your platform did not return a valid decision to a `CARD_AUTHORIZATION.REQUEST` in time, and `cardConfigs.realTimeAuthorization.timeoutBehavior` is `DECLINE`. |
-        | `RESERVE_INSUFFICIENT` | The funding source balance did not cover the authorization, and your platform's card reserve could not cover the rest. The cardholder sees an insufficient funds decline. |
+        | `RESERVE_INSUFFICIENT` | The funding source balance did not cover the authorization, and your platform's card reserve could not cover the rest. The cardholder sees an insufficient funds decline. Returned only when card reserves are enabled for your platform. |
         | `OTHER` | Any other reason, including a security or fraud decline the card processor made. |
     CardVelocityRuleOwner:
       type: string
@@ -36080,7 +36080,7 @@ components:
         reserveFundedAmount:
           allOf:
             - $ref: '#/components/schemas/CurrencyAmount'
-          description: What your platform's card reserve paid toward this purchase because the funding source was short, net of any part a reversal, expiry or release returned to the reserve. A merchant refund does not reduce it. Absent when the reserve paid nothing.
+          description: What your platform's card reserve paid toward this purchase because the funding source was short, net of any part a reversal, expiry or release returned to the reserve. A merchant refund does not reduce it. Available only when card reserves are enabled for your platform, and absent when the reserve paid nothing. A return the reserve receives after a delayed release may not yet be netted out.
         accountId:
           type: string
           description: Internal account id that funded this transaction (the funding source selected by Authorization Decisioning at auth time).
