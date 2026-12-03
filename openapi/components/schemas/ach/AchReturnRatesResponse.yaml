@@ -1,0 +1,48 @@
+type: object
+description: >-
+  60-day rolling ACH return rates for your platform or for a single customer.
+required:
+  - debitCount
+  - lowVolume
+  - rates
+properties:
+  customerId:
+    type: string
+    description: >-
+      Customer identifier when rates are scoped to a customer via the
+      `customerId` query parameter. Omitted for platform-wide rates.
+    example: Customer:019542f5-b3e7-1d02-0000-000000000001
+  windowStart:
+    type: string
+    format: date-time
+    description: >-
+      Start of the 60-day rolling evaluation window in ISO 8601 UTC (exclusive
+      lower bound). Omitted when no ACH debit activity has been evaluated yet.
+    example: '2026-10-03T06:00:00Z'
+  windowEnd:
+    type: string
+    format: date-time
+    description: >-
+      Upper bound and evaluation timestamp (ISO 8601 UTC) of the 60-day rolling
+      window. Omitted when no ACH debit activity has been evaluated yet.
+    example: '2026-12-02T06:00:00Z'
+  debitCount:
+    type: integer
+    minimum: 0
+    description: >-
+      Total accepted ACH debits in the rolling window used as the denominator
+      for every metric in `rates`.
+    example: 250
+  lowVolume:
+    type: boolean
+    description: >-
+      `true` when `debitCount` is below 500. Below 500 debits, Grid does not
+      escalate `thresholdState` from the rolling rate and reports `NORMAL`.
+    example: true
+  rates:
+    $ref: ./AchReturnRates.yaml
+    description: >-
+      60-day rolling return-rate metrics keyed by `unauthorized`,
+      `administrative`, and `overall`. When no ACH debit activity has been
+      evaluated yet, each metric reports `returnCount: 0`, `ratePpm: 0`, and
+      `thresholdState: NORMAL`.

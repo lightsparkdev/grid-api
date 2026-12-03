@@ -1,0 +1,22 @@
+type: object
+description: A 60-day rolling ACH return rate for a single Nacha metric.
+required:
+  - returnCount
+  - ratePpm
+  - thresholdState
+properties:
+  returnCount:
+    type: integer
+    minimum: 0
+    description: Number of ACH returns matching this metric in the rolling window.
+    example: 1
+  ratePpm:
+    type: integer
+    minimum: 0
+    description: >-
+      Return rate in parts per million (`floor(returnCount * 1,000,000 /
+      debitCount)`). For example, `5000` equals 0.50%. Returns `0` when
+      `debitCount` is `0`.
+    example: 4000
+  thresholdState:
+    $ref: ./AchReturnRateThresholdState.yaml
