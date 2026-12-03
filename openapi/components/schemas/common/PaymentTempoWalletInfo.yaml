@@ -1,0 +1,8 @@
+title: Tempo Wallet
+allOf:
+  - $ref: ./BasePaymentAccountInfo.yaml
+  - $ref: ./TempoWalletInfo.yaml
+  - type: object
+    properties:
+      assetType:
+        $ref: ./TempoAssetType.yaml

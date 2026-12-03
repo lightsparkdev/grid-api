@@ -23,6 +23,13 @@ post:
     A missing required field, or a `side` that isn't allowed, returns
     `400 INVALID_INPUT`.
 
+    A holder can have several documents of one business type, such as a
+    contrato social and each of its amendments, or two partnership
+    agreements. Upload each as its own document. An identity document is
+    the exception: a holder has one image per type and side, and uploading
+    another returns `409 DOCUMENT_ALREADY_EXISTS`. Replace it with
+    `PUT /documents/{documentId}`.
+
     Supported file types: `application/pdf`, `image/jpeg`, and `image/png`.
     Grid matches on the `Content-Type` of the multipart part, not the file
     extension. Any other type, and any file over 10 MB, returns
@@ -72,6 +79,14 @@ post:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: >-
+        The holder already has an identity document of this type and side.
+        Replace it with `PUT /documents/{documentId}`.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
     '422':
       description: >-
         The verification provider rejected the file. `precheckErrors` names

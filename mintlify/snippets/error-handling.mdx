@@ -234,6 +234,7 @@ When a transaction fails, the `failureReason` field provides specific details:
 - `ACCOUNT_CANNOT_RECEIVE` - Recipient account can't accept the payment
 - `ACCOUNT_INVALID` - Recipient account details are wrong or not found
 - `COMPLIANCE_REJECTED` - Payout partner rejected on compliance grounds
+- `CANCELED` - The transaction was cancelled before its bank transfer settled; a refund of any debited amount starts automatically
 
 ### Incoming payment failures
 
@@ -299,9 +300,11 @@ async function createQuoteWithRetry(params, maxRetries = 3) {
       // Volume limits (DAILY_VOLUME_LIMIT_EXCEEDED) are NOT retryable
       const isRateLimited =
         error.status === 429 && error.code === "RATE_LIMITED";
-      // 424 and 5xx are transient, except 501 Not Implemented
+      // 424 and 5xx are transient, except 501 Not Implemented and a
+      // receiver that requires data Grid does not support
       const isRetryable =
-        error.status === 424 ||
+        (error.status === 424 &&
+          error.code !== "UNRECOGNIZED_MANDATORY_COUNTERPARTY_DATA_KEY") ||
         (error.status >= 500 && error.status !== 501) ||
         isRateLimited;
 
@@ -462,6 +465,7 @@ function getUserFriendlyMessage(error) {
   const errorMessages = {
     QUOTE_EXPIRED: "Exchange rate expired. Please try again.",
     QUOTE_RATE_UNAVAILABLE: "Exchange rate is no longer available. Please try again.",
+    CANCELED: "This payment was cancelled. Any amount taken will be refunded automatically.",
     INSUFFICIENT_BALANCE: "You don't have enough funds for this payment.",
     INVALID_BANK_ACCOUNT:
       "Bank account details are invalid. Please check and try again.",
@@ -491,6 +495,12 @@ try {
 } catch (error) {
   const userMessage = getUserFriendlyMessage(error);
   showErrorToUser(userMessage);
+}
+
+// A transaction's failureReason uses the same map
+const result = await monitorTransaction(transactionId);
+if (!result.success) {
+  showErrorToUser(getUserFriendlyMessage({ code: result.failureReason }));
 }
 ```
 

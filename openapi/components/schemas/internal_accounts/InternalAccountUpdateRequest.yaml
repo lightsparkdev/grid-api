@@ -10,3 +10,9 @@ properties:
     type: boolean
     description: Whether wallet privacy should be enabled for the Embedded Wallet.
     example: true
+  sweepRule:
+    allOf:
+      - $ref: ../customers/SweepRuleUpdateRequest.yaml
+    description: >-
+      For a rule-based account only. Updates the account's sweep rule in a
+      single call, with no signature headers.

@@ -69,16 +69,22 @@ Freeze the card without changing its funding source:
 curl -X PATCH "$GRID_BASE_URL/cards/Card:019542f5-b3e7-1d02-0000-000000000010" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   -H "Content-Type: application/json" \
-  -d '{ "status": "FROZEN" }'
+  -d '{
+    "status": "FROZEN",
+    "substatus": "END_USER_REQUEST",
+    "reason": "Cardholder requested a temporary freeze."
+  }'
 ```
 
 To permanently retire a card, close it with `PATCH /cards/{id}` and
-`status: "CLOSED"`.
+`status: "CLOSED"`. Every status change requires `substatus` and a non-empty
+`reason`; see [Freezing and closing cards](/cards/card-management/freezing-and-closing).
 
 ## Funding authorization and readiness
 
 Replacing USD funding with a USDB Embedded Wallet without an active
-delegated key moves an active card to `PENDING_AUTH`. Complete all signed retries
-of `POST /auth/delegated-keys` to restore `ACTIVE`. A key for another card or
-funding source does not authorize this binding. Frozen and closed cards
+delegated key moves an active card to `PENDING_AUTH`. Call `POST /auth/delegated-keys`.
+A `201` completes authorization immediately. For each `202`, sign the returned
+challenge and retry. A shared wallet signer can cover multiple eligible cards.
+A card-specific key covers only its original funding source. Frozen and closed cards
 retain their status.

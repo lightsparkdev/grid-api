@@ -35,6 +35,9 @@ export const cryptoAssets: CryptoAsset[] = [
       { type: 'BASE_WALLET', label: 'Wallet', network: 'Base' },
       { type: 'ETHEREUM_WALLET', label: 'Wallet', network: 'Ethereum' },
       { type: 'ARBITRUM_WALLET', label: 'Wallet', network: 'Arbitrum' },
+      { type: 'OPTIMISM_WALLET', label: 'Wallet', network: 'Optimism' },
+      { type: 'AVALANCHE_WALLET', label: 'Wallet', network: 'Avalanche C-Chain' },
+      { type: 'TEMPO_WALLET', label: 'Wallet', network: 'Tempo' },
     ],
     examplePerson: { fullName: 'Alex Rivera', nationality: 'US' },
   },
@@ -46,6 +49,8 @@ export const cryptoAssets: CryptoAsset[] = [
       { type: 'ETHEREUM_WALLET', label: 'Wallet', network: 'Ethereum' },
       { type: 'PLASMA_WALLET', label: 'Wallet', network: 'Plasma' },
       { type: 'ARBITRUM_WALLET', label: 'Wallet', network: 'Arbitrum' },
+      { type: 'SOLANA_WALLET', label: 'Wallet', network: 'Solana' },
+      { type: 'POLYGON_WALLET', label: 'Wallet', network: 'Polygon' },
     ],
     examplePerson: { fullName: 'Sam Chen', nationality: 'US' },
   },
@@ -56,5 +61,13 @@ export const cryptoAssets: CryptoAsset[] = [
       { type: 'SPARK_WALLET', label: 'Wallet', network: 'Spark' },
     ],
     examplePerson: { fullName: 'Jordan Lee', nationality: 'US' },
+  },
+  {
+    symbol: 'OUSD',
+    name: 'Open USD',
+    accountTypes: [
+      { type: 'TEMPO_WALLET', label: 'Wallet', network: 'Tempo' },
+    ],
+    examplePerson: { fullName: 'Riley Park', nationality: 'US' },
   },
 ];
