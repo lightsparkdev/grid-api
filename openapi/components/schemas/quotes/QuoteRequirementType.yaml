@@ -6,6 +6,6 @@ description: |
 
   | Type | Description |
   |------|-------------|
-  | `CARD_SECURITY_CODE` | Send the card's security code with `POST /quotes/{quoteId}/card-security-code` |
+  | `CARD_SECURITY_CODE` | Send the card's security code with `POST /quotes/{quoteId}/card-security-code`. The requirement clears once Grid accepts the code |
   | `SENDER_DETAILS` | Set the cardholder details listed in `fields` with `PUT /customers/{customerId}/funding-cards/{storedCardId}/sender` |
 example: CARD_SECURITY_CODE

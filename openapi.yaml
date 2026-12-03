@@ -5923,7 +5923,7 @@ paths:
 
         Grid holds the encrypted code only until it submits the charge to the card network when the quote is executed. It deletes the code then, whatever the issuer answers, and deletes it when the quote expires if it was not executed. Sending a code again replaces the one held, so retrying after a lost response is safe.
 
-        A quote lists `CARD_SECURITY_CODE` until one charge on the card has been authorized. Two open quotes on a new card each need the code.
+        Once Grid accepts the code, the quote no longer lists `CARD_SECURITY_CODE`. Quotes on the card list it until one charge on the card has been authorized, so two open quotes on a new card each need the code.
       operationId: setQuoteCardSecurityCode
       tags:
         - Cross-Currency Transfers
@@ -24657,8 +24657,8 @@ components:
       description: |
         | Status | Description |
         |--------|-------------|
-        | `ACTIVE` | The card can be used by the agents it is shared with |
-        | `REMOVED` | The customer removed the card. Grid erased its encrypted number, holder name and billing address; only the display fields remain |
+        | `ACTIVE` | The card can be used: by the agents it is shared with, or, for a funding card, to fund quotes |
+        | `REMOVED` | The card was removed. Grid erased its encrypted number and its cardholder details (holder name and billing address, or a funding card's sender details); only the display fields remain |
     CardSender:
       type: object
       description: The person whose card is charged, as the card network needs them named on a funding charge. The cardholder may be someone other than the customer. Every field is optional so a card can be added first and completed later; the card's `missingSenderFields` lists what a charge still needs.
@@ -37258,7 +37258,7 @@ components:
 
         | Type | Description |
         |------|-------------|
-        | `CARD_SECURITY_CODE` | Send the card's security code with `POST /quotes/{quoteId}/card-security-code` |
+        | `CARD_SECURITY_CODE` | Send the card's security code with `POST /quotes/{quoteId}/card-security-code`. The requirement clears once Grid accepts the code |
         | `SENDER_DETAILS` | Set the cardholder details listed in `fields` with `PUT /customers/{customerId}/funding-cards/{storedCardId}/sender` |
       example: CARD_SECURITY_CODE
     QuoteRequirement:

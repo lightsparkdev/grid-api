@@ -5,5 +5,5 @@ enum:
 description: |
   | Status | Description |
   |--------|-------------|
-  | `ACTIVE` | The card can be used by the agents it is shared with |
-  | `REMOVED` | The customer removed the card. Grid erased its encrypted number, holder name and billing address; only the display fields remain |
+  | `ACTIVE` | The card can be used: by the agents it is shared with, or, for a funding card, to fund quotes |
+  | `REMOVED` | The card was removed. Grid erased its encrypted number and its cardholder details (holder name and billing address, or a funding card's sender details); only the display fields remain |

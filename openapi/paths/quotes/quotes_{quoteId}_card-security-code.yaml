@@ -16,8 +16,9 @@ post:
     lost response is safe.
 
 
-    A quote lists `CARD_SECURITY_CODE` until one charge on the card has been
-    authorized. Two open quotes on a new card each need the code.
+    Once Grid accepts the code, the quote no longer lists `CARD_SECURITY_CODE`.
+    Quotes on the card list it until one charge on the card has been
+    authorized, so two open quotes on a new card each need the code.
   operationId: setQuoteCardSecurityCode
   tags:
     - Cross-Currency Transfers
