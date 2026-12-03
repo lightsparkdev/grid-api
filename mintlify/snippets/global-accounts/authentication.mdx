@@ -15,9 +15,9 @@ A single internal account can hold one `EMAIL_OTP` credential, one `SMS_OTP` cre
 When a Global Account's wallet is created depends on your platform's `embeddedWalletConfig.walletProvisioning`, set with [`PATCH /config`](/api-reference/platform-configuration/update-platform-configuration). Grid reads it once, when the customer's first Global Account opens.
 
 - **`AT_CUSTOMER_CREATE`** (default): Grid creates the wallet when the customer's Global Account opens, with an `EMAIL_OTP` credential tied to the customer email on file. Use that credential to mint the first session. See <a href="#default-email-otp-credential">Default Email OTP credential</a>. A customer with no email on file when the account opens gets the `AT_FIRST_CREDENTIAL` behavior.
-- **`AT_FIRST_CREDENTIAL`**: the Global Account is created as `PENDING`, with no wallet and no credentials. The first credential you add with `POST /auth/credentials` creates the wallet, with that credential as its only one. It needs no signature and returns `201`. It can be `EMAIL_OTP`, `OAUTH`, `PASSKEY`, or `EVM_WALLET`. An `EMAIL_OTP` first credential uses the customer email on file. `SMS_OTP` cannot be first and returns `409 WALLET_NOT_PROVISIONED`.
+- **`AT_FIRST_CREDENTIAL`**: the Global Account is created as `PENDING`, with no wallet and no credentials. The first credential you add with `POST /auth/credentials` creates the wallet, with that credential as its only one. It needs no signature and returns `201`. It can be `EMAIL_OTP`, `OAUTH`, `PASSKEY`, `EXISTING_PASSKEY`, or `EVM_WALLET`. An `EMAIL_OTP` first credential uses the customer email on file. `SMS_OTP` cannot be first and returns `409 WALLET_NOT_PROVISIONED`.
 
-While Grid is still creating a wallet, `POST /auth/credentials` returns `409 WALLET_NOT_PROVISIONED`. Retry once the account's `status` is `ACTIVE`. Activate the first credential the same way you would any new credential of its type, as described below. An `EVM_WALLET` first credential also proves control of the wallet first. See <a href="#as-the-accounts-first-credential">EVM wallet registration</a>.
+While Grid is still creating a wallet, `POST /auth/credentials` returns `409 WALLET_NOT_PROVISIONED`. Retry once the account's `status` is `ACTIVE`. Activate the first credential the same way you would any new credential of its type, as described below. An `EVM_WALLET` first credential also proves control of the wallet first. See <a href="#as-the-accounts-first-credential">EVM wallet registration</a>. An `EXISTING_PASSKEY` first credential signs a registration challenge first. See <a href="#existing-passkey">Existing passkey</a>.
 
 ## Registration vs. verification
 
@@ -419,6 +419,122 @@ sequenceDiagram
   G-->>IB: 200 AuthSession { id, expiresAt }
   IB-->>C: { sessionId, expiresAt }
 ```
+
+### Existing passkey
+
+Use an `EXISTING_PASSKEY` request when the user already holds a passkey, such as one created on your site, and you want it on their Grid wallet without a new `navigator.credentials.create()`. The passkey proves the user holds it by signing a challenge Grid issues. The request creates a `PASSKEY` credential, so the user signs in with it like any other passkey. See <a href="#passkey-reauthentication">Passkey reauthentication</a>.
+
+Grid accepts only ES256 (-7) and RS256 (-257) passkeys. You send the passkey's public key yourself, so keep the `credentialPublicKey` from the passkey's original registration.
+
+#### Registration challenge
+
+Call `POST /auth/credentials/registration-challenge` with the account and the passkey's `credentialId`:
+
+```bash
+curl -X POST "$GRID_BASE_URL/auth/credentials/registration-challenge" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "accountId": "InternalAccount:019542f5-b3e7-1d02-0000-000000000002",
+    "credentialId": "KEbWNCc7NgaYnUyrNeFGX9_3Y-8oJ3KwzjnaiD1d1LVTxR7v3CaKfCz2Vy_g_MHSh7yJ8yL0Pxg6jo_o0hYiew"
+  }'
+```
+
+**Response (200):**
+
+```json
+{
+  "challenge": "9b0c5a3d7e1f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d6e8fe41f",
+  "expiresAt": "2026-04-08T15:35:00Z"
+}
+```
+
+The challenge is 32 random bytes as lowercase hex. It is single-use, bound to this account and `credentialId`, and expires 5 minutes after it is issued. On the site the passkey was created for, pass the UTF-8 bytes of the string to `navigator.credentials.get()`:
+
+```javascript
+const assertion = await navigator.credentials.get({
+  publicKey: {
+    challenge: new TextEncoder().encode(challenge),
+    allowCredentials: [{ type: "public-key", id: base64urlDecode(credentialId) }],
+    userVerification: "required",
+  },
+});
+```
+
+#### Register the passkey
+
+Send the assertion with the passkey's public key, a base64url COSE_Key, to `POST /auth/credentials`:
+
+```bash
+curl -X POST "$GRID_BASE_URL/auth/credentials" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "EXISTING_PASSKEY",
+    "accountId": "InternalAccount:019542f5-b3e7-1d02-0000-000000000002",
+    "nickname": "iPhone Face-ID",
+    "publicKey": "pQECAyYgASFYID5PQTZQQg6haZFQWFzqfAOyQ_ENsMH8xxQ4GRiNPsqrIlggU8IVUOV8qpgk_Jh-OTaLuZL52KdX1fTht07X4DiQPow",
+    "assertion": {
+      "credentialId": "KEbWNCc7NgaYnUyrNeFGX9_3Y-8oJ3KwzjnaiD1d1LVTxR7v3CaKfCz2Vy_g_MHSh7yJ8yL0Pxg6jo_o0hYiew",
+      "clientDataJson": "eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoiT1dJd1l6VmhNMlEzWlRGbU1tRTBZalpqT0dRd1pUSm1OR0UyWWpoak1HUXlaVFJtTm1FNFlqQmpNbVEwWlRabU9HRXdZakpqTkdRMlpUaG1aVFF4WmciLCJvcmlnaW4iOiJodHRwczovL3dhbGxldC5leGFtcGxlLmNvbSIsImNyb3NzT3JpZ2luIjpmYWxzZX0",
+      "authenticatorData": "PdxHEOnAiLIp26idVjIguzn3Ipr_RlsKZWsa-5qK-KAFAAAAkA",
+      "signature": "MEUCIQDYXBOpCWSWq2Ll4558GJKD2RoWg958lvJSB_GdeokxogIgWuEVQ7ee6AswQY0OsuQ6y8Ks6jhd45bDx92wjXKs900"
+    }
+  }'
+```
+
+Grid checks that the assertion is the passkey's signature, under `publicKey`, over a challenge Grid issued for this account and passkey, with user verification. Each challenge starts one registration. After a failure, request a new challenge. What the call returns depends on whether the account already has a wallet.
+
+#### First credential
+
+If the account has no wallet yet, as under `AT_FIRST_CREDENTIAL` (see <a href="#when-the-wallet-is-created">When the wallet is created</a>), the call creates it, with this passkey as its only credential, and returns `201` with a `PASSKEY` `AuthMethod`. No session signature is needed.
+
+#### Adding it to an existing wallet
+
+Adding the passkey to an existing wallet takes two calls to `POST /auth/credentials`, as for a new passkey. An active session on an existing credential approves the add.
+
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant A as Authenticator
+  participant IB as Integrator backend
+  participant G as Grid
+
+  C->>IB: Register my passkey { credentialId }
+  IB->>G: POST /auth/credentials/registration-challenge { accountId, credentialId }
+  G-->>IB: 200 { challenge, expiresAt }
+  IB-->>C: { challenge }
+  C->>A: navigator.credentials.get({ challenge, allowCredentials })
+  A-->>C: assertion
+  C->>IB: { assertion }
+  IB->>G: POST /auth/credentials { type: EXISTING_PASSKEY, accountId, publicKey, assertion, … }
+  G-->>IB: 202 { payloadToSign, requestId, expiresAt }
+  IB-->>C: { payloadToSign, requestId }
+  C->>C: stamp(payloadToSign, existingSessionPrivateKey)
+  C->>IB: { stamp, requestId }
+  IB->>G: Same POST<br/>Grid-Wallet-Signature: stamp<br/>Request-Id: requestId
+  G-->>IB: 201 AuthMethod { id, type: PASSKEY, … }
+  IB-->>C: { credentialId }
+```
+
+1. **Registration challenge.** `POST /auth/credentials/registration-challenge` returns the challenge, as shown above.
+2. **Proof.** The `EXISTING_PASSKEY` request with the assertion returns `202` with `payloadToSign` and `requestId`.
+3. **Approval.** Stamp `payloadToSign` with the session signing key of an active session on an existing credential, then retry the same request, with the same body, adding `Grid-Wallet-Signature` and `Request-Id`. Grid returns `201` with the `AuthMethod`. This retry can return a <a href="#handling-a-still-processing-response">still-processing `200`</a>; re-send it until you get the `201`.
+
+The `202` expires 5 minutes after it is issued. An administrator's session cannot approve the add (`403 FORBIDDEN`).
+
+A passkey can be an active credential on only one wallet. Registering one that is already active on another wallet returns `409 PASSKEY_CREDENTIAL_IN_USE`.
+
+#### Existing passkey errors
+
+| Status | Code | When |
+|---|---|---|
+| `400` | `PASSKEY_CREDENTIAL_ALREADY_EXISTS` | The passkey is already a credential on this account. |
+| `400` | `INVALID_INPUT` | `credentialId` is not base64url, `publicKey` is not an ES256 or RS256 COSE key, `clientDataJson` is not of `type: "webauthn.get"`, or `authenticatorData` does not have user presence and user verification set. |
+| `401` | `UNAUTHORIZED` | The assertion does not verify against `publicKey`, or does not sign an unexpired, unused challenge issued for this `accountId` and `credentialId`. |
+| `403` | `FORBIDDEN` | An administrator's session signed the approval. |
+| `409` | `PASSKEY_CREDENTIAL_IN_USE` | The passkey is already an active credential on another wallet. |
+| `409` | `WALLET_NOT_PROVISIONED` | The account has no wallet and this request cannot create it, or Grid is still creating the account's wallet. |
 
 ## OAuth (OIDC)
 
@@ -1081,7 +1197,7 @@ Requires an active session on an *existing* credential on the same account. The 
 
 ### Revoke a credential
 
-A credential is revoked by signing with a session from **a different credential on the same account**. This prevents a compromised credential from revoking itself to lock the legitimate owner out. An account must keep at least one credential — if only one exists, the revoke call returns `400`.
+A credential is revoked by signing with an active session on the same account. The session can come from any of the account's credentials, including the one being revoked. An account must keep at least one credential — if only one exists, the revoke call returns `400`.
 
 <Steps>
   <Step title="First call — receive the challenge">
@@ -1101,8 +1217,8 @@ A credential is revoked by signing with a session from **a different credential 
     }
     ```
   </Step>
-  <Step title="Client stamps with a different credential's session">
-    The client stamps `payloadToSign` with the session signing key of an active session on any *other* credential (not the one being revoked).
+  <Step title="Client stamps with an active session">
+    The client stamps `payloadToSign` with the session signing key of an active session on the account.
   </Step>
   <Step title="Signed retry — credential is revoked">
     ```bash
