@@ -219,8 +219,8 @@ post:
             $ref: ../../components/schemas/errors/Error401.yaml
     '403':
       description: >-
-        Forbidden. `SANCTION_BLOCKED` when sanctions screening blocks the
-        sender or the destination. `USER_NOT_READY` when the recipient cannot
+        Forbidden. `SANCTION_BLOCKED` when the payment can't be completed
+        for the sender or the destination. `USER_NOT_READY` when the recipient cannot
         receive payments yet; this can clear later.
         `CORRIDOR_UNDER_MAINTENANCE` when payments to the recipient are paused for
         maintenance; retry later. `CORRIDOR_UNDER_OUTAGE` when payments to the

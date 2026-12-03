@@ -40,7 +40,7 @@ post:
           schema:
             $ref: ../../components/schemas/errors/Error401.yaml
     '403':
-      description: Forbidden - Claimable payouts are not enabled for the platform, or screening did not clear the recipient (`SANCTION_BLOCKED`)
+      description: Forbidden - Claimable payouts are not enabled for the platform, or the payout can't be completed to the recipient (`SANCTION_BLOCKED`)
       content:
         application/json:
           schema:
