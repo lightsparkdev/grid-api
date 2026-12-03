@@ -15,9 +15,12 @@ allOf:
       storedCardId:
         type: string
         description: >-
-          The stored card to charge, from `POST /customers/{customerId}/stored-cards`.
-          The card must be `ACTIVE` and its `funding` must be `DEBIT`. Any other
-          card fails the quote with `CARD_NOT_SUPPORTED`.
+          The card to charge, added with
+          `POST /customers/{customerId}/funding-cards`. The card must be
+          `ACTIVE`. Any other card, including one stored only for agents, fails
+          the quote with `CARD_NOT_SUPPORTED`. A card whose issuing country
+          cannot fund quotes fails quote creation with
+          `400 CARD_COUNTRY_NOT_SUPPORTED`.
         example: StoredCard:019542f5-b3e7-1d02-0000-000000000077
       customerId:
         type: string
@@ -28,8 +31,10 @@ allOf:
         example: Customer:019542f5-b3e7-1d02-0000-000000000010
       currency:
         type: string
-        description: Currency code charged to the card.
-        example: USD
+        description: >-
+          Currency code charged to the card. Cards are charged in `EUR`; any
+          other currency is refused with `400 INVALID_INPUT`.
+        example: EUR
       returnUrl:
         type: string
         format: uri
@@ -50,10 +55,22 @@ allOf:
           webhooks. Ignore any other query parameters added on the way back.
         example: https://app.example.com/add-funds/return
     description: >-
-      Fund the quote by charging the customer's stored debit card. The
-      destination can be any account the customer can fund, including a USDB
-      internal account, in which case the conversion happens as part of the same
-      payment. The card issuer may ask the customer to authenticate the charge:
-      the quote then has status `PENDING_AUTHORIZATION` and carries a
+      Fund the quote by charging the customer's debit card. The destination
+      can be any account the customer can fund, including a crypto wallet or a
+      USDB internal account. For example, a `EUR` charge can settle as USDB,
+      with the conversion done as part of the same payment.
+
+
+      The card data never goes through quote creation or execute. Before
+      executing, meet the quote's `requirements`: send the card's security
+      code with `POST /quotes/{quoteId}/card-security-code`, and set any
+      missing cardholder details on the card. A quote created with
+      `immediatelyExecute: true` while a requirement is unmet is refused with
+      `400 CARD_SECURITY_CODE_REQUIRED` or `400 SENDER_DETAILS_REQUIRED`.
+
+
+      The card issuer may ask the customer to authenticate the charge: the
+      quote then has status `PENDING_AUTHORIZATION` and carries a
       `cardAuthentication`. A declined charge fails the quote with a
-      `failureReason`.
+      `failureReason`. Once the card is charged, the payment is `PROCESSING`
+      until it is delivered.

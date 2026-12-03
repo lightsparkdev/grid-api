@@ -298,6 +298,12 @@ paths:
     $ref: paths/customers/customers_end-user-terms.yaml
   /customers/{customerId}/kyc-link:
     $ref: paths/customers/customers_{customerId}_kyc-link.yaml
+  /customers/{customerId}/funding-cards:
+    $ref: paths/customers/customers_{customerId}_funding-cards.yaml
+  /customers/{customerId}/funding-cards/{storedCardId}:
+    $ref: paths/customers/customers_{customerId}_funding-cards_{storedCardId}.yaml
+  /customers/{customerId}/funding-cards/{storedCardId}/sender:
+    $ref: paths/customers/customers_{customerId}_funding-cards_{storedCardId}_sender.yaml
   /customers/{customerId}/stored-cards:
     $ref: paths/customers/customers_{customerId}_stored-cards.yaml
   /customers/{customerId}/stored-cards/{storedCardId}:
@@ -396,6 +402,8 @@ paths:
     $ref: paths/quotes/quotes.yaml
   /quotes/{quoteId}/execute:
     $ref: paths/quotes/quotes_{quoteId}_execute.yaml
+  /quotes/{quoteId}/card-security-code:
+    $ref: paths/quotes/quotes_{quoteId}_card-security-code.yaml
   /quotes/{quoteId}/authorize:
     $ref: paths/quotes/quotes_{quoteId}_authorize.yaml
   /quotes/{quoteId}/authorize/resend:

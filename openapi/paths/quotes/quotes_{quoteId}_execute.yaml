@@ -96,7 +96,11 @@ post:
           schema:
             $ref: ../../components/schemas/quotes/Quote.yaml
     '400':
-      description: Bad request - Invalid quote ID or quote cannot be confirmed
+      description: >-
+        Bad request - Invalid quote ID or quote cannot be confirmed. For a
+        `CARD` source, `CARD_SECURITY_CODE_REQUIRED` or
+        `SENDER_DETAILS_REQUIRED` when the quote still lists that requirement.
+        The quote stays `PENDING`: meet the requirement and execute again.
       content:
         application/json:
           schema:

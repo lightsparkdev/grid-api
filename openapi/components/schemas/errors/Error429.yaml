@@ -10,9 +10,11 @@ properties:
       |------------|-------------|
       | RATE_LIMITED | Too many requests in a short window; retry after the interval indicated by the `Retry-After` response header |
       | DAILY_VOLUME_LIMIT_EXCEEDED | The requested amount would exceed the configured daily volume limit for this trade corridor or withdrawal currency |
+      | FUNDING_CARD_LIMIT_REACHED | The customer added the most funding cards allowed in the period. Removed cards count. The `Retry-After` response header says when the next card can be added |
     enum:
       - RATE_LIMITED
       - DAILY_VOLUME_LIMIT_EXCEEDED
+      - FUNDING_CARD_LIMIT_REACHED
   reason:
     type: string
     description: Error message

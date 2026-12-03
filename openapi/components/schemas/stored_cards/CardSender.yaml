@@ -1,0 +1,21 @@
+type: object
+description: >-
+  The person whose card is charged, as the card network needs them named on a
+  funding charge. The cardholder may be someone other than the customer. Every
+  field is optional so a card can be added first and completed later; the
+  card's `missingSenderFields` lists what a charge still needs.
+properties:
+  fullName:
+    type: string
+    minLength: 1
+    maxLength: 255
+    description: The cardholder's full name.
+    example: Jana Novak
+  address:
+    $ref: ../common/Address.yaml
+    description: The cardholder's address.
+  birthDate:
+    type: string
+    format: date
+    description: The cardholder's date of birth.
+    example: '1990-04-12'

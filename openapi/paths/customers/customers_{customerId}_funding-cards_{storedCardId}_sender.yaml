@@ -1,0 +1,75 @@
+parameters:
+  - name: customerId
+    in: path
+    description: System-generated unique customer identifier
+    required: true
+    schema:
+      type: string
+  - name: storedCardId
+    in: path
+    description: System-generated unique stored card identifier
+    required: true
+    schema:
+      type: string
+put:
+  summary: Set a funding card's sender details
+  description: >-
+    Set the details of the person whose card is charged. Send the whole object:
+    it replaces any details set before, and a field left out is cleared. The
+    card's `missingSenderFields` then lists what a charge still needs. Any
+    quote on the card lists a `SENDER_DETAILS` requirement until that list is
+    empty.
+  operationId: setFundingCardSender
+  tags:
+    - Customers
+  security:
+    - BasicAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/stored_cards/CardSender.yaml
+  responses:
+    '200':
+      description: Sender details set
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/stored_cards/FundingCard.yaml
+    '400':
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: Forbidden - card funding is not enabled for the platform
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Customer or funding card not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: Conflict - the card is `REMOVED`
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml

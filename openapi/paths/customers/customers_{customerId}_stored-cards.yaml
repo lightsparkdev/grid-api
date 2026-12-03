@@ -20,8 +20,7 @@ post:
     then discarded; Grid never stores it. The new card is shared with no agent:
     add one with `PUT /customers/{customerId}/stored-cards/{storedCardId}/agents/{agentId}`.
     Available where the platform enables stored cards, for individual
-    customers. A stored debit card can also fund a
-    quote as a `CARD` source.
+    customers.
   operationId: createStoredCard
   tags:
     - Agent Management

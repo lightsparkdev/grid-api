@@ -1,0 +1,63 @@
+type: object
+description: >-
+  A debit card the customer added to fund quotes. It is a stored card: its id
+  is a stored card id, and a `CARD` quote source names it in `storedCardId`.
+  Grid holds the card number only as Evervault ciphertext and never stores the
+  security code.
+allOf:
+  - $ref: ./StoredCardDisplay.yaml
+  - type: object
+    required:
+      - id
+      - customerId
+      - status
+      - missingSenderFields
+      - createdAt
+      - updatedAt
+    properties:
+      id:
+        type: string
+        maxLength: 64
+        description: System-generated unique identifier of the stored card.
+        example: StoredCard:019542f5-b3e7-1d02-0000-000000000077
+      customerId:
+        type: string
+        maxLength: 64
+        description: The customer who added the card.
+        example: Customer:019542f5-b3e7-1d02-0000-000000000010
+      status:
+        $ref: ./StoredCardStatus.yaml
+      sender:
+        $ref: ./CardSender.yaml
+        description: >-
+          The cardholder details set with
+          `PUT /customers/{customerId}/funding-cards/{storedCardId}/sender`.
+          Absent until set, and once the card is `REMOVED`.
+      missingSenderFields:
+        type: array
+        maxItems: 10
+        description: >-
+          The sender fields this card still needs before it can be charged.
+          The card network and its processor set which fields a charge needs,
+          and they can depend on the card's issuing country. Empty when the
+          card can be charged.
+        items:
+          $ref: ./CardSenderField.yaml
+        example:
+          - FULL_NAME
+          - ADDRESS
+      createdAt:
+        type: string
+        format: date-time
+        description: When the card was added.
+        example: '2026-12-02T15:00:00Z'
+      updatedAt:
+        type: string
+        format: date-time
+        description: When the card was last changed.
+        example: '2026-12-02T15:00:00Z'
+      removedAt:
+        type: string
+        format: date-time
+        description: When the card was removed. Present only once it is `REMOVED`.
+        example: '2026-12-03T09:30:00Z'

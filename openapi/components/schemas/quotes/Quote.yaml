@@ -162,6 +162,19 @@ properties:
       `CARD`: the card issuer's authentication check for the customer to
       complete before the card is charged. Never present together with
       `scaChallenge`.
+  requirements:
+    type: array
+    maxItems: 20
+    description: >-
+      What the quote still needs before it can be executed. The quote can be
+      executed when this is empty or absent. `GET /quotes/{quoteId}` returns
+      the current list, which shrinks as each requirement is met. A client
+      that meets a requirement `type` it does not recognize cannot execute the
+      quote.
+    items:
+      $ref: ./QuoteRequirement.yaml
+    example:
+      - type: CARD_SECURITY_CODE
   failureReason:
     $ref: ./QuoteFailureReason.yaml
     description: Why the quote failed. Present only when `status` is `FAILED`, and not on every failed quote.

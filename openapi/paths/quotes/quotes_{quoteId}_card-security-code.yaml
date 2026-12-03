@@ -1,0 +1,79 @@
+post:
+  summary: Send the card security code for a quote
+  description: >
+    Send the card's security code for a quote funded by a `CARD` source, when
+    the quote lists a `CARD_SECURITY_CODE` requirement. Send this request to
+    the card relay host, which encrypts the code before it reaches Grid. A
+    platform that encrypts the code with Evervault itself can send the same
+    body to the same path on the main server. Authentication is the same on
+    both hosts.
+
+
+    Grid holds the encrypted code only until it submits the charge to the card
+    network when the quote is executed. It deletes the code then, whatever the
+    issuer answers, and deletes it when the quote expires if it was not
+    executed. Sending a code again replaces the one held, so retrying after a
+    lost response is safe.
+
+
+    A quote lists `CARD_SECURITY_CODE` until one charge on the card has been
+    authorized. Two open quotes on a new card each need the code.
+  operationId: setQuoteCardSecurityCode
+  tags:
+    - Cross-Currency Transfers
+  servers:
+    - url: https://card-relay.example.com/grid/2025-10-13
+      description: Card relay, production (placeholder hostname)
+    - url: https://sandbox.card-relay.example.com/grid/2025-10-13
+      description: Card relay, sandbox (placeholder hostname)
+    - url: https://api.lightspark.com/grid/2025-10-13
+      description: Production server, for a request whose code the platform encrypted itself
+  security:
+    - BasicAuth: []
+  parameters:
+    - name: quoteId
+      in: path
+      required: true
+      description: The unique identifier of the quote
+      schema:
+        type: string
+      example: Quote:019542f5-b3e7-1d02-0000-000000000001
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/quotes/QuoteCardSecurityCodeRequest.yaml
+  responses:
+    '204':
+      description: Security code held for the quote
+    '400':
+      description: Bad request - `INVALID_INPUT` when the code reaching Grid is not Evervault ciphertext
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '404':
+      description: Quote not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: Conflict - the quote is not `PENDING`, or its source is not `CARD`
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml
