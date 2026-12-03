@@ -310,6 +310,7 @@ app.post('/webhooks/grid', async (req, res) => {
   const { data, type } = req.body;
 
   switch (type) {
+    case 'INCOMING_PAYMENT.PENDING_AUTHORIZATION':
     case 'OUTGOING_PAYMENT.PENDING_AUTHORIZATION': {
       // The challenge is on the quote, not the transaction
       const quote = await getQuote(data.quoteId);

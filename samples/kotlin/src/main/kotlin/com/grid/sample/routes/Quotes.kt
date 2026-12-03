@@ -59,6 +59,12 @@ fun Route.quoteRoutes() {
                 SessionRegistry.tag(quoteId, sessionId)
 
                 call.respondText(responseJson, ContentType.Application.Json, HttpStatusCode.Created)
+            } catch (e: UnsupportedSourceTypeException) {
+                call.respondText(
+                    JsonUtils.mapper.writeValueAsString(mapOf("error" to e.message)),
+                    ContentType.Application.Json,
+                    HttpStatusCode.BadRequest
+                )
             } catch (e: Exception) {
                 Log.gridError("quotes.create", e)
                 call.respondText(
@@ -110,10 +116,13 @@ fun Route.quoteRoutes() {
     }
 }
 
+private class UnsupportedSourceTypeException(sourceType: String) :
+    Exception("This sample does not support sourceType $sourceType")
+
 private fun buildQuoteSource(sourceNode: JsonNode): QuoteSourceOneOf {
     val sourceType = sourceNode.optText("sourceType")
-    require(sourceType == null || sourceType == "REALTIME_FUNDING" || sourceType == "ACCOUNT") {
-        "This sample does not support sourceType $sourceType"
+    if (sourceType != null && sourceType != "REALTIME_FUNDING" && sourceType != "ACCOUNT") {
+        throw UnsupportedSourceTypeException(sourceType)
     }
 
     if (sourceType == "REALTIME_FUNDING" || (sourceType == null && sourceNode.has("currency"))) {
