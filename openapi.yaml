@@ -26294,6 +26294,7 @@ components:
         - supports3dSecurePassword
         - supportsPanReveal
         - supportsDigitalWalletTokenization
+        - supportsPin
       properties:
         supportsVelocityLimits:
           type: boolean
@@ -26310,6 +26311,10 @@ components:
         supportsDigitalWalletTokenization:
           type: boolean
           description: Whether cards in this program can be added to Apple Pay, Google Pay, or Samsung Pay from your app through `POST /cards/{id}/tokenize`. Manual entry into a wallet works regardless of this flag.
+          example: true
+        supportsPin:
+          type: boolean
+          description: Whether cards in this program have a PIN that can be managed through `/cards/{id}/pin-entry-url`, `/cards/{id}/set-pin` and `/cards/{id}/pin/unblock`.
           example: true
     InternalAccount:
       type: object
