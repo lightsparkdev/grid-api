@@ -19,7 +19,12 @@ A statement period is a calendar month in US Central time (`America/Chicago`).
 - **Accounts with a transfer in the month.** Issue a statement for that month. Any balance change counts, even one that nets to zero within the month, such as money that comes in and goes back out.
 - **Accounts with no transfer all quarter.** Issue at least one statement in that quarter. A quarter is a calendar quarter in US Central time: January to March, April to June, July to September, or October to December. A statement for any one of the quarter's months covers it. For an account with no transfers, that statement has no lines, and its opening and closing balances match.
 
-Build the statement once the month's card settlement has closed. Until then, [List balance changes](/api-reference/periodic-statements/list-balance-changes-for-a-period) refuses the month with `409 NOT_YET_AVAILABLE`, because its figures could still change. Retry later.
+Build the statement once the month is final. Until then, [List balance changes](/api-reference/periodic-statements/list-balance-changes-for-a-period) refuses the month with `409 NOT_YET_AVAILABLE`, because its figures could still change:
+
+- **Accounts that have ever funded a card.** The month is final at midnight US Central time on the 4th of the following month. Card transactions can still settle into a month for a few days after it ends. For example, November is final at 00:00 Central on December 4.
+- **Other accounts.** The month is final about a minute after it ends.
+
+Schedule your statement run for the 4th, and if you get a `409`, retry later. That leaves the 4th and 5th to build and deliver statements and send receipts.
 
 Send the statement to the account holder by email, in-app notification, or any channel that lets the account holder **retain** it. Then send Grid a receipt with [Send a receipt for a periodic statement](/api-reference/periodic-statements/send-a-receipt-for-a-periodic-statement), for each statement you issue. Grid stores it as the delivery record for that account and month. Your platform agreement sets out who delivers the statement.
 

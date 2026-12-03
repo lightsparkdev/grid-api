@@ -62,7 +62,7 @@ tags:
 
       **Timing**
 
-      A window whose card settlement has not closed is refused with `409 NOT_YET_AVAILABLE` rather than answered with figures that could still change; retry once it has settled.
+      A window that is not final yet is refused with `409 NOT_YET_AVAILABLE` rather than answered with figures that could still change. For an account that has ever funded a card, a month is final at midnight US Central time on the 4th of the following month, because card transactions can still settle into it for a few days after it ends. For any other account, a month is final about a minute after it ends. Retry a `409` later.
   - name: External Accounts
     description: External account management endpoints for creating and managing external bank accounts
   - name: Same-Currency Transfers
