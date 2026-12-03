@@ -26,6 +26,8 @@ Build the statement once the month is final. Until then, [List balance changes](
 
 Schedule your statement run for the 4th, and if you get a `409`, retry later. That leaves the 4th and 5th to build and deliver statements and send receipts.
 
+Sandbox has no settlement wait and never returns this `409`, so a month is available there as soon as it ends. Handle `409 NOT_YET_AVAILABLE` anyway, because production returns it.
+
 Send the statement to the account holder by email, in-app notification, or any channel that lets the account holder **retain** it. Then send Grid a receipt with [Send a receipt for a periodic statement](/api-reference/periodic-statements/send-a-receipt-for-a-periodic-statement), for each statement you issue. Grid stores it as the delivery record for that account and month. Your platform agreement sets out who delivers the statement.
 
 <Info>
