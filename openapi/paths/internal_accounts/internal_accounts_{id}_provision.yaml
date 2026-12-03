@@ -222,9 +222,12 @@ post:
         Unauthorized. Returned when the provided `Grid-Wallet-Signature` is
         missing on a retry, malformed, or not made by a session of one of the
         customer's verified credentials, or when the `Request-Id` does not
-        match a provisioning challenge issued for this customer, or matches
-        one that expired before any signed retry for it completed. A
-        byte-identical re-send of a signed retry that already completed is not
+        match a challenge this endpoint issued for the same `id`, or
+        matches one that expired before any signed retry for it completed. A
+        signed retry goes back to the endpoint and path that issued its
+        challenge: a challenge from the other provision endpoint, or for
+        another path, is refused. A byte-identical re-send of a signed retry
+        that already completed is not
         refused: it returns that retry's `200`, even after `expiresAt`.
       content:
         application/json:
