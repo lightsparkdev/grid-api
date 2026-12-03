@@ -74,6 +74,23 @@ Exceptions don't roll back automatically. The standard response is to
 top up the funding source (or move the customer to a state where their
 balance can be collected) and [contact our team](https://www.lightspark.com/contact) to resolve the exception.
 
+## Disputes
+
+To read where a dispute on a card transaction stands, use:
+
+- `GET /transactions/{transactionId}/disputes`: every dispute on a card transaction, newest first.
+- `GET /card-disputes/{disputeId}`: one dispute.
+
+| Field | Meaning |
+|-------|---------|
+| `status` | `OPEN` while the dispute is active, then `CLOSED`. |
+| `disposition` | How the dispute ended: `WON`, `PARTIALLY_WON`, `LOST`, `WITHDRAWN`, or `DENIED`. Absent while it's open. |
+| `disputedAmount` | The amount under dispute. Absent until the card issuer allocates one. |
+| `provisionalCreditAmount` | Credits granted minus credits reversed. The money settles asynchronously, so this amount can change before the cardholder's balance does. |
+
+Opening a dispute doesn't change the transaction's `status`. To follow a
+dispute, read it with these endpoints.
+
 ## Idempotency on webhooks
 
 Every transaction webhook carries a unique `id`. Track processed

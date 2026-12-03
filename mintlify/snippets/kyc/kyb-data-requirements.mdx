@@ -1,12 +1,14 @@
-When Grid runs KYB for a business customer, the following information and documents are collected before onboarding completes. Use this list to plan what to gather from the business — provide it via `POST /customers`, `POST /beneficial-owners`, and `POST /documents` (or through the hosted flow).
+When a business customer goes through KYB, the following information and documents are collected before onboarding completes. Use this list to plan what to gather from the business. Provide it via `POST /customers`, `POST /beneficial-owners`, and `POST /documents` (or through the hosted flow). Documents sent any other way, such as by email, aren't attached to the customer's verification and don't clear its errors.
 
 #### Business identifying information
 
 - Entity full legal name
 - Doing Business As (DBA) name, if applicable
-- Physical address — the principal place of business, local office, or other physical location of the entity opening the account
+- Physical address: the principal place of business, local office, or other physical location of the entity opening the account. This is where the business is run day to day, not where it's incorporated or registered. Registered-agent addresses, virtual offices, mail-forwarding addresses, and PO boxes aren't accepted. A company registered in the US but run from another country is reviewed as a business in that country. The owners of a US business don't need to be US residents.
 - Countries of operation
+- Source of funds, sent as `businessInfo.sourceOfFundsCategories`. If it includes `OTHER`, also send `businessInfo.sourceOfFundsOtherDescription`. The free-text `businessInfo.sourceOfFunds` is optional.
 - Identification number — U.S. taxpayer identification number, or, for a foreign business without one, alternative government-issued documentation certifying the existence of the business
+- Registration number, the number the state or company registry assigned when the business was formed, sent as `businessInfo.registrationNumber`. Send a tax ID, such as a US EIN, as `businessInfo.taxId`, not as the registration number.
 
 #### Ownership and control structure
 
@@ -14,6 +16,8 @@ Collected for:
 
 - **One control person** — a single individual with significant responsibility to control, manage, or direct the legal entity, **and**
 - **All beneficial owners** — every individual who owns 25% or more of the legal entity, directly or indirectly.
+
+Beneficial owners are always individuals. If the business is owned through one or more holding companies, trace ownership through every layer to the individuals. Register each individual whose combined direct and indirect ownership is 25% or more, and upload ownership documents (for example, `SHAREHOLDER_REGISTER`) for the business and for each holding company, showing the percentages at every layer.
 
 For every such individual, provide:
 
@@ -36,11 +40,7 @@ For every such individual, provide:
   - Operating agreements
   - Register of members
   - Certification of controlling person and beneficial owners
-- Proof of address, dated within the last 3 months. For example:
-  - Utility bill
-  - Bank statement
-  - Lease agreement
-  - Official correspondence
+- Proof of address, dated within the last 3 months, in the business's name and showing the address it operates from. Upload it as `UTILITY_BILL`, `ELECTRICITY_BILL`, `RENT_OR_LEASE_AGREEMENT`, `BANK_STATEMENT`, or `TAX_RETURN`. Formation documents, registry extracts, and the generic `PROOF_OF_ADDRESS` type don't satisfy this requirement.
 - Tax ID or equivalent identifying-number documents
 - For non-U.S. beneficial owners — passport plus one additional government-issued ID. For example:
   - National ID

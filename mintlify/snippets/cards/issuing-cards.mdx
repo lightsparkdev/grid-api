@@ -7,6 +7,7 @@ happens after issuance, and the errors you should handle.
 ```bash
 curl -X POST "$GRID_BASE_URL/cards" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H "Idempotency-Key: 7f3c2a10-5b6e-4d8a-9c1f-000000000003" \
   -H "Content-Type: application/json" \
   -d '{
     "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
@@ -22,6 +23,12 @@ curl -X POST "$GRID_BASE_URL/cards" \
 | `form` | Yes | `VIRTUAL` in v1. `PHYSICAL` will be added later. |
 | `fundingSource` | Yes | The `InternalAccount` that funds the card. Must belong to the customer and be denominated in a card-eligible currency. |
 
+<Note>
+`POST /cards` requires an `Idempotency-Key` header of up to 255 characters, because issuing a
+card can't be reversed. If a request times out, retry with the same key: you get back the card
+the first request created. Reusing a key for a different card request returns `409 CONFLICT`.
+</Note>
+
 The card program fixes the card's `currency` at issuance and returns it on
 the `Card` resource. USDB-funded cards have `currency: "USD"`, with funding
 converted at 1 USDB = 1 USD. Spending limits use the smallest unit of the
@@ -36,6 +43,42 @@ Configure platform defaults before issuing cards, then add card-specific
 limits with the returned card id through
 [Velocity limits](/cards/card-management/velocity-limits). The card creation
 request does not configure velocity limits.
+
+## Business cards
+
+A `BUSINESS` customer's card spends from the business's account. To issue the card to the
+business itself, omit `cardholder`. To issue it to a person, such as an employee, send
+`cardholder`: that person becomes the card's authorized user, and the card carries their name and
+contact details.
+
+```json
+{
+  "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
+  "form": "VIRTUAL",
+  "fundingSource": "InternalAccount:019542f5-b3e7-1d02-0000-000000000002",
+  "cardholder": {
+    "reference": "member_8f2c1a",
+    "firstName": "Jane",
+    "lastName": "Doe",
+    "email": "jane@example.com",
+    "phoneNumber": "+14155550123",
+    "address": {
+      "line1": "123 Main Street",
+      "city": "San Francisco",
+      "state": "CA",
+      "postalCode": "94105",
+      "country": "US"
+    }
+  }
+}
+```
+
+- `reference` is your own identifier for the person. Cards with the same `reference` go to the
+  same person, with the details sent on the latest request.
+- Every `cardholder` field is required, and `address` is the person's residential address, a
+  complete US address with `city` and `state`.
+- `cardholder` is rejected with `400 INVALID_INPUT` for an `INDIVIDUAL` customer, and when sent
+  together with `agentId`.
 
 ## The lifecycle
 
@@ -113,6 +156,15 @@ immediately before rendering the iframe. Never store, cache, or log the
 URL. Every reveal is audit-logged.
 </Note>
 
+### Embedding the reveal
+
+- The page shows the card number, expiry, and CVV only. Show the cardholder's name in your own UI.
+- Cardholders can tap a field to copy it. For copying to work, add `allow="clipboard-write"` to
+  your `iframe` element.
+- If your page sets a Content Security Policy, allow the origin of `panEmbedUrl` in `frame-src`.
+- In a mobile web view, keep JavaScript enabled, don't cache the page, and hide it when your app
+  goes to the background. Request a fresh reveal when the app returns to the foreground.
+
 ### Styling the reveal
 
 By default the iframe renders with Grid's own styling. To carry your
@@ -179,8 +231,14 @@ sandbox card to check yours before you ship it.
 | Status | Code | What it means |
 |--------|------|---------------|
 | 400 | `CARDHOLDER_KYC_NOT_APPROVED` | Cardholder is not `kycStatus: APPROVED`. Drive KYC to completion before retrying. |
-| 400 | `INVALID_INPUT` | The supplied internal account doesn't belong to the cardholder or isn't denominated in a card-eligible currency, or another field failed validation. |
-| 409 | `CONFLICT` | The card's program doesn't support reveal (`cardCapabilities.supportsPanReveal` is false). Retrying will not help. |
+| 400 | `INVALID_INPUT` | The supplied internal account doesn't belong to the cardholder or isn't denominated in a card-eligible currency, the `Idempotency-Key` header is missing or longer than 255 characters, or another field failed validation. |
+| 400 | `INVALID_INPUT`, `details.refusalReason: CARDHOLDER_INFO_MISSING` | The customer record lacks fields a card needs. `details.missingFields` lists them. Add them with `PATCH /customers/{customerId}` and retry. |
+| 400 | `details.refusalReason: CARDHOLDER_BANK_ACCOUNT_NOT_OPEN` | The cardholder's USD bank account isn't open yet. No card can be issued until it is. |
+| 400 | `CARDHOLDER_AGREEMENT_NOT_ACCEPTED` | Your platform requires the cardholder agreement and the customer hasn't accepted it. See [Cardholder setup](/cards/onboarding/cardholder-setup#the-cardholder-agreement-must-be-accepted). |
+| 409 | `details.refusalReason: CARDHOLDER_HOLDS_CARD` | The cardholder already holds the one card your platform allows. See [How many cards a customer can hold](#how-many-cards-a-customer-can-hold). |
+| 409 | `CARD_LIMIT_REACHED` | Your platform holds the most live cards it may. Closing a card frees a slot. |
+| 409 | `CONFLICT` | The `Idempotency-Key` was already used for a different card request. |
+| 409 | `CONFLICT` | On `POST /cards/{id}/reveal`: the card's program doesn't support reveal (`cardCapabilities.supportsPanReveal` is false). Retrying will not help. |
 
 ## Changing the funding source later
 
@@ -188,6 +246,14 @@ The bound funding source can be replaced after issuance via
 `PATCH /cards/{id}` with a new `fundingSource`. See
 [Funding sources](/cards/card-management/funding-sources) for the rules
 and request example.
+
+## How many cards a customer can hold
+
+Your platform allows either one card per cardholder or several. With one per cardholder, issuing
+to a customer who already holds a card returns `409` with
+`details.refusalReason: CARDHOLDER_HOLDS_CARD`; close the existing card first. If your platform
+reaches its live-card limit, the API returns `409 CARD_LIMIT_REACHED`. `CLOSED` cards don't count
+toward the limit. To raise it, ask your Lightspark contact.
 
 ## Listing cards
 

@@ -61,14 +61,11 @@ Sample webhook payload:
 ```
 
 <Note>
-When funds move over an external rail, that `source` / `destination` object may include a
-`railDetails` describing the transfer. It is present for US bank rails and on-chain
-transfers today. Its `paymentRail` determines the fields: an
-`ONCHAIN` transfer carries `transactionHash` + `network` (e.g. `SOLANA`) to match on a block
-explorer, an `ACH` transfer carries its `traceNumber`, a `WIRE` carries its `imad`,
-and `RTP` / `FEDNOW` transfers carry their `endToEndId`. Rail identifiers can land shortly
-after the status changes, so the webhook payload may not include them yet; retrieve the
-transaction (`GET /transactions/{id}`) to read them once settled.
+When funds move over an external rail, that `source` or `destination` object can include
+`railDetails` describing the transfer. Its `paymentRail` determines the fields. For the
+identifier each rail carries, see [Trace a payment with a bank](#trace-a-payment-with-a-bank).
+Rail identifiers can arrive shortly after the status changes, so the webhook payload might not
+include them yet. To read them, retrieve the transaction with `GET /transactions/{id}`.
 </Note>
 </Step>
 
@@ -132,6 +129,31 @@ Response
   "totalCount": 45
 }
 ```
+
+## Reconcile balances
+
+`GET /transactions` returns one row per transaction. To reconcile an account's balance, list its balance changes for a window instead. [List balance changes](/api-reference/periodic-statements/list-balance-changes-for-a-period) returns every change to the balance in order, with the opening and closing balances for the window:
+
+```bash cURL
+curl -X GET 'https://api.lightspark.com/grid/2025-10-13/internal-accounts/InternalAccount:e85dcbd6-dced-4ec4-b756-3c3a9ea3d965/balance-changes?startDate=2025-10-01T00:00:00Z&endDate=2025-10-02T00:00:00Z' \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
+```
+
+The window is half-open: a change at exactly `endDate` belongs to the next window. Page until `hasMore` is `false`, then check that `openingBalance` plus the sum of every change's `amount` equals `closingBalance`. Each change carries the `transactionId` it belongs to, and one transaction can produce several changes, such as an ACH deposit and its later return. A window whose card settlement hasn't closed returns `409 NOT_YET_AVAILABLE`.
+
+## Trace a payment with a bank
+
+When a payer, a recipient, or their bank asks about a payment, give them the network identifier from the transaction's `railDetails`: on `destination` for a payout, on `source` for a deposit.
+
+| `paymentRail` | Identifier to share | Notes |
+|---------------|---------------------|-------|
+| `ACH`, `ACH_SAME_DAY` | `traceNumber` | The 15-digit ACH trace number. |
+| `WIRE` | `imad` | `omad` is added once the wire is delivered, when the sending bank reports it. If the recipient's bank returns the wire, each return is listed in `returns` with its own `imad`. |
+| `RTP`, `FEDNOW` | `transactionId` | The identification the first instructing bank assigned. The payment can also carry `endToEndId` and `uetr`. |
+| `SWIFT` | `uetr` | Give it to the beneficiary's bank. |
+| `ONCHAIN` | `transactionHash` | Look it up on a block explorer for `network`. |
+
+A transfer between two internal accounts settles internally, so it has no `railDetails`.
 
 ## Troubleshooting
 

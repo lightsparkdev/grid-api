@@ -8,9 +8,14 @@ External accounts are bank accounts, cryptocurrency wallets, or payment destinat
   Platform accounts are managed at the organization level.
 </Info>
 
+A customer external account can belong to your customer or to another individual or business. The
+beneficiary doesn't need to be one of your customers or complete KYC. You provide the beneficiary details
+the corridor requires. They can be reviewed before the account becomes `ACTIVE`; see
+[Account status](#account-status).
+
 ## Look up bank names with the Discoveries API
 
-Some countries require a `bankName` when creating an external account — including the Philippines, Nigeria, South Africa, and others. The `bankName` value must match exactly what Grid expects.
+Some countries require a `bankName` when creating an external account, including the Philippines, Nigeria, South Africa, and others. The `bankName` value must match exactly what the API expects. A corridor needs it when its Recipient account column in [Required fields by corridor](/payouts-and-b2b/depositing-funds/required-fields) lists Bank name. In mobile money corridors that select the wallet with `bankName`, the same endpoint returns the accepted wallet names. For US accounts, `bankName` is optional free text and isn't checked against this list.
 
 Use the [Discoveries API](/api-reference/discoveries/list-available-receiving-institution-names) to retrieve the list of valid bank names for a given country and currency:
 
@@ -87,6 +92,11 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers/external-acco
   Three further fields apply to the `WIRE` rail and are ignored on ACH, RTP and FedNow:
   `intermediaryBankName` and `intermediaryRoutingNumber`, for a beneficiary bank reachable only
   through a correspondent, and `fiToFiInformation` for bank-to-bank instructions.
+
+  Depending on the bank that sends wires for your platform, wires may also require the
+  beneficiary's `address.city`. When they do, creating the account without a valid
+  `address.city` fails with `INVALID_INPUT`. Send the beneficiary's own address, not their
+  bank's.
 </Note>
 </Tab>
 
@@ -423,7 +433,7 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers/external-acco
 <Tab title="India">
 **UPI, NEFT, or RTGS**
 
-India supports three payment rails: UPI (instant), NEFT (near-real-time), and RTGS (real-time, for large transfers).
+India supports three payment rails: UPI, NEFT, and RTGS (for large transfers). For typical delivery times, see [Payout timing](/payouts-and-b2b/payment-flow/send-payment#payout-timing).
 
 **UPI:**
 
@@ -1108,6 +1118,8 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers/external-acco
   send `beneficiaryType: "BUSINESS"`. A bank transfer payout also needs supporting
   documents. See [Supporting
   documents](/payouts-and-b2b/payment-flow/send-payment#supporting-documents).
+
+  `WechatPay` is for individual senders. For a business sender, use `AliPay`.
 </Note>
 </Tab>
 
@@ -1834,7 +1846,8 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers/external-acco
 <Note>
   `currency` is the currency the destination account holds, and `country` is where the bank
   account is located — they can differ. Provide `accountNumber` for most corridors; use `iban`
-  instead for IBAN-only corridors (e.g. GB, BR).
+  instead for IBAN-only corridors (e.g. GB, BR). In an IBAN-only corridor, `iban` is required and
+  `accountNumber` alone is rejected.
 </Note>
 </Tab>
 
@@ -2159,6 +2172,12 @@ For business accounts, include business information:
 
 The following tables show the minimum required fields for individual and business beneficiaries. All other fields are optional but recommended for faster compliance review.
 
+<Tip>
+  For the beneficiary and sender fields of every corridor, for individuals and businesses, see
+  [Required fields by corridor](/payouts-and-b2b/depositing-funds/required-fields). It also shows
+  whether the quote needs `purposeOfPayment`, and the minimum and maximum amounts.
+</Tip>
+
 ### Individual beneficiaries
 
 | Country | Required Fields | Required Address Fields |
@@ -2194,8 +2213,27 @@ For business beneficiaries, the required fields vary by destination currency:
   `registrationNumber` is the business's official registration or incorporation number (e.g., EIN in the US, CNPJ in Brazil, company registration number in the UK). `taxId` is the business's tax identification number where it differs from the registration number.
 </Info>
 
+## Beneficiary name verification
+
+On rails that support it, the API checks the beneficiary name you send against the account holder
+name. The result is in `beneficiaryVerificationStatus` on the external account:
+
+| Status | Meaning |
+|---|---|
+| `MATCHED` | The name is an exact match. |
+| `PARTIAL_MATCH` | The name is a fuzzy match. |
+| `NOT_MATCHED` | The name doesn't match. |
+| `PENDING` | Verification is still in progress. |
+| `CHECKED_BY_RECEIVING_FI` | The receiving financial institution checks the name, as on ACH. |
+| `UNSUPPORTED` | The payment rail doesn't support name verification. |
+
+When the rail returns the account holder's name, it's in `beneficiaryVerifiedData.fullName`. After
+`PARTIAL_MATCH` or `NOT_MATCHED`, show that name to your user and ask them to confirm the account
+before you pay it. To simulate each status, see
+[Sandbox testing](/payouts-and-b2b/platform-tools/sandbox-testing#beneficiary-name-verification).
+
 ## Account status
-Beneficiary data may be reviewed for risk and compliance. Only `ACTIVE` accounts can receive payments. Updates to account data may trigger account re-review.
+Beneficiary data may be reviewed for risk and compliance. Only `ACTIVE` accounts can receive payments. An account can also be reviewed again later, which moves it to `UNDER_REVIEW`.
 
 | Status         | Description                         |
 | -------------- | ----------------------------------- |
@@ -2203,6 +2241,15 @@ Beneficiary data may be reviewed for risk and compliance. Only `ACTIVE` accounts
 | `ACTIVE`       | Verified and ready for transactions |
 | `UNDER_REVIEW` | Additional review required          |
 | `INACTIVE`     | Disabled, cannot be used            |
+
+<Note>
+  To correct an account's details,
+  [delete it](#deleting-an-external-account), create a new one, and quote against the new
+  account. The exception is a correction from a US receiving bank: when the bank sends an ACH
+  notification of change, the API applies the corrected routing number, account number, or bank
+  account type to the existing account, keeps its `id`, and sends
+  `EXTERNAL_ACCOUNT.ACCOUNT_INFO_UPDATED`.
+</Note>
 
 ## Listing external accounts
 
@@ -2298,9 +2345,35 @@ if (!/^\d{9}$/.test(routingNumber)) {
   throw new Error("Invalid routing number");
 }
 
+// US routing numbers also pass the ABA checksum
+function isValidAbaRouting(rn) {
+  if (!/^\d{9}$/.test(rn)) return false;
+  const d = rn.split("").map(Number);
+  const sum = 3 * (d[0] + d[3] + d[6]) + 7 * (d[1] + d[4] + d[7]) + (d[2] + d[5] + d[8]);
+  return sum % 10 === 0;
+}
+if (!isValidAbaRouting(routingNumber)) {
+  throw new Error("Invalid routing number checksum");
+}
+
 // CLABE: exactly 18 digits
 if (!/^\d{18}$/.test(clabeNumber)) {
   throw new Error("Invalid CLABE number");
+}
+
+// INR UPI: the VPA looks like name@handle
+if (!/^[a-zA-Z0-9.\-_]+@[a-zA-Z0-9]+$/.test(vpa)) {
+  throw new Error("Invalid UPI VPA");
+}
+
+// INR NEFT or RTGS: IFSC is 4 letters, a zero, then 6 letters or digits
+if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) {
+  throw new Error("Invalid IFSC");
+}
+
+// BRL: taxId is the CPF or CNPJ, 11 to 14 digits only
+if (!/^\d{11,14}$/.test(taxId)) {
+  throw new Error("Invalid CPF or CNPJ");
 }
 
 // NGN: exactly 10-digit account number

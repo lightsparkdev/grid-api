@@ -1,12 +1,12 @@
 import KybDataRequirements from '/snippets/kyc/kyb-data-requirements.mdx'
 
 <Note>
-**Unregulated platforms** rely on Grid to run KYC for individuals and KYB for businesses. You can onboard customers either through the **hosted KYC/KYB link flow** below, or by **submitting customer data directly through the API**. Both paths cover KYC and KYB, produce the same status transitions — on `kycStatus` for individuals, `kybStatus` for businesses — and emit the same `CUSTOMER.KYC_*` / `CUSTOMER.KYB_*` webhooks. You can also mix them: supply what you already hold through the API, then let the hosted flow collect the rest.
+**Unregulated platforms** run KYC for individuals and KYB for businesses through the API. You can onboard customers either through the **hosted KYC/KYB link flow** below, or by **submitting customer data directly through the API**. Both paths cover KYC and KYB, produce the same status transitions — on `kycStatus` for individuals, `kybStatus` for businesses — and emit the same `CUSTOMER.KYC_*` / `CUSTOMER.KYB_*` webhooks. You can also mix them: supply what you already hold through the API, then let the hosted flow collect the rest.
 </Note>
 
 Either path works for unregulated platforms:
 
-- **Hosted flow**: Redirect customers to a Grid-hosted link (or embed the provider SDK). Covers individuals and businesses alike. Best when you want Grid to handle the entire collection UX.
+- **Hosted flow**: Redirect customers to a hosted link (or embed the provider SDK). Covers individuals and businesses alike. Best when you don't want to build the collection UX yourself.
 - **Direct API onboarding**: Collect customer information in your own UI and submit it via the API. For `INDIVIDUAL` customers (KYC), personal information goes through `POST /customers`. For `BUSINESS` customers (KYB), you also register beneficial owners via `POST /beneficial-owners`. Submit for review with `POST /verifications`.
 
 ### Hosted KYC and KYB Link Flow
@@ -40,7 +40,7 @@ The flow is two steps: create the customer with the information you have, then g
 </Tab>
 
 <Tab title="Business (KYB)">
-  `customerType: BUSINESS` requires these fields — the request fails without them:
+  `customerType: BUSINESS` always requires `businessInfo.legalName` and `businessInfo.country`. `businessInfo.taxId` and `businessInfo.incorporatedOn` are required when the customer's currency uses direct customer-owned accounts, and can be omitted when you fund customers from an omnibus FBO account:
 
   | Field | Notes |
   |-------|-------|
@@ -78,10 +78,10 @@ The flow is two steps: create the customer with the information you have, then g
 </Tab>
 </Tabs>
 
-Persist the returned `id` (the Grid customer ID) — you'll need it for the next step.
+Persist the returned `id` (the customer ID) — you'll need it for the next step.
 
 <Tip>
-Business information you supply is prefilled into the hosted flow, so send as much as you have — via `POST /customers` or a later `PATCH /customers/{customerId}` — **before** generating the link. Every field you pass is one the applicant doesn't retype, and one fewer chance for their answer to diverge from your record.
+Business information you supply is prefilled into the hosted flow, so send as much as you have, via `POST /customers` or a later `PATCH /customers/{customerId}`, **before** generating the link. Every field you pass is one the applicant doesn't retype, and one fewer chance for their answer to diverge from your record. When the applicant finishes the flow, the API updates the customer with the details they confirmed, which can differ from what you sent (for example, a tax ID the applicant entered). To keep your records in sync, read the customer with `GET /customers/{customerId}` after the decision.
 </Tip>
 
 #### 2. Generate the link
@@ -114,7 +114,7 @@ The response field is named `kycUrl` for both customer types; for a `BUSINESS` c
 
 <Steps>
 <Step title="Create the customer">
-  Call `POST /customers` with `customerType` and any pre-fill fields you have. The returned `id` is the customer's Grid ID. Their status — `kycStatus` for an individual, `kybStatus` for a business — starts at `UNVERIFIED`, becomes `PENDING` while under review, and lands on `APPROVED` or `REJECTED` when the decision is made. (`HOLD` means the customer may be asked to supply more information.)
+  Call `POST /customers` with `customerType` and any pre-fill fields you have. The returned `id` is the customer ID. Their status — `kycStatus` for an individual, `kybStatus` for a business — starts at `UNVERIFIED`, becomes `PENDING` while under review, and lands on `APPROVED` or `REJECTED` when the decision is made. (`HOLD` means the customer may be asked to supply more information.)
 </Step>
 
 <Step title="Verify contact channels (only where required)">
@@ -168,7 +168,7 @@ Testing the business flow in sandbox: by default the hosted flow collects the fu
 
 ### Direct API Onboarding
 
-Prefer to collect identity information in your own UI and submit it to Grid yourself? Use the API directly instead of redirecting to a hosted link. The customer's `kycStatus` transitions the same way and you receive the same `CUSTOMER.KYC_APPROVED` / `CUSTOMER.KYC_REJECTED` / `CUSTOMER.KYC_PENDING` (and `CUSTOMER.KYB_*` equivalents) webhooks.
+Prefer to collect identity information in your own UI and submit it yourself? Use the API directly instead of redirecting to a hosted link. The customer's `kycStatus` transitions the same way and you receive the same `CUSTOMER.KYC_APPROVED` / `CUSTOMER.KYC_REJECTED` / `CUSTOMER.KYC_PENDING` (and `CUSTOMER.KYB_*` equivalents) webhooks.
 
 The shape of the flow depends on the customer type:
 
@@ -179,7 +179,7 @@ The shape of the flow depends on the customer type:
 <Tab title="KYC (individual)">
 <Steps>
 <Step title="Create the customer with personal information">
-  Call `POST /customers` with `customerType: INDIVIDUAL` and the personal information collected from the customer (legal name, date of birth, address, nationality, etc.). The returned `id` is the customer's Grid ID; `kycStatus` starts at `UNVERIFIED` and moves to `PENDING` once you submit for verification.
+  Call `POST /customers` with `customerType: INDIVIDUAL` and the personal information collected from the customer (legal name, date of birth, address, nationality, etc.). The returned `id` is the customer ID; `kycStatus` starts at `UNVERIFIED` and moves to `PENDING` once you submit for verification.
 
   <Note>
   `fullName` must contain both a given name and a family name (for example, `"Jane Doe"`). The name is split into first/last for the verification provider, and a single-word name is rejected at submission.
@@ -212,7 +212,7 @@ The shape of the flow depends on the customer type:
 </Step>
 
 <Step title="Upload the identity document">
-  Individual verification requires an identity document — a `PASSPORT` (single image), or a `DRIVERS_LICENSE` / `NATIONAL_ID` / `RESIDENCE_PERMIT` (uploaded as separate `FRONT` and `BACK` images via the `side` field). Some jurisdictions or currencies also request additional documents such as proof of address. Upload each one with `POST /documents` using `multipart/form-data`; identity documents also require `documentNumber` and `issuingAuthority`. Files must be `application/pdf`, `image/jpeg`, or `image/png`, and 10 MB or smaller. A photo of a document has to show all four corners in frame, in focus and in color, or the upload is rejected with `422 DOCUMENT_REJECTED`.
+  The verification result tells you when an identity document is needed: `POST /verifications` returns `RESOLVE_ERRORS` with a `MISSING_IDENTITY_DOCUMENT` error whose `acceptedDocumentTypes` lists the types to upload, and a `VERIFICATION.RESOLVE_ERRORS` webhook fires. You can also upload one before you submit. Accepted types are a `PASSPORT` (single image), or a `DRIVERS_LICENSE`, `NATIONAL_ID`, or `RESIDENCE_PERMIT` (uploaded as separate `FRONT` and `BACK` images via the `side` field). Some jurisdictions or currencies also request additional documents such as proof of address. Upload each one with `POST /documents` using `multipart/form-data`; identity documents also require `documentNumber` and `issuingAuthority`. Files must be `application/pdf`, `image/jpeg`, or `image/png`, and 10 MB or smaller. A photo of a document has to show all four corners in frame, in focus and in color, or the upload is rejected with `422 DOCUMENT_REJECTED`.
 
   ```bash
   curl -X POST "https://api.lightspark.com/grid/2025-10-13/documents" \
@@ -282,7 +282,7 @@ The shape of the flow depends on the customer type:
 
 <Steps>
 <Step title="Create the business customer">
-  Call `POST /customers` with `customerType: BUSINESS` and the business information (legal name, country of incorporation, registration number, tax ID, registered address).
+  Call `POST /customers` with `customerType: BUSINESS` and the business information (legal name, country of incorporation, registration number, tax ID, and the address the business operates from).
 
   ```bash
   curl -X POST "https://api.lightspark.com/grid/2025-10-13/customers" \
@@ -295,7 +295,7 @@ The shape of the flow depends on the customer type:
         "legalName": "Acme Corporation",
         "country": "US",
         "registrationNumber": "789012345",
-        "taxId": "123-45-6789",
+        "taxId": "47-1234567",
         "incorporatedOn": "2018-03-14",
         "businessType": "INFORMATION"
       },
@@ -311,7 +311,7 @@ The shape of the flow depends on the customer type:
 </Step>
 
 <Step title="Register beneficial owners">
-  Register each beneficial owner, director, or officer with `POST /beneficial-owners`. Each one is verified individually with their own personal information.
+  Register each beneficial owner, director, or officer with `POST /beneficial-owners`. Each one is verified individually with their own personal information. Give each individual who owns 25% or more the `UBO` role and their `ownershipPercentage`. A person registered only as `DIRECTOR` doesn't count as a beneficial owner. One person can hold several roles, such as `UBO` and `CONTROL_PERSON`.
 
   ```bash
   curl -X POST "https://api.lightspark.com/grid/2025-10-13/beneficial-owners" \
@@ -319,7 +319,7 @@ The shape of the flow depends on the customer type:
     -H "Content-Type: application/json" \
     -d '{
       "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
-      "roles": ["DIRECTOR"],
+      "roles": ["UBO", "DIRECTOR"],
       "title": "Chief Executive Officer",
       "ownershipPercentage": 40,
       "personalInfo": {
@@ -407,7 +407,7 @@ The shape of the flow depends on the customer type:
 </Step>
 
 <Step title="Track the decision">
-  Track terminal `kycStatus` transitions via the `CUSTOMER.KYB_APPROVED` / `CUSTOMER.KYB_REJECTED` webhook (recommended) or by polling `GET /customers/{customerId}`. `CUSTOMER.KYB_PENDING` also fires when the business is submitted for review — subscribe to it if you want to surface an "under review" state. On `APPROVED`, unlock funding and money movement.
+  Track terminal `kybStatus` transitions via the `CUSTOMER.KYB_APPROVED` / `CUSTOMER.KYB_REJECTED` webhook (recommended) or by polling `GET /customers/{customerId}`. `CUSTOMER.KYB_PENDING` also fires when the business is submitted for review. To surface an "under review" state, subscribe to it. On `APPROVED`, unlock funding and money movement.
 </Step>
 </Steps>
 </Tab>

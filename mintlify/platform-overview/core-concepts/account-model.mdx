@@ -13,6 +13,16 @@ Grid uses two types of accounts: **internal accounts** (Grid-managed balances) a
 
 <InternalAccounts />
 
+## Platform-controlled accounts and Global Accounts
+
+| | Platform-controlled account (`INTERNAL_FIAT`, `INTERNAL_CRYPTO`) | [Global Account](/global-accounts/index) (`EMBEDDED_WALLET`) |
+|---|---|---|
+| Who can move funds out | Your platform, with your API credentials | Only the customer, by authorizing each outgoing transfer on their device |
+| Incoming funds | Credited with no customer action | Credited with no customer action |
+| Holds | The account's currency, such as USD or USDC | Stablecoins such as USDB |
+
+Use a platform-controlled account when your platform needs to move funds without the customer present, for example after a deposit settles. Use a Global Account when the customer should hold and control the balance. Your platform can't sign for the customer, so a Global Account can't send funds unless the customer authorizes the transfer.
+
 ## External Accounts
 
 **External accounts** represent bank accounts, crypto wallets, or other payment instruments outside of Grid for on-ramping or off-ramping funds.
@@ -256,7 +266,10 @@ You'll receive `EXTERNAL_ACCOUNT.STATUS_UPDATED` webhooks when account status ch
     }
     ```
 
-    Only works for "pullable" external accounts (e.g., debit cards).
+    Works for external accounts that can be debited, such as a customer's US
+    bank account with
+    [ACH pull](/payouts-and-b2b/depositing-funds/ach-pull). Both accounts must
+    belong to the same customer.
   </Tab>
 </Tabs>
 

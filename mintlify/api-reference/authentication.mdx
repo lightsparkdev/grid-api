@@ -11,3 +11,24 @@ import { topLevelProductName } from '/snippets/variables.mdx'
 ```bash
 curl -u "{client_id}:{client_secret}" https://api.lightspark.com/grid/2025-10-13...
 ```
+
+## Token permissions
+
+Each API token has one or more permissions. Create tokens in the dashboard, or with `POST /tokens`.
+
+| Permission | What it allows |
+| --- | --- |
+| `VIEW` | Read all data, including platform configuration, customers, and transactions |
+| `TRANSACT` | Send payments, for example create and execute quotes |
+| `MANAGE` | Manage platform configuration, API tokens, and customers |
+
+Give each token only the permissions it needs. For example, use a `VIEW` token for reporting, and give `TRANSACT` only to the service that moves money.
+
+The client secret is shown once, when you create the token. If you lose it, create a new token and delete the old one. A token with an `expiresAt` stops working after that time.
+
+## Troubleshooting
+
+| Response | Likely cause |
+| --- | --- |
+| `401 UNAUTHORIZED` | Wrong client ID or secret, a deleted or expired token, or a token from the other environment. Sandbox tokens only work in sandbox, and production tokens only work in production. |
+| `403 FORBIDDEN` | The token is valid but doesn't have the permission the endpoint needs, for example `TRANSACT` to create a quote. Use a token with that permission. |

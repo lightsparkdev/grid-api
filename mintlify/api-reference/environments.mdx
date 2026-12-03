@@ -24,7 +24,19 @@ The date in the base URL is the API's major version. Your integration pins a ver
 Sandbox enables you to test your integration without making real payments. In sandbox, we expose sandbox specific APIs to trigger specific test cases like incoming payments. Additionally you'll find test UMA addresses to simulate different sending scenarios. For more information, see [Sandbox Testing](sandbox-testing).
 
 ## Production
-Production moves real money. To get access to a production environment, please reach out to your Lightspark contact.
+Production moves real money. You get a production environment once Lightspark approves your platform. For the steps, see the [launch checklist](/payouts-and-b2b/launch/checklist). Lightspark then unlocks production under your existing dashboard account, so you keep the same login.
+
+To start using production:
+
+1. Log in to [app.lightspark.com](https://app.lightspark.com) and switch to your production platform with the platform selector in the dashboard.
+2. Under **Developers**, create production API keys and set your production webhook endpoint.
+3. Run each flow you're launching once, with a small real amount, before you open it to your end users.
+
+You create production keys yourself, and each client secret is shown only once.
+
+<Note>
+Production is configured separately from sandbox. Before launch, confirm with your Lightspark contact that the features and currencies your flows rely on are enabled in production.
+</Note>
 
 ## Service IPs
 

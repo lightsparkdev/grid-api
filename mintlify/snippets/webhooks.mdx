@@ -9,7 +9,7 @@ All webhooks sent by the Grid API include a signature in the `X-Grid-Signature` 
 2. **Verify incoming webhooks**
    - Extract the signature from the `X-Grid-Signature` header
    - Decode the base64 signature
-   - Create a SHA-256 hash of the entire request body
+   - Create a SHA-256 hash of the raw request body, exactly as received. Parsing and re-serializing the JSON first changes the bytes and breaks verification
    - Verify the signature using the Grid webhook public key and the hash
    - Only process the webhook if the signature verification succeeds
 
@@ -27,7 +27,8 @@ const GRID_WEBHOOK_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
 MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE...
 -----END PUBLIC KEY-----`;
 
-app.post('/webhooks/uma', (req, res) => {
+// Keep the raw body: the signature covers the exact bytes received
+app.post('/webhooks/uma', express.raw({ type: 'application/json' }), (req, res) => {
   const signatureHeader = req.header('X-Grid-Signature');
 
   if (!signatureHeader) {
@@ -35,7 +36,7 @@ app.post('/webhooks/uma', (req, res) => {
   }
 
   try {
-    let signature: Buffer;
+    let signature;
     try {
       // Parse the signature as JSON. It's in the format {"v": 1, "s": "base64_signature"}
       const signatureObj = JSON.parse(signatureHeader);
@@ -52,8 +53,7 @@ app.post('/webhooks/uma', (req, res) => {
 
     // Create verifier with the public key and correct algorithm
     const verifier = crypto.createVerify("SHA256");
-    const payload = await request.text();
-    verifier.update(payload);
+    verifier.update(req.body);
     verifier.end();
 
     // Verify the signature using the webhook public key
@@ -71,7 +71,7 @@ app.post('/webhooks/uma', (req, res) => {
     }
 
     // Webhook is verified, process it based on type
-    const webhookData = req.body;
+    const webhookData = JSON.parse(req.body.toString('utf8'));
 
     if (webhookData.type.startsWith('INCOMING_PAYMENT.')) {
       // Process incoming payment webhook
@@ -102,6 +102,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 from flask import Flask, request, jsonify
 import base64
+import json
 
 app = Flask(__name__)
 
@@ -131,8 +132,13 @@ def handle_webhook():
         hash_obj.update(request_body)
         digest = hash_obj.finalize()
 
-        # Decode the base64 signature
-        signature_bytes = base64.b64decode(signature)
+        # Decode the base64 signature. If the header is a JSON object
+        # in the format {"v": 1, "s": "base64_signature"}, it's in the 's' field
+        try:
+            signature_b64 = json.loads(signature)['s']
+        except (ValueError, KeyError, TypeError):
+            signature_b64 = signature
+        signature_bytes = base64.b64decode(signature_b64)
 
         # Verify the signature
         try:
@@ -169,6 +175,8 @@ if __name__ == '__main__':
 ## Testing
 
 To test your webhook implementation, you can trigger a test webhook from the Grid dashboard. This will send a test webhook to the endpoint you provided during the integration process. The test webhook will also be sent automatically when you update your platform configuration with a new webhook URL.
+
+You can also call `POST /webhooks/test`, in sandbox or production. It sends a signed `TEST` event to your configured endpoint and returns your endpoint's response.
 
 An example of the test webhook payload is shown below:
 
@@ -207,3 +215,15 @@ The Grid API will retry webhooks with the following policy based on the webhook 
 | `CARD.*` | Retry with exponential backoff up to 7 days with maximum interval of 30 mins | No retry on 409 (duplicate webhooks) |
 | `CARD_TRANSACTION.*` | Retry with exponential backoff up to 7 days with maximum interval of 30 mins | No retry on 409 (duplicate webhooks) |
 | `CARD_AUTHORIZATION.REQUEST` | No retries | Real-time decision request, sent only while `cardConfigs.realTimeAuthorization` is set |
+
+<Note>
+  Bank deposits (for example ACH, wire, RTP, FedNow, and SWIFT) are informational at every status, including `PENDING`: the funds have already moved between banks, so the approval flow doesn't apply. Reply `200`, and don't try to approve or reject them.
+</Note>
+
+### Duplicates and ordering
+
+Because failed deliveries are retried, you can receive the same event more than once, and events can arrive out of order. A retried event can land after a later one, and a refund event can arrive before the `FAILED` event of the same payment.
+
+- Deduplicate on the webhook `id`.
+- Don't move a transaction back to an earlier status when an older event arrives late.
+- If an event doesn't fit what you have stored, fetch the current state with `GET /transactions/{transactionId}` and use that.

@@ -24,10 +24,13 @@ Rule-based accounts never hold a balance. Funds that land in one are always move
 - The account holder already has an internal account in the same currency. Funds go there when a sweep can't be completed and no refund destination applies.
 - The account holder is verified. For a platform-owned account, your platform's own customer record must be verified.
 - The sweep destination exists. It can be an external account or another internal account, but not another rule-based account.
+- Rule-based accounts are enabled for your platform. If `POST /internal-accounts` returns `403`, ask your Lightspark contact to enable them.
 
 ## Create a rule-based account
 
 Call `POST /internal-accounts` with `type: RULE_BASED`, the currency, and a `sweepRule`. Omit `customerId` to create an account owned by your platform.
+
+If you're a regulated financial institution collecting payments for your customers into your own accounts, omit `customerId` and set `onBehalfOfCustomerId` to the customer the payments are for. The account stays yours and records which customer its incoming payments are for. Several of your accounts can name the same customer.
 
 <Tip>
   Always send an `Idempotency-Key`. Each request issues a new account number or address that can't be reversed, so the key is what keeps a retry from creating a second one.
@@ -130,7 +133,7 @@ The response is the new internal account. Share its `fundingPaymentInstructions`
 
 | Field | Description |
 |-------|-------------|
-| `destination.accountId` | Where funds are swept. It can be in a different currency, in which case each sweep is converted at the prevailing rate. |
+| `destination.accountId` | Where funds are swept: an external account, or another internal account that isn't rule-based, such as the account holder's Global Account (`EMBEDDED_WALLET`). It can be in a different currency, in which case each sweep is converted at the prevailing rate. |
 | `destination.paymentRail` | The rail used for an external destination. Omit it to pick a rail automatically for each sweep. Not accepted for internal destinations. |
 | `purposeOfPayment` | Applied to each sweep. Some destination countries require it. |
 | `description` | Recorded on each sweep for your own records. Not sent to the recipient. |
@@ -139,6 +142,8 @@ The response is the new internal account. Share its `fundingPaymentInstructions`
 | `refundDestinations` | `USDC` and `USDT` accounts only. On-chain addresses, one per network, that a deposit is returned to when its sweep can't complete. See [Refund destinations](#refund-destinations). |
 
 When you read the account, `sweepRule.minimumAmount` and `sweepRule.maximumAmount` show the range the route to the destination can carry, in the rule-based account's currency.
+
+After you create the account, `PATCH /internal-accounts/{id}` updates `sweepRule.platformFeeOverride` and `sweepRule.refundDestinations`. A change applies to sweeps that start after it.
 
 ### Refund destinations
 
@@ -152,6 +157,8 @@ By default, a deposit whose sweep can't complete moves to the account holder's i
 
 Each sweep appears as a transaction with `ruleBasedAccountId` set to the rule-based account that received the deposit. Its `source` describes the depositor when it's known.
 
+Each sweep is priced like any other quote on the same corridor and rail. Lightspark's fees and your platform fee apply: your configured fees, or the rule's `platformFeeOverride`. The sweep's transaction reports them in `fees`, and a sweep to an external account also reports your share in `platformFees`.
+
 A sweep that can't be completed fails with one of these reasons. The deposit is returned to the refund destination for its network if one is set, and otherwise moves to the account holder's own internal account in the same currency:
 
 - `SWEEP_AMOUNT_OUT_OF_RANGE`: The amount is below `minimumAmount` or above `maximumAmount`.
@@ -160,6 +167,8 @@ A sweep that can't be completed fails with one of these reasons. The deposit is 
 A sweep that was priced and then failed on the way to settlement reports `QUOTE_EXECUTION_FAILED`, the same as any other payment. Include it alongside the `SWEEP_*` reasons when you monitor for failed sweeps.
 
 To list an account holder's rule-based accounts, filter internal accounts with `type=RULE_BASED`.
+
+To close an account you no longer need, for example when you offboard a customer, ask your Lightspark contact.
 
 ## EU customers
 

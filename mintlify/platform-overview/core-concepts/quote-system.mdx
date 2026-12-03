@@ -14,9 +14,15 @@ A **quote** locks in:
 - Total fees for the transaction
 - Exact amounts to be sent and received
 - Payment instructions (if JIT funding is needed)
-- An expiration time (typically 1-5 minutes, up to 15 minutes depending on the payment type)
+- An expiration time, `expiresAt`
 
 Quotes ensure that your customers know exactly what they'll pay and what the recipient will receive before committing to a transaction.
+
+How long a quote stays valid depends on the rail and corridor: quotes on instant rails typically expire in 1–5 minutes, and corridors with longer settlement guarantees can have longer windows. Always read `expiresAt` rather than assuming a duration. When a quote expires, create a new one.
+
+## Indicative rates
+
+To show a rate before you have a destination account, call `GET /exchange-rates`. Its rates are cached for about 5 minutes and include fees specific to your platform. They are indicative, not locked: a quote is priced when you create it, so its `exchangeRate` can differ. Only a quote locks its rate, until its `expiresAt`.
 
 ## When Do You Need a Quote?
 
@@ -201,6 +207,8 @@ Source is the customer ID or the platform itself — Grid provides payment instr
 
 - Customer sends funds to provided account with reference
 - Quote executes automatically when Grid receives payment
+- The payment must arrive before `expiresAt`. Send it well ahead of expiry: a deposit that lands just before `expiresAt` can still leave the quote expired
+- A payment that arrives after the quote expired, or that doesn't match the quoted amount, isn't converted. It's refunded as described in [Refund destination](/platform-overview/core-concepts/transaction-lifecycle#refund-destination)
 - Best for: On-demand payments without maintaining balances
 
 ## Executing a Quote
@@ -391,6 +399,21 @@ Fees are deducted from the sending amount, so:
   of that quote.
 </Note>
 
+### Who pays the fees, and when
+
+A quote's fees are collected when the payment executes, as part of the sending amount: the source account is debited `totalSendingAmount`, which already includes `feesIncluded`. When the source is a customer's internal account, the fees come out of that customer's balance. Which side absorbs the variable fee depends on `lockedCurrencySide`, as described in [How the variable fee is applied](#how-the-variable-fee-is-applied). To charge your own fee on top of Lightspark's, see [Assessing fees](/payouts-and-b2b/payment-flow/assessing-fees).
+
+### What the fee is made of
+
+Lightspark's fee on a payment can combine two components, and `feesIncluded` reports the total:
+
+| Component | Applies when |
+| --- | --- |
+| Cross-currency fee | The sending and receiving currencies differ, for example USD to MXN or USDC to EUR |
+| Rail fee | The payment moves over a payment rail, for example ACH, RTP, wire, or SWIFT |
+
+A conversion between currencies held at par, such as USDB to USD, can still carry a rail fee when the funds then leave over a rail. If you split an off-ramp into two quotes, first converting into a USD internal account and then paying out, the cross-currency fee appears on the conversion quote and only the rail fee on the payout quote.
+
 ### How the variable fee is applied
 
 The variable fee (`gridApiVariableFeeRate`) is always assessed as a fraction of the **sending** amount. How that plays out depends on which side of the quote you lock (see [Locked Currency Side](#locked-currency-side)).
@@ -416,6 +439,10 @@ Receive $50 at 10 bps: `send = 50 / 0.999 = 50.05005005…`.
 </Note>
 
 For cross-currency quotes the exchange rate applies on top of this: the fee is taken on the sending currency, then the net amount is converted at the quoted rate. The same-currency examples above (for example USDC → USD at 1:1) show the fee in isolation.
+
+<Note>
+  `exchangeRate` is fee-exclusive. Lightspark's fees and your platform fee are not priced into the rate: they appear only in `feesIncluded`. To compare the all-in cost of two quotes, compare their `totalSendingAmount` and `totalReceivingAmount` rather than their rates alone.
+</Note>
 
 ## Best Practices
 

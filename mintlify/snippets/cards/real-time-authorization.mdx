@@ -26,10 +26,10 @@ Balance inquiries are never sent for a decision.
 
 ## Turn it on
 
-Set `cardConfigs.realTimeAuthorization` with `PATCH /platform/config`.
+Set `cardConfigs.realTimeAuthorization` with `PATCH /config`.
 
 ```bash cURL
-curl -X PATCH "$GRID_BASE_URL/platform/config" \
+curl -X PATCH "$GRID_BASE_URL/config" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   -H "Content-Type: application/json" \
   -d '{

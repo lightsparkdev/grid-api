@@ -19,21 +19,34 @@ curl -X GET "$GRID_BASE_URL/customers/Customer:019542f5-b3e7-1d02-0000-000000000
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
 ```
 
+## The cardholder agreement must be accepted
+
+If your platform requires a cardholder agreement, record the cardholder's
+acceptance before you issue the card. Send it as an `agreementConsents`
+entry on `POST /customers` or `PATCH /customers/{customerId}`, with the
+cardholder agreement `type` from `GET /customers/agreements`: the consumer
+agreement for an `INDIVIDUAL` customer, the commercial agreement for a
+`BUSINESS` customer. Until it's
+on file, `POST /cards` returns `400 CARDHOLDER_AGREEMENT_NOT_ACCEPTED`. For
+the consent fields, see [Disclosures](/payouts-and-b2b/onboarding/disclosures).
+
 ## The cardholder needs a funding source
 
 Every card must be bound to one `InternalAccount` at issue time. The
 account must:
 
 - Belong to the cardholder (no cross-customer funding in v1).
-- Be denominated in a card-eligible currency. In v1 this is USDB; the
-  request is rejected with `400 INVALID_INPUT` otherwise.
+- Be denominated in a card-eligible currency: for a US card, a USD account
+  or a USDB Embedded Wallet. The request is rejected with
+  `400 INVALID_INPUT` otherwise. See
+  [Funding sources](/cards/card-management/funding-sources).
 
 If the cardholder doesn't have an internal account yet, internal
 accounts are created automatically when the customer is created based
 on your platform configuration. You can list them with:
 
 ```bash
-curl -X GET "$GRID_BASE_URL/customers/internal-accounts?customerId=Customer:019542f5-b3e7-1d02-0000-000000000001&currency=USDB" \
+curl -X GET "$GRID_BASE_URL/customers/internal-accounts?customerId=Customer:019542f5-b3e7-1d02-0000-000000000001&currency=USD" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
 ```
 

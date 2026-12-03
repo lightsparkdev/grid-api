@@ -36,6 +36,15 @@ there is nothing to re-collect for that agreement. Don't send both fields in one
 Until a customer's acceptance is on file, Grid does not provision their internal accounts, and customer-scoped transactions are rejected with `403 END_USER_TERMS_NOT_ACCEPTED`.
 </Warning>
 
+The API also enforces the partner bank agreements your platform requires:
+
+| Missing acceptance | Result |
+| --- | --- |
+| Accountholder agreement for the customer type | `POST /customers` returns `400 ACCOUNTHOLDER_AGREEMENT_NOT_ACCEPTED`. If the End User Terms are missing too, it returns `403 END_USER_TERMS_NOT_ACCEPTED`. |
+| Cardholder agreement | Issuing a card returns `400 CARDHOLDER_AGREEMENT_NOT_ACCEPTED`. |
+
+`GET /customers/agreements` is a catalog of every supported agreement, not the list a given customer has to accept. Record an entry for each agreement you showed the end user. Read each `version` from the catalog when you show the agreement, rather than hard-coding it.
+
 ```bash
 curl -sS -X POST "https://api.lightspark.com/grid/2025-10-13/customers" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \

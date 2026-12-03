@@ -164,56 +164,7 @@ curl -X PATCH 'https://api.lightspark.com/grid/2025-10-13/config' \
 
 ## Webhook verification
 
-Always verify webhook signatures to ensure authenticity:
-
-### Verification steps
-
-<Steps>
-<Step title="Extract signature header">
-  Get the `X-Grid-Signature` header from the webhook request.
-  
-  ```javascript
-  const signature = req.headers['x-grid-signature'];
-  ```
-</Step>
-
-<Step title="Get public key">
-  Retrieve the Grid public key from your dashboard (provided during onboarding).
-  
-  ```javascript
-  const publicKey = process.env.GRID_PUBLIC_KEY;
-  ```
-</Step>
-
-<Step title="Verify signature">
-  Use the public key to verify the signature against the raw request body.
-  
-  ```javascript
-  const crypto = require('crypto');
-  
-  function verifyWebhookSignature(payload, signature, publicKey) {
-    const verify = crypto.createVerify('SHA256');
-    verify.update(payload);
-    verify.end();
-    
-    return verify.verify(publicKey, signature, 'base64');
-  }
-  
-  // In your webhook handler
-  const rawBody = JSON.stringify(req.body);
-  const isValid = verifyWebhookSignature(rawBody, signature, publicKey);
-  
-  if (!isValid) {
-    return res.status(401).json({ error: 'Invalid signature' });
-  }
-  ```
-</Step>
-</Steps>
-
-<Note>
-  The signature is created using secp256r1 (P-256) asymmetric cryptography with
-  SHA-256 hashing.
-</Note>
+Every webhook carries an `X-Grid-Signature` header. Verify it against the raw request body before you act on the event. For the steps and working examples, see [Signature verification](/api-reference/webhooks#signature-verification-process).
 
 ## Handling ramp webhooks
 

@@ -119,3 +119,14 @@ UMA destinations.
   per-transaction ceiling can surface as `TRANSACTION_SIZE_LIMIT_EXCEEDED`. Handle both
   alongside `AMOUNT_OUT_OF_RANGE`.
 </Note>
+
+### Payments above a corridor's maximum
+
+Some maximums are set by the payment rail or the local payout partner. Where an instant rail
+has a lower cap, larger payments may go over a slower rail with a higher limit. For each
+corridor's bounds, see the Min and Max columns in
+[Required fields by corridor](/payouts-and-b2b/depositing-funds/required-fields).
+
+If your payments regularly exceed a corridor's maximum, or you expect an unusually large
+payment or a sharp rise in volume, [contact our team](https://www.lightspark.com/contact) with
+your expected volume and typical payment size to ask whether the limit can be raised.

@@ -60,6 +60,8 @@ Lightspark confirms with account validation providers that the account exists, i
 
 Until validation completes, a quote from the account returns `409 BANK_ACCOUNT_VALIDATION_PENDING`. The account has not been rejected. Tell the customer to wait, not to re-enter their details. An account that fails validation returns `400 INVALID_BANK_ACCOUNT` on every later attempt. Ask the customer for a different account.
 
+Validation is separate from the external account's `status`, which reflects compliance screening. An `ACTIVE` account can still return `409 BANK_ACCOUNT_VALIDATION_PENDING`, so handle that response rather than waiting on `status`.
+
 <Note>
 Validation checks the account, not the holder. Lightspark also records whether the holder name you supplied matches the bank's records, but a name mismatch does not block a pull.
 </Note>

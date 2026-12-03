@@ -52,7 +52,13 @@ curl -X POST https://api.lightspark.com/grid/2025-10-13/sandbox/internal-account
   }'
 ```
 
-This endpoint returns the updated `InternalAccount` object with the new balance.
+This endpoint returns the updated `InternalAccount` object with the new balance. The credit appears as an incoming transaction, which you can find with `GET /transactions`. To set the memo on that transaction, add `description` (not accepted for rule-based accounts).
+
+To rehearse a bank deposit, add `remittanceInformation`. The credit is then reported as a `REALTIME_FUNDING` ACH deposit from a placeholder sandbox depositor, as a production bank deposit is. Your text appears in the transaction's `source.remittanceInformation`, because sandbox credits don't include `railDetails`.
+
+<Note>
+  Sandbox simulates the API contract and the routing decision, not the banking rails. Quotes, corridor bounds, destination checks, and webhooks are real. Settlement is not, so timings and failure modes that come from a partner bank can't be reproduced in sandbox.
+</Note>
 
 Alternatively, you can also fund internal accounts using the `/quotes` endpoint as described below.
 
@@ -281,6 +287,8 @@ While sandbox closely mimics production, there are some differences:
 - **No real bank validation**: Account numbers aren't validated against real banking networks
 - **Simplified KYC**: KYC processes are simulated rather than reviewed for real. On an unregulated platform the result resolves after a complete packet is submitted with `POST /verifications` — an incomplete one returns `RESOLVE_ERRORS` first. On a regulated platform, or with **Skip verification paperwork** on, an individual resolves at creation; a business never does — a terminal registration-number suffix resolves it on the first submission, while `001` and `003` still require a complete packet. Customers can be onboarded through `POST /customers` or the hosted link flow, as in production.
 - **Fixed exchange rates**: Currency conversion rates may not reflect real-time market rates.
+- **Default fees**: Fees on sandbox quotes are defaults, not the fees in your agreement.
+- **Per-platform features**: Some features and currencies are enabled per platform. If a sandbox request fails because something isn't enabled for your platform, ask your Lightspark contact to turn it on.
 
 <Warning>
 Do not try sending money to any sandbox addresses or accounts. These are not real addresses and will not receive money.

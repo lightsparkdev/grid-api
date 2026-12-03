@@ -154,6 +154,17 @@ curl -X GET 'https://api.lightspark.com/grid/2025-10-13/transactions?receiverAcc
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
 ```
 
+### Filter by your own transaction ID
+
+When you create a quote, you can set `platformTransactionId` to your own ID for the transaction. It must be unique per platform. The resulting transaction carries it in webhooks and API responses, and you can look the transaction up by it:
+
+```bash
+curl -X GET 'https://api.lightspark.com/grid/2025-10-13/transactions?platformTransactionId=txn_9f84e0c2a72c4fa' \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
+```
+
+Transactions created without a `platformTransactionId` don't have one.
+
 ## Combining filters
 
 You can combine multiple filters to narrow down results:

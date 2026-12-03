@@ -1,6 +1,6 @@
 import KybDataRequirements from '/snippets/kyc/kyb-data-requirements.mdx'
 
-What you collect depends on the customer type: **KYC** for `INDIVIDUAL` customers, **KYB** for `BUSINESS` customers. Grid validates against these requirements when you call `POST /verifications` — anything missing comes back as a `RESOLVE_ERRORS` entry naming the exact field or document.
+What you collect depends on the customer type: **KYC** for `INDIVIDUAL` customers, **KYB** for `BUSINESS` customers. The API validates against these requirements when you call `POST /verifications` — anything missing comes back as a `RESOLVE_ERRORS` entry naming the exact field or document.
 
 <Note>
 Most of these fields are optional to the API schema at customer creation and only become mandatory at verification. Two things widen the list further: the `providerRequiredCustomerFields` for each currency in your platform's configuration (`GET /config`), and the KYC provider's per-jurisdiction rules. Treat the lists below as the baseline, not the ceiling.
@@ -13,15 +13,15 @@ Personal information, submitted via `POST /customers` (or `PATCH /customers/{cus
 | Field | Notes |
 |-------|-------|
 | `fullName` | Must contain both a given name and a family name — a single-word name is rejected at submission |
-| `birthDate` | `YYYY-MM-DD` |
+| `birthDate` | `YYYY-MM-DD`. The customer must be at least 18, or the age of majority where they live if that is higher |
 | `nationality` | ISO 3166-1 alpha-2 |
-| `address` | `line1`, `postalCode`, and `country` are required; `line2`, `city`, and `state` as applicable |
-| `idType` + `identifier` | A tax ID: `SSN` (format `###-##-####`) or `ITIN`, or `NON_US_TAX_ID` with its non-US `countryOfIssuance`. US residents must provide an `SSN` or `ITIN` |
+| `address` | The residential address where the customer lives. PO boxes, mailbox-service addresses, and registered-agent addresses aren't accepted. `line1`, `postalCode`, and `country` are required, plus `state` for US addresses; `line2` and `city` as applicable |
+| `idType` + `identifier` | A tax ID: `SSN` (format `###-##-####`) or `ITIN`, or `NON_US_TAX_ID` with its non-US `countryOfIssuance`. US residents must provide an `SSN` or `ITIN`. `identifier` is validated against `idType`: an ITIN starts with 9, so send it as `ITIN`. An `SSN` that starts with `000`, `666`, or `9`, has `00` as its middle two digits, or ends in `0000` is rejected |
 | `email` / `phoneNumber` | Required in regions that verify a contact channel before verification begins (for example, the EU) |
 
 Documents, uploaded via `POST /documents` — identity documents also require `documentNumber` and `issuingAuthority`:
 
-- **Identity document** — a `PASSPORT` (single image), or a `DRIVERS_LICENSE` / `NATIONAL_ID` / `RESIDENCE_PERMIT` uploaded as separate `FRONT` and `BACK` images via the `side` field.
+- **Identity document**, when verification asks for one with a `MISSING_IDENTITY_DOCUMENT` error: a `PASSPORT` (single image), or a `DRIVERS_LICENSE` / `NATIONAL_ID` / `RESIDENCE_PERMIT` uploaded as separate `FRONT` and `BACK` images via the `side` field. Upload a US state-issued ID card as `NATIONAL_ID` with `country` set to `US`. Send a color photo or scan of the original, unexpired document. Black-and-white copies, screen captures, and edited images are rejected at upload with `422 DOCUMENT_REJECTED`.
 - **Proof of address** — requested in some jurisdictions and for some currencies. Any of `UTILITY_BILL`, `ELECTRICITY_BILL`, `RENT_OR_LEASE_AGREEMENT`, `BANK_STATEMENT`, or `TAX_RETURN`, dated within the last 3 months.
 
 Some jurisdictions, flows, and volume tiers also require enhanced due diligence. These are optional top-level fields on the individual customer — `sourceOfFundsCategories`, `sourceOfWealthCategories`, `purposeOfAccount`, `expectedMonthlyTransactionCount`, `expectedMonthlyTransactionVolume`, `annualIncomeRange`, `netWorthRange`, and `pepStatus`. The provider decides which apply; you learn which ones through `MISSING_FIELD` errors on `POST /verifications` rather than up front. Each `*Categories` field that includes `OTHER` also requires its matching `*OtherDescription`.

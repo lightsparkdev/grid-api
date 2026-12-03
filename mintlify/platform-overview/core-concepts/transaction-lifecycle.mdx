@@ -57,7 +57,7 @@ it rather than on which endpoint you called.
     **Response:**
     - Quote ID
     - Locked exchange rate
-    - Expiration time (typically ~5 minutes or greater, depending on corridor)
+    - Expiration time, `expiresAt`, which depends on the rail and corridor (see [What is a Quote?](/platform-overview/core-concepts/quote-system#what-is-a-quote))
   </Step>
 
   <Step title="Execute Quote">
@@ -177,13 +177,30 @@ When a payment fails or is cancelled, refunds are tracked in a dedicated object 
 
 Where a refund lands depends on how the transaction was funded:
 
-- **Prefunded (internal account)** — the amount is credited back to the source internal account balance.
-- **Real-time (JIT) funding via an instant fiat rail** (RTP, PIX, SEPA Instant, etc.) — the refund is returned to the originating funding instrument.
-- **Real-time (JIT) funding via crypto** (for example USDC or BTC) — the refunded amount is credited to the customer's **internal account balance for that asset**. It is **not** returned to the wallet the funds were sent from.
+- **Prefunded (internal account)**: the amount is credited back to the source internal account balance.
+- **Real-time (JIT) funding via an instant fiat rail** (RTP, PIX, SEPA Instant, etc.): the refund is returned to the originating funding instrument.
+- **Real-time (JIT) funding via crypto** (for example USDC or BTC): by default, the refunded amount is credited to the customer's **internal account balance for that asset**. A quote without a `customerId` on its source is created on behalf of your platform, so its deposit is credited to your platform's internal account for that asset. A deposit that arrives after its quote has expired is handled the same way.
+
+For a stablecoin, you can have the deposit returned on-chain instead: set `refundDestination` on the quote's source to an address on the quote's `cryptoNetwork`. If the quote can't complete, the deposit is returned there in full, in the currency it arrived in.
 
 <Note>
-  Crypto deposits are not refunded to the source wallet because Grid cannot verify that the sending wallet belongs to your customer — the funds may have originated from an exchange or another third-party address. The credited internal balance is reusable: spend it with a new quote, or withdraw it to an external wallet with a quote whose destination is that wallet.
+  Without a `refundDestination`, a crypto deposit isn't sent back to the wallet it came from, because that wallet may not belong to your customer: the funds may have come from an exchange or another third-party address. For the same reason, set `refundDestination` only to an address your customer controls. An exchange or custodian withdrawal address often can't credit a refund back to the customer. The credited internal balance is reusable: spend it with a new quote, or withdraw it to an external wallet with a quote whose destination is that wallet.
 </Note>
+
+## Cancelling a bank transfer
+
+To stop an ACH transfer (push or pull) or a wire that hasn't settled yet, call `POST /transactions/{transactionId}/cancel`:
+
+```bash
+curl -X POST https://api.lightspark.com/grid/2025-10-13/transactions/Transaction:019542f5-b3e7-1d02-0000-000000000030/cancel \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
+```
+
+The request goes to the bank settling the transfer, and that bank decides whether it can still be stopped. A transfer it has already processed, or that is past its cancellation window, returns `409 TRANSACTION_NOT_CANCELLABLE`. Requests for transaction types that can't be cancelled are rejected.
+
+Once the bank confirms, an outgoing transaction moves to `FAILED` with `failureReason: CANCELED`, and a refund of any amount already debited starts automatically. It lands as described in [Refund destination](#refund-destination). A cancelled ACH pull is an incoming transaction and moves to `FAILED`.
+
+A `COMPLETED` payment is final. If the recipient sends the money back, it arrives as a new incoming payment that isn't linked to the original. To pay someone back yourself, add them as an external account and create a new quote to it. A US bank deposit shows only the last four digits of the payer's account number, so collect their full account details yourself.
 
 ## Webhooks
 
@@ -496,7 +513,13 @@ Use for reconciliation and reporting.
 
 The `failureReason` field on a transaction may return additional values, including deprecated reasons (`LIGHTNING_PAYMENT_FAILED`, `COUNTERPARTY_POST_TX_FAILED`) retained for historical transactions.
 
-When a transaction fails, a refund is initiated automatically. Track the refund via the `refund` object on the transaction and `OUTGOING_PAYMENT.REFUND_*` webhook events. See [Refund Object](#refund-object) above.
+When a transaction fails after its source was debited, a refund of the debited amount starts automatically. If it failed before anything was debited, it has no `refund` object and the source balance never changed. Track the refund via the `refund` object on the transaction and `OUTGOING_PAYMENT.REFUND_*` webhook events. See [Refund Object](#refund-object) above.
+
+### Finding the bank's reason
+
+`failureReason` gives the category of the failure. When the bank returned an ACH payout, `destination.railDetails` also carries the NACHA `returnCode` the bank returned it under, and its `returnCategory` when the code belongs to one. An RTP or FedNow payment to an account that can't take it is rejected in real time, so it fails with a `failureReason` such as `ACCOUNT_INVALID` and carries no return code.
+
+On a refunded transaction, `refund.reason` says why the refund happened, such as `TRANSACTION_FAILED`, not why the payment failed. For that, read `failureReason`.
 
 ## Best Practices
 
