@@ -4170,6 +4170,13 @@ paths:
         A missing required field, or a `side` that isn't allowed, returns
         `400 INVALID_INPUT`.
 
+        A holder can have several documents of one business type, such as a
+        contrato social and each of its amendments, or two partnership
+        agreements. Upload each as its own document. An identity document is
+        the exception: a holder has one image per type and side, and uploading
+        another returns `409 DOCUMENT_ALREADY_EXISTS`. Replace it with
+        `PUT /documents/{documentId}`.
+
         Supported file types: `application/pdf`, `image/jpeg`, and `image/png`.
         Grid matches on the `Content-Type` of the multipart part, not the file
         extension. Any other type, and any file over 10 MB, returns
@@ -4219,6 +4226,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error404'
+        '409':
+          description: The holder already has an identity document of this type and side. Replace it with `PUT /documents/{documentId}`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
         '422':
           description: The verification provider rejected the file. `precheckErrors` names each problem it found. No document is created, so re-upload a corrected file with `POST /documents`.
           content:
@@ -23818,7 +23831,7 @@ components:
             | STABLECOIN_GRID_ENABLEMENT_NOT_REQUESTABLE | Grid enablement can only be requested while the stablecoin is `NOT_ENABLED` (a repeat request while already `PENDING_APPROVAL` succeeds). `ENABLING`, `ENABLED` and `DISABLED` are driven by Lightspark and cannot be requested |
             | NOT_YET_AVAILABLE | The request is valid, but its result is not available yet because the data it depends on could still change. Retry later. `reason` says what is outstanding. For balance changes, card settlement for a window boundary has not closed |
             | CONFLICT | Generic resource-state conflict. Returned, for example, when `platformCustomerId` on a customer create call collides with an existing active customer on the same platform. When the cardholder already holds the one card the platform allows, `details.refusalReason` is `CARDHOLDER_HOLDS_CARD` |
-            | DOCUMENT_ALREADY_EXISTS | A document of this type already exists for the holder; replace it with PUT |
+            | DOCUMENT_ALREADY_EXISTS | The holder already has an identity document of this type and side; replace it with PUT |
             | DUPLICATE_EXTERNAL_ACCOUNT | The `platformAccountId` is already used, or, without one, the wallet is already registered. When the conflicting account belongs to your platform, `details.externalAccountId` and `details.platformAccountId` identify it; otherwise `details` is omitted |
             | DUPLICATE_PAY_REQUEST | A pay request with this idempotency key already exists |
             | DUPLICATE_PLATFORM_TRANSACTION_ID | The `platformTransactionId` is already used by another transaction |
