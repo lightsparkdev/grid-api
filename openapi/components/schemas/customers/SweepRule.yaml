@@ -49,7 +49,8 @@ properties:
       - $ref: ../quotes/PlatformFeeOverride.yaml
     description: >-
       Fee terms applied to every sweep this rule drives. Null when the
-      platform's configured fees apply.
+      platform's configured fees apply. Change it with
+      `PATCH /internal-accounts/{id}`.
   refundDestinations:
     type: array
     items:

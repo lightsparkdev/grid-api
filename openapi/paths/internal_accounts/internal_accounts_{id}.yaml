@@ -12,12 +12,13 @@ patch:
   description: >
     Update mutable fields on an internal account. This supports updating
     the wallet privacy setting for an Embedded Wallet internal account, and
-    the refund destinations of a `USDC` or `USDT` rule-based account.
+    the fee override and refund destinations of a rule-based account's sweep
+    rule.
 
 
-    Updating refund destinations is a single call: send
-    `{ "refundDestinations": [...] }` with no signature headers, and Grid
-    returns `200` with the updated internal account.
+    Updating a sweep rule is a single call: send
+    `{ "sweepRule": { ... } }` with no signature headers, and Grid returns
+    `200` with the updated internal account.
 
 
     Updating wallet privacy is a two-step signed-retry flow:
@@ -74,19 +75,25 @@ patch:
             summary: Update wallet privacy request (both steps)
             value:
               privateEnabled: true
-          updateRefundDestinations:
-            summary: Replace a rule-based account's refund destinations
+          updateSweepRule:
+            summary: Update a rule-based account's fee override and refund destinations
             value:
-              refundDestinations:
-                - cryptoNetwork: BASE
-                  address: '0xAbCDEF1234567890aBCdEf1234567890ABcDef12'
-                - cryptoNetwork: SOLANA
-                  address: 9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin
+              sweepRule:
+                platformFeeOverride:
+                  platformFixedFee:
+                    amount: 50
+                    currency: USDC
+                  platformVariableFeeBps: 30
+                refundDestinations:
+                  - cryptoNetwork: BASE
+                    address: '0xAbCDEF1234567890aBCdEf1234567890ABcDef12'
+                  - cryptoNetwork: SOLANA
+                    address: 9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin
   responses:
     '200':
       description: >-
         The update was applied: the signed retry of a wallet privacy update,
-        or a refund destinations update. Returns the updated internal account.
+        or a sweep rule update. Returns the updated internal account.
       content:
         application/json:
           schema:
@@ -137,8 +144,10 @@ patch:
     '400':
       description: >-
         Bad request. Returned when no update field is provided, when
-        `refundDestinations` is sent for an account that is not a `USDC` or
-        `USDT` rule-based account, or when a refund destination is invalid.
+        `sweepRule` is sent for an account that is not rule-based, when
+        `sweepRule.refundDestinations` is sent for an account that is not a
+        `USDC` or `USDT` rule-based account, or when a fee override or refund
+        destination is invalid.
       content:
         application/json:
           schema:

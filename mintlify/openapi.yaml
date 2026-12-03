@@ -7177,9 +7177,9 @@ paths:
     patch:
       summary: Update internal account
       description: |
-        Update mutable fields on an internal account. This supports updating the wallet privacy setting for an Embedded Wallet internal account, and the refund destinations of a `USDC` or `USDT` rule-based account.
+        Update mutable fields on an internal account. This supports updating the wallet privacy setting for an Embedded Wallet internal account, and the fee override and refund destinations of a rule-based account's sweep rule.
 
-        Updating refund destinations is a single call: send `{ "refundDestinations": [...] }` with no signature headers, and Grid returns `200` with the updated internal account.
+        Updating a sweep rule is a single call: send `{ "sweepRule": { ... } }` with no signature headers, and Grid returns `200` with the updated internal account.
 
         Updating wallet privacy is a two-step signed-retry flow:
 
@@ -7217,17 +7217,23 @@ paths:
                 summary: Update wallet privacy request (both steps)
                 value:
                   privateEnabled: true
-              updateRefundDestinations:
-                summary: Replace a rule-based account's refund destinations
+              updateSweepRule:
+                summary: Update a rule-based account's fee override and refund destinations
                 value:
-                  refundDestinations:
-                    - cryptoNetwork: BASE
-                      address: '0xAbCDEF1234567890aBCdEf1234567890ABcDef12'
-                    - cryptoNetwork: SOLANA
-                      address: 9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin
+                  sweepRule:
+                    platformFeeOverride:
+                      platformFixedFee:
+                        amount: 50
+                        currency: USDC
+                      platformVariableFeeBps: 30
+                    refundDestinations:
+                      - cryptoNetwork: BASE
+                        address: '0xAbCDEF1234567890aBCdEf1234567890ABcDef12'
+                      - cryptoNetwork: SOLANA
+                        address: 9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin
       responses:
         '200':
-          description: 'The update was applied: the signed retry of a wallet privacy update, or a refund destinations update. Returns the updated internal account.'
+          description: 'The update was applied: the signed retry of a wallet privacy update, or a sweep rule update. Returns the updated internal account.'
           content:
             application/json:
               schema:
@@ -7272,7 +7278,7 @@ paths:
                     requestId: Request:019542f5-b3e7-1d02-0000-000000000010
                     expiresAt: '2026-04-08T15:35:00Z'
         '400':
-          description: Bad request. Returned when no update field is provided, when `refundDestinations` is sent for an account that is not a `USDC` or `USDT` rule-based account, or when a refund destination is invalid.
+          description: Bad request. Returned when no update field is provided, when `sweepRule` is sent for an account that is not rule-based, when `sweepRule.refundDestinations` is sent for an account that is not a `USDC` or `USDT` rule-based account, or when a fee override or refund destination is invalid.
           content:
             application/json:
               schema:
@@ -26176,7 +26182,7 @@ components:
         platformFeeOverride:
           allOf:
             - $ref: '#/components/schemas/PlatformFeeOverride'
-          description: Fee terms applied to every sweep this rule drives. Null when the platform's configured fees apply.
+          description: Fee terms applied to every sweep this rule drives. Null when the platform's configured fees apply. Change it with `PATCH /internal-accounts/{id}`.
         refundDestinations:
           type: array
           items:
@@ -37597,6 +37603,22 @@ components:
           description: A list of permissions to grant to the token
           items:
             $ref: '#/components/schemas/Permission'
+    SweepRuleUpdateRequest:
+      title: Sweep Rule Update Request
+      type: object
+      description: Partial update to a rule-based account's sweep rule. At least one field must be provided; fields left out keep their current value. Changes apply to sweeps that start after the update.
+      properties:
+        platformFeeOverride:
+          anyOf:
+            - $ref: '#/components/schemas/PlatformFeeOverride'
+            - type: 'null'
+          description: Fee terms applied to every sweep this rule drives. Replaces the current override; send `null` to remove it so the platform's configured fees apply.
+        refundDestinations:
+          type: array
+          maxItems: 16
+          items:
+            $ref: '#/components/schemas/CryptoRefundDestination'
+          description: 'For `USDC` and `USDT` accounts only. Replaces the rule''s `refundDestinations` in full; send an empty array to remove them all. Applies to deposits whose sweep fails after the update. The same rules apply as on create: Grid rejects a network the account does not take deposits on, a network listed twice, or an address that is not valid on its network.'
     InternalAccountUpdateRequest:
       title: Internal Account Update Request
       description: Partial request body for `PATCH /internal-accounts/{id}`. At least one update field must be provided. On step 1 of the signed-retry flow Grid binds the submitted update fields into `payloadToSign`; on step 2 the client echoes the same fields back and Grid applies the update to the internal account.
@@ -37606,12 +37628,10 @@ components:
           type: boolean
           description: Whether wallet privacy should be enabled for the Embedded Wallet.
           example: true
-        refundDestinations:
-          type: array
-          maxItems: 16
-          items:
-            $ref: '#/components/schemas/CryptoRefundDestination'
-          description: 'For a `USDC` or `USDT` rule-based account only. Replaces the account''s `sweepRule.refundDestinations` in full; send an empty array to remove them all. Applies to deposits whose sweep fails after the update. The same rules apply as on create: Grid rejects a network the account does not take deposits on, a network listed twice, or an address that is not valid on its network.'
+        sweepRule:
+          allOf:
+            - $ref: '#/components/schemas/SweepRuleUpdateRequest'
+          description: For a rule-based account only. Updates the account's sweep rule in a single call, with no signature headers.
     ScaTransferFactor:
       title: SCA Transfer Factor
       type: string

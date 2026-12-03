@@ -1,0 +1,27 @@
+title: Sweep Rule Update Request
+type: object
+description: >-
+  Partial update to a rule-based account's sweep rule. At least one field must
+  be provided; fields left out keep their current value. Changes apply to
+  sweeps that start after the update.
+properties:
+  platformFeeOverride:
+    anyOf:
+      - $ref: ../quotes/PlatformFeeOverride.yaml
+      - type: 'null'
+    description: >-
+      Fee terms applied to every sweep this rule drives. Replaces the current
+      override; send `null` to remove it so the platform's configured fees
+      apply.
+  refundDestinations:
+    type: array
+    maxItems: 16
+    items:
+      $ref: ../crypto/CryptoRefundDestination.yaml
+    description: >-
+      For `USDC` and `USDT` accounts only. Replaces the rule's
+      `refundDestinations` in full; send an empty array to remove them all.
+      Applies to deposits whose sweep fails after the update. The same rules
+      apply as on create: Grid rejects a network the account does not take
+      deposits on, a network listed twice, or an address that is not valid on
+      its network.

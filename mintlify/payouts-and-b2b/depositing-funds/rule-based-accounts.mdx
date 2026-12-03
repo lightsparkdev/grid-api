@@ -135,7 +135,7 @@ The response is the new internal account. Share its `fundingPaymentInstructions`
 | `purposeOfPayment` | Applied to each sweep. Some destination countries require it. |
 | `description` | Recorded on each sweep for your own records. Not sent to the recipient. |
 | `remittanceInformation` | Sent with each sweep to the recipient, for example in the ACH addenda or wire OBI. Printable ASCII only. |
-| `platformFeeOverride` | Fee terms for every sweep this rule drives. Omit it to use your platform's configured fees. |
+| `platformFeeOverride` | Fee terms for every sweep this rule drives. Omit it to use your platform's configured fees. Change or remove it later with `PATCH /internal-accounts/{id}`. |
 | `refundDestinations` | `USDC` and `USDT` accounts only. On-chain addresses, one per network, that a deposit is returned to when its sweep can't complete. See [Refund destinations](#refund-destinations). |
 
 When you read the account, `sweepRule.minimumAmount` and `sweepRule.maximumAmount` show the range the route to the destination can carry, in the rule-based account's currency.
@@ -146,7 +146,7 @@ By default, a deposit whose sweep can't complete moves to the account holder's i
 
 - Use an address the account holder controls. An exchange or custodian withdrawal address often can't credit a refund back to them.
 - Grid rejects a network the account doesn't take deposits on, a network listed twice, or an address that isn't valid on its network. To use one EVM address on several EVM networks, list it once for each.
-- To change them later, call `PATCH /internal-accounts/{id}` with the full new `refundDestinations` list. An empty list removes them all. The change applies to deposits whose sweep fails after it.
+- To change them later, call `PATCH /internal-accounts/{id}` with the full new list in `sweepRule.refundDestinations`. An empty list removes them all. The change applies to deposits whose sweep fails after it.
 
 ## Track sweeps
 
