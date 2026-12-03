@@ -10,6 +10,7 @@ enum:
   - TEMPORARILY_UNAVAILABLE
   - PLATFORM_DECLINED
   - PLATFORM_UNAVAILABLE
+  - RESERVE_INSUFFICIENT
   - OTHER
 description: |
   Why Grid declined a card authorization. Present only when a card
@@ -19,7 +20,7 @@ description: |
   |--------|---------------|
   | `CARD_NOT_ACTIVE` | The card is not `ACTIVE`. A `FROZEN`, `PROCESSING`, `PENDING_KYC`, or `CLOSED` card declines every authorization. |
   | `SPEND_LIMIT_EXCEEDED` | The authorization exceeds a configured card velocity limit or an applicable agent spending-policy cap. |
-  | `INSUFFICIENT_FUNDS` | The funding source balance does not cover the authorization. Grid reserves the amount when it decides the authorization, so an underfunded card is declined. |
+  | `INSUFFICIENT_FUNDS` | The funding source balance does not cover the authorization, and your platform has no card reserve to cover the rest. Grid reserves the amount when it decides the authorization, so an underfunded card is declined. With a card reserve, see `RESERVE_INSUFFICIENT`. |
   | `NO_ELIGIBLE_FUNDING_SOURCE` | The card has no usable funding source, for example an Embedded Wallet source with no active delegated key. |
   | `BLOCKED` | Program rules block the merchant category or the transaction. |
   | `UNSUPPORTED_NETWORK` | Grid does not support the network or the transaction type. |
@@ -27,4 +28,5 @@ description: |
   | `TEMPORARILY_UNAVAILABLE` | A temporary problem at Grid, the card processor, or the card network stopped the authorization. The cardholder can try again. |
   | `PLATFORM_DECLINED` | Your platform returned `decision: DECLINE`. `platformDeclineReason` carries the reason it gave. |
   | `PLATFORM_UNAVAILABLE` | Your platform did not return a valid decision to a `CARD_AUTHORIZATION.REQUEST` in time, and `cardConfigs.realTimeAuthorization.timeoutBehavior` is `DECLINE`. |
+  | `RESERVE_INSUFFICIENT` | The funding source balance did not cover the authorization, and your platform's card reserve could not cover the rest. The cardholder sees an insufficient funds decline. Returned only when card reserves are enabled for your platform. |
   | `OTHER` | Any other reason, including a security or fraud decline the card processor made. |

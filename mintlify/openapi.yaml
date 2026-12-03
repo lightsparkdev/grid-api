@@ -21253,7 +21253,7 @@ webhooks:
         If your endpoint returns any other status or an invalid body, or does not respond in time, Grid applies the `timeoutBehavior` in `cardConfigs.realTimeAuthorization`. Grid does not retry this request.
 
         ### After you approve
-        Grid reserves the authorized amount from the funding source after you approve. If the funding source cannot cover it, Grid still declines with `INSUFFICIENT_FUNDS`. The final outcome arrives as a `CARD_TRANSACTION.AUTHORIZED` or `CARD_TRANSACTION.DECLINED` webhook. A decline you return arrives there with `cardDeclinedReason: PLATFORM_DECLINED` and your `declineReason` in `platformDeclineReason`.
+        Grid reserves the authorized amount from the funding source after you approve. If the funding source cannot cover it, Grid still declines with `INSUFFICIENT_FUNDS`. If your platform has a card reserve, the reserve pays the shortfall instead, and Grid declines with `RESERVE_INSUFFICIENT` only when the reserve cannot cover it either. The final outcome arrives as a `CARD_TRANSACTION.AUTHORIZED` or `CARD_TRANSACTION.DECLINED` webhook. A decline you return arrives there with `cardDeclinedReason: PLATFORM_DECLINED` and your `declineReason` in `platformDeclineReason`.
 
         ### Duplicates
         Grid can send the same authorization more than once if the card network retries it. Each delivery has a new `id`, but `data.transactionId` and `data.issuerTransactionToken` stay the same. Return the same decision for each.
@@ -35988,6 +35988,7 @@ components:
         - TEMPORARILY_UNAVAILABLE
         - PLATFORM_DECLINED
         - PLATFORM_UNAVAILABLE
+        - RESERVE_INSUFFICIENT
         - OTHER
       description: |
         Why Grid declined a card authorization. Present only when a card
@@ -35997,7 +35998,7 @@ components:
         |--------|---------------|
         | `CARD_NOT_ACTIVE` | The card is not `ACTIVE`. A `FROZEN`, `PROCESSING`, `PENDING_KYC`, or `CLOSED` card declines every authorization. |
         | `SPEND_LIMIT_EXCEEDED` | The authorization exceeds a configured card velocity limit or an applicable agent spending-policy cap. |
-        | `INSUFFICIENT_FUNDS` | The funding source balance does not cover the authorization. Grid reserves the amount when it decides the authorization, so an underfunded card is declined. |
+        | `INSUFFICIENT_FUNDS` | The funding source balance does not cover the authorization, and your platform has no card reserve to cover the rest. Grid reserves the amount when it decides the authorization, so an underfunded card is declined. With a card reserve, see `RESERVE_INSUFFICIENT`. |
         | `NO_ELIGIBLE_FUNDING_SOURCE` | The card has no usable funding source, for example an Embedded Wallet source with no active delegated key. |
         | `BLOCKED` | Program rules block the merchant category or the transaction. |
         | `UNSUPPORTED_NETWORK` | Grid does not support the network or the transaction type. |
@@ -36005,6 +36006,7 @@ components:
         | `TEMPORARILY_UNAVAILABLE` | A temporary problem at Grid, the card processor, or the card network stopped the authorization. The cardholder can try again. |
         | `PLATFORM_DECLINED` | Your platform returned `decision: DECLINE`. `platformDeclineReason` carries the reason it gave. |
         | `PLATFORM_UNAVAILABLE` | Your platform did not return a valid decision to a `CARD_AUTHORIZATION.REQUEST` in time, and `cardConfigs.realTimeAuthorization.timeoutBehavior` is `DECLINE`. |
+        | `RESERVE_INSUFFICIENT` | The funding source balance did not cover the authorization, and your platform's card reserve could not cover the rest. The cardholder sees an insufficient funds decline. Returned only when card reserves are enabled for your platform. |
         | `OTHER` | Any other reason, including a security or fraud decline the card processor made. |
     CardVelocityRuleOwner:
       type: string
@@ -36234,6 +36236,10 @@ components:
           $ref: '#/components/schemas/CurrencyAmount'
         refundedAmount:
           $ref: '#/components/schemas/CurrencyAmount'
+        reserveFundedAmount:
+          allOf:
+            - $ref: '#/components/schemas/CurrencyAmount'
+          description: What your platform's card reserve paid toward this purchase because the funding source was short, net of any part a reversal, expiry or release returned to the reserve. A merchant refund does not reduce it. Available only when card reserves are enabled for your platform, and absent when the reserve paid nothing. A return the reserve receives after a delayed release may not yet be netted out.
         accountId:
           type: string
           description: Internal account id that funded this transaction (the funding source selected by Authorization Decisioning at auth time).
