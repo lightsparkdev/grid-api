@@ -1,0 +1,26 @@
+title: Crypto Refund Destination
+type: object
+description: >-
+  An on-chain address that a crypto deposit is returned to when the payment it
+  funds cannot complete.
+required:
+  - cryptoNetwork
+  - address
+properties:
+  cryptoNetwork:
+    allOf:
+      - $ref: ./CryptoNetwork.yaml
+    description: The network the refund is sent on.
+    example: BASE
+  address:
+    type: string
+    maxLength: 128
+    description: >-
+      On-chain address on `cryptoNetwork`. A deposit is returned here in full,
+      in the currency it arrived in, so the address must be able to receive
+      that currency on that network. It should be an address the customer
+      controls. An exchange or custodian withdrawal address often cannot
+      credit a refund back to the customer. Grid rejects an address that is
+      not valid for `cryptoNetwork`, but cannot tell which EVM network an EVM
+      address is meant for.
+    example: '0xAbCDEF1234567890aBCdEf1234567890ABcDef12'

@@ -32,6 +32,15 @@ allOf:
           `SOLANA`, `ETHEREUM`, `BASE`, `POLYGON`, `TRON`, `PLASMA`, `ARBITRUM`, `OPTIMISM`, `AVALANCHE`, `TEMPO`, `SPARK`,
           `LIGHTNING`, `BITCOIN`.
         example: SOLANA
+      refundDestination:
+        allOf:
+          - $ref: ../crypto/CryptoRefundDestination.yaml
+        description: >-
+          Optional. Where the deposit is returned if the quote cannot complete. Applies only when
+          `currency` is a stablecoin, and its `cryptoNetwork` must match the quote's `cryptoNetwork`.
+          The address the deposit was sent from is safe only when it is the customer's own wallet.
+          When omitted, a failed quote returns the deposit to the customer's internal account for
+          that currency.
     description: >-
       Fund the quote using a real-time funding source (RTP, SEPA Instant, Spark, Stables, etc.).
       This will require manual just-in-time funding using `paymentInstructions` in the response.

@@ -49,4 +49,14 @@ properties:
       - $ref: ../quotes/PlatformFeeOverride.yaml
     description: >-
       Fee terms applied to every sweep this rule drives. Null when the
-      platform's configured fees apply.
+      platform's configured fees apply. Change it with
+      `PATCH /internal-accounts/{id}`.
+  refundDestinations:
+    type: array
+    items:
+      $ref: ../crypto/CryptoRefundDestination.yaml
+    description: >-
+      Where a deposit is returned when its sweep cannot complete, one
+      destination per network. A deposit on a network with no destination
+      here is returned to the customer's internal account. Empty when none
+      are set. Replace them with `PATCH /internal-accounts/{id}`.
