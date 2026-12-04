@@ -15571,7 +15571,7 @@ paths:
       description: |-
         When the card's `cardCapabilities.supportsPanReveal` is true, mint a signed, short-lived URL for the card processor's iframe that displays the card's full PAN, CVV, and expiry to the cardholder. The `Card` resource never carries a reveal URL.
 
-        When `cardCapabilities.supportsPanReveal` is false, this endpoint cannot reveal the card. Use the card issuer's challenge-based hosted reveal flow instead.
+        When `cardCapabilities.supportsPanReveal` is false, this endpoint cannot reveal the card. If `cardCapabilities.supportsEncryptedPanReveal` is true, use `POST /cards/{id}/encrypted-details` instead.
 
         Request the reveal right before rendering the iframe and render the returned `panEmbedUrl` immediately; it expires at `expiresAt` (within minutes). Never store, cache, or log the URL — it is a bearer secret for the full card details. The card data renders inside the processor's iframe and never crosses Grid's or your servers.
 
@@ -15615,7 +15615,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error404'
         '409':
-          description: Conflict. The card's `cardCapabilities.supportsPanReveal` is false, so Grid cannot mint a PAN reveal URL for it. Use the card issuer's challenge-based hosted reveal flow instead. This capability is fixed for the card, so retrying will not help.
+          description: Conflict. The card's `cardCapabilities.supportsPanReveal` is false, so Grid cannot mint a PAN reveal URL for it. If the card's `cardCapabilities.supportsEncryptedPanReveal` is true, use `POST /cards/{id}/encrypted-details` instead. This capability is fixed for the card, so retrying will not help.
           content:
             application/json:
               schema:
@@ -15628,6 +15628,215 @@ paths:
                 $ref: '#/components/schemas/Error500'
         '501':
           description: Not implemented in this environment. Cards are not enabled for every Grid deployment; environments without a configured card issuer return `501 NOT_IMPLEMENTED`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error501'
+  /cards/{id}/encrypted-details/consent:
+    parameters:
+      - name: id
+        in: path
+        description: System-generated unique card identifier
+        required: true
+        schema:
+          type: string
+    post:
+      summary: Start consent to read encrypted card details
+      description: |-
+        EU cards only: use when the card's `cardCapabilities.supportsEncryptedPanReveal` is true. Sends a one-time code to the cardholder's phone and returns a consent to confirm with that code through `POST /cards/{id}/encrypted-details/consent/{consentId}/confirm`. A confirmed consent lets you fetch the card's details encrypted to a key only your app holds. See the "EU cards: encrypted card details" guide.
+
+        Starting a new consent does not cancel an earlier one. Consent starts are rate-limited per card.
+      operationId: startCardEncryptedDetailsConsent
+      tags:
+        - Cards
+      security:
+        - BasicAuth: []
+      responses:
+        '201':
+          description: Code sent to the cardholder.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardEncryptedDetailsConsentResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '404':
+          description: Card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: Conflict. The card's `cardCapabilities.supportsEncryptedPanReveal` is false. This capability is fixed for the card, so retrying will not help.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '429':
+          description: Too many consent starts for this card. Retry after the `Retry-After` interval.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error429'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+        '501':
+          description: Not implemented in this environment. Cards are not enabled for every Grid deployment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error501'
+  /cards/{id}/encrypted-details/consent/{consentId}/confirm:
+    parameters:
+      - name: id
+        in: path
+        description: System-generated unique card identifier
+        required: true
+        schema:
+          type: string
+      - name: consentId
+        in: path
+        description: The consent returned when it was started.
+        required: true
+        schema:
+          type: string
+    post:
+      summary: Confirm consent to read encrypted card details
+      description: Confirms a consent with the code the cardholder received. Grid keeps the resulting authorization itself, bound to this card and your platform; your app holds only the `consentId`. A wrong code can be retried a few times before the consent is refused.
+      operationId: confirmCardEncryptedDetailsConsent
+      tags:
+        - Cards
+      security:
+        - BasicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardEncryptedDetailsConsentConfirmRequest'
+      responses:
+        '200':
+          description: Consent confirmed. `expiresAt` is when it stops being usable to fetch the card's encrypted details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardEncryptedDetailsConsentResponse'
+        '400':
+          description: The code is wrong, or the consent expired, was already confirmed, or was refused after too many attempts. Start a new consent if it can no longer be confirmed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '404':
+          description: Card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: Conflict. The card's `cardCapabilities.supportsEncryptedPanReveal` is false. This capability is fixed for the card, so retrying will not help.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+        '501':
+          description: Not implemented in this environment. Cards are not enabled for every Grid deployment.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error501'
+  /cards/{id}/encrypted-details:
+    parameters:
+      - name: id
+        in: path
+        description: System-generated unique card identifier
+        required: true
+        schema:
+          type: string
+    post:
+      summary: Get encrypted card details
+      description: |-
+        Returns the card's number and CVV encrypted to the RSA `publicKey` you send, plus its expiry. Requires a consent for this card that was confirmed and has not expired; sandbox requires one too.
+
+        Generate the key pair in the cardholder's app and decrypt there. Grid passes along only ciphertext and cannot read the card number. Your app does read it, so it, and anything it sends the number to, is in scope for PCI DSS on your side.
+
+        Every call is audit-logged with the requesting actor.
+      operationId: getCardEncryptedDetails
+      tags:
+        - Cards
+      security:
+        - BasicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardEncryptedDetailsRequest'
+      responses:
+        '200':
+          description: The card's encrypted details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardEncryptedDetailsResponse'
+        '400':
+          description: '`publicKey` is not a base64 DER SubjectPublicKeyInfo RSA key of at least 2048 bits, or `consentId` names no confirmed, unexpired consent for this card. Start and confirm a new consent.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden. The session has no attributable actor to audit the read against.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: Conflict. The card's `cardCapabilities.supportsEncryptedPanReveal` is false. This capability is fixed for the card, so retrying will not help.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+        '501':
+          description: Not implemented in this environment. Cards are not enabled for every Grid deployment.
           content:
             application/json:
               schema:
@@ -27331,6 +27540,7 @@ components:
         - supportsVelocityLimits
         - supports3dSecurePassword
         - supportsPanReveal
+        - supportsEncryptedPanReveal
         - supportsDigitalWalletTokenization
       properties:
         supportsVelocityLimits:
@@ -27345,6 +27555,10 @@ components:
           type: boolean
           description: Whether cards in this program can be revealed through `POST /cards/{id}/reveal`.
           example: true
+        supportsEncryptedPanReveal:
+          type: boolean
+          description: EU cards only. Whether your app can read this card's number and CVV, encrypted to a key it holds, through `POST /cards/{id}/encrypted-details` after the cardholder confirms a code. When true, `supportsPanReveal` is false.
+          example: false
         supportsDigitalWalletTokenization:
           type: boolean
           description: Whether cards in this program can be added to Apple Pay, Google Pay, or Samsung Pay from your app through `POST /cards/{id}/tokenize`. Manual entry into a wallet works regardless of this flag.
@@ -45171,6 +45385,86 @@ components:
             - type: 'null'
           description: 'HTTPS URL of a stylesheet for this reveal only, overriding `cardConfigs.panRevealCssUrl` for this call without changing your platform config. Use it to style one reveal differently from the rest — to match the cardholder''s light or dark theme, for example. Subject to the same rules as the platform-level setting: it must be reachable over HTTPS without credentials, it styles the same selectors, and it loads into the page rendering the live card details, so host it somewhere you would trust with them. Omit the field, or send `null`, to fall back to your platform config.'
           example: https://acme.com/card-reveal-dark.css
+    CardEncryptedDetailsConsentResponse:
+      type: object
+      required:
+        - consentId
+        - expiresAt
+      properties:
+        consentId:
+          type: string
+          description: Opaque identifier of this consent. Send it to confirm the consent and then to fetch the card's encrypted details.
+          example: CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006
+        expiresAt:
+          type: string
+          format: date-time
+          description: When this consent stops being usable. Before confirmation, the cardholder must enter the code by this time. After confirmation, the card's encrypted details can be fetched until this time.
+          example: '2026-05-08T14:16:00Z'
+    CardEncryptedDetailsConsentConfirmRequest:
+      type: object
+      required:
+        - verificationCode
+      properties:
+        verificationCode:
+          type: string
+          minLength: 5
+          maxLength: 6
+          description: The code the card issuer sent to the cardholder's phone. In sandbox the code is always `123456`. Never store or log it.
+          example: '123456'
+    CardEncryptedDetailsRequest:
+      type: object
+      required:
+        - consentId
+        - publicKey
+      properties:
+        consentId:
+          type: string
+          description: A confirmed, unexpired consent for this card, from `POST /cards/{id}/encrypted-details/consent`.
+          example: CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006
+        publicKey:
+          type: string
+          description: Base64 of the DER-encoded SubjectPublicKeyInfo of an RSA public key of at least 2048 bits, as WebCrypto's `exportKey('spki', ...)` returns it. Generate the key pair in the cardholder's app and keep the private key there. Grid never sees the private key, so it cannot read the details it returns.
+          example: MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA...
+    CardEncryptedDetailsFormat:
+      type: string
+      enum:
+        - RSA_OAEP_SHA256_PEM_BLOCK
+      description: 'How `encryptedPan` and `encryptedCvv` are encoded. `RSA_OAEP_SHA256_PEM_BLOCK`: each value is a PEM-style block, `-----BEGIN <label> MESSAGE-----`, base64 lines, `-----END <label> MESSAGE-----`. The base64 between the lines is RSA-OAEP ciphertext with SHA-256 as both hash and MGF1 hash, and the OAEP label set to the ASCII bytes of `<label>`: `CardNumber` for `encryptedPan` and `CVV2` for `encryptedCvv`. Switch on this value: new formats may be added.'
+    CardEncryptedDetailsResponse:
+      type: object
+      required:
+        - format
+        - encryptedPan
+        - encryptedCvv
+        - expiryMonth
+        - expiryYear
+      properties:
+        format:
+          $ref: '#/components/schemas/CardEncryptedDetailsFormat'
+        encryptedPan:
+          type: string
+          description: The card's full number, encrypted to your `publicKey` as `format` describes. Decrypt it only in the cardholder's app. Never send the plaintext to your servers, store it, or log it.
+          example: |
+            -----BEGIN CardNumber MESSAGE-----
+            V2FsbGVzdGVy...
+            -----END CardNumber MESSAGE-----
+        encryptedCvv:
+          type: string
+          description: The card's CVV, encrypted the same way under the label `CVV2`.
+          example: |
+            -----BEGIN CVV2 MESSAGE-----
+            Q1ZWMg...
+            -----END CVV2 MESSAGE-----
+        expiryMonth:
+          type: integer
+          minimum: 1
+          maximum: 12
+          description: Month the card expires, 1 to 12. Not encrypted.
+          example: 8
+        expiryYear:
+          type: integer
+          description: Four-digit year the card expires. Not encrypted.
+          example: 2029
     WebDigitalWallet:
       type: string
       enum:

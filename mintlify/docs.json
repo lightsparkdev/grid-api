@@ -377,7 +377,8 @@
             "pages": [
               "cards/eu-cards/overview",
               "cards/eu-cards/issuing",
-              "cards/eu-cards/funding"
+              "cards/eu-cards/funding",
+              "cards/eu-cards/encrypted-card-details"
             ]
           },
           {

@@ -15,8 +15,8 @@ post:
 
 
     When `cardCapabilities.supportsPanReveal` is false, this endpoint cannot
-    reveal the card. Use the card issuer's challenge-based hosted reveal flow
-    instead.
+    reveal the card. If `cardCapabilities.supportsEncryptedPanReveal` is true,
+    use `POST /cards/{id}/encrypted-details` instead.
 
 
     Request the reveal right before rendering the iframe and render the
@@ -73,8 +73,9 @@ post:
     '409':
       description: >-
         Conflict. The card's `cardCapabilities.supportsPanReveal` is false, so
-        Grid cannot mint a PAN reveal URL for it. Use the card issuer's
-        challenge-based hosted reveal flow instead. This capability is fixed
+        Grid cannot mint a PAN reveal URL for it. If the card's
+        `cardCapabilities.supportsEncryptedPanReveal` is true, use
+        `POST /cards/{id}/encrypted-details` instead. This capability is fixed
         for the card, so retrying will not help.
       content:
         application/json:

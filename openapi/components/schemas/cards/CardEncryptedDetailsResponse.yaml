@@ -1,0 +1,31 @@
+type: object
+required:
+  - format
+  - encryptedPan
+  - encryptedCvv
+  - expiryMonth
+  - expiryYear
+properties:
+  format:
+    $ref: ./CardEncryptedDetailsFormat.yaml
+  encryptedPan:
+    type: string
+    description: >-
+      The card's full number, encrypted to your `publicKey` as `format`
+      describes. Decrypt it only in the cardholder's app. Never send the
+      plaintext to your servers, store it, or log it.
+    example: "-----BEGIN CardNumber MESSAGE-----\nV2FsbGVzdGVy...\n-----END CardNumber MESSAGE-----\n"
+  encryptedCvv:
+    type: string
+    description: The card's CVV, encrypted the same way under the label `CVV2`.
+    example: "-----BEGIN CVV2 MESSAGE-----\nQ1ZWMg...\n-----END CVV2 MESSAGE-----\n"
+  expiryMonth:
+    type: integer
+    minimum: 1
+    maximum: 12
+    description: Month the card expires, 1 to 12. Not encrypted.
+    example: 8
+  expiryYear:
+    type: integer
+    description: Four-digit year the card expires. Not encrypted.
+    example: 2029

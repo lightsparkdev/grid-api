@@ -29,7 +29,7 @@ sends you the same webhooks. To set up an EU card, see
 | [Real-time authorization](/cards/transactions/real-time-authorization) | Available | Not available |
 | [Velocity limits](/cards/card-management/velocity-limits) | Available, per card or platform-wide | Available, per card only. See [Velocity limits on EU cards](#velocity-limits-on-eu-cards) |
 | Merchant category and network risk controls (`allowedMccs`, `blockedMccs`, `maxNetworkRiskScore`) | Available | Not available |
-| Show the card number and CVV (`POST /cards/{id}/reveal`) | Available | Not available |
+| Show the card number and CVV | Available through `POST /cards/{id}/reveal` | Available, encrypted to your app's key. See [Encrypted card details](/cards/eu-cards/encrypted-card-details) |
 | [PINs](/cards/card-management/pins) | Available | Not available |
 | [In-app wallet provisioning](/cards/card-management/digital-wallet-tokenization) (Apple Pay, Google Pay, Samsung Pay) | Available | Not available |
 | Agent cards (`agentId`) | Available | Not available |
@@ -45,6 +45,7 @@ and it stays correct as support changes.
 |------------|----|----|
 | `supports3dSecurePassword` | `false` | `true` |
 | `supportsPanReveal` | `true` | `false` |
+| `supportsEncryptedPanReveal` | `false` | `true` |
 | `supportsDigitalWalletTokenization` | `true` | `false` |
 
 ## Velocity limits on EU cards
@@ -78,6 +79,6 @@ An unsupported action returns an error instead of being ignored:
 - Fields that EU cards can't honor on `POST /cards` or `PATCH /cards/{id}`,
   such as `allowedMccs`, `maxNetworkRiskScore`, or `agentId`, return
   `400 INVALID_INPUT`.
-- Actions that EU cards don't support, such as reveal, PIN management,
+- Actions that EU cards don't support, such as `POST /cards/{id}/reveal`, PIN management,
   wallet provisioning, and simulation, return `409 CONFLICT`. Retrying won't
   help. Check `cardCapabilities` first and hide the action in your app.

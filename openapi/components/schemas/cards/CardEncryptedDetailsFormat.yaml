@@ -1,0 +1,11 @@
+type: string
+enum:
+  - RSA_OAEP_SHA256_PEM_BLOCK
+description: >-
+  How `encryptedPan` and `encryptedCvv` are encoded.
+  `RSA_OAEP_SHA256_PEM_BLOCK`: each value is a PEM-style block,
+  `-----BEGIN <label> MESSAGE-----`, base64 lines, `-----END <label>
+  MESSAGE-----`. The base64 between the lines is RSA-OAEP ciphertext with
+  SHA-256 as both hash and MGF1 hash, and the OAEP label set to the ASCII
+  bytes of `<label>`: `CardNumber` for `encryptedPan` and `CVV2` for
+  `encryptedCvv`. Switch on this value: new formats may be added.
