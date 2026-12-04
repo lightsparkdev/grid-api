@@ -1,0 +1,10 @@
+allOf:
+  - $ref: ./BaseWebhook.yaml
+  - type: object
+    required:
+      - data
+    properties:
+      data:
+        $ref: ./AchReturnRateWebhookData.yaml
+      type:
+        $ref: ./AchReturnRateWebhookEventType.yaml

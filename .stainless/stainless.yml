@@ -459,6 +459,7 @@ resources:
 
   ach:
     models:
+      ach_return_rate_metric: '#/components/schemas/AchReturnRateMetric'
       ach_return_rate_threshold_state: '#/components/schemas/AchReturnRateThresholdState'
       ach_return_rate: '#/components/schemas/AchReturnRate'
       ach_return_rates: '#/components/schemas/AchReturnRates'
