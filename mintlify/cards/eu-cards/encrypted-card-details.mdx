@@ -30,52 +30,92 @@ cardholder, and never send it to your servers, store it, or log it.
 
 <Steps>
   <Step title="Start a consent">
-    ```bash
-    curl -X POST https://api.lightspark.com/grid/2025-10-13/cards/Card:019542f5-b3e7-1d02-0000-000000000010/encrypted-details/consent \
+    Call this when the cardholder asks to see their card. The cardholder
+    receives a code by text message. You can start at most 5 consents per
+    card per hour. After that you get `429` with a `Retry-After` header.
+
+    <RequestExample>
+    ```bash cURL
+    curl -X POST "$GRID_BASE_URL/cards/Card:019542f5-b3e7-1d02-0000-000000000010/encrypted-details/consent" \
       -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
     ```
+    </RequestExample>
 
-    ```json
+    <ResponseExample>
+    ```json 201 Created
     {
       "consentId": "CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006",
       "expiresAt": "2026-05-08T14:16:00Z"
     }
     ```
-
-    The cardholder receives a code. Consent starts are rate-limited per
-    card, so start one only when the cardholder asks to see their card.
+    </ResponseExample>
   </Step>
   <Step title="Confirm it with the cardholder's code">
-    ```bash
-    curl -X POST https://api.lightspark.com/grid/2025-10-13/cards/Card:019542f5-b3e7-1d02-0000-000000000010/encrypted-details/consent/CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006/confirm \
+    Send the code the cardholder typed into your app. In sandbox it is
+    always `123456`.
+
+    <RequestExample>
+    ```bash cURL
+    curl -X POST "$GRID_BASE_URL/cards/Card:019542f5-b3e7-1d02-0000-000000000010/encrypted-details/consent/CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006/confirm" \
       -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
       -H "Content-Type: application/json" \
       -d '{"verificationCode": "123456"}'
     ```
+    </RequestExample>
 
-    The response's `expiresAt` is when the confirmed consent stops working.
-  </Step>
-  <Step title="Fetch the encrypted details">
-    Send the public key your app generated, from your backend:
-
-    ```bash
-    curl -X POST https://api.lightspark.com/grid/2025-10-13/cards/Card:019542f5-b3e7-1d02-0000-000000000010/encrypted-details \
-      -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
-      -H "Content-Type: application/json" \
-      -d '{"consentId": "CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006", "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA..."}'
+    <ResponseExample>
+    ```json 200 OK
+    {
+      "consentId": "CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006",
+      "expiresAt": "2026-05-08T14:21:00Z"
+    }
     ```
 
-    ```json
+    ```json 400 Wrong or expired code
+    {
+      "code": "INVALID_INPUT",
+      "reason": "The verification code is wrong or has expired. Start a new consent if it has expired."
+    }
+    ```
+    </ResponseExample>
+
+    A wrong code can be retried up to 5 times. After that, or once the
+    consent expires, start a new one. The `expiresAt` on a confirmed
+    consent is when it stops working for the next step.
+  </Step>
+  <Step title="Fetch the encrypted details">
+    Your app makes the key pair and sends only the public key to your
+    backend. Your backend makes this call and returns the response to your
+    app unchanged. `$PUBLIC_KEY` is the `publicKey` that `makeRevealKey()`
+    returns in the browser code below.
+
+    <RequestExample>
+    ```bash cURL
+    curl -X POST "$GRID_BASE_URL/cards/Card:019542f5-b3e7-1d02-0000-000000000010/encrypted-details" \
+      -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+      -H "Content-Type: application/json" \
+      -d "{\"consentId\": \"CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006\", \"publicKey\": \"$PUBLIC_KEY\"}"
+    ```
+    </RequestExample>
+
+    <ResponseExample>
+    ```json 200 OK
     {
       "format": "RSA_OAEP_SHA256_PEM_BLOCK",
-      "encryptedPan": "-----BEGIN CardNumber MESSAGE-----\n...\n-----END CardNumber MESSAGE-----\n",
-      "encryptedCvv": "-----BEGIN CVV2 MESSAGE-----\n...\n-----END CVV2 MESSAGE-----\n",
+      "encryptedPan": "-----BEGIN CardNumber MESSAGE-----\nOGs3pY1wW5rKc0f9vQd2mT...\n-----END CardNumber MESSAGE-----\n",
+      "encryptedCvv": "-----BEGIN CVV2 MESSAGE-----\nT4xQ8mZ2rB7vY1nK0aW5sJ...\n-----END CVV2 MESSAGE-----\n",
       "expiryMonth": 8,
       "expiryYear": 2029
     }
     ```
 
-    Pass the response to the cardholder's app unchanged.
+    ```json 400 No usable consent
+    {
+      "code": "INVALID_INPUT",
+      "reason": "This consent is not confirmed for this card, or it has expired. Start and confirm a new consent."
+    }
+    ```
+    </ResponseExample>
   </Step>
   <Step title="Decrypt in the cardholder's app">
     See the browser code below.
@@ -107,7 +147,7 @@ export async function makeRevealKey() {
 
 // Decrypt one "-----BEGIN <label> MESSAGE-----" block.
 async function decryptBlock(privateKey, block, label) {
-  const lines = block.trim().split("\n");
+  const lines = block.trim().split(/\r?\n/);
   if (
     lines[0] !== `-----BEGIN ${label} MESSAGE-----` ||
     lines[lines.length - 1] !== `-----END ${label} MESSAGE-----`
@@ -157,4 +197,4 @@ without the label `CardNumber`, or `encryptedCvv` without `CVV2`, fails.
 |--------|------|
 | `400` | Wrong or expired code, a consent that isn't confirmed or has expired, or a `publicKey` that isn't an RSA key of at least 2048 bits |
 | `409 CONFLICT` | The card's `supportsEncryptedPanReveal` is `false` |
-| `429` | Too many consent starts for this card. Wait for `Retry-After` |
+| `429` | More than 5 consent starts for this card in an hour. Wait for `Retry-After` |

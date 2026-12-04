@@ -16,8 +16,8 @@ post:
     only your app holds. See the "EU cards: encrypted card details" guide.
 
 
-    Starting a new consent does not cancel an earlier one. Consent starts are
-    rate-limited per card.
+    Starting a new consent does not cancel an earlier one. You can start at
+    most 5 consents per card per hour.
   operationId: startCardEncryptedDetailsConsent
   tags:
     - Cards
@@ -31,7 +31,7 @@ post:
           schema:
             $ref: ../../components/schemas/cards/CardEncryptedDetailsConsentResponse.yaml
     '429':
-      description: Too many consent starts for this card. Retry after the `Retry-After` interval.
+      description: More than 5 consent starts for this card in an hour. Retry after the `Retry-After` interval.
       content:
         application/json:
           schema:
