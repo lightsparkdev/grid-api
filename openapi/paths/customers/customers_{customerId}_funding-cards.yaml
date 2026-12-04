@@ -1,0 +1,153 @@
+parameters:
+  - name: customerId
+    in: path
+    description: System-generated unique customer identifier
+    required: true
+    schema:
+      type: string
+post:
+  summary: Add a funding card
+  description: >
+    Add a debit card the customer will use to fund quotes. The request carries
+    the card number and expiry only. The security code is sent for each quote,
+    and the cardholder details are set with
+    `PUT /customers/{customerId}/funding-cards/{storedCardId}/sender`.
+
+
+    Send this request to the card relay host, which encrypts the card number
+    before it reaches Grid. A platform that encrypts the number with Evervault
+    itself can send the same body to the same path on the main server.
+    Authentication is the same on both hosts. A number reaching Grid that is
+    not Evervault ciphertext is refused with `400 INVALID_INPUT` and never stored or logged.
+
+
+    Grid makes no card-network call when a card is added. It reads the card's
+    funding type and issuing country from the number. Only a debit card from a
+    supported issuing country can be added.
+
+
+    Adding a card the customer already has as an `ACTIVE` funding card returns
+    that card with `200`, so retrying after a lost response is safe. A removed
+    card can be added again and gets a new id.
+  operationId: createFundingCard
+  tags:
+    - Customers
+  servers:
+    - url: https://card-relay.example.com/grid/2025-10-13
+      description: Card relay, production (placeholder hostname)
+    - url: https://sandbox.card-relay.example.com/grid/2025-10-13
+      description: Card relay, sandbox (placeholder hostname)
+    - url: https://api.lightspark.com/grid/2025-10-13
+      description: Production server, for a request whose number the platform encrypted itself
+  security:
+    - BasicAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/stored_cards/FundingCardCreateRequest.yaml
+  responses:
+    '200':
+      description: The customer already has this card as an `ACTIVE` funding card; it is returned unchanged
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/stored_cards/FundingCard.yaml
+    '201':
+      description: Card added
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/stored_cards/FundingCard.yaml
+    '400':
+      description: >-
+        Bad request. `CARD_NOT_DEBIT` when the card is not a debit card or its
+        funding type cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its
+        issuing country cannot fund quotes or cannot be determined,
+        `CARD_ALREADY_ADDED` when the card cannot be added because it is
+        already in use, and `INVALID_INPUT` for a number that is not ciphertext
+        or an expiry in the past.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: Forbidden - card funding is not enabled for the platform
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Customer not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '429':
+      description: >-
+        Too many cards added. `FUNDING_CARD_LIMIT_REACHED` when the customer
+        added the most cards allowed in the period; removed cards count, so
+        removing one does not free a slot. `RATE_LIMITED` when the platform
+        sends too many requests. The `Retry-After` header says when to try
+        again.
+      headers:
+        Retry-After:
+          description: Seconds to wait before adding another card.
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error429.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml
+get:
+  summary: List funding cards
+  description: The customer's `ACTIVE` funding cards, newest first.
+  operationId: listFundingCards
+  tags:
+    - Customers
+  security:
+    - BasicAuth: []
+  responses:
+    '200':
+      description: Successful operation
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/stored_cards/FundingCardListResponse.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: Forbidden - card funding is not enabled for the platform
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Customer not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml

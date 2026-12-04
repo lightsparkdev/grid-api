@@ -1,0 +1,14 @@
+type: string
+enum:
+  - FULL_NAME
+  - ADDRESS
+  - BIRTH_DATE
+description: |
+  A sender detail a charge on the card needs. This list may grow: treat a
+  value you do not recognize as a detail to collect before charging the card.
+
+  | Value | `CardSender` field |
+  |-------|--------------------|
+  | `FULL_NAME` | `fullName` |
+  | `ADDRESS` | `address` |
+  | `BIRTH_DATE` | `birthDate` |

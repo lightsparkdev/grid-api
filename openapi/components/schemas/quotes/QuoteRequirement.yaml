@@ -1,0 +1,18 @@
+type: object
+description: Something the quote needs before it can be executed.
+required:
+  - type
+properties:
+  type:
+    $ref: ./QuoteRequirementType.yaml
+  fields:
+    type: array
+    maxItems: 10
+    description: >-
+      For `SENDER_DETAILS`, the sender fields still missing, as in the card's
+      `missingSenderFields`. Absent for other types.
+    items:
+      $ref: ../stored_cards/CardSenderField.yaml
+    example:
+      - FULL_NAME
+      - ADDRESS
