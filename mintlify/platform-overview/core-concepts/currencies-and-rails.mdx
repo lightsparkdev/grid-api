@@ -17,6 +17,22 @@ Grid supports a wide range of fiat currencies and cryptocurrencies, with automat
 Grid automatically selects the optimal rail based on currency, country, and amount. You don't need to specify the rail in your API requests. For destinations without a local rail, create a SWIFT external account to pay out over international wire — see [External Accounts](/payouts-and-b2b/depositing-funds/external-accounts).
 </Note>
 
+## Stablecoins
+
+You can hold and send USDL, USDC, and USDT, and convert them to and from local currencies with a quote. You can also issue your own stablecoin and [request enablement](/api-reference/stablecoins/request-grid-enablement-for-a-stablecoin).
+
+If you already use a stablecoin issued elsewhere, such as a custom one, talk to your Lightspark contact. Lightspark looks at support for these case by case.
+
+### USDL
+
+USDL is Lightspark's dollar stablecoin. Use it to hold dollar balances for your customers without issuing a stablecoin yourself.
+
+- Lightspark runs it. You don't issue a token or manage reserves.
+- Balances earn rewards for your platform.
+- It works in Global Accounts, on cards, and in quotes, like any other currency.
+
+To enable USDL, ask your Lightspark contact.
+
 ## Currency Conversion
 
 Grid handles currency conversion automatically through the quote system:

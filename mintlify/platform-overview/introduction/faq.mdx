@@ -8,10 +8,10 @@ mode: "wide"
 ## Getting Started
 
 <AccordionGroup>
-  <Accordion title="What is Grid and who is it for?">
-    Grid is a low-level payment infrastructure API that enables businesses, financial institutions, and developers to send and receive payments globally across fiat currencies, stablecoins, and Bitcoin. 
+  <Accordion title="What is Lightspark and who is it for?">
+    Lightspark provides a low-level payment infrastructure API that enables businesses, financial institutions, and developers to send and receive payments globally across fiat currencies, stablecoins, and Bitcoin. 
     
-    Grid is ideal for:
+    Lightspark is ideal for:
     - Fintech companies building payment products
     - Businesses sending international payouts
     - Platforms enabling P2P payments
@@ -19,23 +19,23 @@ mode: "wide"
     - Businesses distributing rewards or incentives
   </Accordion>
 
-  <Accordion title="How do I get started with Grid?">
+  <Accordion title="How do I get started?">
     <Steps>
       <Step title="Create an Account">
-        Go to [app.lightspark.com](https://app.lightspark.com) to create your account and access the Grid dashboard.
+        Go to [app.lightspark.com](https://app.lightspark.com) to create your account and access the dashboard.
       </Step>
       <Step title="Generate Sandbox API Keys">
         Generate your sandbox API keys from the dashboard and start building and testing your integration.
       </Step>
 
       <Step title="Go to Production">
-        Once testing is complete, reach out to your Lightspark contact to receive production credentials and launch with real transactions.
+        Work through the [launch checklist](/payouts-and-b2b/launch/checklist) and submit your Go Live request from your sandbox dashboard. Once Lightspark approves your platform, you create your own production API keys. See [Production](/api-reference/environments#production).
       </Step>
     </Steps>
   </Accordion>
 
-  <Accordion title="Do I need to know about cryptocurrency to use Grid?">
-    No. Grid handles all on-chain operations, wallet management, and crypto conversions behind the scenes. You interact with a simple REST API using familiar concepts like customers, accounts, and transactions. Bitcoin and stablecoins are just another payment rail that Grid manages for you automatically.
+  <Accordion title="Do I need to know about cryptocurrency to use Lightspark?">
+    No. Lightspark handles all on-chain operations, wallet management, and crypto conversions behind the scenes. You interact with a simple REST API using familiar concepts like customers, accounts, and transactions. Bitcoin and stablecoins are just another payment rail that Lightspark manages for you automatically.
   </Accordion>
 
 </AccordionGroup>
@@ -48,15 +48,51 @@ mode: "wide"
   </Accordion>
 
   <Accordion title="Do sandbox and production use different APIs?">
-    They use the same base URL. Your API token determines which environment a request uses. Production access is arranged with your Lightspark contact after testing. See [environments](/api-reference/environments).
+    They use the same base URL. Your API token determines which environment a request uses. You create production API keys after Lightspark approves your platform. See [environments](/api-reference/environments#production).
   </Accordion>
 
   <Accordion title="Which currencies and payment rails can I use?">
     Check [currencies and payment rails](/platform-overview/core-concepts/currencies-and-rails) for coverage. Your platform's configuration determines which currencies are enabled for your integration. Use `GET /config` to check your supported currencies and their customer information requirements.
   </Accordion>
 
+  <Accordion title="Which currencies can my customers deposit?">
+    USD, EUR, stablecoins, and local currencies. See [Ways to deposit](/payouts-and-b2b/depositing-funds/depositing-funds#ways-to-deposit).
+  </Accordion>
+
+  <Accordion title="What details do I need to pay a beneficiary?">
+    It depends on the corridor and on whether the sender and recipient are individuals or businesses. See [Required fields by corridor](/payouts-and-b2b/depositing-funds/required-fields), which also lists minimum and maximum amounts.
+  </Accordion>
+
+  <Accordion title="How long does a payout take?">
+    It depends on the rail. See [Payout timing](/payouts-and-b2b/payment-flow/send-payment#payout-timing).
+  </Accordion>
+
   <Accordion title="How do I know whether a payment has completed?">
     Use webhooks to receive payment status changes, and retrieve the transaction when you need its current state. Verify webhook signatures and handle duplicate events using the event ID. See the [transaction lifecycle](/platform-overview/core-concepts/transaction-lifecycle) and [webhook guide](/api-reference/webhooks).
+  </Accordion>
+
+  <Accordion title="Can I cancel a payment?">
+    You can ask to cancel an ACH transfer or a wire that hasn't settled yet. See [Cancelling a bank transfer](/platform-overview/core-concepts/transaction-lifecycle#cancelling-a-bank-transfer).
+  </Accordion>
+
+  <Accordion title="Where does a refund go?">
+    It depends on how the payment was funded. See [Refund destination](/platform-overview/core-concepts/transaction-lifecycle#refund-destination).
+  </Accordion>
+
+  <Accordion title="How do I retry a request without paying twice?">
+    Send an `Idempotency-Key` header and set `platformTransactionId` on the quote. See [Retrying payment requests safely](/payouts-and-b2b/payment-flow/error-handling#retrying-payment-requests-safely).
+  </Accordion>
+
+  <Accordion title="How do I give a bank a reference to trace a payment?">
+    Read the network identifier, such as the ACH trace number or wire IMAD, from the transaction's `railDetails`. See [Trace a payment with a bank](/payouts-and-b2b/payment-flow/reconciliation#trace-a-payment-with-a-bank).
+  </Accordion>
+
+  <Accordion title="When does Lightspark charge its fees, and can I add my own?">
+    Lightspark's fees come out of the sending amount when the payment executes, and the quote shows them in `feesIncluded`. See [Who pays the fees, and when](/platform-overview/core-concepts/quote-system#who-pays-the-fees-and-when). To charge your own fee on top, see [Assessing fees](/payouts-and-b2b/payment-flow/assessing-fees).
+  </Accordion>
+
+  <Accordion title="What kind of cards can I issue?">
+    See [What you can issue](/cards/index#what-you-can-issue) for US cards, and [EU cards](/cards/eu-cards/overview) for cards issued in Europe.
   </Accordion>
 
   <Accordion title="Can I start issuing cards as soon as I have API credentials?">
@@ -73,5 +109,17 @@ mode: "wide"
 
   <Accordion title="Who handles customer verification?">
     It depends on your platform's setup. Lightspark provides hosted and API-based KYC/KYB flows for platforms that rely on Lightspark for verification. Regulated platforms follow a separate onboarding path. Requirements vary by customer type, region, and currency. See [customer configuration](/payouts-and-b2b/onboarding/configuring-customers) for both paths and the information to collect.
+  </Accordion>
+
+  <Accordion title="We already verify our customers. Do they have to verify again?">
+    On an unregulated platform, Lightspark verifies every customer. To avoid asking customers for the same information twice, send the data and documents you already hold through the API. See [Which path applies to you](/payouts-and-b2b/onboarding/configuring-customers#which-path-applies-to-you).
+  </Accordion>
+
+  <Accordion title="Are any countries or business types restricted?">
+    See [Restricted businesses and prohibited jurisdictions](https://www.lightspark.com/legal/grid/restricted-businesses). Every customer still goes through verification and review.
+  </Accordion>
+
+  <Accordion title="Where can I get Lightspark's SOC 2 report and compliance policies?">
+    Request them through the [Lightspark Trust Center](https://trustcenter.lightspark.com/).
   </Accordion>
 </AccordionGroup>

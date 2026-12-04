@@ -164,3 +164,36 @@ cover sends and purchases across an agent's cards; these velocity rules track
 each card separately. The platform manages velocity limits with platform
 credentials. Agents can freeze their cards or tighten merchant categories
 through `PATCH /agents/me/cards/{cardId}`.
+
+### Merchant categories and network risk score
+
+On US cards, you can limit where cards spend with merchant category code (MCC)
+lists and a network risk score ceiling. Set them per card on `POST /cards` and
+`PATCH /cards/{id}`, or for every card on your platform in `cardConfigs` on
+`PATCH /config`.
+
+| Field | Effect |
+|-------|--------|
+| `allowedMccs` | The card spends only at these four-digit categories. An empty list is invalid; send `null` to remove the restriction. |
+| `blockedMccs` | The card declines these categories. Blocks take precedence over any allow list. |
+| `maxNetworkRiskScore` | The API declines authorizations whose network risk score is above this value, from 0 (lowest risk) to 999 (highest risk). A score that the card network reports on a 0–99 scale is multiplied by 10. Scores equal to the ceiling, and authorizations without a score, are allowed. |
+
+```bash
+curl -X PATCH "$GRID_BASE_URL/cards/Card:019542f5-b3e7-1d02-0000-000000000010" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{ "blockedMccs": ["7995"], "maxNetworkRiskScore": 700 }'
+```
+
+Lists combine across scopes: every configured allow list must admit a
+category, and any block list can refuse it. Lightspark's own controls also
+apply, and your lists can't loosen them. For the risk score, the lowest card
+or platform ceiling applies. Platform list changes apply to new
+authorizations on existing and future cards. On `PATCH /cards/{id}`, each list
+replaces the card's current list; omit it to leave it unchanged. The card
+processor can also decline an authorization as a security or fraud decline,
+which reaches you as `cardDeclinedReason: OTHER`.
+
+EU cards reject these fields with `400 INVALID_INPUT`. For a rule these
+fields can't express, use
+[Real-time authorization](/cards/transactions/real-time-authorization).

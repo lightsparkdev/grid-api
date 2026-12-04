@@ -37,6 +37,11 @@ billed for it separately. Which side absorbs it depends on `lockedCurrencySide`:
 **sending** amount and your fee comes out of what the recipient receives; lock the
 **receiving** amount and the recipient still gets that amount, so the sender pays more.
 
+Your fee is a separate fee, not a markup on the exchange rate. The quote's `exchangeRate` is
+fee-exclusive, and your fee appears only in `platformFeesIncluded`. To show your customers a
+single all-in rate, compute it in your own UI from `totalSendingAmount` and
+`totalReceivingAmount`.
+
 Fees are configured per **fee type**, which identifies the activity being charged:
 
 - `CROSS_CURRENCY_TRANSACTION` — a fee charged on transactions where the sending currency differs from the receiving currency
@@ -52,6 +57,10 @@ only, and the fixed fee must be in that same currency — other currencies retur
 Rail fees cover `ACH`, `ACH_SAME_DAY`, `RTP`, `FEDNOW` and `WIRE`, going `OUT`, with the fixed fee in USD.
 `ACH` and `ACH_SAME_DAY` are separate rails, so price each one with its own config.
 Anything else returns `NOT_IMPLEMENTED`.
+
+Standing fees apply to your whole platform, not to individual customers. To charge one
+customer differently, send `platformFeeOverride` on that customer's quotes, or set it on the
+sweep rule of their [rule-based account](/payouts-and-b2b/depositing-funds/rule-based-accounts).
 
 Both are expanding — support for stablecoin sending currencies such as USDC is planned.
 Watch the [changelog](/changelog) rather than assuming today's limits are permanent.
@@ -363,6 +372,13 @@ Your platform account is a single pool, like a bank balance — fee revenue is n
 separate sub-balance. If you deposit or spend from the same account, derive fee revenue by
 summing `platformFees` across transactions rather than reading the balance.
 </Note>
+
+### Withdrawing fee revenue
+
+Fees stay in your platform internal account until you move them. To withdraw them, register
+your own bank account with `POST /platform/external-accounts`. Then create a quote with that
+platform internal account as the source (`sourceType: "ACCOUNT"`) and your external account as
+the destination, and execute it.
 
 ## Testing in sandbox
 

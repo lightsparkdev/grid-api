@@ -41,9 +41,6 @@
             "group": "Overview",
             "pages": [
               "index",
-              "platform-overview/introduction/what-is-grid",
-              "platform-overview/capabilities",
-              "platform-overview/use-cases",
               "platform-overview/building-with-ai",
               "platform-overview/introduction/faq"
             ]
@@ -537,6 +534,9 @@
     ]
   },
   "redirects": [
+    { "source": "/platform-overview/introduction/what-is-grid", "destination": "/" },
+    { "source": "/platform-overview/capabilities", "destination": "/" },
+    { "source": "/platform-overview/use-cases", "destination": "/" },
     { "source": "/agents", "destination": "/agent-accounts/demo" },
     { "source": "/global-accounts/agents/overview", "destination": "/agent-accounts" },
     { "source": "/global-accounts/agents/policies-and-permissions", "destination": "/agent-accounts/policies-and-permissions" },

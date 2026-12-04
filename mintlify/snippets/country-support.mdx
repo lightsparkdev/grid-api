@@ -11,10 +11,16 @@ import CountryPaymentRails, { payoutCountryCount, europeCountryCount, middleEast
       Send payments to {payoutCountryCount} countries on local banking rails, in addition to BTC and stablecoins.
     </FeatureCard>
     <FeatureCard icon="/images/icons/globe.svg" title="Local Payment Rails" tag={`${payoutCountryCount} Countries`} tagPosition="inline" layout="horizontal" variant="flat">
-      Receive payments via local rails like SEPA, PIX, UPI, and more.
+      Send payouts over local rails like SEPA, PIX, UPI, and more.
     </FeatureCard>
   </FeatureCardList>
 </FeatureCardContainer>
+
+The table lists the countries you can pay out to and the local rails used in each. Payouts go to
+bank accounts, the mobile money wallets in the table, and crypto wallets. Corridors are enabled per platform: `supportedCurrencies` in
+`GET /config` lists the currencies enabled for yours. For the fields, purpose of payment, and amount
+limits of each corridor, see [Required fields by corridor](/payouts-and-b2b/depositing-funds/required-fields).
+For typical delivery times, see [Payout timing](/payouts-and-b2b/payment-flow/send-payment#payout-timing).
 
 <CountryPaymentRails />
 

@@ -7,4 +7,10 @@ mode: "wide"
 ---
 import CorridorRequiredFields from '/snippets/corridor-required-fields.mdx';
 
+<Info>
+  The sender type is the type of the customer sending the payment. The recipient type is the
+  `beneficiaryType` on the destination external account. The API works out from these two whether a
+  payment is B2B, B2C, or C2C, so you don't set a payment type on the quote.
+</Info>
+
 <CorridorRequiredFields />
