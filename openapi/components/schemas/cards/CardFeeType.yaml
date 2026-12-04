@@ -1,14 +1,14 @@
 type: string
 enum:
   - DEBIT_CARD_FOREIGN_TRANSACTION
-  - DEBIT_CARD_VISA_ISA
+  - DEBIT_CARD_NETWORK_CROSS_BORDER
 description: |
   The kind of fee Grid charged on a card transaction.
 
   - `DEBIT_CARD_FOREIGN_TRANSACTION` — a fee charged when the merchant's country differs
     from the country the card was issued in
-  - `DEBIT_CARD_VISA_ISA` — Visa's International Service Assessment on a cross-border
-    purchase, passed through at cost net of any rebate the platform receives. It appears
-    once the purchase settles, typically 4–24 hours after clearing, and can be less than
-    the amount held
+  - `DEBIT_CARD_NETWORK_CROSS_BORDER` — the card network's cross-border fees, passed
+    through at cost net of any rebate, on platforms set up to pass network fees through.
+    It appears once the purchase settles, typically 4–24 hours after clearing, and can be
+    less than the amount held
 example: DEBIT_CARD_FOREIGN_TRANSACTION

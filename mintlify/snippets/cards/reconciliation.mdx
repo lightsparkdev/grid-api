@@ -64,16 +64,17 @@ A card transaction lists the fees charged on it in `fees`. Each entry has a
 `type` and an `amount`. The array is empty when the transaction carries no
 fees.
 
-There are two fee types:
+There are two fee types. A foreign purchase pays one or the other, depending
+on how the card's platform is priced:
 
 - `DEBIT_CARD_FOREIGN_TRANSACTION` applies when the merchant's country
   (`merchant.country`) differs from the country the card was issued in. The
   default rate is 0.5% of the cleared amount, and the rate is set per platform.
-- `DEBIT_CARD_VISA_ISA` is Visa's International Service Assessment on a
-  cross-border purchase, passed through at cost net of any rebate the platform
-  receives.
+- `DEBIT_CARD_NETWORK_CROSS_BORDER` is the card network's cross-border fees,
+  passed through at cost net of any rebate. It applies instead, on platforms
+  set up to pass network fees through.
 
-At authorization, Grid reserves both fees against the funding source alongside
+At authorization, Grid reserves the fee against the funding source alongside
 the purchase amount. The reservation is internal to Grid. `authorizedAmount`
 is the network's authorization amount and never includes a fee, and an
 `AUTHORIZED` row has an empty `fees` array. If the authorization is reversed or
@@ -83,9 +84,10 @@ computed on the cleared amount. It is recorded shortly after the clearing
 posts, so the `CARD_TRANSACTION.SETTLED` delivery for a purchase or a return
 can carry an empty `fees` array. Read the transaction to get its fees.
 
-The `DEBIT_CARD_VISA_ISA` entry appears later, once the purchase settles,
-typically 4 to 24 hours after clearing. It can be less than the amount held,
-and the rest goes back to the cardholder. No webhook is sent when it appears.
+The `DEBIT_CARD_NETWORK_CROSS_BORDER` entry appears later, once the purchase
+settles, typically 4 to 24 hours after clearing. It can be less than the
+amount held, and the rest goes back to the cardholder. No webhook is sent when
+it appears.
 
 For example, a card issued in the US clears for $100.00 at a merchant in
 France. After clearing, the purchase carries a $0.50 fee (other fields
