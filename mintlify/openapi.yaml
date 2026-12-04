@@ -15645,7 +15645,7 @@ paths:
       description: |-
         EU cards only: use when the card's `cardCapabilities.supportsEncryptedPanReveal` is true. Sends a one-time code to the cardholder's phone and returns a consent to confirm with that code through `POST /cards/{id}/encrypted-details/consent/{consentId}/confirm`. A confirmed consent lets you fetch the card's details encrypted to a key only your app holds. See the "EU cards: encrypted card details" guide.
 
-        Starting a new consent does not cancel an earlier one. Consent starts are rate-limited per card.
+        Starting a new consent does not cancel an earlier one. You can start at most 5 consents per card per hour.
       operationId: startCardEncryptedDetailsConsent
       tags:
         - Cards
@@ -15677,7 +15677,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error409'
         '429':
-          description: Too many consent starts for this card. Retry after the `Retry-After` interval.
+          description: More than 5 consent starts for this card in an hour. Retry after the `Retry-After` interval.
           content:
             application/json:
               schema:
@@ -15710,7 +15710,7 @@ paths:
           type: string
     post:
       summary: Confirm consent to read encrypted card details
-      description: Confirms a consent with the code the cardholder received. Grid keeps the resulting authorization itself, bound to this card and your platform; your app holds only the `consentId`. A wrong code can be retried a few times before the consent is refused.
+      description: Confirms a consent with the code the cardholder received. Grid keeps the resulting authorization itself, bound to this card and your platform; your app holds only the `consentId`. A wrong code can be retried up to 5 times before the consent is refused.
       operationId: confirmCardEncryptedDetailsConsent
       tags:
         - Cards
