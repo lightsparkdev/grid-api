@@ -256,6 +256,40 @@ This is the same transaction id as the `INCOMING_PAYMENT.COMPLETED` webhook abov
 
 Lightspark does not re-initiate a returned pull. Do not create a new pull for the same debit unless the customer authorizes it again and the cause of the return is resolved.
 
+### Monitoring your return rates
+
+Grid tracks three 60-day rolling return-rate categories against the Nacha thresholds: `unauthorized` (0.5%), `administrative` (3.0%), and `overall` (15.0%). When your rolling debit count is below 500, `lowVolume` is `true` and `thresholdState` stays `NORMAL`.
+
+To read your current 60-day rolling rates at any time, call `GET /ach/return-rates` for platform-wide rates or pass `?customerId=` to inspect a single customer. Each metric reports `returnCount`, `ratePpm` (parts per million, where `5000` equals 0.50%), and `thresholdState` (`NORMAL`, `EARLY_WARNING` at 50% of the threshold, `WARNING` at 75%, or `BREACH` at 100%).
+
+When a rolling metric crosses a threshold for your platform or for one of your business customers, Grid sends a webhook to your configured webhook endpoint:
+
+| Webhook type | Trigger |
+| ------------ | ------- |
+| `ACH_RETURN_RATE.EARLY_WARNING` | The metric reaches at least 50% and below 75% of its Nacha threshold with at least 500 debits. |
+| `ACH_RETURN_RATE.WARNING` | The metric reaches at least 75% and below 100% of its Nacha threshold with at least 500 debits. |
+| `ACH_RETURN_RATE.BREACH` | The metric reaches or exceeds 100% of its Nacha threshold with at least 500 debits. |
+| `ACH_RETURN_RATE.NORMAL` | A metric that previously triggered an alert drops back below 50% of its threshold (or below 500 debits). |
+
+Platform-wide alerts omit `customerId`; business customer alerts include it.
+
+```json ACH_RETURN_RATE.EARLY_WARNING
+{
+  "id": "Webhook:019542f5-b3e7-1d02-0000-000000000050",
+  "type": "ACH_RETURN_RATE.EARLY_WARNING",
+  "timestamp": "2026-12-02T06:05:00Z",
+  "data": {
+    "metric": "UNAUTHORIZED",
+    "thresholdState": "EARLY_WARNING",
+    "returnCount": 3,
+    "debitCount": 1200,
+    "ratePpm": 2500,
+    "windowStart": "2026-10-03T06:00:00Z",
+    "windowEnd": "2026-12-02T06:00:00Z"
+  }
+}
+```
+
 ## Limits
 
 Your agreement sets four ACH debit limits for your platform: a per-transaction cap, a daily cap, a rolling 30-day cap, and a cap on total unsettled volume, meaning pulls the bank has not yet settled. Lightspark reviews them as your volume and return history grow.

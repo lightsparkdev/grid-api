@@ -1,0 +1,104 @@
+post:
+  summary: ACH return rate threshold webhook
+  description: |
+    Sent when a 60-day rolling ACH return-rate metric crosses a Nacha threshold
+    for your platform or for one of your business customers, and when a
+    previously alerted metric recovers to `NORMAL`:
+
+    - `ACH_RETURN_RATE.EARLY_WARNING`: the metric reached at least 50% and below 75% of its Nacha threshold with at least 500 debits in the rolling window.
+    - `ACH_RETURN_RATE.WARNING`: the metric reached at least 75% and below 100% of its Nacha threshold with at least 500 debits.
+    - `ACH_RETURN_RATE.BREACH`: the metric reached or exceeded 100% of its Nacha threshold with at least 500 debits.
+    - `ACH_RETURN_RATE.NORMAL`: a metric that previously triggered an alert returned below 50% of its threshold (or below 500 debits).
+
+    Each webhook reports the specific `metric` that transitioned along with its
+    return count, debit count, rate in parts per million, and 60-day window.
+    Platform-wide alerts omit `customerId`; customer-scoped alerts include it.
+    To fetch all three metrics together at any time, call `GET /ach/return-rates`.
+
+    This endpoint should be implemented by clients of the Grid API.
+
+    ### Authentication
+    The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
+    To verify the signature:
+    1. Get the Grid public key provided to you during integration
+    2. Decode the base64 signature from the header
+    3. Create a SHA-256 hash of the request body
+    4. Verify the signature using the public key and the hash
+
+    If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
+  operationId: achReturnRateWebhook
+  tags:
+    - Webhooks
+  security:
+    - WebhookSignature: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/webhooks/AchReturnRateWebhook.yaml
+        examples:
+          platformEarlyWarning:
+            summary: Platform unauthorized return rate reached early warning
+            value:
+              id: Webhook:019542f5-b3e7-1d02-0000-000000000050
+              type: ACH_RETURN_RATE.EARLY_WARNING
+              timestamp: '2026-12-02T06:05:00Z'
+              data:
+                metric: UNAUTHORIZED
+                thresholdState: EARLY_WARNING
+                returnCount: 3
+                debitCount: 1200
+                ratePpm: 2500
+                windowStart: '2026-10-03T06:00:00Z'
+                windowEnd: '2026-12-02T06:00:00Z'
+          customerWarning:
+            summary: Business customer administrative return rate reached warning
+            value:
+              id: Webhook:019542f5-b3e7-1d02-0000-000000000051
+              type: ACH_RETURN_RATE.WARNING
+              timestamp: '2026-12-02T06:05:00Z'
+              data:
+                customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
+                metric: ADMINISTRATIVE
+                thresholdState: WARNING
+                returnCount: 15
+                debitCount: 600
+                ratePpm: 25000
+                windowStart: '2026-10-03T06:00:00Z'
+                windowEnd: '2026-12-02T06:00:00Z'
+          platformRecovered:
+            summary: Platform unauthorized return rate recovered to normal
+            value:
+              id: Webhook:019542f5-b3e7-1d02-0000-000000000052
+              type: ACH_RETURN_RATE.NORMAL
+              timestamp: '2026-12-05T06:05:00Z'
+              data:
+                metric: UNAUTHORIZED
+                thresholdState: NORMAL
+                returnCount: 2
+                debitCount: 1400
+                ratePpm: 1428
+                windowStart: '2026-10-06T06:00:00Z'
+                windowEnd: '2026-12-05T06:00:00Z'
+  responses:
+    '200':
+      description: Webhook received successfully
+    '400':
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized - Signature validation failed
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/errors/Error401.yaml
+    '409':
+      description: Conflict - Webhook has already been processed (duplicate id)
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/errors/Error409.yaml
