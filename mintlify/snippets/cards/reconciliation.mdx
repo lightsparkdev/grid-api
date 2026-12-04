@@ -87,7 +87,7 @@ can carry an empty `fees` array. Read the transaction to get its fees.
 The `DEBIT_CARD_NETWORK_CROSS_BORDER` entry appears later, once the purchase
 settles, typically 4 to 24 hours after clearing. It can be less than the
 amount held, and the rest goes back to the cardholder. No webhook is sent when
-it appears.
+it appears, so read the transaction after it settles to pick it up.
 
 For example, a card issued in the US clears for $100.00 at a merchant in
 France. After clearing, the purchase carries a $0.50 fee (other fields
