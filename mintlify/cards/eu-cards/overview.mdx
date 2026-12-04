@@ -12,41 +12,27 @@ additional features, contact your sales representative.
 </Note>
 
 EU cards use the same `/cards` API as US cards, but the card issuer approves
-their purchases instead of Grid, so several features work differently or
-aren't available. This section covers only what's different. To set up an EU
-card, see [Issuing EU cards](/cards/eu-cards/issuing) and
+their purchases instead of Grid. The issuer checks only the account balance,
+the card's status, and the card's own limits, so several features work
+differently or aren't available. Grid still records each transaction and
+sends you the same webhooks. To set up an EU card, see
+[Issuing EU cards](/cards/eu-cards/issuing) and
 [Funding EU cards](/cards/eu-cards/funding).
 
 ## Feature availability
 
 | Feature | US cards | EU cards |
 |---------|----------|----------|
-| Virtual cards | Available | Available |
 | Cardholders | Individual and business customers | Individual customers only |
 | Funding source | A USD account or an embedded wallet | The cardholder's default EUR account, or their USDC or BTC account. See [Funding EU cards](/cards/eu-cards/funding) |
-| 3-D Secure password (`threeDSecurePassword`) | Not used | Required at issuance; change it with `PATCH /cards/{id}` |
 | [Real-time authorization](/cards/transactions/real-time-authorization) | Available | Not available |
 | [Velocity limits](/cards/card-management/velocity-limits) | Available, per card or platform-wide | Available, per card only. See [Velocity limits on EU cards](#velocity-limits-on-eu-cards) |
-| Merchant category lists (`allowedMccs`, `blockedMccs`) | Available | Not available |
-| Network risk ceiling (`maxNetworkRiskScore`) | Available | Not available |
-| Freeze, unfreeze, and close | Available | Available |
+| Merchant category and network risk controls (`allowedMccs`, `blockedMccs`, `maxNetworkRiskScore`) | Available | Not available |
 | Show the card number and CVV (`POST /cards/{id}/reveal`) | Available | Not available |
 | [PINs](/cards/card-management/pins) | Available | Not available |
 | [In-app wallet provisioning](/cards/card-management/digital-wallet-tokenization) (Apple Pay, Google Pay, Samsung Pay) | Available | Not available |
 | Agent cards (`agentId`) | Available | Not available |
-| Transaction webhooks | Available | Available |
-| Disputes | Through Grid | Contact Lightspark support |
 | [Sandbox simulation](/cards/platform-tools/sandbox-testing) | Available | Not available |
-
-## How purchases are approved
-
-- **US cards:** Grid decides every authorization, so all of Grid's spending
-  controls apply, including your own real-time decisions.
-- **EU cards** have `currency: EUR` and spend from one of the cardholder's
-  own accounts. The card issuer decides every authorization, and it checks
-  only the account balance, the card's status, and the card's own limits.
-  Grid records each transaction and sends you the same webhooks, but it
-  doesn't take part in the decision.
 
 ## Check a card at runtime
 
@@ -56,7 +42,6 @@ and it stays correct as support changes.
 
 | Capability | US | EU |
 |------------|----|----|
-| `supports3dSecurePassword` | `false` | `true` |
 | `supportsPanReveal` | `true` | `false` |
 | `supportsDigitalWalletTokenization` | `true` | `false` |
 
