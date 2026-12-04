@@ -145,6 +145,29 @@ properties:
       endpoints
       MUST be provided here if they were requested. If the destination did
       not request any additional information, this field can be omitted.
+
+
+      **Adding to the stored sender.** By default, these fields describe the
+      sender stored in Grid: the customer the quote sends for, or your
+      platform when the quote names no customer. They add to or replace the
+      stored details, and the stored details fill any field you leave out.
+
+
+      **Sending on behalf of another business.** A regulated financial
+      institution can send for a business that is not one of its Grid
+      customers. Quote as your platform, without a `customerId`, and set
+      `COMPANY_LEGAL_NAME` to that business's legal name. When it differs from
+      your platform's legal name, ignoring case and spacing, that business is
+      the sender. None of your platform's stored details describe it, so
+      provide every sender field the destination requires here, such as
+      `REGISTRATION_NUMBER` and `POSTAL_ADDRESS`. A quote that leaves any out
+      returns `400 MISSING_MANDATORY_USER_INFO`, which lists them all.
+
+
+      A `COMPANY_LEGAL_NAME` that differs from the stored sender's returns
+      `400 INVALID_INPUT` when your platform is not a regulated financial
+      institution, or when the quote sends for one of your customers through
+      a `customerId` or a source account the customer owns.
     example:
       FULL_NAME: Jane Receiver
       NATIONALITY: FR
