@@ -1,26 +1,52 @@
 ---
 title: "EU Cards"
 sidebarTitle: "Overview"
-description: "How EU cards differ from the rest of the cards docs, and how to check a card at runtime"
+description: "Which card features EU cards support, and how to check a card at runtime"
 icon: "/images/icons/globe.svg"
 "og:image": "/images/og/pages/cards/eu-cards/overview.webp"
 ---
 
-The rest of the cards docs describe the US program, where Grid approves
-every purchase. EU cards use the same `/cards` API, but the card issuer
-approves their purchases instead, so several features work differently or
-not at all. This section covers only what's different.
+<Note>
+EU card functionality differs from US card functionality. To request
+additional features, contact your sales representative.
+</Note>
 
-- **US cards** spend USD. Grid decides every authorization, so all of
-  Grid's spending controls apply, including your own real-time decisions.
-- **EU cards** have `currency: EUR` and spend from one of the
-  cardholder's own accounts: EUR, USDC, or BTC. The card issuer decides
-  every authorization, and it checks only the account balance, the card's
-  status, and the card's own limits. Grid records each transaction and
-  sends you the same webhooks, but it does not take part in the decision.
-
-To set up an EU card, see [Issuing EU cards](/cards/eu-cards/issuing) and
+EU cards use the same `/cards` API as US cards, but the card issuer approves
+their purchases instead of Grid, so several features work differently or
+aren't available. This section covers only what's different. To set up an EU
+card, see [Issuing EU cards](/cards/eu-cards/issuing) and
 [Funding EU cards](/cards/eu-cards/funding).
+
+## Feature availability
+
+| Feature | US cards | EU cards |
+|---------|----------|----------|
+| Virtual cards | Available | Available |
+| Cardholders | Individual and business customers | Individual customers only |
+| Funding source | A USD account or an embedded wallet | The cardholder's default EUR account, or their USDC or BTC account. See [Funding EU cards](/cards/eu-cards/funding) |
+| 3-D Secure password (`threeDSecurePassword`) | Not used | Required at issuance; change it with `PATCH /cards/{id}` |
+| [Real-time authorization](/cards/transactions/real-time-authorization) | Available | Not available |
+| [Velocity limits](/cards/card-management/velocity-limits) | Available, per card or platform-wide | Available, per card only. See [Velocity limits on EU cards](#velocity-limits-on-eu-cards) |
+| Merchant category lists (`allowedMccs`, `blockedMccs`) | Available | Not available |
+| Network risk ceiling (`maxNetworkRiskScore`) | Available | Not available |
+| Freeze, unfreeze, and close | Available | Available |
+| Show the card number and CVV (`POST /cards/{id}/reveal`) | Available | Not available |
+| [PINs](/cards/card-management/pins) | Available | Not available |
+| [In-app wallet provisioning](/cards/card-management/digital-wallet-tokenization) (Apple Pay, Google Pay, Samsung Pay) | Available | Not available |
+| Agent cards (`agentId`) | Available | Not available |
+| Transaction webhooks | Available | Available |
+| Disputes | Through Grid | Contact Lightspark support |
+| [Sandbox simulation](/cards/platform-tools/sandbox-testing) | Available | Not available |
+
+## How purchases are approved
+
+- **US cards:** Grid decides every authorization, so all of Grid's spending
+  controls apply, including your own real-time decisions.
+- **EU cards** have `currency: EUR` and spend from one of the cardholder's
+  own accounts. The card issuer decides every authorization, and it checks
+  only the account balance, the card's status, and the card's own limits.
+  Grid records each transaction and sends you the same webhooks, but it
+  doesn't take part in the decision.
 
 ## Check a card at runtime
 
@@ -34,29 +60,12 @@ and it stays correct as support changes.
 | `supportsPanReveal` | `true` | `false` |
 | `supportsDigitalWalletTokenization` | `true` | `false` |
 
-## Feature comparison
-
-| Feature | US cards | EU cards |
-|---------|----------|----------|
-| Card form | Virtual | Virtual |
-| Cardholder | Individual and business customers | Individual customers only |
-| Funding source | A USD account or a USDB embedded wallet | One of the cardholder's own accounts: their default EUR account, or their USDC or BTC account. See [Funding EU cards](/cards/eu-cards/funding) |
-| 3-D Secure password (`threeDSecurePassword`) | Not accepted | Required at issuance; change it with `PATCH /cards/{id}` |
-| Who approves purchases | Grid | The card issuer, on balance and card limits only |
-| [Real-time authorization](/cards/transactions/real-time-authorization) | Supported | Not supported |
-| [Velocity limits](/cards/card-management/velocity-limits) | Per card or platform-wide; amount or count | Per card only, with tighter rules. See [Velocity limits on EU cards](#velocity-limits-on-eu-cards) |
-| Merchant category lists (`allowedMccs`, `blockedMccs`) | Supported | Rejected with `INVALID_INPUT` |
-| Network risk ceiling (`maxNetworkRiskScore`) | Supported | Rejected with `INVALID_INPUT` |
-| Freeze, unfreeze, and close | Supported | Supported |
-| Show the card number and CVV (`POST /cards/{id}/reveal`) | Supported | Not supported. Returns `409 CONFLICT` |
-| [PINs](/cards/card-management/pins) | Supported | Not supported. Returns `409 CONFLICT` |
-| [In-app wallet provisioning](/cards/card-management/digital-wallet-tokenization) | Apple Pay, Google Pay, Samsung Pay | Not supported. Returns `409 CONFLICT` |
-| Agent cards (`agentId`) | Supported | Rejected with `INVALID_INPUT` |
-| Transaction webhooks | Supported | Supported |
-| Disputes | Through Grid | Contact Lightspark support |
-| [Sandbox simulation](/cards/platform-tools/sandbox-testing) | Supported | Not supported. Returns `409 CONFLICT` |
-
 ## Velocity limits on EU cards
+
+<Note>
+Discuss all velocity limits with your sales representative before you set
+them, including the most an EU card can allow.
+</Note>
 
 The card issuer enforces EU card limits itself, so it accepts a narrower
 set of rules:
@@ -68,8 +77,7 @@ set of rules:
 - Use an `AUTHORIZATION`, `DAY`, or `MONTH` window.
 - Set `maxAmount` in cents, as a whole number of euros. `5000` (€50.00)
   is accepted; `5050` is not.
-- Stay within the card's ceilings: €10,000 for a single authorization or a
-  day, and €15,000 for a month. A new card starts at these ceilings.
+- An amount above the card's maximum is rejected with `400 INVALID_INPUT`.
 - Change limits only while the card is `ACTIVE`. Otherwise you get
   `409 CONFLICT`.
 
@@ -81,7 +89,8 @@ request shape.
 An unsupported action returns an error instead of being ignored:
 
 - Fields that EU cards can't honor on `POST /cards` or `PATCH /cards/{id}`,
-  such as `allowedMccs` or `maxNetworkRiskScore`, return `400 INVALID_INPUT`.
+  such as `allowedMccs`, `maxNetworkRiskScore`, or `agentId`, return
+  `400 INVALID_INPUT`.
 - Actions that EU cards don't support, such as reveal, PIN management,
   wallet provisioning, and simulation, return `409 CONFLICT`. Retrying won't
   help. Check `cardCapabilities` first and hide the action in your app.
