@@ -35,6 +35,10 @@ post:
         issuance), alien identification card, or another government-issued
         photo ID evidencing nationality or residence
 
+    When the beneficial owners' ownership adds up to less than 100%, ask the
+    business to confirm that its beneficial owners are complete, and send its
+    answer as `beneficialOwnersComplete` with this request.
+
     **Required documents**
     - Company formation and existence documents (certificate of incorporation,
       articles of association, etc.)
