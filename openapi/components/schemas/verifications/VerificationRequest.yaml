@@ -6,3 +6,17 @@ properties:
     type: string
     description: The ID of the customer to verify
     example: Customer:019542f5-b3e7-1d02-0000-000000000001
+  beneficialOwnersComplete:
+    type: boolean
+    description: >-
+      Whether the business confirms that no individual other than the listed
+      beneficial owners owns 25% or more of the business, directly or
+      indirectly. Ask the business in your own onboarding, for example "I
+      confirm no other individual owns 25% or more of the business". The
+      wording need not match, but the answer must come from the business.
+      Send `true` once the business confirms. The confirmation covers the
+      beneficial owners at the time of submission. If you change them, send
+      `true` again when you resubmit. Sending `false` or leaving the field out
+      records no confirmation. Only for a `BUSINESS` customer: `true` for an
+      `INDIVIDUAL` customer is rejected with `400 INVALID_INPUT`.
+    example: true
