@@ -81,6 +81,22 @@ card back to `PENDING_AUTH`. Switching back to USD, or completing delegation,
 restores readiness. Revoking the required key also moves an active card to
 `PENDING_AUTH`. Frozen and closed cards retain their status.
 
+## Verifying online purchases with 3-D Secure
+
+When an online purchase with a US-issued card needs 3-D Secure (3DS)
+verification, Grid sends the cardholder a link by SMS. Keep the cardholder's
+phone number up to date so they can receive it.
+
+When checkout prompts for verification, the cardholder opens the link in the
+text message. A hosted page shows the purchase details and lets them approve or
+decline. They then return to the merchant's checkout to finish. Grid handles
+the response, so your app can use this flow without embedding an iframe,
+collecting a code, or calling a challenge API.
+
+The SMS wording and review-page styling are shared across platforms. The
+`panRevealCssUrl` setting below styles the card-details iframe, and the
+digital-wallet SMS settings apply when adding a card to a wallet.
+
 ## Revealing the PAN
 
 To show the cardholder their full PAN, CVV, and expiry, request a
@@ -93,7 +109,7 @@ curl -X POST "$GRID_BASE_URL/cards/Card:019542f5-b3e7-1d02-0000-000000000010/rev
 
 ```json
 {
-  "panEmbedUrl": "https://embed.lithic.com/iframe/...?t=...",
+  "panEmbedUrl": "https://embed.example.com/iframe/...?t=...",
   "expiresAt": "2026-05-08T14:16:00Z"
 }
 ```
