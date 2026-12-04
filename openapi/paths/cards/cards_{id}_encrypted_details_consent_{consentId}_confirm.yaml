@@ -1,0 +1,84 @@
+parameters:
+  - name: id
+    in: path
+    description: System-generated unique card identifier
+    required: true
+    schema:
+      type: string
+  - name: consentId
+    in: path
+    description: The consent returned when it was started.
+    required: true
+    schema:
+      type: string
+post:
+  summary: Confirm consent to read encrypted card details
+  description: >-
+    Confirms a consent with the code the cardholder received. Grid keeps the
+    resulting authorization itself, bound to this card and your platform;
+    your app holds only the `consentId`. A wrong code can be retried a few
+    times before the consent is refused.
+  operationId: confirmCardEncryptedDetailsConsent
+  tags:
+    - Cards
+  security:
+    - BasicAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/cards/CardEncryptedDetailsConsentConfirmRequest.yaml
+  responses:
+    '200':
+      description: >-
+        Consent confirmed. `expiresAt` is when it stops being usable to fetch
+        the card's encrypted details.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/cards/CardEncryptedDetailsConsentResponse.yaml
+    '400':
+      description: >-
+        The code is wrong, or the consent expired, was already confirmed, or
+        was refused after too many attempts. Start a new consent if it can no
+        longer be confirmed.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '404':
+      description: Card not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: >-
+        Conflict. The card's `cardCapabilities.supportsEncryptedPanReveal` is
+        false. This capability is fixed for the card, so retrying will not
+        help.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml
+    '501':
+      description: >-
+        Not implemented in this environment. Cards are not enabled for every
+        Grid deployment.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error501.yaml

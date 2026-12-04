@@ -1,0 +1,160 @@
+---
+title: "EU cards: encrypted card details"
+sidebarTitle: "Encrypted card details"
+description: "Show an EU card's number and CVV in your app, encrypted to a key only your app holds"
+icon: "/images/icons/lock.svg"
+"og:image": "/images/og/pages/cards/eu-cards/encrypted-card-details.webp"
+---
+
+EU cards can't use `POST /cards/{id}/reveal`. Instead, your app makes an
+RSA key pair, the cardholder confirms a code sent to their phone, and Grid
+returns the card number and CVV encrypted to your public key. Your app
+decrypts them on the cardholder's device.
+
+Grid passes along only ciphertext and never sees your private key, so it
+can't read the card number. **Your app does read it.** Your app, and
+anything it sends the number to, is in scope for PCI DSS on your side.
+Decrypt only on the cardholder's device, show the number only to the
+cardholder, and never send it to your servers, store it, or log it.
+
+## Before you start
+
+- Check that the card's `cardCapabilities.supportsEncryptedPanReveal` is
+  `true`. For any other card, these routes return `409 CONFLICT`.
+- The cardholder needs a verified phone number. The code goes there.
+- Every step requires a consent, in sandbox too. In sandbox the code is
+  always `123456`, and the card number you decrypt is a real test card
+  number for that card.
+
+## Flow
+
+<Steps>
+  <Step title="Start a consent">
+    ```bash
+    curl -X POST https://api.lightspark.com/grid/2025-10-13/cards/Card:019542f5-b3e7-1d02-0000-000000000010/encrypted-details/consent \
+      -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
+    ```
+
+    ```json
+    {
+      "consentId": "CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006",
+      "expiresAt": "2026-05-08T14:16:00Z"
+    }
+    ```
+
+    The cardholder receives a code. Consent starts are rate-limited per
+    card, so start one only when the cardholder asks to see their card.
+  </Step>
+  <Step title="Confirm it with the cardholder's code">
+    ```bash
+    curl -X POST https://api.lightspark.com/grid/2025-10-13/cards/Card:019542f5-b3e7-1d02-0000-000000000010/encrypted-details/consent/CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006/confirm \
+      -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+      -H "Content-Type: application/json" \
+      -d '{"verificationCode": "123456"}'
+    ```
+
+    The response's `expiresAt` is when the confirmed consent stops working.
+  </Step>
+  <Step title="Fetch the encrypted details">
+    Send the public key your app generated, from your backend:
+
+    ```bash
+    curl -X POST https://api.lightspark.com/grid/2025-10-13/cards/Card:019542f5-b3e7-1d02-0000-000000000010/encrypted-details \
+      -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+      -H "Content-Type: application/json" \
+      -d '{"consentId": "CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006", "publicKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA..."}'
+    ```
+
+    ```json
+    {
+      "format": "RSA_OAEP_SHA256_PEM_BLOCK",
+      "encryptedPan": "-----BEGIN CardNumber MESSAGE-----\n...\n-----END CardNumber MESSAGE-----\n",
+      "encryptedCvv": "-----BEGIN CVV2 MESSAGE-----\n...\n-----END CVV2 MESSAGE-----\n",
+      "expiryMonth": 8,
+      "expiryYear": 2029
+    }
+    ```
+
+    Pass the response to the cardholder's app unchanged.
+  </Step>
+  <Step title="Decrypt in the cardholder's app">
+    See the browser code below.
+  </Step>
+</Steps>
+
+## Browser code
+
+This uses only the browser's built-in WebCrypto. Generate a new key pair
+for each reveal, and don't export the private key.
+
+```javascript
+// Make a key pair whose private key never leaves this page.
+export async function makeRevealKey() {
+  const keyPair = await crypto.subtle.generateKey(
+    {
+      name: "RSA-OAEP",
+      modulusLength: 2048,
+      publicExponent: new Uint8Array([1, 0, 1]),
+      hash: "SHA-256",
+    },
+    false, // the private key cannot be exported
+    ["encrypt", "decrypt"],
+  );
+  const spki = await crypto.subtle.exportKey("spki", keyPair.publicKey);
+  const publicKey = btoa(String.fromCharCode(...new Uint8Array(spki)));
+  return { publicKey, privateKey: keyPair.privateKey };
+}
+
+// Decrypt one "-----BEGIN <label> MESSAGE-----" block.
+async function decryptBlock(privateKey, block, label) {
+  const lines = block.trim().split("\n");
+  if (
+    lines[0] !== `-----BEGIN ${label} MESSAGE-----` ||
+    lines[lines.length - 1] !== `-----END ${label} MESSAGE-----`
+  ) {
+    throw new Error(`Not a ${label} block`);
+  }
+  const ciphertext = Uint8Array.from(atob(lines.slice(1, -1).join("")), (c) =>
+    c.charCodeAt(0),
+  );
+  const plaintext = await crypto.subtle.decrypt(
+    { name: "RSA-OAEP", label: new TextEncoder().encode(label) },
+    privateKey,
+    ciphertext,
+  );
+  return new TextDecoder().decode(plaintext);
+}
+
+export async function decryptCardDetails(privateKey, details) {
+  if (details.format !== "RSA_OAEP_SHA256_PEM_BLOCK") {
+    throw new Error(`Unsupported format ${details.format}`);
+  }
+  return {
+    pan: await decryptBlock(privateKey, details.encryptedPan, "CardNumber"),
+    cvv: await decryptBlock(privateKey, details.encryptedCvv, "CVV2"),
+    expiryMonth: details.expiryMonth,
+    expiryYear: details.expiryYear,
+  };
+}
+```
+
+Use it like this:
+
+```javascript
+const { publicKey, privateKey } = await makeRevealKey();
+// Your backend calls POST /cards/{id}/encrypted-details with publicKey
+// and returns Grid's response to this page unchanged.
+const details = await yourBackend.getEncryptedCardDetails(cardId, consentId, publicKey);
+const { pan, cvv, expiryMonth, expiryYear } = await decryptCardDetails(privateKey, details);
+```
+
+The OAEP label is part of the encryption. Decrypting `encryptedPan`
+without the label `CardNumber`, or `encryptedCvv` without `CVV2`, fails.
+
+## Errors
+
+| Status | When |
+|--------|------|
+| `400` | Wrong or expired code, a consent that isn't confirmed or has expired, or a `publicKey` that isn't an RSA key of at least 2048 bits |
+| `409 CONFLICT` | The card's `supportsEncryptedPanReveal` is `false` |
+| `429` | Too many consent starts for this card. Wait for `Retry-After` |
