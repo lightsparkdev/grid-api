@@ -1,0 +1,14 @@
+type: string
+enum:
+  - UNAUTHORIZED
+  - ADMINISTRATIVE
+  - OVERALL
+description: |-
+  Nacha 60-day rolling return-rate category.
+
+  | Metric | Nacha threshold |
+  |--------|-----------------|
+  | `UNAUTHORIZED` | 0.5% (5,000 ppm) |
+  | `ADMINISTRATIVE` | 3.0% (30,000 ppm) |
+  | `OVERALL` | 15.0% (150,000 ppm) |
+example: UNAUTHORIZED

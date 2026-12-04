@@ -758,6 +758,8 @@ webhooks:
     $ref: webhooks/payout-run.yaml
   settlement-rule:
     $ref: webhooks/settlement-rule.yaml
+  ach-return-rate:
+    $ref: webhooks/ach-return-rate.yaml
 security:
   - BasicAuth: []
   - AgentAuth: []

@@ -1,0 +1,55 @@
+type: object
+description: >-
+  60-day rolling ACH return-rate measurement for the metric whose threshold
+  state changed.
+required:
+  - metric
+  - thresholdState
+  - returnCount
+  - debitCount
+  - ratePpm
+  - windowStart
+  - windowEnd
+properties:
+  customerId:
+    type: string
+    description: >-
+      Customer identifier when the alert is scoped to a single business
+      customer. Omitted for platform-wide alerts.
+    example: Customer:019542f5-b3e7-1d02-0000-000000000001
+  metric:
+    $ref: ../ach/AchReturnRateMetric.yaml
+  thresholdState:
+    $ref: ../ach/AchReturnRateThresholdState.yaml
+  returnCount:
+    type: integer
+    minimum: 0
+    description: Number of ACH returns matching `metric` in the rolling window.
+    example: 3
+  debitCount:
+    type: integer
+    minimum: 0
+    description: Total accepted ACH debits in the rolling window.
+    example: 1200
+  ratePpm:
+    type: integer
+    minimum: 0
+    description: >-
+      Return rate in parts per million (`floor(returnCount * 1,000,000 /
+      debitCount)`). For example, `2500` equals 0.25%. Reports `0` when
+      `debitCount` is `0`.
+    example: 2500
+  windowStart:
+    type: string
+    format: date-time
+    description: >-
+      Start of the 60-day rolling evaluation window in ISO 8601 UTC (exclusive
+      lower bound).
+    example: '2026-10-03T06:00:00Z'
+  windowEnd:
+    type: string
+    format: date-time
+    description: >-
+      Upper bound and evaluation timestamp (ISO 8601 UTC) of the 60-day rolling
+      window.
+    example: '2026-12-02T06:00:00Z'
