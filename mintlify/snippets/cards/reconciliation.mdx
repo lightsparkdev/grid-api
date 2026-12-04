@@ -154,13 +154,15 @@ carries Grid's $0.50 fee and your $1.00 markup (other fields omitted):
 
 A merchant return refunds the fees on the returned amount:
 
-- A return the network posts on the purchase itself lowers each of the
-  purchase's fee entries by the returned share of what the purchase paid. A
-  $40.00 partial return of the purchase above refunds $0.20 of Grid's fee and
-  $0.40 of your markup, which leaves entries of $0.30 and $0.60.
-- A standalone return is its own `CREDIT` row. Each fee on it is the rate in
-  effect when the return settles, applied to that credit's amount, and is what
-  goes back to the cardholder.
+- A return posted as a `RETURN` event on the purchase's own transaction lowers
+  each of the purchase's fee entries by the returned share of what the
+  purchase paid. A $40.00 partial return of the purchase above refunds $0.20
+  of Grid's fee and $0.40 of your markup, which leaves entries of $0.30 and
+  $0.60.
+- Every other return, including one the network links to its purchase, is its
+  own `CREDIT` row. Each fee on it is the rate in effect when the return
+  settles, applied to that credit's amount, and is what goes back to the
+  cardholder.
 
 Grid fronts the markup refund and bills it to your platform in arrears on its
 monthly Grid invoice. Every foreign return refunds the markup, whether or not
