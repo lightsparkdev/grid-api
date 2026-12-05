@@ -1,6 +1,6 @@
 type: object
 description: >-
-  A card the customer adds to fund quotes. Sent to the card encryption relay,
+  A card the customer adds for Grid to charge in quotes. Sent to the card encryption relay,
   `number` is the plain card number, and the relay encrypts it before the
   request reaches Grid. Sent to the main server, it must already be encrypted
   in the format Grid accepts. Grid refuses a number that reaches it

@@ -6,12 +6,12 @@ parameters:
     schema:
       type: string
 post:
-  summary: Add a funding card
+  summary: Add a payment card
   description: >
-    Add a card the customer will use to fund quotes. The request carries the
+    Add a card Grid can charge in the customer's quotes. The request carries the
     card number and expiry only. A quote that needs the security code lists a
     `CARD_SECURITY_CODE` requirement, and the cardholder details are set with
-    `PUT /customers/{customerId}/funding-cards/{storedCardId}/sender`.
+    `PUT /customers/{customerId}/payment-cards/{storedCardId}/sender`.
 
 
     Send this request to the card encryption relay, which encrypts the card
@@ -27,10 +27,10 @@ post:
     (currently debit) from a supported issuing country can be added.
 
 
-    Adding a card the customer already has as an `ACTIVE` funding card returns
+    Adding a card the customer already has as an `ACTIVE` payment card returns
     that card with `200`, so retrying after a lost response is safe. A removed
     card can be added again and gets a new id.
-  operationId: createFundingCard
+  operationId: createPaymentCard
   tags:
     - Customers
   servers:
@@ -45,25 +45,25 @@ post:
     content:
       application/json:
         schema:
-          $ref: ../../components/schemas/stored_cards/FundingCardCreateRequest.yaml
+          $ref: ../../components/schemas/stored_cards/PaymentCardCreateRequest.yaml
   responses:
     '200':
-      description: The customer already has this card as an `ACTIVE` funding card; it is returned unchanged
+      description: The customer already has this card as an `ACTIVE` payment card; it is returned unchanged
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/stored_cards/FundingCard.yaml
+            $ref: ../../components/schemas/stored_cards/PaymentCard.yaml
     '201':
       description: Card added
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/stored_cards/FundingCard.yaml
+            $ref: ../../components/schemas/stored_cards/PaymentCard.yaml
     '400':
       description: >-
         Bad request. `CARD_TYPE_NOT_SUPPORTED` when the card's type (for
-        example credit or prepaid) cannot fund quotes or cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its
-        issuing country cannot fund quotes or cannot be determined,
+        example credit or prepaid) cannot be charged or cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its
+        issuing country is not supported or cannot be determined,
         `CARD_ALREADY_ADDED` when the card cannot be added because it is
         already in use, and `INVALID_INPUT` for a number that reaches Grid unencrypted
         or an expiry in the past.
@@ -78,7 +78,7 @@ post:
           schema:
             $ref: ../../components/schemas/errors/Error401.yaml
     '403':
-      description: Forbidden - card funding is not enabled for the platform
+      description: Forbidden - card payments are not enabled for the platform
       content:
         application/json:
           schema:
@@ -91,7 +91,7 @@ post:
             $ref: ../../components/schemas/errors/Error404.yaml
     '429':
       description: >-
-        Too many cards added. `FUNDING_CARD_LIMIT_REACHED` when the customer
+        Too many cards added. `PAYMENT_CARD_LIMIT_REACHED` when the customer
         added the most cards allowed in the period; removed cards count, so
         removing one does not free a slot. `RATE_LIMITED` when the platform
         sends too many requests. The `Retry-After` header says when to try
@@ -112,9 +112,9 @@ post:
           schema:
             $ref: ../../components/schemas/errors/Error500.yaml
 get:
-  summary: List funding cards
-  description: The customer's `ACTIVE` funding cards, newest first.
-  operationId: listFundingCards
+  summary: List payment cards
+  description: The customer's `ACTIVE` payment cards, newest first.
+  operationId: listPaymentCards
   tags:
     - Customers
   security:
@@ -125,7 +125,7 @@ get:
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/stored_cards/FundingCardListResponse.yaml
+            $ref: ../../components/schemas/stored_cards/PaymentCardListResponse.yaml
     '401':
       description: Unauthorized
       content:
@@ -133,7 +133,7 @@ get:
           schema:
             $ref: ../../components/schemas/errors/Error401.yaml
     '403':
-      description: Forbidden - card funding is not enabled for the platform
+      description: Forbidden - card payments are not enabled for the platform
       content:
         application/json:
           schema:

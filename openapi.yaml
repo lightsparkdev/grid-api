@@ -1197,7 +1197,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
-  /customers/{customerId}/funding-cards:
+  /customers/{customerId}/payment-cards:
     parameters:
       - name: customerId
         in: path
@@ -1206,16 +1206,16 @@ paths:
         schema:
           type: string
     post:
-      summary: Add a funding card
+      summary: Add a payment card
       description: |
-        Add a card the customer will use to fund quotes. The request carries the card number and expiry only. A quote that needs the security code lists a `CARD_SECURITY_CODE` requirement, and the cardholder details are set with `PUT /customers/{customerId}/funding-cards/{storedCardId}/sender`.
+        Add a card Grid can charge in the customer's quotes. The request carries the card number and expiry only. A quote that needs the security code lists a `CARD_SECURITY_CODE` requirement, and the cardholder details are set with `PUT /customers/{customerId}/payment-cards/{storedCardId}/sender`.
 
         Send this request to the card encryption relay, which encrypts the card number before it reaches Grid. The relay serves production and sandbox. A platform that already encrypts card data in the format Grid accepts can send the same body to the same path on the main server. Authentication is the same on both hosts. A number reaching Grid unencrypted is refused with `400 INVALID_INPUT` and never stored or logged.
 
         Grid makes no card-network call when a card is added. It reads the card's type and issuing country from the number. Only a card of a supported type (currently debit) from a supported issuing country can be added.
 
-        Adding a card the customer already has as an `ACTIVE` funding card returns that card with `200`, so retrying after a lost response is safe. A removed card can be added again and gets a new id.
-      operationId: createFundingCard
+        Adding a card the customer already has as an `ACTIVE` payment card returns that card with `200`, so retrying after a lost response is safe. A removed card can be added again and gets a new id.
+      operationId: createPaymentCard
       tags:
         - Customers
       servers:
@@ -1230,22 +1230,22 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/FundingCardCreateRequest'
+              $ref: '#/components/schemas/PaymentCardCreateRequest'
       responses:
         '200':
-          description: The customer already has this card as an `ACTIVE` funding card; it is returned unchanged
+          description: The customer already has this card as an `ACTIVE` payment card; it is returned unchanged
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FundingCard'
+                $ref: '#/components/schemas/PaymentCard'
         '201':
           description: Card added
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FundingCard'
+                $ref: '#/components/schemas/PaymentCard'
         '400':
-          description: Bad request. `CARD_TYPE_NOT_SUPPORTED` when the card's type (for example credit or prepaid) cannot fund quotes or cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its issuing country cannot fund quotes or cannot be determined, `CARD_ALREADY_ADDED` when the card cannot be added because it is already in use, and `INVALID_INPUT` for a number that reaches Grid unencrypted or an expiry in the past.
+          description: Bad request. `CARD_TYPE_NOT_SUPPORTED` when the card's type (for example credit or prepaid) cannot be charged or cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its issuing country is not supported or cannot be determined, `CARD_ALREADY_ADDED` when the card cannot be added because it is already in use, and `INVALID_INPUT` for a number that reaches Grid unencrypted or an expiry in the past.
           content:
             application/json:
               schema:
@@ -1257,7 +1257,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden - card funding is not enabled for the platform
+          description: Forbidden - card payments are not enabled for the platform
           content:
             application/json:
               schema:
@@ -1269,7 +1269,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error404'
         '429':
-          description: Too many cards added. `FUNDING_CARD_LIMIT_REACHED` when the customer added the most cards allowed in the period; removed cards count, so removing one does not free a slot. `RATE_LIMITED` when the platform sends too many requests. The `Retry-After` header says when to try again.
+          description: Too many cards added. `PAYMENT_CARD_LIMIT_REACHED` when the customer added the most cards allowed in the period; removed cards count, so removing one does not free a slot. `RATE_LIMITED` when the platform sends too many requests. The `Retry-After` header says when to try again.
           headers:
             Retry-After:
               description: Seconds to wait before adding another card.
@@ -1286,9 +1286,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error500'
     get:
-      summary: List funding cards
-      description: The customer's `ACTIVE` funding cards, newest first.
-      operationId: listFundingCards
+      summary: List payment cards
+      description: The customer's `ACTIVE` payment cards, newest first.
+      operationId: listPaymentCards
       tags:
         - Customers
       security:
@@ -1299,7 +1299,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FundingCardListResponse'
+                $ref: '#/components/schemas/PaymentCardListResponse'
         '401':
           description: Unauthorized
           content:
@@ -1307,7 +1307,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden - card funding is not enabled for the platform
+          description: Forbidden - card payments are not enabled for the platform
           content:
             application/json:
               schema:
@@ -1324,7 +1324,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
-  /customers/{customerId}/funding-cards/{storedCardId}:
+  /customers/{customerId}/payment-cards/{storedCardId}:
     parameters:
       - name: customerId
         in: path
@@ -1339,9 +1339,9 @@ paths:
         schema:
           type: string
     get:
-      summary: Get a funding card
-      description: Retrieve one of the customer's funding cards, including a `REMOVED` one.
-      operationId: getFundingCard
+      summary: Get a payment card
+      description: Retrieve one of the customer's payment cards, including a `REMOVED` one.
+      operationId: getPaymentCard
       tags:
         - Customers
       security:
@@ -1352,7 +1352,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FundingCard'
+                $ref: '#/components/schemas/PaymentCard'
         '401':
           description: Unauthorized
           content:
@@ -1360,13 +1360,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden - card funding is not enabled for the platform
+          description: Forbidden - card payments are not enabled for the platform
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error403'
         '404':
-          description: Customer or funding card not found
+          description: Customer or payment card not found
           content:
             application/json:
               schema:
@@ -1378,9 +1378,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error500'
     patch:
-      summary: Update a funding card
-      description: 'Change a funding card''s own label. This is a direct call to the main server: it carries no card data. A removed card cannot be updated.'
-      operationId: updateFundingCard
+      summary: Update a payment card
+      description: 'Change a payment card''s own label. This is a direct call to the main server: it carries no card data. A removed card cannot be updated.'
+      operationId: updatePaymentCard
       tags:
         - Customers
       security:
@@ -1390,14 +1390,14 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/FundingCardUpdateRequest'
+              $ref: '#/components/schemas/PaymentCardUpdateRequest'
       responses:
         '200':
           description: Card updated
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FundingCard'
+                $ref: '#/components/schemas/PaymentCard'
         '400':
           description: Bad request
           content:
@@ -1411,13 +1411,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden - card funding is not enabled for the platform
+          description: Forbidden - card payments are not enabled for the platform
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error403'
         '404':
-          description: Customer or funding card not found
+          description: Customer or payment card not found
           content:
             application/json:
               schema:
@@ -1435,9 +1435,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error500'
     delete:
-      summary: Remove a funding card
-      description: Remove a funding card. Grid erases its encrypted number and sender details at once, so the card cannot be recovered. The card stays readable with its display fields and status `REMOVED`. A quote that names a removed card fails with `CARD_NOT_SUPPORTED`. Removing a removed card succeeds and changes nothing.
-      operationId: removeFundingCard
+      summary: Remove a payment card
+      description: Remove a payment card. Grid erases its encrypted number and sender details at once, so the card cannot be recovered. The card stays readable with its display fields and status `REMOVED`. A quote that names a removed card fails with `CARD_NOT_SUPPORTED`. Removing a removed card succeeds and changes nothing.
+      operationId: removePaymentCard
       tags:
         - Customers
       security:
@@ -1448,7 +1448,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FundingCard'
+                $ref: '#/components/schemas/PaymentCard'
         '401':
           description: Unauthorized
           content:
@@ -1456,13 +1456,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden - card funding is not enabled for the platform
+          description: Forbidden - card payments are not enabled for the platform
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error403'
         '404':
-          description: Customer or funding card not found
+          description: Customer or payment card not found
           content:
             application/json:
               schema:
@@ -1473,7 +1473,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
-  /customers/{customerId}/funding-cards/{storedCardId}/sender:
+  /customers/{customerId}/payment-cards/{storedCardId}/sender:
     parameters:
       - name: customerId
         in: path
@@ -1488,9 +1488,9 @@ paths:
         schema:
           type: string
     put:
-      summary: Set a funding card's sender details
+      summary: Set a payment card's sender details
       description: 'Set the details of the person whose card is charged. Send the whole object: it replaces any details set before, and a field left out is cleared. The card''s `missingSenderFields` then lists what a charge still needs. Any quote on the card lists a `SENDER_DETAILS` requirement until that list is empty.'
-      operationId: setFundingCardSender
+      operationId: setPaymentCardSender
       tags:
         - Customers
       security:
@@ -1507,7 +1507,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FundingCard'
+                $ref: '#/components/schemas/PaymentCard'
         '400':
           description: Bad request
           content:
@@ -1521,13 +1521,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden - card funding is not enabled for the platform
+          description: Forbidden - card payments are not enabled for the platform
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error403'
         '404':
-          description: Customer or funding card not found
+          description: Customer or payment card not found
           content:
             application/json:
               schema:
@@ -22774,11 +22774,11 @@ components:
             | STABLECOIN_PROVIDER_ACCOUNT_REVOKED | The stablecoin provider account link has been revoked |
             | STABLECOIN_PROVIDER_ACCOUNT_SELECTION_REQUIRED | Multiple active provider account links exist; pass `stablecoinProviderAccountId` to select one |
             | STORED_CARD_VERIFICATION_FAILED | The card's issuer did not confirm the card: its security code, billing address or name did not match. Nothing was stored |
-            | CARD_TYPE_NOT_SUPPORTED | The card's type (for example credit or prepaid) cannot fund quotes, or cannot be determined |
-            | CARD_COUNTRY_NOT_SUPPORTED | The card's issuing country cannot fund quotes, or cannot be determined |
+            | CARD_TYPE_NOT_SUPPORTED | The card's type (for example credit or prepaid) cannot be charged, or cannot be determined |
+            | CARD_COUNTRY_NOT_SUPPORTED | Cards from the card's issuing country are not supported, or the country cannot be determined |
             | CARD_ALREADY_ADDED | The card cannot be added because it is already in use |
             | CARD_SECURITY_CODE_REQUIRED | The quote lists a `CARD_SECURITY_CODE` requirement. Send the code with `POST /quotes/{quoteId}/card-security-code`, then execute again |
-            | SENDER_DETAILS_REQUIRED | The quote lists a `SENDER_DETAILS` requirement. Set the missing fields with `PUT /customers/{customerId}/funding-cards/{storedCardId}/sender`, then execute again |
+            | SENDER_DETAILS_REQUIRED | The quote lists a `SENDER_DETAILS` requirement. Set the missing fields with `PUT /customers/{customerId}/payment-cards/{storedCardId}/sender`, then execute again |
             | CARDHOLDER_KYC_NOT_APPROVED | The cardholder's KYC status is not `APPROVED`, so a card cannot be issued |
             | ACCOUNTHOLDER_AGREEMENT_NOT_ACCEPTED | The customer create request omits an accountholder agreement its accounts require |
             | CARDHOLDER_AGREEMENT_NOT_ACCEPTED | The customer has not accepted the cardholder agreement the platform requires before a card is issued |
@@ -24528,11 +24528,11 @@ components:
             |------------|-------------|
             | RATE_LIMITED | Too many requests in a short window; retry after the interval indicated by the `Retry-After` response header |
             | DAILY_VOLUME_LIMIT_EXCEEDED | The requested amount would exceed the configured daily volume limit for this trade corridor or withdrawal currency |
-            | FUNDING_CARD_LIMIT_REACHED | The customer added the most funding cards allowed in the period. Removed cards count. The `Retry-After` response header says when the next card can be added |
+            | PAYMENT_CARD_LIMIT_REACHED | The customer added the most payment cards allowed in the period. Removed cards count. The `Retry-After` response header says when the next card can be added |
           enum:
             - RATE_LIMITED
             - DAILY_VOLUME_LIMIT_EXCEEDED
-            - FUNDING_CARD_LIMIT_REACHED
+            - PAYMENT_CARD_LIMIT_REACHED
         reason:
           type: string
           description: Error message
@@ -24710,8 +24710,8 @@ components:
       description: |
         | Status | Description |
         |--------|-------------|
-        | `ACTIVE` | The card can be used: by the agents it is shared with, or, for a funding card, to fund quotes |
-        | `REMOVED` | The card was removed. Grid erased its encrypted number and its cardholder details (holder name and billing address, or a funding card's sender details); only the display fields remain |
+        | `ACTIVE` | The card can be used: by the agents it is shared with, or, for a payment card, to be charged in quotes |
+        | `REMOVED` | The card was removed. Grid erased its encrypted number and its cardholder details (holder name and billing address, or a payment card's sender details); only the display fields remain |
     CardSender:
       type: object
       description: The person whose card is charged, as the card network needs them named on a funding charge. The cardholder may be someone other than the customer. Every field is optional so a card can be added first and completed later; the card's `missingSenderFields` lists what a charge still needs.
@@ -24745,9 +24745,9 @@ components:
         | `FULL_NAME` | `fullName` |
         | `ADDRESS` | `address` |
         | `BIRTH_DATE` | `birthDate` |
-    FundingCard:
+    PaymentCard:
       type: object
-      description: 'A card the customer added to fund quotes. It is a stored card: its id is a stored card id, and a `CARD` quote source names it in `storedCardId`. Grid holds the card number only in encrypted form and never stores the security code.'
+      description: 'A card the customer added for Grid to charge in quotes. It is a stored card: its id is a stored card id, and a `CARD` quote source names it in `storedCardId`. Grid holds the card number only in encrypted form and never stores the security code.'
       allOf:
         - $ref: '#/components/schemas/StoredCardDisplay'
         - type: object
@@ -24773,7 +24773,7 @@ components:
               $ref: '#/components/schemas/StoredCardStatus'
             sender:
               $ref: '#/components/schemas/CardSender'
-              description: The cardholder details set with `PUT /customers/{customerId}/funding-cards/{storedCardId}/sender`. Absent until set, and once the card is `REMOVED`.
+              description: The cardholder details set with `PUT /customers/{customerId}/payment-cards/{storedCardId}/sender`. Absent until set, and once the card is `REMOVED`.
             missingSenderFields:
               type: array
               maxItems: 10
@@ -24798,7 +24798,7 @@ components:
               format: date-time
               description: When the card was removed. Present only once it is `REMOVED`.
               example: '2026-12-03T09:30:00Z'
-    FundingCardListResponse:
+    PaymentCardListResponse:
       type: object
       required:
         - data
@@ -24806,12 +24806,12 @@ components:
         data:
           type: array
           maxItems: 100
-          description: The customer's funding cards, newest first. `REMOVED` cards are not listed.
+          description: The customer's payment cards, newest first. `REMOVED` cards are not listed.
           items:
-            $ref: '#/components/schemas/FundingCard'
-    FundingCardCreateRequest:
+            $ref: '#/components/schemas/PaymentCard'
+    PaymentCardCreateRequest:
       type: object
-      description: A card the customer adds to fund quotes. Sent to the card encryption relay, `number` is the plain card number, and the relay encrypts it before the request reaches Grid. Sent to the main server, it must already be encrypted in the format Grid accepts. Grid refuses a number that reaches it unencrypted with `400 INVALID_INPUT` and never stores or logs it. The security code is not part of this request. When a quote needs it, the quote lists a `CARD_SECURITY_CODE` requirement and the code is sent with `POST /quotes/{quoteId}/card-security-code`.
+      description: A card the customer adds for Grid to charge in quotes. Sent to the card encryption relay, `number` is the plain card number, and the relay encrypts it before the request reaches Grid. Sent to the main server, it must already be encrypted in the format Grid accepts. Grid refuses a number that reaches it unencrypted with `400 INVALID_INPUT` and never stores or logs it. The security code is not part of this request. When a quote needs it, the quote lists a `CARD_SECURITY_CODE` requirement and the code is sent with `POST /quotes/{quoteId}/card-security-code`.
       required:
         - number
         - expiryMonth
@@ -24834,9 +24834,9 @@ components:
           maximum: 2199
           description: Four-digit expiry year.
           example: 2029
-    FundingCardUpdateRequest:
+    PaymentCardUpdateRequest:
       type: object
-      description: Fields of a funding card that can be changed after it is added. Only the fields sent are changed.
+      description: Fields of a payment card that can be changed after it is added. Only the fields sent are changed.
       properties:
         nickname:
           type:
@@ -37187,7 +37187,7 @@ components:
                 - CARD
             storedCardId:
               type: string
-              description: The card to charge, added with `POST /customers/{customerId}/funding-cards`. The card must be `ACTIVE`. Any other card, including one stored only for agents, fails the quote with `CARD_NOT_SUPPORTED`. A card whose issuing country cannot fund quotes fails quote creation with `400 CARD_COUNTRY_NOT_SUPPORTED`.
+              description: The card to charge, added with `POST /customers/{customerId}/payment-cards`. The card must be `ACTIVE`. Any other card, including one stored only for agents, fails the quote with `CARD_NOT_SUPPORTED`. A card whose issuing country cannot fund quotes fails quote creation with `400 CARD_COUNTRY_NOT_SUPPORTED`.
               example: StoredCard:019542f5-b3e7-1d02-0000-000000000077
             customerId:
               type: string
@@ -37318,7 +37318,7 @@ components:
         | Type | Description |
         |------|-------------|
         | `CARD_SECURITY_CODE` | Send the card's security code with `POST /quotes/{quoteId}/card-security-code`. The requirement clears once Grid accepts the code |
-        | `SENDER_DETAILS` | Set the cardholder details listed in `fields` with `PUT /customers/{customerId}/funding-cards/{storedCardId}/sender` |
+        | `SENDER_DETAILS` | Set the cardholder details listed in `fields` with `PUT /customers/{customerId}/payment-cards/{storedCardId}/sender` |
       example: CARD_SECURITY_CODE
     QuoteRequirement:
       type: object

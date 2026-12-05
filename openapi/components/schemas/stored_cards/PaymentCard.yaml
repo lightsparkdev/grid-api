@@ -1,6 +1,6 @@
 type: object
 description: >-
-  A card the customer added to fund quotes. It is a stored card: its id is a
+  A card the customer added for Grid to charge in quotes. It is a stored card: its id is a
   stored card id, and a `CARD` quote source names it in `storedCardId`. Grid
   holds the card number only in encrypted form and never stores the security
   code.
@@ -31,7 +31,7 @@ allOf:
         $ref: ./CardSender.yaml
         description: >-
           The cardholder details set with
-          `PUT /customers/{customerId}/funding-cards/{storedCardId}/sender`.
+          `PUT /customers/{customerId}/payment-cards/{storedCardId}/sender`.
           Absent until set, and once the card is `REMOVED`.
       missingSenderFields:
         type: array

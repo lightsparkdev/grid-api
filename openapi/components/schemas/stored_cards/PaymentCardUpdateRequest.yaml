@@ -1,6 +1,6 @@
 type: object
 description: >-
-  Fields of a funding card that can be changed after it is added. Only the
+  Fields of a payment card that can be changed after it is added. Only the
   fields sent are changed.
 properties:
   nickname:

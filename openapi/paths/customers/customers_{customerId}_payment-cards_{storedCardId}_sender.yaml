@@ -12,14 +12,14 @@ parameters:
     schema:
       type: string
 put:
-  summary: Set a funding card's sender details
+  summary: Set a payment card's sender details
   description: >-
     Set the details of the person whose card is charged. Send the whole object:
     it replaces any details set before, and a field left out is cleared. The
     card's `missingSenderFields` then lists what a charge still needs. Any
     quote on the card lists a `SENDER_DETAILS` requirement until that list is
     empty.
-  operationId: setFundingCardSender
+  operationId: setPaymentCardSender
   tags:
     - Customers
   security:
@@ -36,7 +36,7 @@ put:
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/stored_cards/FundingCard.yaml
+            $ref: ../../components/schemas/stored_cards/PaymentCard.yaml
     '400':
       description: Bad request
       content:
@@ -50,13 +50,13 @@ put:
           schema:
             $ref: ../../components/schemas/errors/Error401.yaml
     '403':
-      description: Forbidden - card funding is not enabled for the platform
+      description: Forbidden - card payments are not enabled for the platform
       content:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error403.yaml
     '404':
-      description: Customer or funding card not found
+      description: Customer or payment card not found
       content:
         application/json:
           schema:
