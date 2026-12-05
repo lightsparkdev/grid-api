@@ -38123,7 +38123,8 @@ components:
           example: AuthMethod:019542f5-b3e7-1d02-0000-000000000001
         accountId:
           type: string
-          description: Identifier of the internal account that this credential authenticates.
+          deprecated: true
+          description: Deprecated. An internal account in the customer's embedded wallet, currently the wallet's first account. A credential and its sessions belong to the whole wallet and can sign for every account in it. Don't compare this to the account you're working with.
           example: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
         type:
           $ref: '#/components/schemas/AuthMethodType'
@@ -38459,7 +38460,7 @@ components:
           EVM_WALLET: '#/components/schemas/EvmWalletCredentialVerifyRequest'
     AuthSession:
       title: Authentication Session
-      description: An authentication session on an Embedded Wallet internal account. Returned from `GET /auth/sessions` (list) and `POST /auth/credentials/{id}/verify` (on credential verification) or `POST /auth/sessions/{id}/refresh` (on mid-session refresh). The client generates and keeps the session signing key, so session-issuing responses carry no key material.
+      description: An authentication session on a customer's Embedded Wallet. Returned from `GET /auth/sessions` (list) and `POST /auth/credentials/{id}/verify` (on credential verification) or `POST /auth/sessions/{id}/refresh` (on mid-session refresh). The client generates and keeps the session signing key, so session-issuing responses carry no key material.
       allOf:
         - $ref: '#/components/schemas/AuthMethod'
         - type: object
