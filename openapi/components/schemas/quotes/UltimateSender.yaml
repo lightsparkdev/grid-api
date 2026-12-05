@@ -1,0 +1,42 @@
+type: object
+description: >-
+  The business a regulated financial institution sends a payment for, when that
+  business is not one of its Grid customers. The payment names this business as
+  its sender in place of your platform's stored details.
+required:
+  - legalName
+properties:
+  legalName:
+    type: string
+    minLength: 1
+    maxLength: 250
+    description: Legal name of the business.
+    example: Acme Trading Ltd
+  registrationNumber:
+    type: string
+    maxLength: 100
+    description: Business registration number.
+    example: '5523041'
+  taxId:
+    type: string
+    maxLength: 100
+    description: Tax identification number.
+    example: 47-1234567
+  businessType:
+    $ref: ../customers/BusinessType.yaml
+  address:
+    allOf:
+      - $ref: ../common/Address.yaml
+    description: >-
+      Registered address of the business. Its country is the business's
+      country.
+  email:
+    type: string
+    format: email
+    description: Email address of the business.
+    example: payments@acme.example
+  phoneNumber:
+    type: string
+    pattern: '^\+[1-9]\d{1,14}$'
+    description: Phone number of the business in strict E.164 format.
+    example: '+85212345678'

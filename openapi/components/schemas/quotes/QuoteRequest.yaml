@@ -145,6 +145,35 @@ properties:
       endpoints
       MUST be provided here if they were requested. If the destination did
       not request any additional information, this field can be omitted.
+
+
+      These fields describe the payment's sender: the customer the quote
+      sends for, your platform when the quote names no customer, or the
+      `ultimateSender`. They add to or replace the sender's stored details for
+      this payment only. To send on behalf of a business that is not one of
+      your customers, describe it in `ultimateSender`, not here.
     example:
       FULL_NAME: Jane Receiver
       NATIONALITY: FR
+  ultimateSender:
+    allOf:
+      - $ref: ./UltimateSender.yaml
+    description: >
+      The business this payment is sent for, when your platform is a regulated
+      financial institution sending on behalf of a business that is not one of
+      your Grid customers.
+
+
+      Quote as your platform: leave out `customerId`, and fund the quote from
+      your platform's own internal account or with realtime funding. The
+      payment names this business as its sender, and none of your platform's
+      stored details are sent for it. Every sender field in the destination's
+      `requiredPayerDataFields` must come from `ultimateSender` or
+      `senderCustomerInfo`. A quote that leaves any out returns
+      `400 MISSING_MANDATORY_USER_INFO`, which lists them all.
+
+
+      Returns `400 INVALID_INPUT` when your platform is not a regulated
+      financial institution, when the quote sends for one of your customers,
+      or when the payment does not carry sender details to a payout partner,
+      as with a transfer to an internal account or a Lightning invoice.
