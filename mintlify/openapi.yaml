@@ -36903,7 +36903,7 @@ components:
       example: PAYROLL
     UltimateSender:
       type: object
-      description: The business a regulated financial institution sends a payment for, when that business is not one of its Grid customers. The payment names this business as its sender in place of your platform's stored details.
+      description: 'The business a regulated financial institution sends a payment for: one of its own customers, which it has not created as a Grid customer. The payment names this business as its sender in place of your platform''s stored details.'
       required:
         - legalName
       properties:
@@ -37030,7 +37030,7 @@ components:
             Key-value pairs of additional information about the sender which was requested by the destination. This is relevant when the destination requires more sender info than was provided during customer creation.
             Any fields specified in `requiredPayerDataFields` from the response of the `/receiver/uma/{receiverUmaAddress}` (lookupUma) or `/receiver/external-account/{accountId}` (lookupExternalAccount) endpoints MUST be provided here if they were requested. If the destination did not request any additional information, this field can be omitted.
 
-            To send on behalf of a business that is not one of your customers, describe the business in `ultimateSender`, not here.
+            To send for one of your own business customers that you have not created as a Grid customer, describe it in `ultimateSender`, not here.
           example:
             FULL_NAME: Jane Receiver
             NATIONALITY: FR
@@ -37038,11 +37038,11 @@ components:
           allOf:
             - $ref: '#/components/schemas/UltimateSender'
           description: |
-            The business this payment is sent for, when your platform is a regulated financial institution sending on behalf of a business that is not one of your Grid customers.
+            The business this payment is sent for, when your platform is a regulated financial institution sending for one of its own business customers without creating it as a Grid customer.
 
             Quote as your platform: leave out `customerId`, and fund the quote from your platform's own internal account or with realtime funding. The payment names this business as its sender. Your platform's stored details don't fill any of its fields, so `senderCustomerInfo` must add any field the destination requires that `ultimateSender` doesn't cover. A quote missing one returns `400 MISSING_MANDATORY_USER_INFO`, which lists them all.
 
-            Returns `400 INVALID_INPUT` when your platform is not a regulated financial institution, when the quote sends for one of your customers, or when the payment does not carry sender details to a payout partner, as with a transfer to an internal account or a Lightning invoice.
+            Returns `400 INVALID_INPUT` when your platform is not a regulated financial institution, when the quote sends for a Grid customer through `customerId` or a source account the customer owns, or when the payment does not carry sender details to a payout partner, as with a transfer to an internal account or a Lightning invoice.
     Error408:
       type: object
       required:

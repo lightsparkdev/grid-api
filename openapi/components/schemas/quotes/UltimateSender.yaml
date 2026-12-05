@@ -1,8 +1,8 @@
 type: object
 description: >-
-  The business a regulated financial institution sends a payment for, when that
-  business is not one of its Grid customers. The payment names this business as
-  its sender in place of your platform's stored details.
+  The business a regulated financial institution sends a payment for: one of
+  its own customers, which it has not created as a Grid customer. The payment
+  names this business as its sender in place of your platform's stored details.
 required:
   - legalName
 properties:
