@@ -52,7 +52,7 @@ Bundled and linted with Redocly (`@redocly/cli`), configured in `.redocly.yaml`.
 
 For the **USDB embedded wallet → USD bank offramp** flow, see [`scripts/README.md`](./scripts/README.md). It walks through onboarding, on-ramp, and off-ramp with copy-pasteable curl, and points at the only operations that can't be done with curl alone:
 
-- HPKE bundle decrypt (the `encryptedSessionSigningKey` returned by `POST /auth/credentials/{id}/verify`)
+- HPKE bundle decrypt (for legacy flows that used uncompressed client keys; modern flows use compressed `clientPublicKey` where the client keeps the private key as the session signing key)
 - Turnkey API stamp construction (the `Grid-Wallet-Signature` header on `POST /quotes/{id}/execute`)
 
 Both are wrapped by [`scripts/embedded-wallet-sign.js`](./scripts/embedded-wallet-sign.js) (uses `@turnkey/crypto` + `@turnkey/api-key-stamper`). One-time setup: `cd scripts && npm install`.

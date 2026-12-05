@@ -207,9 +207,9 @@ fun Route.authCredentialRoutes() {
             }
         }
 
-        // Verifies a passkey assertion and mints a session signing key. The client
-        // decrypts encryptedSessionSigningKey with the matching client private key
-        // and uses it to sign payloadToSign for the next sensitive action.
+        // Verifies a passkey assertion and mints a session. The client uses its
+        // clientPublicKey's matching private key to sign payloadToSign for
+        // subsequent signed-retry actions.
         post("/{authMethodId}/verify") {
             try {
                 val authMethodId = call.parameters["authMethodId"]
