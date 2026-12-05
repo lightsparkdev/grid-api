@@ -1,12 +1,13 @@
 type: object
 description: >-
-  A debit card the customer adds to fund quotes. Sent to the card relay host,
-  `number` is the plain card number: the relay replaces it with Evervault
-  ciphertext before the request reaches Grid. Sent to the main server, it must
-  already be Evervault ciphertext (a string starting `ev:`). Grid refuses a
-  plain number that reaches it with `400 INVALID_INPUT` and never stores or
-  logs it. The security code is not part of this request: it is sent for each
-  quote with `POST /quotes/{quoteId}/card-security-code`.
+  A card the customer adds to fund quotes. Sent to the card encryption relay,
+  `number` is the plain card number, and the relay encrypts it before the
+  request reaches Grid. Sent to the main server, it must already be encrypted
+  in the format Grid accepts. Grid refuses a number that reaches it
+  unencrypted with `400 INVALID_INPUT` and never stores or logs it. The
+  security code is not part of this request. When a quote needs it, the quote
+  lists a `CARD_SECURITY_CODE` requirement and the code is sent with
+  `POST /quotes/{quoteId}/card-security-code`.
 required:
   - number
   - expiryMonth
@@ -16,9 +17,9 @@ properties:
     type: string
     maxLength: 2048
     description: >-
-      The card number: plain when sent to the relay host, Evervault ciphertext
-      when sent to the main server.
-    example: 'ev:Tk9D:number:...$'
+      The card number: plain when sent to the encryption relay, already
+      encrypted when sent to the main server.
+    example: '4111111111111111'
   expiryMonth:
     type: integer
     minimum: 1
@@ -31,8 +32,3 @@ properties:
     maximum: 2199
     description: Four-digit expiry year.
     example: 2029
-  nickname:
-    type: string
-    maxLength: 64
-    description: The customer's own label for the card.
-    example: Personal Visa

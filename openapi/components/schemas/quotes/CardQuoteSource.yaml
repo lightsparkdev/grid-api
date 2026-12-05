@@ -55,7 +55,7 @@ allOf:
           webhooks. Ignore any other query parameters added on the way back.
         example: https://app.example.com/add-funds/return
     description: >-
-      Fund the quote by charging the customer's debit card. The destination
+      Fund the quote by charging one of the customer's cards. The destination
       can be any account the customer can fund, including a crypto wallet or a
       USDB internal account. For example, a `EUR` charge can settle as USDB,
       with the conversion done as part of the same payment.

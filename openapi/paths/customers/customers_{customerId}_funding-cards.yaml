@@ -8,22 +8,23 @@ parameters:
 post:
   summary: Add a funding card
   description: >
-    Add a debit card the customer will use to fund quotes. The request carries
-    the card number and expiry only. The security code is sent for each quote,
-    and the cardholder details are set with
+    Add a card the customer will use to fund quotes. The request carries the
+    card number and expiry only. A quote that needs the security code lists a
+    `CARD_SECURITY_CODE` requirement, and the cardholder details are set with
     `PUT /customers/{customerId}/funding-cards/{storedCardId}/sender`.
 
 
-    Send this request to the card relay host, which encrypts the card number
-    before it reaches Grid. A platform that encrypts the number with Evervault
-    itself can send the same body to the same path on the main server.
-    Authentication is the same on both hosts. A number reaching Grid that is
-    not Evervault ciphertext is refused with `400 INVALID_INPUT` and never stored or logged.
+    Send this request to the card encryption relay, which encrypts the card
+    number before it reaches Grid. The relay serves production and sandbox. A
+    platform that already encrypts card data in the format Grid accepts can
+    send the same body to the same path on the main server. Authentication is
+    the same on both hosts. A number reaching Grid unencrypted is refused with
+    `400 INVALID_INPUT` and never stored or logged.
 
 
     Grid makes no card-network call when a card is added. It reads the card's
-    funding type and issuing country from the number. Only a debit card from a
-    supported issuing country can be added.
+    type and issuing country from the number. Only a card of a supported type
+    (currently debit) from a supported issuing country can be added.
 
 
     Adding a card the customer already has as an `ACTIVE` funding card returns
@@ -33,12 +34,10 @@ post:
   tags:
     - Customers
   servers:
-    - url: https://card-relay.example.com/grid/2025-10-13
-      description: Card relay, production (placeholder hostname)
-    - url: https://sandbox.card-relay.example.com/grid/2025-10-13
-      description: Card relay, sandbox (placeholder hostname)
+    - url: https://vault.lightspark.com/grid/2025-10-13
+      description: Card encryption relay, for production and sandbox
     - url: https://api.lightspark.com/grid/2025-10-13
-      description: Production server, for a request whose number the platform encrypted itself
+      description: Main server, for a request whose number the platform encrypted itself
   security:
     - BasicAuth: []
   requestBody:
@@ -62,11 +61,11 @@ post:
             $ref: ../../components/schemas/stored_cards/FundingCard.yaml
     '400':
       description: >-
-        Bad request. `CARD_NOT_DEBIT` when the card is not a debit card or its
-        funding type cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its
+        Bad request. `CARD_TYPE_NOT_SUPPORTED` when the card's type (for
+        example credit or prepaid) cannot fund quotes or cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its
         issuing country cannot fund quotes or cannot be determined,
         `CARD_ALREADY_ADDED` when the card cannot be added because it is
-        already in use, and `INVALID_INPUT` for a number that is not ciphertext
+        already in use, and `INVALID_INPUT` for a number that reaches Grid unencrypted
         or an expiry in the past.
       content:
         application/json:

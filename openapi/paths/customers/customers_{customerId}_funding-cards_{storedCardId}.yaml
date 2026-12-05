@@ -50,6 +50,65 @@ get:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error500.yaml
+patch:
+  summary: Update a funding card
+  description: >-
+    Change a funding card's own label. This is a direct call to the main
+    server: it carries no card data. A removed card cannot be updated.
+  operationId: updateFundingCard
+  tags:
+    - Customers
+  security:
+    - BasicAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/stored_cards/FundingCardUpdateRequest.yaml
+  responses:
+    '200':
+      description: Card updated
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/stored_cards/FundingCard.yaml
+    '400':
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: Forbidden - card funding is not enabled for the platform
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Customer or funding card not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: Conflict - the card is `REMOVED`
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml
 delete:
   summary: Remove a funding card
   description: >-

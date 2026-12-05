@@ -62,7 +62,7 @@ description: |
   | `INSUFFICIENT_FUNDS` | Card-funded payment: the card's account did not have enough funds for the charge |
   | `CARD_DECLINED` | Card-funded payment: the card issuer declined the charge without a more specific reason |
   | `AUTHENTICATION_FAILED` | Card-funded payment: the customer did not pass the card issuer's authentication check, or did not complete it in time |
-  | `CARD_NOT_SUPPORTED` | Card-funded payment: the card cannot fund a payment, for example because it is not a debit card |
+  | `CARD_NOT_SUPPORTED` | Card-funded payment: the card cannot fund a payment, for example because its type is not supported |
   | `TRY_AGAIN_LATER` | Card-funded payment: a temporary problem stopped the charge. Create a new quote to try again |
 
   The `SWEEP_*` reasons apply to a payment that settled into a rule-based

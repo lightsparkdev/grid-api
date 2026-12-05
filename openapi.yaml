@@ -1208,23 +1208,21 @@ paths:
     post:
       summary: Add a funding card
       description: |
-        Add a debit card the customer will use to fund quotes. The request carries the card number and expiry only. The security code is sent for each quote, and the cardholder details are set with `PUT /customers/{customerId}/funding-cards/{storedCardId}/sender`.
+        Add a card the customer will use to fund quotes. The request carries the card number and expiry only. A quote that needs the security code lists a `CARD_SECURITY_CODE` requirement, and the cardholder details are set with `PUT /customers/{customerId}/funding-cards/{storedCardId}/sender`.
 
-        Send this request to the card relay host, which encrypts the card number before it reaches Grid. A platform that encrypts the number with Evervault itself can send the same body to the same path on the main server. Authentication is the same on both hosts. A number reaching Grid that is not Evervault ciphertext is refused with `400 INVALID_INPUT` and never stored or logged.
+        Send this request to the card encryption relay, which encrypts the card number before it reaches Grid. The relay serves production and sandbox. A platform that already encrypts card data in the format Grid accepts can send the same body to the same path on the main server. Authentication is the same on both hosts. A number reaching Grid unencrypted is refused with `400 INVALID_INPUT` and never stored or logged.
 
-        Grid makes no card-network call when a card is added. It reads the card's funding type and issuing country from the number. Only a debit card from a supported issuing country can be added.
+        Grid makes no card-network call when a card is added. It reads the card's type and issuing country from the number. Only a card of a supported type (currently debit) from a supported issuing country can be added.
 
         Adding a card the customer already has as an `ACTIVE` funding card returns that card with `200`, so retrying after a lost response is safe. A removed card can be added again and gets a new id.
       operationId: createFundingCard
       tags:
         - Customers
       servers:
-        - url: https://card-relay.example.com/grid/2025-10-13
-          description: Card relay, production (placeholder hostname)
-        - url: https://sandbox.card-relay.example.com/grid/2025-10-13
-          description: Card relay, sandbox (placeholder hostname)
+        - url: https://vault.lightspark.com/grid/2025-10-13
+          description: Card encryption relay, for production and sandbox
         - url: https://api.lightspark.com/grid/2025-10-13
-          description: Production server, for a request whose number the platform encrypted itself
+          description: Main server, for a request whose number the platform encrypted itself
       security:
         - BasicAuth: []
       requestBody:
@@ -1247,7 +1245,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/FundingCard'
         '400':
-          description: Bad request. `CARD_NOT_DEBIT` when the card is not a debit card or its funding type cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its issuing country cannot fund quotes or cannot be determined, `CARD_ALREADY_ADDED` when the card cannot be added because it is already in use, and `INVALID_INPUT` for a number that is not ciphertext or an expiry in the past.
+          description: Bad request. `CARD_TYPE_NOT_SUPPORTED` when the card's type (for example credit or prepaid) cannot fund quotes or cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its issuing country cannot fund quotes or cannot be determined, `CARD_ALREADY_ADDED` when the card cannot be added because it is already in use, and `INVALID_INPUT` for a number that reaches Grid unencrypted or an expiry in the past.
           content:
             application/json:
               schema:
@@ -1373,6 +1371,63 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error404'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+    patch:
+      summary: Update a funding card
+      description: 'Change a funding card''s own label. This is a direct call to the main server: it carries no card data. A removed card cannot be updated.'
+      operationId: updateFundingCard
+      tags:
+        - Customers
+      security:
+        - BasicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FundingCardUpdateRequest'
+      responses:
+        '200':
+          description: Card updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FundingCard'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden - card funding is not enabled for the platform
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Customer or funding card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: Conflict - the card is `REMOVED`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
         '500':
           description: Internal service error
           content:
@@ -5919,21 +5974,19 @@ paths:
     post:
       summary: Send the card security code for a quote
       description: |
-        Send the card's security code for a quote funded by a `CARD` source, when the quote lists a `CARD_SECURITY_CODE` requirement. Send this request to the card relay host, which encrypts the code before it reaches Grid. A platform that encrypts the code with Evervault itself can send the same body to the same path on the main server. Authentication is the same on both hosts.
+        Send the card's security code for a quote funded by a `CARD` source, when the quote lists a `CARD_SECURITY_CODE` requirement. Send this request to the card encryption relay, which encrypts the code before it reaches Grid. A platform that already encrypts card data in the format Grid accepts can send the same body to the same path on the main server. Authentication is the same on both hosts.
 
         Grid holds the encrypted code only until it submits the charge to the card network when the quote is executed. It deletes the code then, whatever the issuer answers, and deletes it when the quote expires if it was not executed. Sending a code again replaces the one held, so retrying after a lost response is safe.
 
-        Once Grid accepts the code, the quote no longer lists `CARD_SECURITY_CODE`. Quotes on the card list it until one charge on the card has been authorized, so two open quotes on a new card each need the code.
+        Once Grid accepts the code, the quote no longer lists `CARD_SECURITY_CODE`. Whether a quote needs the code depends on the card and the charge, and can change over time, so check each quote's `requirements` before executing.
       operationId: setQuoteCardSecurityCode
       tags:
         - Cross-Currency Transfers
       servers:
-        - url: https://card-relay.example.com/grid/2025-10-13
-          description: Card relay, production (placeholder hostname)
-        - url: https://sandbox.card-relay.example.com/grid/2025-10-13
-          description: Card relay, sandbox (placeholder hostname)
+        - url: https://vault.lightspark.com/grid/2025-10-13
+          description: Card encryption relay, for production and sandbox
         - url: https://api.lightspark.com/grid/2025-10-13
-          description: Production server, for a request whose code the platform encrypted itself
+          description: Main server, for a request whose code the platform encrypted itself
       security:
         - BasicAuth: []
       parameters:
@@ -5954,7 +6007,7 @@ paths:
         '204':
           description: Security code held for the quote
         '400':
-          description: Bad request - `INVALID_INPUT` when the code reaching Grid is not Evervault ciphertext
+          description: Bad request - `INVALID_INPUT` when the code reaches Grid unencrypted
           content:
             application/json:
               schema:
@@ -22721,7 +22774,7 @@ components:
             | STABLECOIN_PROVIDER_ACCOUNT_REVOKED | The stablecoin provider account link has been revoked |
             | STABLECOIN_PROVIDER_ACCOUNT_SELECTION_REQUIRED | Multiple active provider account links exist; pass `stablecoinProviderAccountId` to select one |
             | STORED_CARD_VERIFICATION_FAILED | The card's issuer did not confirm the card: its security code, billing address or name did not match. Nothing was stored |
-            | CARD_NOT_DEBIT | The card is not a debit card, or its funding type cannot be determined. Only a debit card can fund quotes |
+            | CARD_TYPE_NOT_SUPPORTED | The card's type (for example credit or prepaid) cannot fund quotes, or cannot be determined |
             | CARD_COUNTRY_NOT_SUPPORTED | The card's issuing country cannot fund quotes, or cannot be determined |
             | CARD_ALREADY_ADDED | The card cannot be added because it is already in use |
             | CARD_SECURITY_CODE_REQUIRED | The quote lists a `CARD_SECURITY_CODE` requirement. Send the code with `POST /quotes/{quoteId}/card-security-code`, then execute again |
@@ -22796,7 +22849,7 @@ components:
             - STABLECOIN_PROVIDER_ACCOUNT_REVOKED
             - STABLECOIN_PROVIDER_ACCOUNT_SELECTION_REQUIRED
             - STORED_CARD_VERIFICATION_FAILED
-            - CARD_NOT_DEBIT
+            - CARD_TYPE_NOT_SUPPORTED
             - CARD_COUNTRY_NOT_SUPPORTED
             - CARD_ALREADY_ADDED
             - CARD_SECURITY_CODE_REQUIRED
@@ -24694,7 +24747,7 @@ components:
         | `BIRTH_DATE` | `birthDate` |
     FundingCard:
       type: object
-      description: 'A debit card the customer added to fund quotes. It is a stored card: its id is a stored card id, and a `CARD` quote source names it in `storedCardId`. Grid holds the card number only as Evervault ciphertext and never stores the security code.'
+      description: 'A card the customer added to fund quotes. It is a stored card: its id is a stored card id, and a `CARD` quote source names it in `storedCardId`. Grid holds the card number only in encrypted form and never stores the security code.'
       allOf:
         - $ref: '#/components/schemas/StoredCardDisplay'
         - type: object
@@ -24758,7 +24811,7 @@ components:
             $ref: '#/components/schemas/FundingCard'
     FundingCardCreateRequest:
       type: object
-      description: 'A debit card the customer adds to fund quotes. Sent to the card relay host, `number` is the plain card number: the relay replaces it with Evervault ciphertext before the request reaches Grid. Sent to the main server, it must already be Evervault ciphertext (a string starting `ev:`). Grid refuses a plain number that reaches it with `400 INVALID_INPUT` and never stores or logs it. The security code is not part of this request: it is sent for each quote with `POST /quotes/{quoteId}/card-security-code`.'
+      description: A card the customer adds to fund quotes. Sent to the card encryption relay, `number` is the plain card number, and the relay encrypts it before the request reaches Grid. Sent to the main server, it must already be encrypted in the format Grid accepts. Grid refuses a number that reaches it unencrypted with `400 INVALID_INPUT` and never stores or logs it. The security code is not part of this request. When a quote needs it, the quote lists a `CARD_SECURITY_CODE` requirement and the code is sent with `POST /quotes/{quoteId}/card-security-code`.
       required:
         - number
         - expiryMonth
@@ -24767,8 +24820,8 @@ components:
         number:
           type: string
           maxLength: 2048
-          description: 'The card number: plain when sent to the relay host, Evervault ciphertext when sent to the main server.'
-          example: ev:Tk9D:number:...$
+          description: 'The card number: plain when sent to the encryption relay, already encrypted when sent to the main server.'
+          example: '4111111111111111'
         expiryMonth:
           type: integer
           minimum: 1
@@ -24781,10 +24834,16 @@ components:
           maximum: 2199
           description: Four-digit expiry year.
           example: 2029
+    FundingCardUpdateRequest:
+      type: object
+      description: Fields of a funding card that can be changed after it is added. Only the fields sent are changed.
+      properties:
         nickname:
-          type: string
+          type:
+            - string
+            - 'null'
           maxLength: 64
-          description: The customer's own label for the card.
+          description: The customer's own label for the card. Send `null` to clear it.
           example: Personal Visa
     StoredCardAutoApproval:
       type: object
@@ -36085,7 +36144,7 @@ components:
               example: '0005'
             brand:
               $ref: '#/components/schemas/StoredCardBrand'
-          description: Transaction was funded by charging the customer's stored debit card.
+          description: Transaction was funded by charging one of the customer's stored cards.
     TransactionSourceOneOf:
       oneOf:
         - $ref: '#/components/schemas/AccountTransactionSource'
@@ -36304,7 +36363,7 @@ components:
         | `INSUFFICIENT_FUNDS` | Card-funded payment: the card's account did not have enough funds for the charge |
         | `CARD_DECLINED` | Card-funded payment: the card issuer declined the charge without a more specific reason |
         | `AUTHENTICATION_FAILED` | Card-funded payment: the customer did not pass the card issuer's authentication check, or did not complete it in time |
-        | `CARD_NOT_SUPPORTED` | Card-funded payment: the card cannot fund a payment, for example because it is not a debit card |
+        | `CARD_NOT_SUPPORTED` | Card-funded payment: the card cannot fund a payment, for example because its type is not supported |
         | `TRY_AGAIN_LATER` | Card-funded payment: a temporary problem stopped the charge. Create a new quote to try again |
 
         The `SWEEP_*` reasons apply to a payment that settled into a rule-based
@@ -37146,7 +37205,7 @@ components:
               description: 'The `https` page the customer''s browser returns to after the card issuer''s authentication check (see `cardAuthentication` on the quote). The issuer decides whether to ask for that check, so every card quote names a return page. The URL must match an entry on the platform''s return URL allow-list. Any other URL is refused with `400 INVALID_INPUT`. To add entries to the allow-list, contact Grid support with the return pages to register before creating card quotes. Grid adds a `quoteId` query parameter naming this quote and keeps any query parameters already present, so one page can serve every quote. Reaching this page does not mean the charge succeeded: read the outcome from `GET /quotes/{quoteId}` or the payment webhooks. Ignore any other query parameters added on the way back.'
               example: https://app.example.com/add-funds/return
           description: |-
-            Fund the quote by charging the customer's debit card. The destination can be any account the customer can fund, including a crypto wallet or a USDB internal account. For example, a `EUR` charge can settle as USDB, with the conversion done as part of the same payment.
+            Fund the quote by charging one of the customer's cards. The destination can be any account the customer can fund, including a crypto wallet or a USDB internal account. For example, a `EUR` charge can settle as USDB, with the conversion done as part of the same payment.
 
             The card data never goes through quote creation or execute. Before executing, meet the quote's `requirements`: send the card's security code with `POST /quotes/{quoteId}/card-security-code`, and set any missing cardholder details on the card. A quote created with `immediatelyExecute: true` while a requirement is unmet is refused with `400 CARD_SECURITY_CODE_REQUIRED` or `400 SENDER_DETAILS_REQUIRED`.
 
@@ -37296,7 +37355,7 @@ components:
         | `INSUFFICIENT_FUNDS` | The card's account did not have enough funds for the charge |
         | `CARD_DECLINED` | The card issuer declined the charge without a more specific reason. Ask the customer to use another card or contact their issuer |
         | `AUTHENTICATION_FAILED` | The customer did not pass the card issuer's authentication check, or did not complete it before `cardAuthentication.expiresAt` |
-        | `CARD_NOT_SUPPORTED` | The card cannot fund a quote: it is not a debit card, it is not `ACTIVE`, or its issuer or network is not supported |
+        | `CARD_NOT_SUPPORTED` | The card cannot fund a quote: its type is not supported, it is not `ACTIVE`, or its issuer or network is not supported |
         | `LIMIT_EXCEEDED` | The charge exceeds a limit set by the card issuer or by Grid for card funding |
         | `TRY_AGAIN_LATER` | The charge could not be completed because of a temporary problem. Create a new quote to try again |
       example: CARD_DECLINED
@@ -37591,15 +37650,15 @@ components:
           description: Optional preferred factor for the Strong Customer Authentication challenge this call issues. Only relevant for customers in a region where SCA is required (e.g. EU); ignored otherwise. Valid values for a per-transaction challenge are `SMS_OTP` (default) and `PASSKEY` — `TOTP` cannot carry the required dynamic linking and is rejected here. Omit to default to `SMS_OTP`.
     QuoteCardSecurityCodeRequest:
       type: object
-      description: 'The card''s security code for one quote. Sent to the card relay host, `cvc` is the plain code: the relay replaces it with Evervault ciphertext before the request reaches Grid. Sent to the main server, it must already be Evervault ciphertext (a string starting `ev:`). Grid refuses a plain code that reaches it with `400 INVALID_INPUT` and never stores or logs it.'
+      description: The card's security code for one quote. Sent to the card encryption relay, `cvc` is the plain code, and the relay encrypts it before the request reaches Grid. Sent to the main server, it must already be encrypted in the format Grid accepts. Grid refuses a code that reaches it unencrypted with `400 INVALID_INPUT` and never stores or logs it.
       required:
         - cvc
       properties:
         cvc:
           type: string
           maxLength: 2048
-          description: 'The card''s security code: plain when sent to the relay host, Evervault ciphertext when sent to the main server.'
-          example: ev:Tk9D:cvc:...$
+          description: 'The card''s security code: plain when sent to the encryption relay, already encrypted when sent to the main server.'
+          example: '123'
     ScaAuthorization:
       type: object
       description: Proof that satisfies an `ScaChallenge`. Provide exactly one of `code` (for `SMS_OTP` / `TOTP`) or `passkeyAssertion` (for `PASSKEY`). When supplying a `passkeyAssertion`, `origin` is **required** — the WebAuthn assertion is bound to the origin it was produced against, and a passkey confirmation is rejected without it.

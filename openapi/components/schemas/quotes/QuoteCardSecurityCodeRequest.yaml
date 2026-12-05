@@ -1,10 +1,10 @@
 type: object
 description: >-
-  The card's security code for one quote. Sent to the card relay host, `cvc`
-  is the plain code: the relay replaces it with Evervault ciphertext before the
-  request reaches Grid. Sent to the main server, it must already be Evervault
-  ciphertext (a string starting `ev:`). Grid refuses a plain code that reaches
-  it with `400 INVALID_INPUT` and never stores or logs it.
+  The card's security code for one quote. Sent to the card encryption relay,
+  `cvc` is the plain code, and the relay encrypts it before the request
+  reaches Grid. Sent to the main server, it must already be encrypted in the
+  format Grid accepts. Grid refuses a code that reaches it unencrypted with
+  `400 INVALID_INPUT` and never stores or logs it.
 required:
   - cvc
 properties:
@@ -12,6 +12,6 @@ properties:
     type: string
     maxLength: 2048
     description: >-
-      The card's security code: plain when sent to the relay host, Evervault
-      ciphertext when sent to the main server.
-    example: 'ev:Tk9D:cvc:...$'
+      The card's security code: plain when sent to the encryption relay,
+      already encrypted when sent to the main server.
+    example: '123'

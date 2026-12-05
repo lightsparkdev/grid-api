@@ -1,9 +1,9 @@
 type: object
 description: >-
-  A debit card the customer added to fund quotes. It is a stored card: its id
-  is a stored card id, and a `CARD` quote source names it in `storedCardId`.
-  Grid holds the card number only as Evervault ciphertext and never stores the
-  security code.
+  A card the customer added to fund quotes. It is a stored card: its id is a
+  stored card id, and a `CARD` quote source names it in `storedCardId`. Grid
+  holds the card number only in encrypted form and never stores the security
+  code.
 allOf:
   - $ref: ./StoredCardDisplay.yaml
   - type: object

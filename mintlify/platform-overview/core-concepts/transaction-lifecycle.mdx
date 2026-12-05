@@ -107,7 +107,7 @@ A single `status` field represents whether the transaction reached its destinati
 | Status | Description |
 |--------|-------------|
 | **PENDING** | Quote is pending confirmation |
-| **PENDING_AUTHORIZATION** | Awaiting the customer. Occurs in two cases, and the details live on the quote, not the transaction: fetch `GET /quotes/{quoteId}` using the transaction's `quoteId`. For a customer in a region where Strong Customer Authentication is required (e.g., EU), authorize its `scaChallenge` with `POST /quotes/{quoteId}/authorize`. For a debit card funded quote whose card issuer asks for an authentication check, send the customer to its `cardAuthentication.url` instead; `/authorize` does not apply. |
+| **PENDING_AUTHORIZATION** | Awaiting the customer. Occurs in two cases, and the details live on the quote, not the transaction: fetch `GET /quotes/{quoteId}` using the transaction's `quoteId`. For a customer in a region where Strong Customer Authentication is required (e.g., EU), authorize its `scaChallenge` with `POST /quotes/{quoteId}/authorize`. For a card-funded quote whose card issuer asks for an authentication check, send the customer to its `cardAuthentication.url` instead; `/authorize` does not apply. |
 | **EXPIRED** | Quote wasn't executed before the expiry window |
 | **PROCESSING** | Executing the quote after receiving funds (checking internal balances, or push/pull to/from external account) |
 | **COMPLETED** | Payout successfully reached the destination account |
@@ -209,7 +209,7 @@ The webhook request body contains the full transaction resource.
 | Event | Description |
 |-------|-------------|
 | `INCOMING_PAYMENT.PENDING` | Funds are on their way to the internal account |
-| `INCOMING_PAYMENT.PENDING_AUTHORIZATION` | A debit card deposit is awaiting a card issuer check |
+| `INCOMING_PAYMENT.PENDING_AUTHORIZATION` | A card deposit is awaiting a card issuer check |
 | `INCOMING_PAYMENT.PROCESSING` | Funding received, credit in progress |
 | `INCOMING_PAYMENT.COMPLETED` | Funds credited to the internal account |
 | `INCOMING_PAYMENT.FAILED` | The deposit failed, or a bank returned it after it completed |
@@ -310,14 +310,24 @@ app.post('/webhooks/grid', async (req, res) => {
   const { data, type } = req.body;
 
   switch (type) {
-    case 'INCOMING_PAYMENT.PENDING_AUTHORIZATION':
+    case 'INCOMING_PAYMENT.PENDING_AUTHORIZATION': {
+      // A card deposit waiting on the card issuer's check
+      const quote = await getQuote(data.quoteId);
+      if (quote.status === 'PENDING_AUTHORIZATION' && quote.cardAuthentication) {
+        await sendToCardAuthentication(data.customerId, quote.cardAuthentication.url);
+      }
+      break;
+    }
+
     case 'OUTGOING_PAYMENT.PENDING_AUTHORIZATION': {
       // The challenge is on the quote, not the transaction
       const quote = await getQuote(data.quoteId);
-      if (quote.cardAuthentication) {
-        await sendToCardAuthentication(data.customerId, quote.cardAuthentication.url);
-      } else {
+      if (quote.status !== 'PENDING_AUTHORIZATION') break;
+      if (quote.scaChallenge) {
         await promptScaChallenge(data.customerId, data.quoteId, quote.scaChallenge);
+      } else if (quote.cardAuthentication) {
+        // A card-funded payout waiting on the card issuer's check
+        await sendToCardAuthentication(data.customerId, quote.cardAuthentication.url);
       }
       break;
     }
