@@ -148,7 +148,7 @@ export function passkeyVerifyCall(): ApiCall {
     headers: { 'Request-Id': '<requestId>' },
     reqBody: { type: 'PASSKEY', assertion: '<webauthn assertion>' },
     status: '200 OK',
-    note: 'Assertion verified; encryptedSessionSigningKey returned.',
+    note: 'Assertion verified; session created with client key.',
   };
 }
 
@@ -164,7 +164,7 @@ export function oauthVerifyCall(method: 'oauth' | 'apple'): ApiCall {
       clientPublicKey: PUBKEY,
     },
     status: '200 OK',
-    note: 'Fresh OIDC token verified; encryptedSessionSigningKey returned.',
+    note: 'Fresh OIDC token verified; session created with client key.',
   };
 }
 
