@@ -147,11 +147,8 @@ properties:
       not request any additional information, this field can be omitted.
 
 
-      These fields describe the payment's sender: the customer the quote
-      sends for, your platform when the quote names no customer, or the
-      `ultimateSender`. They add to or replace the sender's stored details for
-      this payment only. To send on behalf of a business that is not one of
-      your customers, describe it in `ultimateSender`, not here.
+      To send on behalf of a business that is not one of your customers,
+      describe the business in `ultimateSender`, not here.
     example:
       FULL_NAME: Jane Receiver
       NATIONALITY: FR
@@ -166,11 +163,11 @@ properties:
 
       Quote as your platform: leave out `customerId`, and fund the quote from
       your platform's own internal account or with realtime funding. The
-      payment names this business as its sender, and none of your platform's
-      stored details are sent for it. Every sender field in the destination's
-      `requiredPayerDataFields` must come from `ultimateSender` or
-      `senderCustomerInfo`. A quote that leaves any out returns
-      `400 MISSING_MANDATORY_USER_INFO`, which lists them all.
+      payment names this business as its sender. Your platform's stored
+      details don't fill any of its fields, so `senderCustomerInfo` must add
+      any field the destination requires that `ultimateSender` doesn't cover.
+      A quote missing one returns `400 MISSING_MANDATORY_USER_INFO`, which
+      lists them all.
 
 
       Returns `400 INVALID_INPUT` when your platform is not a regulated
