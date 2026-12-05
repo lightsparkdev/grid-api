@@ -24,7 +24,9 @@ export GRID_CLIENT_SECRET="YOUR_SANDBOX_CLIENT_SECRET"
 ## Fund the cardholder's internal account
 
 Cards decline at auth time if the bound funding source can't cover the
-transaction. Top up the cardholder's internal account first.
+transaction. This example funds a USD account with 50,000 cents ($500). For a USDL
+wallet, fund the account in millionths of a USDL and complete the delegated-key
+setup before simulating a purchase. See [Embedded Wallet funding](/cards/card-management/embedded-wallet-funding).
 
 ```bash
 curl -X POST "$GRID_BASE_URL/sandbox/internal-accounts/InternalAccount:019542f5-b3e7-1d02-0000-000000000002/fund" \
@@ -36,9 +38,10 @@ curl -X POST "$GRID_BASE_URL/sandbox/internal-accounts/InternalAccount:019542f5-
 ## Issue the card
 
 ```bash
+CARD_ISSUANCE_KEY=$(uuidgen)  # Generate once per card and reuse for retries.
 curl -X POST "$GRID_BASE_URL/cards" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
-  -H "Idempotency-Key: 7f3c2a10-5b6e-4d8a-9c1f-000000000005" \
+  -H "Idempotency-Key: $CARD_ISSUANCE_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
@@ -145,9 +148,9 @@ You've issued a card, watched it activate, and driven an over-auth
 transaction through pull and clearing.
 </Check>
 
-## USDB funding authorization
+## USDL funding authorization
 
-A provisioned card awaiting USDB wallet authorization is `PENDING_AUTH`.
+A provisioned card awaiting USDL wallet authorization is `PENDING_AUTH`.
 Call `POST /auth/delegated-keys`. A `201` completes authorization. For each
 `202`, sign that response's challenge and retry. Successful delegation
 restores `ACTIVE`. Funding changes or key revocation can return

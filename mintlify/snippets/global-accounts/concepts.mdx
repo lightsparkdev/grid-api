@@ -5,7 +5,7 @@ In the API, a Global Account is an internal account with `type: "EMBEDDED_WALLET
 ## Why a Global Account?
 
 - **Self-custodial.** Neither Lightspark nor your platform can move funds unilaterally. Outbound transfers require authorization from the customer's device.
-- **Stablecoin-denominated.** Balances can be held in stablecoins like USDL and USDB. You can also issue your own stablecoin and [request enablement in Grid](/api-reference/stablecoins/request-grid-enablement-for-a-stablecoin). Use the `/quotes` API to convert from fiat or withdraw through supported payment rails.
+- **Stablecoin-denominated.** Balances can be held in stablecoins such as USDL and USDB on Spark. You can also issue your own stablecoin and [request enablement in Grid](/api-reference/stablecoins/request-grid-enablement-for-a-stablecoin). Use the `/quotes` API to convert from fiat or withdraw through supported payment rails.
 - **Native.** Reuse the customer, internal-account, quote, transaction, and webhook primitives you already use for payouts or P2P. Global Accounts add authentication and signing at the account level.
 
 ## Payment flow

@@ -61,7 +61,7 @@ patch:
 
     - `status` transitions include `ACTIVE ⇄ FROZEN`,
     `PENDING_AUTH → ACTIVE | FROZEN`, and `ACTIVE | PENDING_AUTH | FROZEN → CLOSED`.
-    `CLOSED` is terminal and irreversible. Activating a card whose USDB funding
+    `CLOSED` is terminal and irreversible. Activating a card whose Spark wallet funding
     source lacks a usable delegated key returns `409 INVALID_STATE_TRANSITION`.
     `PENDING_AUTH` is managed by Grid and cannot be requested. Completing delegation
     does not unfreeze or reopen a card. Requesting `status: ACTIVE` returns
@@ -72,8 +72,8 @@ patch:
 
     - `fundingSource`, when supplied, replaces the card's bound internal
     account. It must belong to the customer and use a currency supported by the
-    card program, including USDB for USD cards. An active card becomes `PENDING_AUTH`
-    when switched to USDB without an active delegated key. Switching back to
+    card program, including USDL for USD cards. An active card becomes `PENDING_AUTH`
+    when switched to a Spark wallet without an active delegated key. Switching back to
     USD restores readiness. `fundingSource` cannot be supplied alongside `status: CLOSED`.
     On card programs
     where the card issuer makes authorization decisions, `fundingSource` cannot
