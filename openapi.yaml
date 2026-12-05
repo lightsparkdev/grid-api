@@ -36901,6 +36901,44 @@ components:
         Short text that labels this payment on the counterparty's bank statement, such as `PAYROLL` or `INVOICE`. Used only when the quote moves money over ACH, for both an ACH credit to an external bank account and an ACH debit pulling from one, where it is sent as the NACHA Company Entry Description. Sending it on a quote that moves no ACH entry returns `400 INVALID_INPUT`. Free-text payment details belong in `remittanceInformation`, which ACH carries in the addenda record.
         Printable ASCII, up to 10 characters. Grid uses its default when omitted. Blank values, all zeros, `MISC`, and the values NACHA reserves for system entries (`REVERSAL`, `RETURN FEE`, `AUTOENROLL`, `NONSETTLED`, `RECLAIM`) are rejected with `400 INVALID_INPUT`, in any letter case and ignoring surrounding spaces.
       example: PAYROLL
+    UltimateSender:
+      type: object
+      description: 'The business a regulated financial institution sends a payment for: one of its own customers, which it has not created as a Grid customer. The payment names this business as its sender in place of your platform''s stored details.'
+      required:
+        - legalName
+      properties:
+        legalName:
+          type: string
+          minLength: 1
+          maxLength: 250
+          description: Legal name of the business.
+          example: Acme Trading Ltd
+        registrationNumber:
+          type: string
+          maxLength: 100
+          description: Business registration number.
+          example: '5523041'
+        taxId:
+          type: string
+          maxLength: 100
+          description: Tax identification number.
+          example: 47-1234567
+        businessType:
+          $ref: '#/components/schemas/BusinessType'
+        address:
+          allOf:
+            - $ref: '#/components/schemas/Address'
+          description: Registered address of the business. Its country is the business's country.
+        email:
+          type: string
+          format: email
+          description: Email address of the business.
+          example: payments@acme.example
+        phoneNumber:
+          type: string
+          pattern: ^\+[1-9]\d{1,14}$
+          description: Phone number of the business in strict E.164 format.
+          example: '+85212345678'
     QuoteRequest:
       type: object
       required:
@@ -36991,9 +37029,20 @@ components:
           description: |
             Key-value pairs of additional information about the sender which was requested by the destination. This is relevant when the destination requires more sender info than was provided during customer creation.
             Any fields specified in `requiredPayerDataFields` from the response of the `/receiver/uma/{receiverUmaAddress}` (lookupUma) or `/receiver/external-account/{accountId}` (lookupExternalAccount) endpoints MUST be provided here if they were requested. If the destination did not request any additional information, this field can be omitted.
+
+            To send for one of your own business customers that you have not created as a Grid customer, describe it in `ultimateSender`, not here.
           example:
             FULL_NAME: Jane Receiver
             NATIONALITY: FR
+        ultimateSender:
+          allOf:
+            - $ref: '#/components/schemas/UltimateSender'
+          description: |
+            The business this payment is sent for, when your platform is a regulated financial institution sending for one of its own business customers without creating it as a Grid customer.
+
+            Quote as your platform: leave out `customerId`, and fund the quote from your platform's own internal account or with realtime funding. The payment names this business as its sender. Your platform's stored details don't fill any of its fields, so `senderCustomerInfo` must add any field the destination requires that `ultimateSender` doesn't cover. A quote missing one returns `400 MISSING_MANDATORY_USER_INFO`, which lists them all.
+
+            Returns `400 INVALID_INPUT` when your platform is not a regulated financial institution, when the quote sends for a Grid customer through `customerId` or a source account the customer owns, or when the payment does not carry sender details to a payout partner, as with a transfer to an internal account or a Lightning invoice.
     Error408:
       type: object
       required:
