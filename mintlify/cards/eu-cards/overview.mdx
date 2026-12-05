@@ -40,7 +40,7 @@ and it stays correct as support changes.
 |---------|----------|----------|
 | Card form | Virtual | Virtual |
 | Cardholder | Individual and business customers | Individual customers only |
-| Funding source | A USD account or a USDB embedded wallet | One of the cardholder's own accounts: their default EUR account, or their USDC or BTC account. See [Funding EU cards](/cards/eu-cards/funding) |
+| Funding source | A USD account or a USDL embedded wallet | One of the cardholder's own accounts: their default EUR account, or their USDC or BTC account. See [Funding EU cards](/cards/eu-cards/funding) |
 | 3-D Secure password (`threeDSecurePassword`) | Not accepted | Required at issuance; change it with `PATCH /cards/{id}` |
 | Who approves purchases | Grid | The card issuer, on balance and card limits only |
 | [Real-time authorization](/cards/transactions/real-time-authorization) | Supported | Not supported |

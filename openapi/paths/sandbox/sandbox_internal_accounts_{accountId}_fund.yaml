@@ -9,6 +9,10 @@ post:
     This endpoint is only for the sandbox environment and will fail for
     production platforms/keys.
 
+    To fund a provisioned USDL Embedded Wallet, pass its internal account ID.
+    The sandbox treasury sends regtest USDL on Spark before Grid credits the
+    balance. An `amount` of 5000000 funds 5 USDL.
+
     ### Funding a rule-based account
 
     Funding a `RULE_BASED` account triggers its sweep, exactly as a settled

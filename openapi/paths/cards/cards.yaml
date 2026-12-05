@@ -14,7 +14,7 @@ post:
     Configure card velocity limits through `POST /cards/velocity-limits`.
     Omit cardId to set platform defaults before issuance, or supply the returned
     card id to set card-specific limits after issuance. Limits use the smallest
-    unit of the card's currency, including USD cents for USDB-funded USD cards.
+    unit of the card's currency, including USD cents for USDL-funded USD cards.
 
 
     If the funding source is an Embedded Wallet internal account, the
@@ -41,10 +41,10 @@ post:
     provisions the card. The `card.status_change` webhook fires on each status
     transition, including the transition to `ACTIVE` (or to `CLOSED` with
     `statusReason: "ISSUER_REJECTED"` if provisioning fails).
-    A provisioned card funded by a USDB Embedded Wallet remains `PENDING_AUTH`
+    A provisioned card funded by a Spark Embedded Wallet remains `PENDING_AUTH`
     with `statusReason: "DELEGATION_REQUIRED"`
     until all signed retries of `POST /auth/delegated-keys` are complete.
-    Replacing USD funding with USDB without an active key, or revoking the
+    Replacing USD funding with a Spark wallet without an active key, or revoking the
     required key, also moves an active card to `PENDING_AUTH`. Completing delegation
     or switching back to USD restores `ACTIVE`; frozen and closed cards keep
     their status.
