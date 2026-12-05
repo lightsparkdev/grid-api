@@ -32,6 +32,10 @@ of `accountId`:
 
 ## Authorization simulate
 
+For a USDL-funded card, first fund its provisioned USDL wallet and authorize
+the delegated key. In the example below the card amount is 1,250 USD cents.
+The wallet needs 12,500,000 regtest USDL units to cover the hold.
+
 ```bash
 curl -X POST "$GRID_BASE_URL/sandbox/cards/Card:019542f5-b3e7-1d02-0000-000000000010/simulate/authorization" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
@@ -130,8 +134,10 @@ A simple Sandbox loop that exercises issue → activate → auth → clear
 
 ```bash
 # 1. Issue a virtual card
+CARD_ISSUANCE_KEY=$(uuidgen)  # Generate once per card and reuse for retries.
 curl -X POST "$GRID_BASE_URL/cards" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H "Idempotency-Key: $CARD_ISSUANCE_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "customerId": "Customer:...",

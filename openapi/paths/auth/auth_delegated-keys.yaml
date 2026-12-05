@@ -6,7 +6,7 @@ post:
     delegated the wallet at the provider and a card is funded by that wallet.
 
 
-    On every platform that issues USDB-funded cards, a Turnkey wallet owner
+    On every platform that issues Spark Embedded Wallet-funded cards, a Turnkey wallet owner
     authorizes Grid once to fund current and future eligible cards. A wallet that has ever
     used a card-specific signer continues to authorize each card individually,
     including after revocation. Send the same cardId, internalAccountId and nickname

@@ -54,7 +54,7 @@ properties:
       Maximum amount in the smallest unit of the card's currency. Supported for
       APPROVED only. Platform rules apply this amount separately to each eligible
       card in that card's currency, without foreign-exchange conversion. USD- and
-      USDB-funded USD cards both use USD cents. The amount is holds less releases for
+      USDL-funded USD cards both use USD cents. The amount is holds less releases for
       transactions opened within the window. Releases restore capacity;
       clearing against a hold does not. Omit or send null to leave the amount
       uncapped. At least one of maxCount or maxAmount must be set. A zero cap

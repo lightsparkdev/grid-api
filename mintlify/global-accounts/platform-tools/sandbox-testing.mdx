@@ -18,22 +18,22 @@ To use the sandbox environment:
 3. Use the normal production base URL: `https://api.lightspark.com/grid/2025-10-13`.
 4. Authenticate using your sandbox token with HTTP Basic Auth.
 
-In sandbox, customers are KYC-approved on creation, and a Global Account is created alongside any other internal accounts whenever the platform has `USDB` in its supported currencies. When the account opens while the platform's `walletProvisioning` is `AT_FIRST_CREDENTIAL`, it stays `PENDING` with no wallet until its first credential is added: `EMAIL_OTP`, `OAUTH`, `PASSKEY` or `EVM_WALLET`, but not `SMS_OTP`.
+In sandbox, customers are KYC-approved on creation, and a Global Account is created alongside any other internal accounts whenever the platform has `USDL` in its supported currencies. When the account opens while the platform's `walletProvisioning` is `AT_FIRST_CREDENTIAL`, it stays `PENDING` with no wallet until its first credential is added: `EMAIL_OTP`, `OAUTH`, `PASSKEY` or `EVM_WALLET`, but not `SMS_OTP`.
 
 ## Funding a Global Account
 
-Real Global Accounts are funded by following payment instructions or by executing a quote into the account. In sandbox, you can instantly add USDB to any internal account using the sandbox funding endpoint:
+Real Global Accounts are funded by following payment instructions or by executing a quote into the account. In sandbox, fund the customer's provisioned USDL wallet by passing its internal account ID to the sandbox funding endpoint. The amount is in millionths of a USDL. This request adds 5 USDL on Spark regtest.
 
 ```bash
 curl -X POST "$GRID_BASE_URL/sandbox/internal-accounts/InternalAccount:abc123/fund" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   -H "Content-Type: application/json" \
   -d '{
-    "amount": 100000
+    "amount": 5000000
   }'
 ```
 
-This credits the account immediately and fires the standard `INCOMING_PAYMENT` webhook. Use this to skip straight to a funded state when you're testing withdrawals.
+Grid sends regtest USDL from the sandbox treasury before crediting the wallet and emitting the `INCOMING_PAYMENT` webhook. You can use that balance for a signed withdrawal or a card authorization.
 
 ## Magic values
 

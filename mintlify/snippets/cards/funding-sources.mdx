@@ -7,8 +7,10 @@ one funding source.
 Supply `fundingSource` when you create the card with `POST /cards`:
 
 ```bash
+CARD_ISSUANCE_KEY=$(uuidgen)  # Generate once per card and reuse for retries.
 curl -X POST "$GRID_BASE_URL/cards" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H "Idempotency-Key: $CARD_ISSUANCE_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
@@ -22,9 +24,12 @@ The internal account must:
 - Belong to the customer.
 - Be denominated in a card-eligible currency.
 
-The card program fixes the card's `currency` at issuance. USDB-funded cards
-transact in USD, with funding converted at 1 USDB = 1 USD. Their spending
-limits are in USD cents. If the account does not qualify, Grid rejects the
+For a USDL-funded card, pass the USDL wallet's internal account ID as
+`fundingSource`. Existing USDB-funded cards keep their funding account until
+you replace it.
+
+The US card program sets the card's `currency` to `USD` at issuance.
+The card's spending limits are in USD cents, including when a USDL wallet funds it. If the account does not qualify, Grid rejects the
 request with `400 INVALID_INPUT`.
 
 If the funding source is an `EMBEDDED_WALLET` account, the cardholder must
@@ -47,7 +52,7 @@ curl -X PATCH "$GRID_BASE_URL/cards/Card:019542f5-b3e7-1d02-0000-000000000010" \
 ```
 
 The replacement account must belong to the customer and use a currency
-supported by the card's program, including USDB for USD cards. The response
+supported by the card's program, including USDL for USD cards. The response
 returns the updated `Card` resource. Changing `fundingSource` does not change
 the card's currency or spending-limit units, and does not fire a webhook.
 
@@ -82,7 +87,7 @@ To permanently retire a card, close it with `PATCH /cards/{id}` and
 
 ## Funding authorization and readiness
 
-Replacing USD funding with a USDB Embedded Wallet without an active
+Replacing USD funding with a USDL Embedded Wallet without an active
 delegated key moves an active card to `PENDING_AUTH`. Call `POST /auth/delegated-keys`.
 A `201` completes authorization immediately. For each `202`, sign the returned
 challenge and retry. A shared wallet signer can cover multiple eligible cards.

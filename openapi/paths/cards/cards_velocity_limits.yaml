@@ -85,7 +85,7 @@ post:
     authorizations between them. Different windows, rolling durations, and
     card/platform scopes may coexist. At least one cap is required. A target
     can hold at most 50 rules. Amounts use the smallest unit of each card's
-    currency; USD- and USDB-funded USD cards both use USD cents.
+    currency; USD- and USDL-funded USD cards both use USD cents.
 
 
     Manage per-authorization amount, UTC calendar amount/count, and rolling

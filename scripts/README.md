@@ -1,7 +1,7 @@
 # Grid offramp scripts
 
-Step-by-step guide for the **USDB embedded wallet → USD bank** offramp flow,
-plus onboarding and the on-ramp (USD → USDB) for completeness. Most steps
+Step-by-step guide for the **USDL embedded wallet → USD bank** offramp flow,
+plus onboarding and the on-ramp (USD → USDL) for completeness. Most steps
 are plain HTTP calls; the only operations that aren't expressible in curl
 are HPKE bundle decrypt and Grid wallet-signature construction, which live in
 [`embedded-wallet-sign.js`](./embedded-wallet-sign.js).
@@ -12,6 +12,8 @@ are HPKE bundle decrypt and Grid wallet-signature construction, which live in
 > the minimal signing helpers over a full SDK stack.
 
 ## Prereqs
+
+Use a Grid platform with USD and Spark USDL enabled.
 
 Install once:
 
@@ -42,6 +44,7 @@ g -X POST -H 'Content-Type: application/json' \
   -d '{
     "customerType": "INDIVIDUAL",
     "platformCustomerId": "your-id-here",
+    "currencies": ["USD", "USDL"],
     "umaAddress": "$alice@yourplatform.example",
     "email": "alice@example.com",
     "fullName": "Alice Example",
@@ -67,36 +70,27 @@ Internal accounts auto-provision **after** approval.
 
 ### 1.3 Find the embedded-wallet accounts
 
-After approval, two internal accounts appear (USDB embedded wallet + USD):
+On a platform with USDL enabled, look up the customer's USDL wallet after approval.
 
 ```bash
-g "$GRID_BASE_URL/customers/internal-accounts?customerId=$CUSTOMER_ID" \
-  | jq '.data[] | {id, currency: .balance.currency.code, type}'
+USDL_ACCT=$(g "$GRID_BASE_URL/customers/internal-accounts?customerId=$CUSTOMER_ID&type=EMBEDDED_WALLET&currency=USDL" \
+  | jq -er '.data[] | .id')
 ```
 
-Capture the **USDB account id** into `$USDB_ACCT`.
+Use `$USDL_ACCT` for each wallet operation below.
 
-### 1.4 Bootstrap the embedded wallet (issue the EMAIL_OTP challenge)
+### 1.4 Verify the wallet's email credential
 
-> **Required before the first quote.** The USDB embedded wallet's signing
-> account and Spark network wallet aren't fully provisioned at customer
-> creation time. Challenging and later verifying the auto-created auth
-> credential triggers that bootstrap. Skipping causes the first on-ramp quote to fail with
-> `to_network INTERNAL_FUNDED_FIAT does not support USDB`.
-
-An `EMAIL_OTP` credential is automatically created when the embedded wallet
-is provisioned. Find it and issue a challenge to send the OTP email:
+Find the default email credential for the USDL wallet:
 
 ```bash
-CRED_ID=$(g "$GRID_BASE_URL/auth/credentials?accountId=$USDB_ACCT" \
-  | jq -r '.data[] | select(.type=="EMAIL_OTP") | .id')
-
-g -X POST "$GRID_BASE_URL/auth/credentials/$CRED_ID/challenge"
+CRED_ID=$(g "$GRID_BASE_URL/auth/credentials?accountId=$USDL_ACCT" \
+  | jq -er '.data[] | select(.type=="EMAIL_OTP") | .id')
 ```
 
-This sends an OTP email to the address on the customer record. Keep the code
-handy; you'll use it for the offramp signing step (3.3) within the OTP TTL
-(~5 min). If it expires, re-issue via `/challenge` (3.2).
+Complete steps 3.1–3.4 below now to provision the wallet and obtain a session.
+Keep the session signing key for the withdrawal. If the session expires, repeat
+those steps before signing.
 
 ### 1.5 Add a destination bank (USD external account)
 
@@ -123,11 +117,11 @@ g -X POST -H 'Content-Type: application/json' \
 
 Capture the returned `id` (e.g. `ExternalAccount:01...`) into `$BANK_ID`.
 
-## 2. On-ramp ($1 USD → 1 USDB)
+## 2. On-ramp ($1 USD → 1 USDL)
 
 The platform funds USD into its own internal USD account first (real wire /
 ACH / RTP — out of scope for this script). Once the platform USD account
-has a balance, drive a quote from platform USD → customer USDB. No signing
+has a balance, drive a quote from platform USD → customer USDL. No signing
 needed.
 
 ```bash
@@ -137,7 +131,7 @@ PLATFORM_USD=$(g "$GRID_BASE_URL/platform/internal-accounts?currency=USD" \
 QUOTE=$(g -X POST -H 'Content-Type: application/json' \
   -d '{
     "source":      {"sourceType": "ACCOUNT", "accountId": "'$PLATFORM_USD'"},
-    "destination": {"destinationType": "ACCOUNT", "accountId": "'$USDB_ACCT'", "currency": "USDB"},
+    "destination": {"destinationType": "ACCOUNT", "accountId": "'$USDL_ACCT'"},
     "lockedCurrencySide": "SENDING",
     "lockedCurrencyAmount": 100
   }' "$GRID_BASE_URL/quotes")
@@ -155,11 +149,11 @@ while :; do
 done
 ```
 
-## 3. Off-ramp (USDB → USD bank)
+## 3. Off-ramp (USDL → USD bank)
 
 The customer's embedded wallet must produce a Grid wallet signature
-over a `payloadToSign` returned by the quote. Step 1.4 already registered
-the credential — we just need a fresh OTP and an ephemeral keypair.
+over the quote's `payloadToSign`. If your session from step 1.4 is still
+active, continue at step 3.5. Otherwise, renew it using steps 3.1–3.4.
 
 ### 3.1 Generate an ephemeral keypair (TEK)
 
@@ -239,7 +233,7 @@ remaining steps before it expires; otherwise re-run `gen-keypair` →
 ```bash
 QUOTE=$(g -X POST -H 'Content-Type: application/json' \
   -d '{
-    "source":      {"sourceType": "ACCOUNT", "accountId": "'$USDB_ACCT'"},
+    "source":      {"sourceType": "ACCOUNT", "accountId": "'$USDL_ACCT'"},
     "destination": {"destinationType": "ACCOUNT", "accountId": "'$BANK_ID'", "currency": "USD"},
     "lockedCurrencySide": "SENDING",
     "lockedCurrencyAmount": 1000000
@@ -256,21 +250,23 @@ The quote response returns **both** signing/funding options in
 `paymentInstructions`:
 
 ```json
-"paymentInstructions": [
-  { "accountOrWalletInfo": { "accountType": "SPARK_WALLET",
-                             "address": "spark1...",
-                             "invoice": "spark1..." } },
-  { "accountOrWalletInfo": { "accountType": "EMBEDDED_WALLET",
-                             "payloadToSign": "{...}" } }
-]
+{
+  "paymentInstructions": [
+    { "accountOrWalletInfo": { "accountType": "SPARK_WALLET",
+                               "address": "spark1...",
+                               "invoice": "spark1..." } },
+    { "accountOrWalletInfo": { "accountType": "EMBEDDED_WALLET",
+                               "payloadToSign": "{...}" } }
+  ]
+}
 ```
 
 These are alternatives — pick one:
 
 - **`EMBEDDED_WALLET` path** (this README): debits the customer's existing
-  on-chain USDB balance. Needs a Grid wallet signature over
+  on-chain USDL balance. Needs a Grid wallet signature over
   `payloadToSign`.
-- **`SPARK_WALLET` path**: pay USDB into the `invoice` from any external
+- **`SPARK_WALLET` path**: pay USDL into the `invoice` from any external
   Spark wallet. No stamp needed; the deposit drives the offramp once
   detected. Used by `test_token_offramp_e2e` via
   `spark-cli fulfillsparkinvoice`.
@@ -310,10 +306,10 @@ On `COMPLETED`, the user's bank receives the USD via RTP.
 
 | Symptom | Cause |
 |---|---|
-| `to_network INTERNAL_FUNDED_FIAT does not support USDB` on the first on-ramp quote | Embedded wallet not bootstrapped. Register an EMAIL_OTP credential first (step 1.4). |
+| First on-ramp quote reports an unsupported destination network | Embedded wallet not bootstrapped. Verify the email OTP credential first (step 1.4). |
 | `EMAIL_OTP_CREDENTIAL_ALREADY_EXISTS` on `POST /auth/credentials` | The wallet already has a credential. Use `POST /auth/credentials/{id}/challenge` to re-issue an OTP. |
 | `400 INVALID_INPUT` `Invalid wallet request.` on the first `/verify` call | Grid returns this whenever the wallet provider rejects the request, so it has more than one cause. First check the OTP code for typos. If the code is correct, check that `PUB_HEX` starts with `02` or `03`. An uncompressed key (`04` prefix) causes this error; regenerate it with `gen-keypair --compressed` (step 3.1). |
 | `No pending OTP for this credential` on `/verify` | OTP expired (typically ~5 min). Re-run `/challenge` and verify quickly. |
-| `INSUFFICIENT_FUNDS` on offramp quote create | USDB on-chain balance at the embedded wallet's Spark address is below the requested amount. The Grid book balance can be ahead of the chain — check the on-chain side via `spark-cli` or your Spark explorer. |
+| `INSUFFICIENT_FUNDS` on offramp quote create | USDL on-chain balance at the embedded wallet's Spark address is below the requested amount. The Grid book balance can be ahead of the chain — check the on-chain side via `spark-cli` or your Spark explorer. |
 | Execute returns 500 / "INTERNAL_ERROR" | Often: bad `Grid-Wallet-Signature`. Verify `$SESSION_PRIV_HEX` matches the active session and `$PAYLOAD` is the exact `payloadToSign` byte string. |
 | Txn stuck in `PROCESSING` indefinitely | Grid build pre-dates the SP-2912 fix, or paycore detection of the on-chain Spark deposit hasn't fired. Check paycore worker logs. |
