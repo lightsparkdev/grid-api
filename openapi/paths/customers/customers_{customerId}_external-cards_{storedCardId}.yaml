@@ -12,9 +12,9 @@ parameters:
     schema:
       type: string
 get:
-  summary: Get a payment card
-  description: Retrieve one of the customer's payment cards, including a `REMOVED` one.
-  operationId: getPaymentCard
+  summary: Get an external card
+  description: Retrieve one of the customer's external cards, including a `REMOVED` one.
+  operationId: getExternalCard
   tags:
     - Customers
   security:
@@ -25,7 +25,7 @@ get:
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/stored_cards/PaymentCard.yaml
+            $ref: ../../components/schemas/stored_cards/ExternalCard.yaml
     '401':
       description: Unauthorized
       content:
@@ -39,7 +39,7 @@ get:
           schema:
             $ref: ../../components/schemas/errors/Error403.yaml
     '404':
-      description: Customer or payment card not found
+      description: Customer or external card not found
       content:
         application/json:
           schema:
@@ -51,11 +51,11 @@ get:
           schema:
             $ref: ../../components/schemas/errors/Error500.yaml
 patch:
-  summary: Update a payment card
+  summary: Update an external card
   description: >-
-    Change a payment card's own label. This is a direct call to the main
+    Change an external card's own label. This is a direct call to the main
     server: it carries no card data. A removed card cannot be updated.
-  operationId: updatePaymentCard
+  operationId: updateExternalCard
   tags:
     - Customers
   security:
@@ -65,14 +65,14 @@ patch:
     content:
       application/json:
         schema:
-          $ref: ../../components/schemas/stored_cards/PaymentCardUpdateRequest.yaml
+          $ref: ../../components/schemas/stored_cards/ExternalCardUpdateRequest.yaml
   responses:
     '200':
       description: Card updated
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/stored_cards/PaymentCard.yaml
+            $ref: ../../components/schemas/stored_cards/ExternalCard.yaml
     '400':
       description: Bad request
       content:
@@ -92,7 +92,7 @@ patch:
           schema:
             $ref: ../../components/schemas/errors/Error403.yaml
     '404':
-      description: Customer or payment card not found
+      description: Customer or external card not found
       content:
         application/json:
           schema:
@@ -110,14 +110,14 @@ patch:
           schema:
             $ref: ../../components/schemas/errors/Error500.yaml
 delete:
-  summary: Remove a payment card
+  summary: Remove an external card
   description: >-
-    Remove a payment card. Grid erases its encrypted number and sender details
+    Remove an external card. Grid erases its encrypted number and sender details
     at once, so the card cannot be recovered. The card stays readable with its
     display fields and status `REMOVED`. A quote that names a removed card
     fails with `CARD_NOT_SUPPORTED`. Removing a removed card succeeds and
     changes nothing.
-  operationId: removePaymentCard
+  operationId: removeExternalCard
   tags:
     - Customers
   security:
@@ -128,7 +128,7 @@ delete:
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/stored_cards/PaymentCard.yaml
+            $ref: ../../components/schemas/stored_cards/ExternalCard.yaml
     '401':
       description: Unauthorized
       content:
@@ -142,7 +142,7 @@ delete:
           schema:
             $ref: ../../components/schemas/errors/Error403.yaml
     '404':
-      description: Customer or payment card not found
+      description: Customer or external card not found
       content:
         application/json:
           schema:

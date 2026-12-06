@@ -298,12 +298,12 @@ paths:
     $ref: paths/customers/customers_end-user-terms.yaml
   /customers/{customerId}/kyc-link:
     $ref: paths/customers/customers_{customerId}_kyc-link.yaml
-  /customers/{customerId}/payment-cards:
-    $ref: paths/customers/customers_{customerId}_payment-cards.yaml
-  /customers/{customerId}/payment-cards/{storedCardId}:
-    $ref: paths/customers/customers_{customerId}_payment-cards_{storedCardId}.yaml
-  /customers/{customerId}/payment-cards/{storedCardId}/sender:
-    $ref: paths/customers/customers_{customerId}_payment-cards_{storedCardId}_sender.yaml
+  /customers/{customerId}/external-cards:
+    $ref: paths/customers/customers_{customerId}_external-cards.yaml
+  /customers/{customerId}/external-cards/{storedCardId}:
+    $ref: paths/customers/customers_{customerId}_external-cards_{storedCardId}.yaml
+  /customers/{customerId}/external-cards/{storedCardId}/sender:
+    $ref: paths/customers/customers_{customerId}_external-cards_{storedCardId}_sender.yaml
   /customers/{customerId}/stored-cards:
     $ref: paths/customers/customers_{customerId}_stored-cards.yaml
   /customers/{customerId}/stored-cards/{storedCardId}:

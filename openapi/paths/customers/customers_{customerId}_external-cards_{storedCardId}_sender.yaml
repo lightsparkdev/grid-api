@@ -12,14 +12,14 @@ parameters:
     schema:
       type: string
 put:
-  summary: Set a payment card's sender details
+  summary: Set an external card's sender details
   description: >-
     Set the details of the person whose card is charged. Send the whole object:
     it replaces any details set before, and a field left out is cleared. The
     card's `missingSenderFields` then lists what a charge still needs. Any
     quote on the card lists a `SENDER_DETAILS` requirement until that list is
     empty.
-  operationId: setPaymentCardSender
+  operationId: setExternalCardSender
   tags:
     - Customers
   security:
@@ -36,7 +36,7 @@ put:
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/stored_cards/PaymentCard.yaml
+            $ref: ../../components/schemas/stored_cards/ExternalCard.yaml
     '400':
       description: Bad request
       content:
@@ -56,7 +56,7 @@ put:
           schema:
             $ref: ../../components/schemas/errors/Error403.yaml
     '404':
-      description: Customer or payment card not found
+      description: Customer or external card not found
       content:
         application/json:
           schema:
