@@ -20,6 +20,7 @@ post:
     Whether a quote needs the code depends on the card and the charge, and can
     change over time, so check each quote's `requirements` before executing.
   operationId: setQuoteCardSecurityCode
+  x-hidden: true
   tags:
     - Cross-Currency Transfers
   servers:

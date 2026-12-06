@@ -1216,6 +1216,7 @@ paths:
 
         Adding a card the customer already has as an `ACTIVE` external card returns that card with `200`, so retrying after a lost response is safe. A removed card can be added again and gets a new id.
       operationId: createExternalCard
+      x-hidden: true
       tags:
         - Customers
       servers:
@@ -1289,6 +1290,7 @@ paths:
       summary: List external cards
       description: The customer's `ACTIVE` external cards, newest first.
       operationId: listExternalCards
+      x-hidden: true
       tags:
         - Customers
       security:
@@ -1342,6 +1344,7 @@ paths:
       summary: Get an external card
       description: Retrieve one of the customer's external cards, including a `REMOVED` one.
       operationId: getExternalCard
+      x-hidden: true
       tags:
         - Customers
       security:
@@ -1381,6 +1384,7 @@ paths:
       summary: Update an external card
       description: 'Change an external card''s own label. This is a direct call to the main server: it carries no card data. A removed card cannot be updated.'
       operationId: updateExternalCard
+      x-hidden: true
       tags:
         - Customers
       security:
@@ -1438,6 +1442,7 @@ paths:
       summary: Remove an external card
       description: Remove an external card. Grid erases its encrypted number and sender details at once, so the card cannot be recovered. The card stays readable with its display fields and status `REMOVED`. A quote that names a removed card fails with `CARD_NOT_SUPPORTED`. Removing a removed card succeeds and changes nothing.
       operationId: removeExternalCard
+      x-hidden: true
       tags:
         - Customers
       security:
@@ -1491,6 +1496,7 @@ paths:
       summary: Set an external card's sender details
       description: 'Set the details of the person whose card is charged. Send the whole object: it replaces any details set before, and a field left out is cleared. The card''s `missingSenderFields` then lists what a charge still needs. Any quote on the card lists a `SENDER_DETAILS` requirement until that list is empty.'
       operationId: setExternalCardSender
+      x-hidden: true
       tags:
         - Customers
       security:
@@ -5980,6 +5986,7 @@ paths:
 
         Once Grid accepts the code, the quote no longer lists `CARD_SECURITY_CODE`. Whether a quote needs the code depends on the card and the charge, and can change over time, so check each quote's `requirements` before executing.
       operationId: setQuoteCardSecurityCode
+      x-hidden: true
       tags:
         - Cross-Currency Transfers
       servers:
@@ -36144,7 +36151,7 @@ components:
               example: '0005'
             brand:
               $ref: '#/components/schemas/StoredCardBrand'
-          description: Transaction was funded by charging one of the customer's stored cards.
+          description: Transaction was funded by charging one of the customer's stored cards. Not yet available.
     TransactionSourceOneOf:
       oneOf:
         - $ref: '#/components/schemas/AccountTransactionSource'
@@ -37109,7 +37116,7 @@ components:
         - ACCOUNT
         - REALTIME_FUNDING
         - CARD
-      description: Type of quote funding source
+      description: Type of quote funding source. `CARD` is not yet available.
       example: ACCOUNT
     BaseQuoteSource:
       type: object
@@ -37205,6 +37212,8 @@ components:
               description: 'The `https` page the customer''s browser returns to after the card issuer''s authentication check (see `cardAuthentication` on the quote). The issuer decides whether to ask for that check, so every card quote names a return page. The URL must match an entry on the platform''s return URL allow-list. Any other URL is refused with `400 INVALID_INPUT`. To add entries to the allow-list, contact Grid support with the return pages to register before creating card quotes. Grid adds a `quoteId` query parameter naming this quote and keeps any query parameters already present, so one page can serve every quote. Reaching this page does not mean the charge succeeded: read the outcome from `GET /quotes/{quoteId}` or the payment webhooks. Ignore any other query parameters added on the way back.'
               example: https://app.example.com/add-funds/return
           description: |-
+            Not yet available: Grid refuses a `CARD` source with `400 INVALID_INPUT`.
+
             Fund the quote by charging one of the customer's cards. The destination can be any account the customer can fund, including a crypto wallet or a USDB internal account. For example, a `EUR` charge can settle as USDB, with the conversion done as part of the same payment.
 
             The card data never goes through quote creation or execute. Before executing, meet the quote's `requirements`: send the card's security code with `POST /quotes/{quoteId}/card-security-code`, and set any missing cardholder details on the card. A quote created with `immediatelyExecute: true` while a requirement is unmet is refused with `400 CARD_SECURITY_CODE_REQUIRED` or `400 SENDER_DETAILS_REQUIRED`.

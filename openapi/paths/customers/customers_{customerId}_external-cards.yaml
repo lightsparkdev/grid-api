@@ -31,6 +31,7 @@ post:
     that card with `200`, so retrying after a lost response is safe. A removed
     card can be added again and gets a new id.
   operationId: createExternalCard
+  x-hidden: true
   tags:
     - Customers
   servers:
@@ -115,6 +116,7 @@ get:
   summary: List external cards
   description: The customer's `ACTIVE` external cards, newest first.
   operationId: listExternalCards
+  x-hidden: true
   tags:
     - Customers
   security:

@@ -20,6 +20,7 @@ put:
     quote on the card lists a `SENDER_DETAILS` requirement until that list is
     empty.
   operationId: setExternalCardSender
+  x-hidden: true
   tags:
     - Customers
   security:
