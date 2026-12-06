@@ -172,9 +172,12 @@ properties:
       that meets a requirement `type` it does not recognize cannot execute the
       quote.
     items:
-      $ref: ./QuoteRequirement.yaml
+      $ref: ../common/Requirement.yaml
     example:
       - type: CARD_SECURITY_CODE
+        resourceId: Quote:019542f5-b3e7-1d02-0000-000000000006
+        fields:
+          - cvc
   failureReason:
     $ref: ./QuoteFailureReason.yaml
     description: Why the quote failed. Present only when `status` is `FAILED`, and not on every failed quote.

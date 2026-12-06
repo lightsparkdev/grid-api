@@ -1,0 +1,33 @@
+type: object
+description: >-
+  Something Grid needs before an action can go ahead: which resource to update
+  and which of its fields to send.
+required:
+  - type
+  - resourceId
+  - fields
+properties:
+  type:
+    $ref: ./RequirementType.yaml
+  resourceId:
+    type: string
+    maxLength: 64
+    description: >-
+      The resource to update: a `StoredCard:` id for `SENDER_DETAILS`, a
+      `Quote:` id for `CARD_SECURITY_CODE`.
+    example: StoredCard:019542f5-b3e7-1d02-0000-000000000077
+  fields:
+    type: array
+    maxItems: 20
+    description: >-
+      Dot-notation paths of the fields to send, each naming a single leaf
+      field of the request body that meets the requirement, for example
+      `fullName` or `address.line1`.
+    items:
+      type: string
+      maxLength: 64
+    example:
+      - fullName
+      - address.line1
+      - address.postalCode
+      - address.country
