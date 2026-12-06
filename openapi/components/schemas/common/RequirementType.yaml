@@ -1,0 +1,14 @@
+type: string
+enum:
+  - CARD_SECURITY_CODE
+  - SENDER_DETAILS
+description: |
+  What Grid needs, and the request that provides it. This list may grow: a
+  client that meets a value it does not recognize should report it, because
+  the requirement stays unmet.
+
+  | Type | `resourceId` | Request | `fields` |
+  |------|--------------|---------|----------|
+  | `CARD_SECURITY_CODE` | The quote | `POST /quotes/{quoteId}/card-security-code`. Clears once Grid accepts the code | `securityCode` |
+  | `SENDER_DETAILS` | The stored card | `PUT /customers/{customerId}/external-cards/{storedCardId}/sender` | The missing `CardSender` fields, such as `fullName`, `address.line1` or `birthDate` |
+example: SENDER_DETAILS

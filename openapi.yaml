@@ -1234,7 +1234,7 @@ paths:
               $ref: '#/components/schemas/ExternalCardCreateRequest'
       responses:
         '200':
-          description: The customer already has this card as an `ACTIVE` external card; it is returned unchanged
+          description: The customer already has this card as an `ACTIVE` external card. Returns that card, with its expiry updated if the request has a later valid one
           content:
             application/json:
               schema:
@@ -1246,7 +1246,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ExternalCard'
         '400':
-          description: Bad request. `CARD_TYPE_NOT_SUPPORTED` when the card's type (for example credit or prepaid) cannot be charged or cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its issuing country is not supported or cannot be determined, `CARD_ALREADY_ADDED` when the card cannot be added because it is already in use, and `INVALID_INPUT` for a number that reaches Grid unencrypted or an expiry in the past.
+          description: Bad request. `CARD_TYPE_NOT_SUPPORTED` when the card's type (for example credit or prepaid) cannot be charged or cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its issuing country is not supported or cannot be determined, and `INVALID_INPUT` for a number that reaches Grid unencrypted or an expiry in the past.
           content:
             application/json:
               schema:
@@ -1494,7 +1494,7 @@ paths:
           type: string
     put:
       summary: Set an external card's sender details
-      description: 'Set the details of the person whose card is charged. Send the whole object: it replaces any details set before, and a field left out is cleared. The card''s `missingSenderFields` then lists what a charge still needs. Any quote on the card lists a `SENDER_DETAILS` requirement until that list is empty.'
+      description: 'Set the details of the person whose card is charged. Send the whole object: it replaces any details set before, and a field left out is cleared. The card''s `QUOTE_FUNDING` capability then lists what a charge still needs. Any quote on the card lists a `SENDER_DETAILS` requirement until those fields are set.'
       operationId: setExternalCardSender
       x-hidden: true
       tags:
@@ -22783,7 +22783,6 @@ components:
             | STORED_CARD_VERIFICATION_FAILED | The card's issuer did not confirm the card: its security code, billing address or name did not match. Nothing was stored |
             | CARD_TYPE_NOT_SUPPORTED | The card's type (for example credit or prepaid) cannot be charged, or cannot be determined |
             | CARD_COUNTRY_NOT_SUPPORTED | Cards from the card's issuing country are not supported, or the country cannot be determined |
-            | CARD_ALREADY_ADDED | The card cannot be added because it is already in use |
             | CARD_SECURITY_CODE_REQUIRED | The quote lists a `CARD_SECURITY_CODE` requirement. Send the code with `POST /quotes/{quoteId}/card-security-code`, then execute again |
             | SENDER_DETAILS_REQUIRED | The quote lists a `SENDER_DETAILS` requirement. Set the missing fields with `PUT /customers/{customerId}/external-cards/{storedCardId}/sender`, then execute again |
             | CARDHOLDER_KYC_NOT_APPROVED | The cardholder's KYC status is not `APPROVED`, so a card cannot be issued |
@@ -22858,7 +22857,6 @@ components:
             - STORED_CARD_VERIFICATION_FAILED
             - CARD_TYPE_NOT_SUPPORTED
             - CARD_COUNTRY_NOT_SUPPORTED
-            - CARD_ALREADY_ADDED
             - CARD_SECURITY_CODE_REQUIRED
             - SENDER_DETAILS_REQUIRED
             - CARDHOLDER_KYC_NOT_APPROVED
@@ -24721,7 +24719,7 @@ components:
         | `REMOVED` | The card was removed. Grid erased its encrypted number and its cardholder details (holder name and billing address, or an external card's sender details); only the display fields remain |
     CardSender:
       type: object
-      description: The person whose card is charged, as the card network needs them named on a funding charge. The cardholder may be someone other than the customer. Every field is optional so a card can be added first and completed later; the card's `missingSenderFields` lists what a charge still needs.
+      description: The person whose card is charged, as the card network needs them named on a funding charge. The cardholder may be someone other than the customer. Every field is optional so a card can be added first and completed later; the card's `QUOTE_FUNDING` capability lists what a charge still needs.
       properties:
         fullName:
           type: string
@@ -24737,21 +24735,91 @@ components:
           format: date
           description: The cardholder's date of birth.
           example: '1990-04-12'
-    CardSenderField:
+    CardCapabilityType:
       type: string
       enum:
-        - FULL_NAME
-        - ADDRESS
-        - BIRTH_DATE
+        - QUOTE_FUNDING
       description: |
-        A sender detail a charge on the card needs. This list may grow: treat a
-        value you do not recognize as a detail to collect before charging the card.
+        Something a stored card can be used for. This list may grow: ignore a value
+        you do not recognize.
 
-        | Value | `CardSender` field |
-        |-------|--------------------|
-        | `FULL_NAME` | `fullName` |
-        | `ADDRESS` | `address` |
-        | `BIRTH_DATE` | `birthDate` |
+        | Capability | Description |
+        |------------|-------------|
+        | `QUOTE_FUNDING` | Charged as the `CARD` source of a quote |
+      example: QUOTE_FUNDING
+    CardCapabilityStatus:
+      type: string
+      enum:
+        - ACTIVE
+        - REQUIREMENTS_DUE
+      description: |
+        Whether the card can be used for the capability.
+
+        | Status | Description |
+        |--------|-------------|
+        | `ACTIVE` | The card can be used for the capability |
+        | `REQUIREMENTS_DUE` | The capability's `requirements` must be met first |
+      example: ACTIVE
+    RequirementType:
+      type: string
+      enum:
+        - CARD_SECURITY_CODE
+        - SENDER_DETAILS
+      description: |
+        What Grid needs, and the request that provides it. This list may grow: a
+        client that meets a value it does not recognize should report it, because
+        the requirement stays unmet.
+
+        | Type | `resourceId` | Request | `fields` |
+        |------|--------------|---------|----------|
+        | `CARD_SECURITY_CODE` | The quote | `POST /quotes/{quoteId}/card-security-code`. Clears once Grid accepts the code | `securityCode` |
+        | `SENDER_DETAILS` | The stored card | `PUT /customers/{customerId}/external-cards/{storedCardId}/sender` | The missing `CardSender` fields, such as `fullName`, `address.line1` or `birthDate` |
+      example: SENDER_DETAILS
+    Requirement:
+      type: object
+      description: 'Something Grid needs before an action can go ahead: which resource to update and which of its fields to send.'
+      required:
+        - type
+        - resourceId
+        - fields
+      properties:
+        type:
+          $ref: '#/components/schemas/RequirementType'
+        resourceId:
+          type: string
+          maxLength: 64
+          description: 'The resource to update: a `StoredCard:` id for `SENDER_DETAILS`, a `Quote:` id for `CARD_SECURITY_CODE`.'
+          example: StoredCard:019542f5-b3e7-1d02-0000-000000000077
+        fields:
+          type: array
+          maxItems: 20
+          description: Dot-notation paths of the fields to send, each naming a single leaf field of the request body that meets the requirement, for example `fullName` or `address.line1`.
+          items:
+            type: string
+            maxLength: 64
+          example:
+            - fullName
+            - address.line1
+            - address.postalCode
+            - address.country
+    CardCapability:
+      type: object
+      description: One use of a stored card and what it still needs. The requirements cover any charge the capability can make on this card, so meeting them when the card is added avoids requirements on later quotes.
+      required:
+        - capability
+        - status
+        - requirements
+      properties:
+        capability:
+          $ref: '#/components/schemas/CardCapabilityType'
+        status:
+          $ref: '#/components/schemas/CardCapabilityStatus'
+        requirements:
+          type: array
+          maxItems: 20
+          description: What the card needs before it can be used for this capability. Empty when `status` is `ACTIVE`. The card network and its processor set the fields, and they can depend on the card's issuing country.
+          items:
+            $ref: '#/components/schemas/Requirement'
     ExternalCard:
       type: object
       description: 'A card the customer added for Grid to charge in quotes. It is a stored card: its id is a stored card id, and a `CARD` quote source names it in `storedCardId`. Grid holds the card number only in encrypted form and never stores the security code.'
@@ -24762,7 +24830,7 @@ components:
             - id
             - customerId
             - status
-            - missingSenderFields
+            - capabilities
             - createdAt
             - updatedAt
           properties:
@@ -24781,15 +24849,23 @@ components:
             sender:
               $ref: '#/components/schemas/CardSender'
               description: The cardholder details set with `PUT /customers/{customerId}/external-cards/{storedCardId}/sender`. Absent until set, and once the card is `REMOVED`.
-            missingSenderFields:
+            capabilities:
               type: array
               maxItems: 10
-              description: The sender fields this card still needs before it can be charged. The card network and its processor set which fields a charge needs, and they can depend on the card's issuing country. Empty when the card can be charged.
+              description: What the card can be used for, each with what it still needs. Read it after adding the card or setting its sender details to collect everything a charge needs before creating a quote. Empty once the card is `REMOVED`.
               items:
-                $ref: '#/components/schemas/CardSenderField'
+                $ref: '#/components/schemas/CardCapability'
               example:
-                - FULL_NAME
-                - ADDRESS
+                - capability: QUOTE_FUNDING
+                  status: REQUIREMENTS_DUE
+                  requirements:
+                    - type: SENDER_DETAILS
+                      resourceId: StoredCard:019542f5-b3e7-1d02-0000-000000000077
+                      fields:
+                        - fullName
+                        - address.line1
+                        - address.postalCode
+                        - address.country
             createdAt:
               type: string
               format: date-time
@@ -37317,35 +37393,6 @@ components:
           format: date-time
           description: When the check expires. A check not completed by then fails the quote with `AUTHENTICATION_FAILED`.
           example: '2025-10-03T12:10:00Z'
-    QuoteRequirementType:
-      type: string
-      description: |
-        What the quote still needs before it can be executed. This list may grow: a
-        client that meets a value it does not recognize cannot execute the quote,
-        because the requirement stays unmet, and should report it.
-
-        | Type | Description |
-        |------|-------------|
-        | `CARD_SECURITY_CODE` | Send the card's security code with `POST /quotes/{quoteId}/card-security-code`. The requirement clears once Grid accepts the code |
-        | `SENDER_DETAILS` | Set the cardholder details listed in `fields` with `PUT /customers/{customerId}/external-cards/{storedCardId}/sender` |
-      example: CARD_SECURITY_CODE
-    QuoteRequirement:
-      type: object
-      description: Something the quote needs before it can be executed.
-      required:
-        - type
-      properties:
-        type:
-          $ref: '#/components/schemas/QuoteRequirementType'
-        fields:
-          type: array
-          maxItems: 10
-          description: For `SENDER_DETAILS`, the sender fields still missing, as in the card's `missingSenderFields`. Absent for other types.
-          items:
-            $ref: '#/components/schemas/CardSenderField'
-          example:
-            - FULL_NAME
-            - ADDRESS
     QuoteFailureReason:
       type: string
       enum:
@@ -37493,9 +37540,12 @@ components:
           maxItems: 20
           description: What the quote still needs before it can be executed. The quote can be executed when this is empty or absent. `GET /quotes/{quoteId}` returns the current list, which shrinks as each requirement is met. A client that meets a requirement `type` it does not recognize cannot execute the quote.
           items:
-            $ref: '#/components/schemas/QuoteRequirement'
+            $ref: '#/components/schemas/Requirement'
           example:
             - type: CARD_SECURITY_CODE
+              resourceId: Quote:019542f5-b3e7-1d02-0000-000000000006
+              fields:
+                - securityCode
         failureReason:
           $ref: '#/components/schemas/QuoteFailureReason'
           description: Why the quote failed. Present only when `status` is `FAILED`, and not on every failed quote.

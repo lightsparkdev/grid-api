@@ -11,7 +11,7 @@ allOf:
       - id
       - customerId
       - status
-      - missingSenderFields
+      - capabilities
       - createdAt
       - updatedAt
     properties:
@@ -33,19 +33,27 @@ allOf:
           The cardholder details set with
           `PUT /customers/{customerId}/external-cards/{storedCardId}/sender`.
           Absent until set, and once the card is `REMOVED`.
-      missingSenderFields:
+      capabilities:
         type: array
         maxItems: 10
         description: >-
-          The sender fields this card still needs before it can be charged.
-          The card network and its processor set which fields a charge needs,
-          and they can depend on the card's issuing country. Empty when the
-          card can be charged.
+          What the card can be used for, each with what it still needs. Read
+          it after adding the card or setting its sender details to collect
+          everything a charge needs before creating a quote. Empty once the
+          card is `REMOVED`.
         items:
-          $ref: ./CardSenderField.yaml
+          $ref: ./CardCapability.yaml
         example:
-          - FULL_NAME
-          - ADDRESS
+          - capability: QUOTE_FUNDING
+            status: REQUIREMENTS_DUE
+            requirements:
+              - type: SENDER_DETAILS
+                resourceId: StoredCard:019542f5-b3e7-1d02-0000-000000000077
+                fields:
+                  - fullName
+                  - address.line1
+                  - address.postalCode
+                  - address.country
       createdAt:
         type: string
         format: date-time

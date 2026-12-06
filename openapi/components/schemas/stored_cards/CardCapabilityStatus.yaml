@@ -1,0 +1,12 @@
+type: string
+enum:
+  - ACTIVE
+  - REQUIREMENTS_DUE
+description: |
+  Whether the card can be used for the capability.
+
+  | Status | Description |
+  |--------|-------------|
+  | `ACTIVE` | The card can be used for the capability |
+  | `REQUIREMENTS_DUE` | The capability's `requirements` must be met first |
+example: ACTIVE

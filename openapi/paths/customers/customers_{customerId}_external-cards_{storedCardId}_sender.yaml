@@ -16,9 +16,9 @@ put:
   description: >-
     Set the details of the person whose card is charged. Send the whole object:
     it replaces any details set before, and a field left out is cleared. The
-    card's `missingSenderFields` then lists what a charge still needs. Any
-    quote on the card lists a `SENDER_DETAILS` requirement until that list is
-    empty.
+    card's `QUOTE_FUNDING` capability then lists what a charge still needs.
+    Any quote on the card lists a `SENDER_DETAILS` requirement until those
+    fields are set.
   operationId: setExternalCardSender
   x-hidden: true
   tags:

@@ -49,7 +49,9 @@ post:
           $ref: ../../components/schemas/stored_cards/ExternalCardCreateRequest.yaml
   responses:
     '200':
-      description: The customer already has this card as an `ACTIVE` external card; it is returned unchanged
+      description: >-
+        The customer already has this card as an `ACTIVE` external card. Returns
+        that card, with its expiry updated if the request has a later valid one
       content:
         application/json:
           schema:
@@ -64,9 +66,7 @@ post:
       description: >-
         Bad request. `CARD_TYPE_NOT_SUPPORTED` when the card's type (for
         example credit or prepaid) cannot be charged or cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its
-        issuing country is not supported or cannot be determined,
-        `CARD_ALREADY_ADDED` when the card cannot be added because it is
-        already in use, and `INVALID_INPUT` for a number that reaches Grid unencrypted
+        issuing country is not supported or cannot be determined, and `INVALID_INPUT` for a number that reaches Grid unencrypted
         or an expiry in the past.
       content:
         application/json:
