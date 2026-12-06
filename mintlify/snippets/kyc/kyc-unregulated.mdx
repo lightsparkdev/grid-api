@@ -282,7 +282,7 @@ The shape of the flow depends on the customer type:
 
 <Steps>
 <Step title="Create the business customer">
-  Call `POST /customers` with `customerType: BUSINESS` and the business information (legal name, country of incorporation, registration number, tax ID, registered address).
+  Call `POST /customers` with `customerType: BUSINESS` and the business information (legal name, country of incorporation, registration number, tax ID, address). The address must be the physical location the business operates from, such as its principal place of business. PO boxes, virtual mailboxes, virtual offices, and registered-agent addresses are not accepted.
 
   ```bash
   curl -X POST "https://api.lightspark.com/grid/2025-10-13/customers" \
