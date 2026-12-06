@@ -1,0 +1,76 @@
+parameters:
+  - name: customerId
+    in: path
+    description: System-generated unique customer identifier
+    required: true
+    schema:
+      type: string
+  - name: storedCardId
+    in: path
+    description: System-generated unique stored card identifier
+    required: true
+    schema:
+      type: string
+put:
+  summary: Set an external card's sender details
+  description: >-
+    Set the details of the person whose card is charged. Send the whole object:
+    it replaces any details set before, and a field left out is cleared. The
+    card's `QUOTE_FUNDING` capability then lists what a charge still needs.
+    Any quote on the card lists a `SENDER_DETAILS` requirement until those
+    fields are set.
+  operationId: setExternalCardSender
+  x-hidden: true
+  tags:
+    - Customers
+  security:
+    - BasicAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/stored_cards/CardSender.yaml
+  responses:
+    '200':
+      description: Sender details set
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/stored_cards/ExternalCard.yaml
+    '400':
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: Forbidden - card payments are not enabled for the platform
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Customer or external card not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: Conflict - the card is `REMOVED`
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml

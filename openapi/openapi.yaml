@@ -302,6 +302,12 @@ paths:
     $ref: paths/customers/customers_end-user-terms.yaml
   /customers/{customerId}/kyc-link:
     $ref: paths/customers/customers_{customerId}_kyc-link.yaml
+  /customers/{customerId}/external-cards:
+    $ref: paths/customers/customers_{customerId}_external-cards.yaml
+  /customers/{customerId}/external-cards/{storedCardId}:
+    $ref: paths/customers/customers_{customerId}_external-cards_{storedCardId}.yaml
+  /customers/{customerId}/external-cards/{storedCardId}/sender:
+    $ref: paths/customers/customers_{customerId}_external-cards_{storedCardId}_sender.yaml
   /customers/{customerId}/stored-cards:
     $ref: paths/customers/customers_{customerId}_stored-cards.yaml
   /customers/{customerId}/stored-cards/{storedCardId}:
@@ -400,6 +406,8 @@ paths:
     $ref: paths/quotes/quotes.yaml
   /quotes/{quoteId}/execute:
     $ref: paths/quotes/quotes_{quoteId}_execute.yaml
+  /quotes/{quoteId}/card-security-code:
+    $ref: paths/quotes/quotes_{quoteId}_card-security-code.yaml
   /quotes/{quoteId}/authorize:
     $ref: paths/quotes/quotes_{quoteId}_authorize.yaml
   /quotes/{quoteId}/authorize/resend:

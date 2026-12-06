@@ -150,6 +150,34 @@ properties:
   scaChallenge:
     $ref: ../sca/ScaChallenge.yaml
     description: >-
-      Present only while `status` is `PENDING_AUTHORIZATION`: the Strong
-      Customer Authentication challenge to satisfy before this quote can be
-      executed. Omitted for customers outside SCA-regulated regions (non-EU).
+      Present only while `status` is `PENDING_AUTHORIZATION` for a customer in
+      an SCA-regulated region: the Strong Customer Authentication challenge to
+      satisfy before this quote can be executed. Omitted for customers outside
+      SCA-regulated regions (non-EU), and never present together with
+      `cardAuthentication`.
+  cardAuthentication:
+    $ref: ./CardAuthentication.yaml
+    description: >-
+      Present only while `status` is `PENDING_AUTHORIZATION` and the source is
+      `CARD`: the card issuer's authentication check for the customer to
+      complete before the card is charged. Never present together with
+      `scaChallenge`.
+  requirements:
+    type: array
+    maxItems: 20
+    description: >-
+      What the quote still needs before it can be executed. The quote can be
+      executed when this is empty or absent. `GET /quotes/{quoteId}` returns
+      the current list, which shrinks as each requirement is met. A client
+      that meets a requirement `type` it does not recognize cannot execute the
+      quote.
+    items:
+      $ref: ../common/Requirement.yaml
+    example:
+      - type: CARD_SECURITY_CODE
+        resourceId: Quote:019542f5-b3e7-1d02-0000-000000000006
+        fields:
+          - securityCode
+  failureReason:
+    $ref: ./QuoteFailureReason.yaml
+    description: Why the quote failed. Present only when `status` is `FAILED`, and not on every failed quote.

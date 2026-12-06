@@ -1,0 +1,11 @@
+type: string
+enum:
+  - QUOTE_FUNDING
+description: |
+  Something a stored card can be used for. This list may grow: ignore a value
+  you do not recognize.
+
+  | Capability | Description |
+  |------------|-------------|
+  | `QUOTE_FUNDING` | Charged as the `CARD` source of a quote |
+example: QUOTE_FUNDING

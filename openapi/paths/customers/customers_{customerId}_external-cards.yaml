@@ -1,0 +1,154 @@
+parameters:
+  - name: customerId
+    in: path
+    description: System-generated unique customer identifier
+    required: true
+    schema:
+      type: string
+post:
+  summary: Add an external card
+  description: >
+    Add a card Grid can charge in the customer's quotes. The request carries the
+    card number and expiry only. A quote that needs the security code lists a
+    `CARD_SECURITY_CODE` requirement, and the cardholder details are set with
+    `PUT /customers/{customerId}/external-cards/{storedCardId}/sender`.
+
+
+    Send this request to the card encryption relay, which encrypts the card
+    number before it reaches Grid. The relay serves production and sandbox. A
+    platform that already encrypts card data in the format Grid accepts can
+    send the same body to the same path on the main server. Authentication is
+    the same on both hosts. A number reaching Grid unencrypted is refused with
+    `400 INVALID_INPUT` and never stored or logged.
+
+
+    Grid makes no card-network call when a card is added. It reads the card's
+    type and issuing country from the number. Only a card of a supported type
+    (currently debit) from a supported issuing country can be added.
+
+
+    Adding a card the customer already has as an `ACTIVE` external card returns
+    that card with `200`, so retrying after a lost response is safe. A removed
+    card can be added again and gets a new id.
+  operationId: createExternalCard
+  x-hidden: true
+  tags:
+    - Customers
+  servers:
+    - url: https://vault.lightspark.com/grid/2025-10-13
+      description: Card encryption relay, for production and sandbox
+    - url: https://api.lightspark.com/grid/2025-10-13
+      description: Main server, for a request whose number the platform encrypted itself
+  security:
+    - BasicAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/stored_cards/ExternalCardCreateRequest.yaml
+  responses:
+    '200':
+      description: >-
+        The customer already has this card as an `ACTIVE` external card. Returns
+        that card, with its expiry updated if the request has a later valid one
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/stored_cards/ExternalCard.yaml
+    '201':
+      description: Card added
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/stored_cards/ExternalCard.yaml
+    '400':
+      description: >-
+        Bad request. `CARD_TYPE_NOT_SUPPORTED` when the card's type (for
+        example credit or prepaid) cannot be charged or cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its
+        issuing country is not supported or cannot be determined, and `INVALID_INPUT` for a number that reaches Grid unencrypted
+        or an expiry in the past.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: Forbidden - card payments are not enabled for the platform
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Customer not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '429':
+      description: >-
+        Too many cards added. `EXTERNAL_CARD_LIMIT_REACHED` when the customer
+        added the most cards allowed in the period; removed cards count, so
+        removing one does not free a slot. `RATE_LIMITED` when the platform
+        sends too many requests. The `Retry-After` header says when to try
+        again.
+      headers:
+        Retry-After:
+          description: Seconds to wait before adding another card.
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error429.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml
+get:
+  summary: List external cards
+  description: The customer's `ACTIVE` external cards, newest first.
+  operationId: listExternalCards
+  x-hidden: true
+  tags:
+    - Customers
+  security:
+    - BasicAuth: []
+  responses:
+    '200':
+      description: Successful operation
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/stored_cards/ExternalCardListResponse.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: Forbidden - card payments are not enabled for the platform
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Customer not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml
