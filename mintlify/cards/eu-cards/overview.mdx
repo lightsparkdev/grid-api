@@ -32,6 +32,7 @@ and it stays correct as support changes.
 |------------|----|----|
 | `supports3dSecurePassword` | `false` | `true` |
 | `supportsPanReveal` | `true` | `false` |
+| `supportsEncryptedPanReveal` | `false` | `true` |
 | `supportsDigitalWalletTokenization` | `true` | `false` |
 
 ## Feature comparison
@@ -48,7 +49,7 @@ and it stays correct as support changes.
 | Merchant category lists (`allowedMccs`, `blockedMccs`) | Supported | Rejected with `INVALID_INPUT` |
 | Network risk ceiling (`maxNetworkRiskScore`) | Supported | Rejected with `INVALID_INPUT` |
 | Freeze, unfreeze, and close | Supported | Supported |
-| Show the card number and CVV (`POST /cards/{id}/reveal`) | Supported | Not supported. Returns `409 CONFLICT` |
+| Show the card number and CVV | Through `POST /cards/{id}/reveal` | Encrypted to your app's key. See [Encrypted card details](/cards/eu-cards/encrypted-card-details) |
 | [PINs](/cards/card-management/pins) | Supported | Not supported. Returns `409 CONFLICT` |
 | [In-app wallet provisioning](/cards/card-management/digital-wallet-tokenization) | Apple Pay, Google Pay, Samsung Pay | Not supported. Returns `409 CONFLICT` |
 | Agent cards (`agentId`) | Supported | Rejected with `INVALID_INPUT` |
@@ -82,6 +83,6 @@ An unsupported action returns an error instead of being ignored:
 
 - Fields that EU cards can't honor on `POST /cards` or `PATCH /cards/{id}`,
   such as `allowedMccs` or `maxNetworkRiskScore`, return `400 INVALID_INPUT`.
-- Actions that EU cards don't support, such as reveal, PIN management,
+- Actions that EU cards don't support, such as `POST /cards/{id}/reveal`, PIN management,
   wallet provisioning, and simulation, return `409 CONFLICT`. Retrying won't
   help. Check `cardCapabilities` first and hide the action in your app.

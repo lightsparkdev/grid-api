@@ -1,0 +1,12 @@
+type: object
+required:
+  - verificationCode
+properties:
+  verificationCode:
+    type: string
+    minLength: 5
+    maxLength: 6
+    description: >-
+      The code the card issuer sent to the cardholder's phone. In sandbox the
+      code is always `123456`. Never store or log it.
+    example: '123456'
