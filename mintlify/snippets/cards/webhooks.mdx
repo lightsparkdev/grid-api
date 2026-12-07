@@ -103,8 +103,9 @@ See [Card PINs](/cards/card-management/pins) for the setup and recovery flows.
 
 The `data` payload is the whole post-change `CardTransaction` resource,
 the same shape `GET /transactions` returns for a `CARD` row, so you can
-upsert it by `data.id` without a follow-up read. Example — authorization
-approved:
+upsert it by `data.id` without a follow-up read. The one exception is card
+fees: some are recorded after the delivery, so read a settled transaction to
+pick up its fees (see Reconciliation). Example — authorization approved:
 
 ```json
 {

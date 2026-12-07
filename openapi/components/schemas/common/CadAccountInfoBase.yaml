@@ -1,32 +1,37 @@
 type: object
 required:
-  - accountType
-  - bankCode
-  - branchCode
-  - accountNumber
+- accountType
+- accountNumber
+- bankCode
+- branchCode
 properties:
   accountType:
     type: string
     enum:
-      - CAD_ACCOUNT
-  bankCode:
-    type: string
-    description: Canadian financial institution number (3 digits)
-    example: '001'
-    minLength: 3
-    maxLength: 3
-    pattern: ^[0-9]{3}$
-  branchCode:
-    type: string
-    description: Transit number identifying the branch (5 digits)
-    example: '00012'
-    minLength: 5
-    maxLength: 5
-    pattern: ^[0-9]{5}$
+    - CAD_ACCOUNT
   accountNumber:
     type: string
     description: Bank account number (7-12 digits)
-    example: '1234567'
     minLength: 7
     maxLength: 12
+    example: '1234567'
     pattern: ^[0-9]{7,12}$
+  bankCode:
+    type: string
+    description: Canadian financial institution number (3 digits)
+    minLength: 3
+    maxLength: 3
+    pattern: ^[0-9]{3}$
+    example: '001'
+  branchCode:
+    type: string
+    description: Transit number identifying the branch (5 digits)
+    minLength: 5
+    maxLength: 5
+    pattern: ^[0-9]{5}$
+    example: '00012'
+example:
+  accountType: CAD_ACCOUNT
+  accountNumber: '1234567'
+  bankCode: '001'
+  branchCode: '00012'

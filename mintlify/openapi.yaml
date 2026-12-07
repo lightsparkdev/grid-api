@@ -4516,6 +4516,10 @@ paths:
             issuance), alien identification card, or another government-issued
             photo ID evidencing nationality or residence
 
+        When the beneficial owners' ownership adds up to less than 100%, ask the
+        business to confirm that its beneficial owners are complete, and send its
+        answer as `beneficialOwnersComplete` with this request.
+
         **Required documents**
         - Company formation and existence documents (certificate of incorporation,
           articles of association, etc.)
@@ -22012,12 +22016,16 @@ components:
       enum:
         - CROSS_CURRENCY_TRANSACTION
         - RAIL
+        - DEBIT_CARD_FOREIGN_TRANSACTION
       description: |
         The kind of activity this fee applies to.
 
         - `CROSS_CURRENCY_TRANSACTION` — a fee charged on transactions where the sending
           currency differs from the receiving currency
         - `RAIL` — a fee charged on any transaction that uses the specified payment rail
+        - `DEBIT_CARD_FOREIGN_TRANSACTION` — a markup on the foreign transaction fee
+          charged on a card purchase whose merchant is outside the country the card
+          was issued in
       example: CROSS_CURRENCY_TRANSACTION
     FixedFee:
       type: object
@@ -22039,7 +22047,7 @@ components:
           example: USD
     FeeConfig:
       type: object
-      description: A platform-configured fee collected by Grid and settled to the platform internal account. These fields are shared by every platform fee config.
+      description: A platform-configured fee collected by Grid and settled to the platform internal account. These fields are shared by the cross-currency and rail fee configs.
       properties:
         feeType:
           $ref: '#/components/schemas/FeeType'
@@ -22142,15 +22150,41 @@ components:
             - direction
             - originator
       description: 'A fee charged when a transaction uses the specified rail. There can be at most one for a given rail, direction and originator. For example, a config with rail: ACH, direction: OUT, originator: GRID will charge a fee on all outgoing ACH transactions. `ACH` and `ACH_SAME_DAY` are separate rails, so price each one with its own config.'
+    DebitCardForeignTransactionFeeConfig:
+      type: object
+      properties:
+        feeType:
+          type: string
+          enum:
+            - DEBIT_CARD_FOREIGN_TRANSACTION
+          description: The fee type this config sets.
+          example: DEBIT_CARD_FOREIGN_TRANSACTION
+        sourceCurrency:
+          type: string
+          description: Currency code of the card's funding. Only `USD` is accepted.
+          example: USD
+        variableFeeBps:
+          type: integer
+          minimum: 0
+          maximum: 10000
+          description: Markup in basis points (1 bps = 0.01%) of a foreign purchase's cleared amount. `0` removes the markup.
+          example: 100
+      required:
+        - feeType
+        - sourceCurrency
+        - variableFeeBps
+      description: Your markup on the foreign transaction fee charged on a card purchase whose merchant is outside the country the card was issued in. It is charged to the cardholder on top of Grid's foreign transaction fee, or on top of the card network's cross-border fees on a platform set up to pass them through. It is priced on the cleared amount and paid to your platform's USD internal account when the purchase settles. Every foreign return refunds it to the cardholder. Grid fronts that refund and bills it to you in arrears on your monthly Grid invoice. There is at most one per source currency, and it has no fixed fee. Your platform must hold a USD platform internal account at Lead Bank to set one.
     FeeConfigOneOf:
       oneOf:
         - $ref: '#/components/schemas/CrossCurrencyTransactionFeeConfig'
         - $ref: '#/components/schemas/RailFeeConfig'
+        - $ref: '#/components/schemas/DebitCardForeignTransactionFeeConfig'
       discriminator:
         propertyName: feeType
         mapping:
           CROSS_CURRENCY_TRANSACTION: '#/components/schemas/CrossCurrencyTransactionFeeConfig'
           RAIL: '#/components/schemas/RailFeeConfig'
+          DEBIT_CARD_FOREIGN_TRANSACTION: '#/components/schemas/DebitCardForeignTransactionFeeConfig'
     PlatformConfig:
       type: object
       properties:
@@ -22314,10 +22348,12 @@ components:
             $ref: '#/components/schemas/FeeConfigOneOf'
           description: |
             Merge-by-key upsert of platform fee configs. A cross-currency transaction
-            fee config is keyed by `(feeType, sourceCurrency)` and a rail fee config by
+            fee config and a debit card foreign transaction fee config are keyed by
+            `(feeType, sourceCurrency)`, and a rail fee config by
             `(feeType, rail, direction, originator)`. Setting variable and fixed fees
-            to 0 for an existing config deactivates it. Omit this field to leave fee
-            configs unchanged.
+            to 0 for an existing config deactivates it; a debit card foreign
+            transaction fee config has no fixed fee, so a `variableFeeBps` of 0
+            deactivates it. Omit this field to leave fee configs unchanged.
     FieldConstraint:
       type: object
       description: Machine-readable validator hint accompanying a 400 `INVALID_INPUT` error. Consumers use it to drive form UI (input types, dropdowns, masking, length limits) and to pre-validate the field client-side before re-submitting. Fields are additive.
@@ -27146,35 +27182,40 @@ components:
       type: object
       required:
         - accountType
+        - accountNumber
         - bankCode
         - branchCode
-        - accountNumber
       properties:
         accountType:
           type: string
           enum:
             - CAD_ACCOUNT
-        bankCode:
-          type: string
-          description: Canadian financial institution number (3 digits)
-          example: '001'
-          minLength: 3
-          maxLength: 3
-          pattern: ^[0-9]{3}$
-        branchCode:
-          type: string
-          description: Transit number identifying the branch (5 digits)
-          example: '00012'
-          minLength: 5
-          maxLength: 5
-          pattern: ^[0-9]{5}$
         accountNumber:
           type: string
           description: Bank account number (7-12 digits)
-          example: '1234567'
           minLength: 7
           maxLength: 12
+          example: '1234567'
           pattern: ^[0-9]{7,12}$
+        bankCode:
+          type: string
+          description: Canadian financial institution number (3 digits)
+          minLength: 3
+          maxLength: 3
+          pattern: ^[0-9]{3}$
+          example: '001'
+        branchCode:
+          type: string
+          description: Transit number identifying the branch (5 digits)
+          minLength: 5
+          maxLength: 5
+          pattern: ^[0-9]{5}$
+          example: '00012'
+      example:
+        accountType: CAD_ACCOUNT
+        accountNumber: '1234567'
+        bankCode: '001'
+        branchCode: '00012'
     CadAccountInfo:
       allOf:
         - $ref: '#/components/schemas/CadAccountInfoBase'
@@ -27208,7 +27249,7 @@ components:
           description: The birth date of the beneficiary
         nationality:
           type: string
-          description: The nationality of the beneficiary
+          description: ISO 3166-1 alpha-2 country code, such as GB for the UK
         email:
           type: string
           maxLength: 320
@@ -27217,13 +27258,9 @@ components:
           type: string
           maxLength: 50
           description: The phone number of the beneficiary
-        registrationNumber:
-          type: string
-          maxLength: 100
-          description: The registration number of the beneficiary
         countryOfResidence:
           type: string
-          description: The country of residence of the beneficiary
+          description: ISO 3166-1 alpha-2 country code, such as GB for the UK
         address:
           $ref: '#/components/schemas/Address'
     CadExternalAccountInfo:
@@ -27450,8 +27487,6 @@ components:
               items:
                 type: string
                 enum:
-                  - SEPA
-                  - SEPA_INSTANT
                   - BANK_TRANSFER
     DkkBeneficiary:
       title: Individual Beneficiary
@@ -31449,7 +31484,7 @@ components:
       description: |-
         Required fields depend on the selected paymentRails:
         - BANK_TRANSFER: accountNumber, bankName. Business-to-business only, so the beneficiary must be a business.
-        - MOBILE_MONEY: bankName, phoneNumber. Pays an AliPay or WeChat Pay wallet; bankName selects the wallet.
+        - MOBILE_MONEY: bankName, phoneNumber. Pays an AliPay or WeChat Pay wallet; bankName selects the wallet. WeChat Pay takes payments from individual senders only, so a business sender can pay only AliPay. Every wallet payout needs a purposeOfPayment. WeChat Pay accepts only FAMILY_SUPPORT and SALARY_PAYMENT. An AliPay recipient must turn on Quick Collect and be verified in AliPay with a mainland China national ID or a Hong Kong or Macao Return Permit. A phone number from outside China works once that verification is done.
       properties:
         accountType:
           type: string
@@ -34786,6 +34821,10 @@ components:
           type: string
           description: The ID of the customer to verify
           example: Customer:019542f5-b3e7-1d02-0000-000000000001
+        beneficialOwnersComplete:
+          type: boolean
+          description: 'Whether the business confirms that no individual other than the listed beneficial owners owns 25% or more of the business, directly or indirectly. Ask the business in your own onboarding, for example "I confirm no other individual owns 25% or more of the business". The wording need not match, but the answer must come from the business. Send `true` once the business confirms. The confirmation covers the beneficial owners at the time of submission. If you change them, send `true` again when you resubmit. Sending `false` or leaving the field out records no confirmation. Only for a `BUSINESS` customer: `true` for an `INDIVIDUAL` customer is rejected with `400 INVALID_INPUT`.'
+          example: true
     ExternalAccountReference:
       type: object
       required:
@@ -34952,6 +34991,10 @@ components:
         network:
           $ref: '#/components/schemas/CryptoNetwork'
           description: Blockchain network the transaction settled on (mainnet vs test network is determined by your platform environment).
+        sourceAddress:
+          type: string
+          description: Blockchain address that sent the funds. Only set for incoming crypto transfers, and only when the sending address is known.
+          example: 7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV
       description: A crypto transfer to or from an external wallet.
     UsdBankAccountDetails:
       title: US Bank Account Details
@@ -35337,6 +35380,10 @@ components:
         network:
           $ref: '#/components/schemas/CryptoNetwork'
           description: Blockchain network the transaction settled on (mainnet vs test network is determined by your platform environment).
+        sourceAddress:
+          type: string
+          description: Blockchain address that sent the funds. Only set for incoming crypto transfers, and only when the sending address is known.
+          example: 7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV
     AccountTransactionDestination:
       title: Account Destination
       allOf:
@@ -36158,6 +36205,47 @@ components:
           type: string
           description: Two-letter ISO 3166-1 alpha-2 country code of the merchant.
           example: US
+    CardFeeType:
+      type: string
+      enum:
+        - DEBIT_CARD_FOREIGN_TRANSACTION
+        - DEBIT_CARD_NETWORK_CROSS_BORDER
+      description: |
+        The kind of fee Grid charged on a card transaction.
+
+        - `DEBIT_CARD_FOREIGN_TRANSACTION` — a fee charged when the merchant's country differs
+          from the country the card was issued in
+        - `DEBIT_CARD_NETWORK_CROSS_BORDER` — the card network's cross-border fees, passed
+          through at cost net of any rebate, on platforms set up to pass network fees through.
+          It appears once the purchase settles, typically 4–24 hours after clearing, and can be
+          less than the amount held
+      example: DEBIT_CARD_FOREIGN_TRANSACTION
+    CardFeeCollector:
+      type: string
+      enum:
+        - GRID
+        - PLATFORM
+      description: |
+        Who collects a card transaction fee.
+
+        - `GRID` — Grid's fee
+        - `PLATFORM` — your platform's markup, paid to your platform's USD internal
+          account
+      example: GRID
+    CardTransactionFee:
+      type: object
+      required:
+        - type
+        - collector
+        - amount
+      description: A fee charged on a card transaction. Grid's fee and your platform's markup on it are separate entries.
+      properties:
+        type:
+          $ref: '#/components/schemas/CardFeeType'
+        collector:
+          $ref: '#/components/schemas/CardFeeCollector'
+        amount:
+          $ref: '#/components/schemas/CurrencyAmount'
     CardTransaction:
       title: Card Transaction
       type: object
@@ -36234,6 +36322,11 @@ components:
           $ref: '#/components/schemas/CurrencyAmount'
         refundedAmount:
           $ref: '#/components/schemas/CurrencyAmount'
+        fees:
+          type: array
+          description: 'Fees charged on this transaction, one entry per type and collector. Empty when the transaction carries no fees. Older transactions may omit the field, which means no fees. A `DEBIT_CARD_FOREIGN_TRANSACTION` fee applies when the merchant''s country differs from the country the card was issued in. Grid''s fee has `collector: GRID`. Your platform''s markup on it, when you configure one, is a separate entry with `collector: PLATFORM`. Grid reserves both against the funding source at authorization, but the entries appear only once the transaction clears and `settledAmount` is present, so an `AUTHORIZED` row has none. Each amount is its own rate applied to the cleared amount. `authorizedAmount` never includes a fee. A return posted as a `RETURN` event on the purchase''s own transaction lowers each of the purchase''s entries by the returned share of what the purchase paid. On any other return''s `CREDIT` row, including one linked by `originalTransactionId`, each fee is the rate in effect when the return settles, applied to that credit''s amount, and is what was returned to the cardholder. Every foreign return refunds the markup, whether or not the purchase it returns is known. Grid fronts that refund and bills it to your platform in arrears on its monthly Grid invoice. The `CARD_TRANSACTION.SETTLED` delivery can precede the fee entries; read the transaction to get its fees.'
+          items:
+            $ref: '#/components/schemas/CardTransactionFee'
         accountId:
           type: string
           description: Internal account id that funded this transaction (the funding source selected by Authorization Decisioning at auth time).
@@ -38093,7 +38186,8 @@ components:
           example: AuthMethod:019542f5-b3e7-1d02-0000-000000000001
         accountId:
           type: string
-          description: Identifier of the internal account that this credential authenticates.
+          deprecated: true
+          description: Deprecated. An internal account in the customer's embedded wallet, currently the wallet's first account. A credential and its sessions belong to the whole wallet and can sign for every account in it. Don't compare this to the account you're working with.
           example: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
         type:
           $ref: '#/components/schemas/AuthMethodType'
@@ -38429,7 +38523,7 @@ components:
           EVM_WALLET: '#/components/schemas/EvmWalletCredentialVerifyRequest'
     AuthSession:
       title: Authentication Session
-      description: An authentication session on an Embedded Wallet internal account. Returned from `GET /auth/sessions` (list) and `POST /auth/credentials/{id}/verify` (on credential verification) or `POST /auth/sessions/{id}/refresh` (on mid-session refresh). The client generates and keeps the session signing key, so session-issuing responses carry no key material.
+      description: An authentication session on a customer's Embedded Wallet. Returned from `GET /auth/sessions` (list) and `POST /auth/credentials/{id}/verify` (on credential verification) or `POST /auth/sessions/{id}/refresh` (on mid-session refresh). The client generates and keeps the session signing key, so session-issuing responses carry no key material.
       allOf:
         - $ref: '#/components/schemas/AuthMethod'
         - type: object

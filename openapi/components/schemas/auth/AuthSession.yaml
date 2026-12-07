@@ -1,6 +1,6 @@
 title: Authentication Session
 description: >-
-  An authentication session on an Embedded Wallet internal account.
+  An authentication session on a customer's Embedded Wallet.
   Returned from `GET /auth/sessions` (list) and
   `POST /auth/credentials/{id}/verify` (on credential verification) or
   `POST /auth/sessions/{id}/refresh` (on mid-session refresh). The client

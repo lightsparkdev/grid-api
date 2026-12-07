@@ -8,7 +8,12 @@ description: 'Required fields depend on the selected paymentRails:
   must be a business.
 
   - MOBILE_MONEY: bankName, phoneNumber. Pays an AliPay or WeChat Pay wallet; bankName
-  selects the wallet.'
+  selects the wallet. WeChat Pay takes payments from individual senders only, so a
+  business sender can pay only AliPay. Every wallet payout needs a purposeOfPayment.
+  WeChat Pay accepts only FAMILY_SUPPORT and SALARY_PAYMENT. An AliPay recipient must
+  turn on Quick Collect and be verified in AliPay with a mainland China national ID
+  or a Hong Kong or Macao Return Permit. A phone number from outside China works once
+  that verification is done.'
 properties:
   accountType:
     type: string
