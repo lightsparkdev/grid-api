@@ -35873,7 +35873,7 @@ components:
         marketRate:
           type: number
           format: double
-          description: The mid-market rate for the currency pair, as the number of sending currency units per receiving currency unit, in the same units as `exchangeRate`. On a quote it is observed when the quote is created. On a transaction it is observed when the transaction executes. It usually equals `exchangeRate`. It differs when the platform converts between USD and a USD stablecoin at par while the stablecoin's market rate is off par.
+          description: The market rate for the currency pair, as the number of sending currency units per receiving currency unit, in the same units as `exchangeRate`. On a quote it is observed when the quote is created. On a transaction it is observed when the transaction executes. It usually equals `exchangeRate`. It differs when the platform converts between USD and a USD stablecoin at par while the stablecoin's market rate is off par.
           exclusiveMinimum: 0
           example: 10002
     OutgoingTransactionFailureReason:
