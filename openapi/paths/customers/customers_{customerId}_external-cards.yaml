@@ -11,7 +11,7 @@ post:
     Add a card Grid can charge in the customer's quotes. The request carries the
     card number and expiry only. A quote that needs the security code lists a
     `CARD_SECURITY_CODE` requirement, and the cardholder details are set with
-    `PATCH /customers/{customerId}/external-cards/{storedCardId}/sender`.
+    `PATCH /customers/{customerId}/external-cards/{storedCardId}/cardholder`.
 
 
     Send this request to the card encryption relay, which encrypts the card

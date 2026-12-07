@@ -114,7 +114,7 @@ patch:
 delete:
   summary: Remove an external card
   description: >-
-    Remove an external card. Grid erases its encrypted number and sender details
+    Remove an external card. Grid erases its encrypted number and cardholder details
     at once, so the card cannot be recovered. The card stays readable with its
     display fields and status `REMOVED`. A new quote that names a removed
     card is refused with `400 INVALID_INPUT`, and a quote created before the

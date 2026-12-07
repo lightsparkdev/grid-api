@@ -27,18 +27,18 @@ allOf:
         example: Customer:019542f5-b3e7-1d02-0000-000000000010
       status:
         $ref: ./StoredCardStatus.yaml
-      sender:
-        $ref: ./CardSender.yaml
+      cardholder:
+        $ref: ./StoredCardCardholder.yaml
         description: >-
           The cardholder details set with
-          `PATCH /customers/{customerId}/external-cards/{storedCardId}/sender`.
+          `PATCH /customers/{customerId}/external-cards/{storedCardId}/cardholder`.
           Absent until set, and once the card is `REMOVED`.
       capabilities:
         type: array
         maxItems: 10
         description: >-
           What the card can be used for, each with what it still needs. Read
-          it after adding the card or setting its sender details to collect
+          it after adding the card or setting its cardholder details to collect
           everything a charge needs before creating a quote. Empty once the
           card is `REMOVED`.
         items:
@@ -47,7 +47,7 @@ allOf:
           - capability: QUOTE_FUNDING
             status: REQUIREMENTS_DUE
             requirements:
-              - type: SENDER_DETAILS
+              - type: CARDHOLDER_DETAILS
                 resourceId: StoredCard:019542f5-b3e7-1d02-0000-000000000077
                 fields:
                   - fullName

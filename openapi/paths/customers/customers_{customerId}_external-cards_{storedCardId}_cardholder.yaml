@@ -12,15 +12,15 @@ parameters:
     schema:
       type: string
 patch:
-  summary: Update an external card's sender details
+  summary: Update an external card's cardholder details
   description: >-
     Set details of the person whose card is charged. Only the fields sent are
-    changed, so a request can carry just the `fields` a `SENDER_DETAILS`
+    changed, so a request can carry just the `fields` a `CARDHOLDER_DETAILS`
     requirement lists. An `address`, when sent, replaces the whole address.
     The card's `QUOTE_FUNDING` capability then lists what a charge still
-    needs. Any quote on the card lists a `SENDER_DETAILS` requirement until
+    needs. Any quote on the card lists a `CARDHOLDER_DETAILS` requirement until
     those fields are set.
-  operationId: updateExternalCardSender
+  operationId: updateExternalCardCardholder
   x-hidden: true
   tags:
     - Customers
@@ -31,10 +31,10 @@ patch:
     content:
       application/json:
         schema:
-          $ref: ../../components/schemas/stored_cards/CardSender.yaml
+          $ref: ../../components/schemas/stored_cards/StoredCardCardholder.yaml
   responses:
     '200':
-      description: Sender details updated
+      description: Cardholder details updated
       content:
         application/json:
           schema:

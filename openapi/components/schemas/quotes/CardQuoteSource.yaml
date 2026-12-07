@@ -69,7 +69,7 @@ allOf:
       code with `POST /quotes/{quoteId}/card-security-code`, and set any
       missing cardholder details on the card. Executing while a requirement is
       unmet is refused with `400 CARD_SECURITY_CODE_REQUIRED` or
-      `400 SENDER_DETAILS_REQUIRED`. `immediatelyExecute: true` is not
+      `400 CARDHOLDER_DETAILS_REQUIRED`. `immediatelyExecute: true` is not
       supported with a `CARD` source, because a quote's requirements are known
       only once it exists.
 

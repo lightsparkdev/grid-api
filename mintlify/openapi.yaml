@@ -1208,7 +1208,7 @@ paths:
     post:
       summary: Add an external card
       description: |
-        Add a card Grid can charge in the customer's quotes. The request carries the card number and expiry only. A quote that needs the security code lists a `CARD_SECURITY_CODE` requirement, and the cardholder details are set with `PATCH /customers/{customerId}/external-cards/{storedCardId}/sender`.
+        Add a card Grid can charge in the customer's quotes. The request carries the card number and expiry only. A quote that needs the security code lists a `CARD_SECURITY_CODE` requirement, and the cardholder details are set with `PATCH /customers/{customerId}/external-cards/{storedCardId}/cardholder`.
 
         Send this request to the card encryption relay, which encrypts the card number before it reaches Grid. The relay serves production and sandbox. A platform that already encrypts card data in the format Grid accepts can send the same body to the same path on the main server. Authentication is the same on both hosts. A number reaching Grid unencrypted is refused with `400 INVALID_INPUT` and never stored or logged.
 
@@ -1440,7 +1440,7 @@ paths:
                 $ref: '#/components/schemas/Error500'
     delete:
       summary: Remove an external card
-      description: Remove an external card. Grid erases its encrypted number and sender details at once, so the card cannot be recovered. The card stays readable with its display fields and status `REMOVED`. A new quote that names a removed card is refused with `400 INVALID_INPUT`, and a quote created before the removal fails with `CARD_NOT_SUPPORTED` when executed. Removing a removed card succeeds and changes nothing.
+      description: Remove an external card. Grid erases its encrypted number and cardholder details at once, so the card cannot be recovered. The card stays readable with its display fields and status `REMOVED`. A new quote that names a removed card is refused with `400 INVALID_INPUT`, and a quote created before the removal fails with `CARD_NOT_SUPPORTED` when executed. Removing a removed card succeeds and changes nothing.
       operationId: removeExternalCard
       x-hidden: true
       tags:
@@ -1478,7 +1478,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
-  /customers/{customerId}/external-cards/{storedCardId}/sender:
+  /customers/{customerId}/external-cards/{storedCardId}/cardholder:
     parameters:
       - name: customerId
         in: path
@@ -1493,9 +1493,9 @@ paths:
         schema:
           type: string
     patch:
-      summary: Update an external card's sender details
-      description: Set details of the person whose card is charged. Only the fields sent are changed, so a request can carry just the `fields` a `SENDER_DETAILS` requirement lists. An `address`, when sent, replaces the whole address. The card's `QUOTE_FUNDING` capability then lists what a charge still needs. Any quote on the card lists a `SENDER_DETAILS` requirement until those fields are set.
-      operationId: updateExternalCardSender
+      summary: Update an external card's cardholder details
+      description: Set details of the person whose card is charged. Only the fields sent are changed, so a request can carry just the `fields` a `CARDHOLDER_DETAILS` requirement lists. An `address`, when sent, replaces the whole address. The card's `QUOTE_FUNDING` capability then lists what a charge still needs. Any quote on the card lists a `CARDHOLDER_DETAILS` requirement until those fields are set.
+      operationId: updateExternalCardCardholder
       x-hidden: true
       tags:
         - Customers
@@ -1506,10 +1506,10 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CardSender'
+              $ref: '#/components/schemas/StoredCardCardholder'
       responses:
         '200':
-          description: Sender details updated
+          description: Cardholder details updated
           content:
             application/json:
               schema:
@@ -5935,7 +5935,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Quote'
         '400':
-          description: 'Bad request - Invalid quote ID or quote cannot be confirmed. For a `CARD` source, `CARD_SECURITY_CODE_REQUIRED` or `SENDER_DETAILS_REQUIRED` when the quote still lists that requirement. The quote stays `PENDING`: meet the requirement and execute again.'
+          description: 'Bad request - Invalid quote ID or quote cannot be confirmed. For a `CARD` source, `CARD_SECURITY_CODE_REQUIRED` or `CARDHOLDER_DETAILS_REQUIRED` when the quote still lists that requirement. The quote stays `PENDING`: meet the requirement and execute again.'
           content:
             application/json:
               schema:
@@ -22801,7 +22801,7 @@ components:
             | CARD_TYPE_NOT_SUPPORTED | The card's type (for example credit or prepaid) cannot be charged, or cannot be determined |
             | CARD_COUNTRY_NOT_SUPPORTED | Cards from the card's issuing country are not supported, or the country cannot be determined |
             | CARD_SECURITY_CODE_REQUIRED | The quote lists a `CARD_SECURITY_CODE` requirement. Send the code with `POST /quotes/{quoteId}/card-security-code`, then execute again |
-            | SENDER_DETAILS_REQUIRED | The quote lists a `SENDER_DETAILS` requirement. Set the missing fields with `PATCH /customers/{customerId}/external-cards/{storedCardId}/sender`, then execute again |
+            | CARDHOLDER_DETAILS_REQUIRED | The quote lists a `CARDHOLDER_DETAILS` requirement. Set the missing fields with `PATCH /customers/{customerId}/external-cards/{storedCardId}/cardholder`, then execute again |
             | CARDHOLDER_KYC_NOT_APPROVED | The cardholder's KYC status is not `APPROVED`, so a card cannot be issued |
             | ACCOUNTHOLDER_AGREEMENT_NOT_ACCEPTED | The customer create request omits an accountholder agreement its accounts require |
             | CARDHOLDER_AGREEMENT_NOT_ACCEPTED | The customer has not accepted the cardholder agreement the platform requires before a card is issued |
@@ -22875,7 +22875,7 @@ components:
             - CARD_TYPE_NOT_SUPPORTED
             - CARD_COUNTRY_NOT_SUPPORTED
             - CARD_SECURITY_CODE_REQUIRED
-            - SENDER_DETAILS_REQUIRED
+            - CARDHOLDER_DETAILS_REQUIRED
             - CARDHOLDER_KYC_NOT_APPROVED
             - ACCOUNTHOLDER_AGREEMENT_NOT_ACCEPTED
             - CARDHOLDER_AGREEMENT_NOT_ACCEPTED
@@ -24733,8 +24733,8 @@ components:
         | Status | Description |
         |--------|-------------|
         | `ACTIVE` | The card can be used: by the agents it is shared with, or, for an external card, to be charged in quotes |
-        | `REMOVED` | The card was removed. Grid erased its encrypted number and its cardholder details (holder name and billing address, or an external card's sender details); only the display fields remain |
-    CardSender:
+        | `REMOVED` | The card was removed. Grid erased its encrypted number and its cardholder details (holder name and billing address, or an external card's `cardholder`); only the display fields remain |
+    StoredCardCardholder:
       type: object
       description: The person whose card is charged, as the card network needs them named on a funding charge. The cardholder may be someone other than the customer. Every field is optional so a card can be added first and completed later; the card's `QUOTE_FUNDING` capability lists what a charge still needs.
       properties:
@@ -24781,7 +24781,7 @@ components:
       type: string
       enum:
         - CARD_SECURITY_CODE
-        - SENDER_DETAILS
+        - CARDHOLDER_DETAILS
       description: |
         What Grid needs, and the request that provides it. This list may grow: a
         client that meets a value it does not recognize should report it, because
@@ -24790,8 +24790,8 @@ components:
         | Type | `resourceId` | Request | `fields` |
         |------|--------------|---------|----------|
         | `CARD_SECURITY_CODE` | The quote | `POST /quotes/{quoteId}/card-security-code`. Clears once Grid accepts the code | `cvc` |
-        | `SENDER_DETAILS` | The stored card | `PATCH /customers/{customerId}/external-cards/{storedCardId}/sender` | The missing `CardSender` fields, such as `fullName`, `address.line1` or `birthDate` |
-      example: SENDER_DETAILS
+        | `CARDHOLDER_DETAILS` | The stored card | `PATCH /customers/{customerId}/external-cards/{storedCardId}/cardholder` | The missing `StoredCardCardholder` fields, such as `fullName`, `address.line1` or `birthDate` |
+      example: CARDHOLDER_DETAILS
     Requirement:
       type: object
       description: 'Something Grid needs before an action can go ahead: which resource to update and which of its fields to send.'
@@ -24805,7 +24805,7 @@ components:
         resourceId:
           type: string
           maxLength: 64
-          description: 'The resource to update: a `StoredCard:` id for `SENDER_DETAILS`, a `Quote:` id for `CARD_SECURITY_CODE`.'
+          description: 'The resource to update: a `StoredCard:` id for `CARDHOLDER_DETAILS`, a `Quote:` id for `CARD_SECURITY_CODE`.'
           example: StoredCard:019542f5-b3e7-1d02-0000-000000000077
         fields:
           type: array
@@ -24863,20 +24863,20 @@ components:
               example: Customer:019542f5-b3e7-1d02-0000-000000000010
             status:
               $ref: '#/components/schemas/StoredCardStatus'
-            sender:
-              $ref: '#/components/schemas/CardSender'
-              description: The cardholder details set with `PATCH /customers/{customerId}/external-cards/{storedCardId}/sender`. Absent until set, and once the card is `REMOVED`.
+            cardholder:
+              $ref: '#/components/schemas/StoredCardCardholder'
+              description: The cardholder details set with `PATCH /customers/{customerId}/external-cards/{storedCardId}/cardholder`. Absent until set, and once the card is `REMOVED`.
             capabilities:
               type: array
               maxItems: 10
-              description: What the card can be used for, each with what it still needs. Read it after adding the card or setting its sender details to collect everything a charge needs before creating a quote. Empty once the card is `REMOVED`.
+              description: What the card can be used for, each with what it still needs. Read it after adding the card or setting its cardholder details to collect everything a charge needs before creating a quote. Empty once the card is `REMOVED`.
               items:
                 $ref: '#/components/schemas/StoredCardCapability'
               example:
                 - capability: QUOTE_FUNDING
                   status: REQUIREMENTS_DUE
                   requirements:
-                    - type: SENDER_DETAILS
+                    - type: CARDHOLDER_DETAILS
                       resourceId: StoredCard:019542f5-b3e7-1d02-0000-000000000077
                       fields:
                         - fullName
@@ -37313,7 +37313,7 @@ components:
 
             Fund the quote by charging one of the customer's cards. The destination can be any account the customer can fund, including a crypto wallet or a USDB internal account. For example, a `EUR` charge can settle as USDB, with the conversion done as part of the same payment.
 
-            The card data never goes through quote creation or execute. Before executing, meet the quote's `requirements`: send the card's security code with `POST /quotes/{quoteId}/card-security-code`, and set any missing cardholder details on the card. Executing while a requirement is unmet is refused with `400 CARD_SECURITY_CODE_REQUIRED` or `400 SENDER_DETAILS_REQUIRED`. `immediatelyExecute: true` is not supported with a `CARD` source, because a quote's requirements are known only once it exists.
+            The card data never goes through quote creation or execute. Before executing, meet the quote's `requirements`: send the card's security code with `POST /quotes/{quoteId}/card-security-code`, and set any missing cardholder details on the card. Executing while a requirement is unmet is refused with `400 CARD_SECURITY_CODE_REQUIRED` or `400 CARDHOLDER_DETAILS_REQUIRED`. `immediatelyExecute: true` is not supported with a `CARD` source, because a quote's requirements are known only once it exists.
 
             The card issuer may ask the customer to authenticate the charge: the quote then has status `PENDING_AUTHORIZATION` and carries a `cardAuthentication`. A declined charge fails the quote with a `failureReason`. Once the card is charged, the payment is `PROCESSING` until it is delivered.
     QuoteSourceOneOf:
