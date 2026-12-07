@@ -15,6 +15,10 @@ Collected for:
 - **One control person** — a single individual with significant responsibility to control, manage, or direct the legal entity, **and**
 - **All beneficial owners** — every individual who owns 25% or more of the legal entity, directly or indirectly.
 
+<Note>
+Verification currently requires at least one beneficial owner with an `ownershipPercentage` of 25 or more. If no submitted owner reaches 25%, verification returns `RESOLVE_ERRORS` with a `MISSING_BENEFICIAL_OWNER` error on the business customer, even when a control person is provided. If no individual owns 25% or more of the business, contact support before submitting, and always report each owner's true ownership percentage.
+</Note>
+
 For every such individual, provide:
 
 - Full name
