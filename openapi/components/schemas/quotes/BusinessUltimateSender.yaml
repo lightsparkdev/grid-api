@@ -1,11 +1,20 @@
+title: Business Ultimate Sender
 type: object
 description: >-
-  The business a regulated financial institution sends a payment for: one of
-  its own customers, which it has not created as a Grid customer. The payment
-  names this business as its sender in place of your platform's stored details.
+  A business that a regulated financial institution sends a payment for: one
+  of its own customers, which it has not created as a Grid customer. The
+  payment names this business as its sender in place of your platform's
+  stored details.
 required:
+  - senderType
   - legalName
 properties:
+  senderType:
+    type: string
+    enum:
+      - BUSINESS
+    description: Marks the ultimate sender as a business.
+    example: BUSINESS
   legalName:
     type: string
     minLength: 1

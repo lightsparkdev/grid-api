@@ -1,0 +1,48 @@
+title: Individual Ultimate Sender
+type: object
+description: >-
+  A person that a regulated financial institution sends a payment for: one of
+  its own customers, which it has not created as a Grid customer. Grid does
+  not accept an individual ultimate sender yet. A quote naming one returns
+  `400 INVALID_INPUT`.
+required:
+  - senderType
+  - fullName
+properties:
+  senderType:
+    type: string
+    enum:
+      - INDIVIDUAL
+    description: Marks the ultimate sender as an individual.
+    example: INDIVIDUAL
+  fullName:
+    type: string
+    minLength: 1
+    maxLength: 250
+    description: Full legal name of the individual.
+    example: Jane Doe
+  birthDate:
+    type: string
+    format: date
+    description: Date of birth in ISO 8601 format (YYYY-MM-DD).
+    example: '1990-01-15'
+  nationality:
+    type: string
+    description: Country of nationality (ISO 3166-1 alpha-2).
+    example: HK
+  address:
+    allOf:
+      - $ref: ../common/Address.yaml
+    description: >-
+      Residential address of the individual. Its country is the individual's
+      country of residence.
+  email:
+    type: string
+    format: email
+    description: Email address of the individual.
+    example: jane.doe@example.com
+  phoneNumber:
+    type: string
+    pattern: '^\+[1-9]\d{1,14}$'
+    description: Phone number of the individual in strict E.164 format.
+    example: '+85298765432'

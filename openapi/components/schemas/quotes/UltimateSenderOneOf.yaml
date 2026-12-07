@@ -1,0 +1,11 @@
+description: >-
+  The business or individual a regulated financial institution sends a payment
+  for, told apart by `senderType`.
+oneOf:
+  - $ref: ./BusinessUltimateSender.yaml
+  - $ref: ./IndividualUltimateSender.yaml
+discriminator:
+  propertyName: senderType
+  mapping:
+    BUSINESS: ./BusinessUltimateSender.yaml
+    INDIVIDUAL: ./IndividualUltimateSender.yaml

@@ -36901,12 +36901,20 @@ components:
         Short text that labels this payment on the counterparty's bank statement, such as `PAYROLL` or `INVOICE`. Used only when the quote moves money over ACH, for both an ACH credit to an external bank account and an ACH debit pulling from one, where it is sent as the NACHA Company Entry Description. Sending it on a quote that moves no ACH entry returns `400 INVALID_INPUT`. Free-text payment details belong in `remittanceInformation`, which ACH carries in the addenda record.
         Printable ASCII, up to 10 characters. Grid uses its default when omitted. Blank values, all zeros, `MISC`, and the values NACHA reserves for system entries (`REVERSAL`, `RETURN FEE`, `AUTOENROLL`, `NONSETTLED`, `RECLAIM`) are rejected with `400 INVALID_INPUT`, in any letter case and ignoring surrounding spaces.
       example: PAYROLL
-    UltimateSender:
+    BusinessUltimateSender:
+      title: Business Ultimate Sender
       type: object
-      description: 'The business a regulated financial institution sends a payment for: one of its own customers, which it has not created as a Grid customer. The payment names this business as its sender in place of your platform''s stored details.'
+      description: 'A business that a regulated financial institution sends a payment for: one of its own customers, which it has not created as a Grid customer. The payment names this business as its sender in place of your platform''s stored details.'
       required:
+        - senderType
         - legalName
       properties:
+        senderType:
+          type: string
+          enum:
+            - BUSINESS
+          description: Marks the ultimate sender as a business.
+          example: BUSINESS
         legalName:
           type: string
           minLength: 1
@@ -36939,6 +36947,59 @@ components:
           pattern: ^\+[1-9]\d{1,14}$
           description: Phone number of the business in strict E.164 format.
           example: '+85212345678'
+    IndividualUltimateSender:
+      title: Individual Ultimate Sender
+      type: object
+      description: 'A person that a regulated financial institution sends a payment for: one of its own customers, which it has not created as a Grid customer. Grid does not accept an individual ultimate sender yet. A quote naming one returns `400 INVALID_INPUT`.'
+      required:
+        - senderType
+        - fullName
+      properties:
+        senderType:
+          type: string
+          enum:
+            - INDIVIDUAL
+          description: Marks the ultimate sender as an individual.
+          example: INDIVIDUAL
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 250
+          description: Full legal name of the individual.
+          example: Jane Doe
+        birthDate:
+          type: string
+          format: date
+          description: Date of birth in ISO 8601 format (YYYY-MM-DD).
+          example: '1990-01-15'
+        nationality:
+          type: string
+          description: Country of nationality (ISO 3166-1 alpha-2).
+          example: HK
+        address:
+          allOf:
+            - $ref: '#/components/schemas/Address'
+          description: Residential address of the individual. Its country is the individual's country of residence.
+        email:
+          type: string
+          format: email
+          description: Email address of the individual.
+          example: jane.doe@example.com
+        phoneNumber:
+          type: string
+          pattern: ^\+[1-9]\d{1,14}$
+          description: Phone number of the individual in strict E.164 format.
+          example: '+85298765432'
+    UltimateSenderOneOf:
+      description: The business or individual a regulated financial institution sends a payment for, told apart by `senderType`.
+      oneOf:
+        - $ref: '#/components/schemas/BusinessUltimateSender'
+        - $ref: '#/components/schemas/IndividualUltimateSender'
+      discriminator:
+        propertyName: senderType
+        mapping:
+          BUSINESS: '#/components/schemas/BusinessUltimateSender'
+          INDIVIDUAL: '#/components/schemas/IndividualUltimateSender'
     QuoteRequest:
       type: object
       required:
@@ -37035,14 +37096,13 @@ components:
             FULL_NAME: Jane Receiver
             NATIONALITY: FR
         ultimateSender:
-          allOf:
-            - $ref: '#/components/schemas/UltimateSender'
+          $ref: '#/components/schemas/UltimateSenderOneOf'
           description: |
-            The business this payment is sent for, when your platform is a regulated financial institution sending for one of its own business customers without creating it as a Grid customer.
+            Who this payment is sent for, when your platform is a regulated financial institution sending for one of its own customers without creating it as a Grid customer. `senderType` says whether it is a business or an individual. Grid accepts only `BUSINESS` today.
 
-            Quote as your platform: leave out `customerId`, and fund the quote from your platform's own internal account or with realtime funding. The payment names this business as its sender. Your platform's stored details don't fill any of its fields, so `senderCustomerInfo` must add any field the destination requires that `ultimateSender` doesn't cover. A quote missing one returns `400 MISSING_MANDATORY_USER_INFO`, which lists them all.
+            Quote as your platform: leave out `customerId`, and fund the quote from your platform's own internal account or with realtime funding. The payment names this sender in place of your platform. Your platform's stored details don't fill any of its fields, so `senderCustomerInfo` must add any field the destination requires that `ultimateSender` doesn't cover. A quote missing one returns `400 MISSING_MANDATORY_USER_INFO`, which lists them all.
 
-            Returns `400 INVALID_INPUT` when your platform is not a regulated financial institution, when the quote sends for a Grid customer through `customerId` or a source account the customer owns, or when the payment does not carry sender details to a payout partner, as with a transfer to an internal account or a Lightning invoice.
+            Returns `400 INVALID_INPUT` when `senderType` is `INDIVIDUAL`, when your platform is not a regulated financial institution, when the quote sends for a Grid customer through `customerId` or a source account the customer owns, or when the payment does not carry sender details to a payout partner, as with a transfer to an internal account or a Lightning invoice.
     Error408:
       type: object
       required:
