@@ -39,6 +39,8 @@ curl -X POST "https://api.lightspark.com/grid/2025-10-13/customers" \
 
 The examples below show a more comprehensive set of data. Not all fields are strictly required by the API for customer creation itself, but become necessary based on currency and UMA provider requirements if using UMA.
 
+For a business customer, only `businessInfo.legalName` and `businessInfo.country` are always required. `businessInfo.taxId` and `businessInfo.incorporatedOn` are required when the customer's currency uses direct customer-owned accounts, and can be omitted when you fund customers from an omnibus FBO account.
+
 <Tabs>
   <Tab title="Individual customer">
     ```json
@@ -68,7 +70,7 @@ The examples below show a more comprehensive set of data. Not all fields are str
         "legalName": "Acme Corporation",
         "country": "US",
         "registrationNumber": "789012345",
-        "taxId": "123-45-6789",
+        "taxId": "47-1234567",
         "incorporatedOn": "2018-03-14",
         "businessType": "INFORMATION"
       },

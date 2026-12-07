@@ -7,15 +7,39 @@ icon: "/images/icons/rocket.svg"
 
 import { topLevelProductName } from '/snippets/variables.mdx';
 
-Work through this checklist before you request production access. Lightspark reviews each item and confirms your platform is ready to move real funds.
+Work through this checklist to move from sandbox to production. Lightspark reviews each item and confirms your platform is ready to move real funds.
 
 <Warning>
 Lightspark Legal approval is a hard gate on launch. You can't go live or onboard any end user until Legal has reviewed and approved your consent flow. Start assembling this evidence while you build, not after.
 </Warning>
 
+## How you get to production
+
+<Steps>
+  <Step title="Build in sandbox">
+    Create an account at [app.lightspark.com](https://app.lightspark.com) and generate sandbox API keys. You don't need a contract to use sandbox, so keep building and testing while the steps below are in progress.
+  </Step>
+  <Step title="Submit your Go Live request">
+    From your sandbox dashboard, open **Go Live**. See [Submit your Go Live request](#submit-your-go-live-request).
+  </Step>
+  <Step title="Sign your order form and pass compliance review">
+    Your order form is your contract with Lightspark. Lightspark Compliance reviews your KYB and your funds flows, and sends you follow-up questions if anything is missing or unclear. Depending on your business, you may also get an enhanced due diligence questionnaire, pre-filled from your KYB, to confirm and sign. Signing it doesn't complete the review. Lightspark tells you when your KYB is approved.
+  </Step>
+  <Step title="Launch review">
+    Send the items in [What to submit to Lightspark](#what-to-submit-to-lightspark). If your end users hold balances at a partner bank or you issue cards, Lightspark also submits your program to the partner bank for review, and card programs to the card network for approval.
+  </Step>
+  <Step title="Create production keys">
+    Once the reviews are complete, Lightspark unlocks production for your account. You then create production API keys from the dashboard. See [Production](/api-reference/environments#production).
+  </Step>
+</Steps>
+
+<Note>
+KYB approval alone doesn't give you production access. Production opens once your contract, compliance review, and launch review are all complete.
+</Note>
+
 ## Commercial and compliance prerequisites
 
-Complete these before you build the consent and disclosure flows below. They gate everything else.
+Lightspark confirms each of these before you can launch. They gate everything else.
 
 | Item | What Lightspark confirms |
 | --- | --- |
@@ -24,21 +48,47 @@ Complete these before you build the consent and disclosure flows below. They gat
 | UBO verification complete | Every ultimate beneficial owner of your business is identified and verified. |
 | Funds flows validated | Lightspark has reviewed and signed off on how money moves between your platform, your end users, and Grid for each product you're launching. |
 
+### Submit your Go Live request
+
+Start your own KYB from **Go Live** in your sandbox dashboard ([app.lightspark.com/grid/go-live](https://app.lightspark.com/grid/go-live)). Go Live has two parts:
+
+1. A questionnaire about your business: what you offer, who your customers are, how funds flow, and your expected volumes. If the Lightspark team already has these answers from your conversations, ask your Lightspark contact whether you still need to complete it.
+2. Your business verification: your company's details and documents, its beneficial owners, and a control person.
+
+Each beneficial owner and the control person verifies their identity individually through the flow, and your review can't complete until all of them have. If Lightspark needs anything else after you submit, it contacts you.
+
+Your platform goes through the same KYB as any business. For the business details, owners, and documents, see [What to collect](/payouts-and-b2b/onboarding/configuring-customers#what-to-collect). Lightspark Compliance can also ask for the following, if it doesn't already have them:
+
+- A written description of your funds flows: whose money moves, where it comes from, and where it goes
+- Your expected monthly volume and number of transactions, and your source of funds
+- Your regulatory position: the registrations and licenses you hold, and whose licenses you operate under today
+- Your AML and sanctions compliance policies
+- Ownership documents that trace each holding company up to the individuals who own 25% or more
+
+Before you submit, check that ownership percentages, addresses, and entity names match across your answers and your documents.
+
 ## End user agreements
 
 Present each of these agreements in your onboarding flow and capture affirmative consent before you onboard the end user.
 
-| Agreement | Where to get it |
-| --- | --- |
-| Lightspark terms of service | [End User Terms](https://www.lightspark.com/legal/grid/enduserterms) |
-| Lightspark e-sign consent | [E-Sign Consent](https://www.lightspark.com/legal/grid/enduserterms#e-sign-consent) |
-| Lightspark privacy policy | [Privacy Policy](https://www.lightspark.com/privacy-policy) |
-| Partner bank accountholder agreement | Send your fee schedule to your Lightspark representative. Lightspark generates the agreement from it for you to display. |
-| Partner bank privacy policy | [Your Privacy Rights](https://www.lead.bank/legal/privacy) |
+| Agreement | `type` in `agreementConsents` | Where to get it |
+| --- | --- | --- |
+| Lightspark terms of service | `LIGHTSPARK_END_USER_TERMS` | [End User Terms](https://www.lightspark.com/legal/grid/enduserterms) |
+| Lightspark e-sign consent | `LIGHTSPARK_E_SIGN_CONSENT` | [E-Sign Consent](https://www.lightspark.com/legal/grid/enduserterms#e-sign-consent) |
+| Lightspark privacy policy | `LIGHTSPARK_PRIVACY_POLICY` | [Privacy Policy](https://www.lightspark.com/privacy-policy) |
+| Partner bank e-sign consent | Its `type` in `GET /customers/agreements` | The `url` for this type in `GET /customers/agreements` |
+| Partner bank accountholder agreement | Its `type` in `GET /customers/agreements`: the consumer agreement for an `INDIVIDUAL` customer, the commercial agreement for a `BUSINESS` customer | Send your Lightspark representative your fee schedule: every fee you charge your end users, not Lightspark's fees to you. Lightspark generates and hosts the agreement for each customer type you serve, and `GET /customers/agreements` returns its `url`. You don't draft it. |
+| Partner bank privacy policy | Its `type` in `GET /customers/agreements` | [Your Privacy Rights](https://www.lead.bank/legal/privacy) |
+
+Present each agreement as its own document with its own link. Don't fold the partner bank agreements into your own terms.
+
+Decide who gives your end users first-line support, and tell your Lightspark representative when you send your fee schedule.
 
 <Warning>
 Link the e-sign consent to its own section of the End User Terms, as in the table above. A link to the full terms doesn't make the consent prominent enough. Your end user has to see and affirm it directly.
 </Warning>
+
+Keep every agreement and disclosure you show during onboarding available to the end user afterwards, for example from a legal or settings page in your app. Lightspark checks this in its review.
 
 ### Sample consent screen
 
@@ -55,11 +105,13 @@ Account provided by [Partner Bank].
   and [Partner Bank]'s [Privacy Policy].
 ```
 
-Use unchecked checkboxes or an equivalent affirmative action. Pre-checked boxes and implied consent are not acceptable.
+Use unchecked checkboxes or an equivalent affirmative action. Pre-checked boxes and implied consent are not acceptable. You can group several agreements under one checkbox, as in the sample, but record a separate acceptance for each agreement.
 
 ### Record each acceptance
 
 If you're an unregulated platform moving funds on Lightspark's money transmitter licenses, send evidence of acceptance as `agreementConsents` when you create the customer, with one entry per agreement the customer accepted. Call `GET /customers/agreements` for each agreement's `type` and current `version`, and send that `version` as `termsVersion`. Accepting one agreement doesn't imply accepting another, so record each one. The older `endUserTermsConsent` field is deprecated. For the field reference and the API behavior when consent is missing, see [Disclosures](/payouts-and-b2b/onboarding/disclosures).
+
+Agreements generated for your platform resolve to your platform's own `url`. Before you launch, read `GET /customers/agreements` again with your production credentials.
 
 ## Transaction disclosures and records
 
@@ -69,14 +121,16 @@ Beyond onboarding, you owe end users disclosures and records over the life of th
 | --- | --- | --- |
 | Reg E Part B pre-transaction disclosure | Before an end user confirms an international remittance. Shows the exchange rate, fees, and the amount the recipient receives. | Quote response fields, see [Assessing fees](/payouts-and-b2b/payment-flow/assessing-fees) |
 | Receipts | Every completed transaction. | [Receipts](/payouts-and-b2b/payment-flow/receipts) |
-| Periodic statements | For each month with a transfer, and at least once a quarter for an account with none, for end users holding a balance at Lead Bank. | [Periodic statements](/payouts-and-b2b/payment-flow/statements) |
-| ACH mandate | Before you debit an end user's bank account by ACH. Captures their authorization for the debit. | [External accounts](/payouts-and-b2b/depositing-funds/external-accounts) |
+| Periodic statements | For every account at the partner bank, consumer or business, including accounts that funds only pass through: each month with a transfer, and at least once a quarter for an account with none. | [Periodic statements](/payouts-and-b2b/payment-flow/statements) |
+| ACH mandate | Before you debit an end user's bank account by ACH. Captures their authorization for the debit, including how they can revoke it. | [ACH pull: your obligations](/payouts-and-b2b/depositing-funds/ach-pull#your-obligations) |
 
 ## If you're launching Cards
 
 Card programs carry the same commercial prerequisites above, plus one more agreement.
 
 - **Cardholder agreement** at card sign-up. Present it and capture acceptance before you issue the card.
+
+Lightspark generates your program's cardholder agreement from your fee schedule, the same way it generates the accountholder agreement. Record acceptance as an `agreementConsents` entry, using the cardholder agreement `type` from `GET /customers/agreements`: the consumer agreement for an `INDIVIDUAL` customer, the commercial agreement for a `BUSINESS` customer. For the documents the card program review needs, see [What to submit to Lightspark](#what-to-submit-to-lightspark).
 
 For the card issuing flow, see the [Cards](/cards/index) documentation.
 
@@ -113,8 +167,10 @@ Send these items to your Lightspark representative to request review.
     - Adding a funding source or payout account
     - Creating and confirming a payment, including the pre-transaction disclosure
     - The completed payment and the receipt the end user receives
+    - At least one agreement link being opened
+    - Where the end user can find the agreements and your fees again after sign-up, for example in your app's settings
 
-    A single unedited recording is preferred. Narration is optional.
+    Record what your end users see, not your internal admin tools. Cover the flows you're launching now. When you add a flow later, send a recording of it before you launch it. A single unedited recording is preferred. Narration is optional.
   </Step>
 
   <Step title="Your policies and audit reports">
@@ -128,8 +184,20 @@ Send these items to your Lightspark representative to request review.
 
     If you contact end users by phone call or text message, also send your Telephone Consumer Protection Act (TCPA) disclosure.
   </Step>
-</Steps>
 
-<Check>
-After Lightspark approves your submission, Lightspark creates a production platform under your existing account and configures the fees defined in your order form. You then generate production API keys for that platform from the dashboard.
-</Check>
+  <Step title="Your program documents for partner bank review">
+    If your end users hold balances at a partner bank or you issue cards, the partner bank reviews your program too. Send:
+
+    - A sample periodic statement and a sample receipt as your end users will receive them. Mock-ups are fine. See [Periodic statements](/payouts-and-b2b/payment-flow/statements) and [Receipts](/payouts-and-b2b/payment-flow/receipts).
+    - Your end-user fee schedule: every fee you charge your end users. Your agreements are generated from it.
+    - The channels you'll use to market the program, and any marketing materials or disclosures for it. If you won't market it, say so.
+
+    For a card program, also send:
+
+    - Program projections for years one to three: number of cards, number of transactions, and card spend, broken down by merchant category.
+    - Card art. See [Card design guidelines](/cards/card-design/guidelines).
+    - Screenshots of your card screens: card sign-up, where the cardholder sees the card number, expiry, and CVV, and where they find their agreements and disclosures after sign-up.
+
+    Send every item, or tell your representative which ones don't apply. The program is reviewed as a whole, so a partial package can't be approved.
+  </Step>
+</Steps>

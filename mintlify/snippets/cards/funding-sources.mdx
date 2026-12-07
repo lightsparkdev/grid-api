@@ -2,6 +2,23 @@ A card's `fundingSource` is the internal account that Authorization
 Decisioning pulls from when an authorization arrives. Every card is bound to
 one funding source.
 
+## Which accounts can fund a card
+
+A US card spends USD. Fund it from one of the cardholder's own accounts:
+
+| Funding source | Cardholder signing |
+|----------------|--------------------|
+| USD internal account | None. The account is debited directly. |
+| USDB Embedded Wallet (`EMBEDDED_WALLET`) | The cardholder authorizes a delegated key. See [Embedded Wallet funding](/cards/card-management/embedded-wallet-funding). |
+
+To let a cardholder spend another asset, such as USDC, convert it into the
+funding account first: create a quote with the funding account as the
+destination. For the quote flow into an Embedded Wallet, see the
+[Global Accounts walkthrough](/global-accounts/implementation-overview).
+
+EU cards spend from a EUR, USDC, or BTC account. See
+[Funding EU cards](/cards/eu-cards/funding).
+
 ## At issue time
 
 Supply `fundingSource` when you create the card with `POST /cards`:
@@ -9,6 +26,7 @@ Supply `fundingSource` when you create the card with `POST /cards`:
 ```bash
 curl -X POST "$GRID_BASE_URL/cards" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H "Idempotency-Key: 7f3c2a10-5b6e-4d8a-9c1f-000000000002" \
   -H "Content-Type: application/json" \
   -d '{
     "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",

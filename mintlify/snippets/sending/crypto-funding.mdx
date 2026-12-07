@@ -21,7 +21,7 @@ Transfers can be funded via USDC and BTC on popular blockchains including Solana
 
 ### Create a quote for USDC-funded transfer
 
-Request a quote that provides blockchain funding options:
+Request a quote that provides blockchain funding options. For a stablecoin, set `cryptoNetwork` on the source to the network your customer will send from, for example `SOLANA` or `TRON`. The API uses it to generate the deposit address in the quote's `paymentInstructions`. Send only that asset, on that network, to that address.
 
 ```bash
 curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes' \
@@ -31,7 +31,8 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes' \
     "source": {
       "sourceType": "REALTIME_FUNDING",
       "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
-      "currency": "USDC"
+      "currency": "USDC",
+      "cryptoNetwork": "SOLANA"
     },
     "destination": { "destinationType": "ACCOUNT", "accountId": "ExternalAccount:a12dcbd6-dced-4ec4-b756-3c3a9ea3d123" },
     "lockedCurrencySide": "SENDING",
@@ -40,7 +41,7 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes' \
   }'
 ```
 
-The response includes an array of payment instructions, including blockchain wallet addresses for USDC and invoices for BTC:
+The response's `paymentInstructions` carry the deposit address on that network:
 
 ```json Success (200 OK)
 {
@@ -48,7 +49,7 @@ The response includes an array of payment instructions, including blockchain wal
   "status": "PENDING",
   "createdAt": "2025-10-03T15:00:00Z",
   "expiresAt": "2025-10-03T15:15:00Z",
-  "source": { "sourceType": "REALTIME_FUNDING", "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001", "currency": "USDC" },
+  "source": { "sourceType": "REALTIME_FUNDING", "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001", "currency": "USDC", "cryptoNetwork": "SOLANA" },
   "destination": { "destinationType": "ACCOUNT", "accountId": "ExternalAccount:a12dcbd6-dced-4ec4-b756-3c3a9ea3d123" },
   "sendingCurrency": { "code": "USDC", "name": "USD Coin", "symbol": "USDC", "decimals": 2 },
   "receivingCurrency": { "code": "EUR", "name": "Euro", "symbol": "€", "decimals": 2 },
@@ -65,13 +66,6 @@ The response includes an array of payment instructions, including blockchain wal
         "assetType": "USDC",
         "address": "4Nd1m6Qkq7RfKuE5vQ9qP9Tn6H94Ueqb4xXHzsAbd8Wg"
       }
-    },
-    {
-      "accountOrWalletInfo": {
-        "accountType": "BASE_WALLET",
-        "assetType": "USDC",
-        "address": "0x1234567890abcdef1234567890abcdef12345678"
-      }
     }
   ]
 }
@@ -83,7 +77,11 @@ Grid automatically detects blockchain deposits and processes the transfer once f
 
 <Steps>
 <Step title="Send USDC to the provided address">
-  Transfer the exact amount of USDC specified in `totalSendingAmount` to your chosen blockchain wallet address.
+  Transfer the exact amount of USDC specified in `totalSendingAmount` to the wallet address in `paymentInstructions`.
+
+  <Warning>
+    Send exactly `totalSendingAmount` before `expiresAt`. A deposit that arrives after the quote expires, or for a different amount, isn't converted. For where the deposit goes, see [Refund destination](/platform-overview/core-concepts/transaction-lifecycle#refund-destination).
+  </Warning>
 </Step>
 
 <Step title="Grid detects the deposit">

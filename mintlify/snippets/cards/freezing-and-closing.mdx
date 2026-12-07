@@ -4,7 +4,10 @@ Freeze, close, and other card updates use a single authenticated
 Whenever you supply `status`, also include `substatus` and a non-empty
 `reason`. Omitting either returns `400 INVALID_INPUT`. Use `END_USER_REQUEST`
 for a change requested by the cardholder, or the substatus that describes
-the issuer's reason for the change.
+the issuer's reason for the change. `substatus` is one of `LOST`,
+`COMPROMISED`, `DAMAGED`, `END_USER_REQUEST`, `ISSUER_REQUEST`, `NOT_ACTIVE`,
+`SUSPICIOUS_ACTIVITY`, `INTERNAL_REVIEW`, `EXPIRED`, `UNDELIVERABLE`, or
+`OTHER`. If none fits, use `OTHER` and say why in `reason`.
 
 `PATCH /cards/{id}` covers status, funding source, and other card settings.
 See [Funding sources](/cards/card-management/funding-sources) for the

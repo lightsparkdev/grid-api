@@ -205,6 +205,13 @@ function getNextDayMidnight() {
 ```
 
 </Accordion>
+
+<Accordion title="SANCTION_BLOCKED">
+**Cause:** Sanctions screening blocked the sender or the destination of the quote (HTTP 403)
+
+**Solution:** Don't retry automatically, and don't resubmit the payment with changed details. Tell the end user that the payment can't be completed. If you believe the block is a mistake, [contact our team](https://www.lightspark.com/contact) with the request details.
+
+</Accordion>
 </AccordionGroup>
 
 ## Transaction failure reasons
@@ -322,6 +329,16 @@ async function createQuoteWithRetry(params, maxRetries = 3) {
   }
 }
 ```
+
+### Retrying payment requests safely
+
+A timeout doesn't tell you whether the request was processed. Make retries safe before you send the first attempt:
+
+- **Send an `Idempotency-Key` header** on `POST /quotes` and `POST /quotes/{quoteId}/execute`, and reuse the same key when you retry. If the API receives the same key again, it returns the response to the first request.
+- **Set `platformTransactionId`** on the quote to your own payment ID. It must be unique for your platform, so a second quote with the same value fails with `409 DUPLICATE_PLATFORM_TRANSACTION_ID`. To check what happened, call `GET /transactions?platformTransactionId=<your-id>`.
+- **A quote executes once.** Executing a quote that was already executed returns `409`, unless the call repeats the original `Idempotency-Key`. Either way, a retried execute call can't send the payment twice.
+
+If you can't tell whether a payment went out, look it up before you create a new quote.
 
 ### Handle webhook failures
 

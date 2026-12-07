@@ -8,6 +8,7 @@ seo:
   description: "Build applications that move money globally across fiat, stablecoins, and Bitcoin with a single API."
 ---
 
+
 {/* ProductTiles Component */}
 export const ProductTiles = ({ categories }) => {
   const [activeCategory, setActiveCategory] = React.useState(categories[0].id);
@@ -74,17 +75,6 @@ export const ProductTiles = ({ categories }) => {
 
 export const gridCategories = [
   {
-    id: 'global-accounts',
-    label: 'Global Accounts',
-    href: '/global-accounts',
-    items: [
-      { id: 'financial-apps-wallets', title: 'Financial apps and wallets', description: 'Create dollar accounts users can hold, send from, and withdraw locally', icon: '/images/icons/wallet1.svg', image: '/images/use-cases/gga-financial-apps-wallets.webp' },
-      { id: 'creator-platforms', title: 'Creator platforms', description: 'Give creators a global dollar account for payouts and audience earnings', icon: '/images/icons/multi-media.svg', image: '/images/use-cases/gga-creator-platforms.webp' },
-      { id: 'marketplaces', title: 'Marketplaces', description: 'Let sellers collect marketplace earnings and withdraw through local rails', icon: '/images/icons/store4.svg', image: '/images/use-cases/gga-marketplaces.webp' },
-      { id: 'on-demand-platforms', title: 'On-demand platforms', description: 'Pay gig workers into dollar accounts they can withdraw from locally', icon: '/images/icons/car-front-view.svg', image: '/images/use-cases/gga-on-demand-platforms.webp' }
-    ]
-  },
-  {
     id: 'payouts',
     label: 'Payouts & B2B',
     href: '/payouts-and-b2b/',
@@ -96,14 +86,46 @@ export const gridCategories = [
     ]
   },
   {
+    id: 'global-accounts',
+    label: 'Global Accounts',
+    href: '/global-accounts',
+    items: [
+      { id: 'financial-apps-wallets', title: 'Financial apps and wallets', description: 'Create dollar accounts users can hold, send from, and withdraw locally', icon: '/images/icons/wallet1.svg', image: '/images/use-cases/gga-financial-apps-wallets.webp' },
+      { id: 'creator-platforms', title: 'Creator platforms', description: 'Give creators a global dollar account for payouts and audience earnings', icon: '/images/icons/multi-media.svg', image: '/images/use-cases/gga-creator-platforms.webp' },
+      { id: 'marketplaces', title: 'Marketplaces', description: 'Let sellers collect marketplace earnings and withdraw through local rails', icon: '/images/icons/store4.svg', image: '/images/use-cases/gga-marketplaces.webp' },
+      { id: 'on-demand-platforms', title: 'On-demand platforms', description: 'Pay gig workers into dollar accounts they can withdraw from locally', icon: '/images/icons/car-front-view.svg', image: '/images/use-cases/gga-on-demand-platforms.webp' },
+      { id: 'messaging-platforms', title: 'Messaging platforms', description: 'Add dollar accounts for transfers inside chat and community experiences', icon: '/images/icons/people.svg', image: '/images/use-cases/gga-messaging-platforms.webp' },
+      { id: 'social-platforms', title: 'Social platforms', description: 'Help creators and communities receive, hold, and move dollar balances globally', icon: '/images/icons/globe.svg', image: '/images/use-cases/gga-social-platforms.webp' }
+    ]
+  },
+  {
+    id: 'cards',
+    label: 'Cards',
+    href: '/cards',
+    items: [
+      { id: 'consumer-cards', title: 'Consumer debit cards', description: 'Let users spend their balance in stores, online, and in Apple Pay and Google Pay', icon: '/images/icons/credit-card1.svg', image: '/images/og/og-cards-playground.webp' },
+      { id: 'business-cards', title: 'Business cards', description: 'Give team members cards that spend from the business\'s account', icon: '/images/icons/suitcase-work.svg', image: '/images/og/og-cards-playground.webp' },
+      { id: 'stablecoin-cards', title: 'Stablecoin-backed cards', description: 'Let users spend a stablecoin balance with a card', icon: '/images/icons/wallet1.svg', image: '/images/og/og-cards-playground.webp' }
+    ]
+  },
+  {
+    id: 'agent-accounts',
+    label: 'Agent Accounts',
+    href: '/agent-accounts',
+    items: [
+      { id: 'agent-pay', title: 'Pay people', description: 'Pay someone by phone number or email, or many people in one approved run', icon: '/images/icons/paper-plane-top-right.svg', image: '/images/og/og-agents-playground-v2.webp' },
+      { id: 'agent-get-paid', title: 'Get paid', description: 'Receive stablecoins, Lightning payments, and bank transfers into the customer\'s account', icon: '/images/icons/arrow-inbox.svg', image: '/images/og/og-agents-playground-v2.webp' },
+      { id: 'agent-buy', title: 'Buy online', description: 'Give an agent its own virtual card, under limits the customer sets', icon: '/images/icons/credit-card1.svg', image: '/images/og/og-agents-playground-v2.webp' },
+      { id: 'agent-split', title: 'Split revenue', description: 'Share incoming payments with partners by rules the customer approves', icon: '/images/icons/coins.svg', image: '/images/og/og-agents-playground-v2.webp' }
+    ]
+  },
+  {
     id: 'ramps',
-    label: 'Ramps',
+    label: 'Stablecoins',
     href: '/ramps/',
     items: [
-      { id: 'buy-btc', title: 'Buy BTC', description: 'Let users purchase Bitcoin directly inside your app', icon: '/images/icons/bitcoin.svg', image: '/images/use-cases/ramps-buy-btc.jpg' },
-      { id: 'sell-btc', title: 'Sell BTC', description: 'Convert Bitcoin to fiat and settle to any bank account', icon: '/images/icons/money-hand.svg', image: '/images/use-cases/ramps-sell-btc.jpg' },
-      { id: 'wallet-funding', title: 'Wallet funding', description: 'On-ramp fiat to fund user wallets with stablecoins or BTC', icon: '/images/icons/crypto-wallet.svg', image: '/images/use-cases/ramps-on-ramp-usdc.jpg' },
-      { id: 'fiat-settlement', title: 'Fiat settlement', description: 'Off-ramp digital assets to local bank rails in real time', icon: '/images/icons/bank.svg', image: '/images/use-cases/ramps-offramp-usdc.jpg' }
+      { id: 'wallet-funding', title: 'Wallet funding', description: 'Turn a bank deposit into stablecoins in a user\'s wallet', icon: '/images/icons/crypto-wallet.svg', image: '/images/use-cases/ramps-on-ramp-usdc.jpg' },
+      { id: 'fiat-settlement', title: 'Fiat settlement', description: 'Settle stablecoins to local bank rails in real time', icon: '/images/icons/bank.svg', image: '/images/use-cases/ramps-offramp-usdc.jpg' }
     ]
   },
   {
@@ -123,11 +145,10 @@ export const gridCategories = [
 {/* Hero Header - Two Column Layout */}
 <div className="hero-header">
   <div className="hero-header-left">
-    <img src="/logo/grid-logo.svg" alt="Grid" className="hero-logo" />
-    <span className="hero-subtitle">Documentation</span>
+    <span className="hero-subtitle" style={{ opacity: 1 }}>Documentation</span>
   </div>
   <div className="hero-header-right">
-    <p className="hero-tagline">Build applications and financial products that move money globally across fiat, stablecoins, and Bitcoin with a single API.</p>
+    <p className="hero-tagline">Building blocks for money. APIs to send, receive, hold, spend, and convert any currency, for teams that move money at scale.</p>
   </div>
 </div>
 
@@ -140,18 +161,19 @@ export const gridCategories = [
   </div>
 </a>
 
-{/* Info Cards: Understand Grid & Start Building */}
+{/* Info Cards: Understand Lightspark & Start Building */}
 <div className="info-cards-grid">
   <div className="info-card">
     <img src="/images/icons/IconNewspaper2.svg" alt="" className="info-card-icon" />
     <div className="info-card-content">
-      <div className="info-card-title">Understand Grid</div>
+      <div className="info-card-title">Understand Lightspark</div>
       <div className="info-card-desc">Learn how the platform works before you integrate</div>
     </div>
     <div className="info-card-links">
-      <a href="/platform-overview/introduction/what-is-grid" className="info-card-link">What is Grid?</a>
-      <a href="/platform-overview/capabilities" className="info-card-link">Capabilities</a>
       <a href="/platform-overview/core-concepts/entities" className="info-card-link">Entities & relationships</a>
+      <a href="/platform-overview/core-concepts/account-model" className="info-card-link">Account model</a>
+      <a href="/platform-overview/core-concepts/quote-system" className="info-card-link">Quote system</a>
+      <a href="/platform-overview/core-concepts/transaction-lifecycle" className="info-card-link">Transaction lifecycle</a>
     </div>
   </div>
   <div className="info-card">
@@ -162,6 +184,8 @@ export const gridCategories = [
     </div>
     <div className="info-card-links">
       <a href="/payouts-and-b2b/quickstart" className="info-card-link">Send a payout</a>
+      <a href="/global-accounts/implementation-overview" className="info-card-link">Create a Global Account</a>
+      <a href="/cards/quickstart" className="info-card-link">Issue a card</a>
       <a href="/ramps/quickstart" className="info-card-link">On-ramp to crypto</a>
     </div>
   </div>
@@ -169,73 +193,92 @@ export const gridCategories = [
 
 <div className="section-header">
   <div className="section-header-text">
-    <span className="section-title">Capabilities</span>
-    <span className="section-subtitle">Primitives for moving money</span>
+    <span className="section-title" style={{ whiteSpace: 'normal' }}>We built the infrastructure for teams that move, hold, and spend money at scale.</span>
   </div>
-  <a href="/platform-overview/capabilities" className="section-header-arrow" aria-label="View all capabilities">
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 10h12M11 5l5 5-5 5"/>
-    </svg>
-  </a>
 </div>
 
 <div className="capabilities-grid">
   <div className="capability-card">
+    <div className="capability-title">High-touch partner</div>
+    <div className="capability-desc">Lightspark engineers work with your team from integration through launch.</div>
+  </div>
+  <div className="capability-card">
+    <div className="capability-title">Low-level APIs</div>
+    <div className="capability-desc">Close-to-the-metal primitives for accounts, payments, cards, and FX. You compose them into your own product.</div>
+  </div>
+  <div className="capability-card">
+    <div className="capability-title">Global</div>
+    <div className="capability-desc">Pay out globally on local banking rails, in local currencies and stablecoins.</div>
+  </div>
+  <div className="capability-card">
+    <div className="capability-title">Any money product</div>
+    <div className="capability-desc">Payouts, virtual accounts, global accounts, card issuing, and stablecoin flows from one integration.</div>
+  </div>
+</div>
+
+<div className="section-header">
+  <div className="section-header-text">
+    <span className="section-title">Building blocks</span>
+  </div>
+</div>
+
+<div className="capabilities-grid">
+  <a href="/platform-overview/core-concepts/currencies-and-rails" className="capability-card">
     <div className="capability-header">
       <svg className="capability-toggle" width="32" height="16" viewBox="0 0 32 16" fill="none"><rect width="32" height="16" fill="#00B3E0"/><rect x="17.6" y="1.6" width="12.8" height="12.8" fill="#F8F8F7"/></svg>
       <div className="capability-title">Send</div>
     </div>
-    <div className="capability-desc">Move funds to any destination</div>
-  </div>
-  <div className="capability-card">
+    <div className="capability-desc">Pay out to bank accounts and wallets on local rails</div>
+  </a>
+  <a href="/payouts-and-b2b/depositing-funds/depositing-funds" className="capability-card">
     <div className="capability-header">
       <svg className="capability-toggle" width="32" height="16" viewBox="0 0 32 16" fill="none"><rect width="32" height="16" fill="#11A967"/><rect x="17.6" y="1.6" width="12.8" height="12.8" fill="#F8F8F7"/></svg>
       <div className="capability-title">Receive</div>
     </div>
-    <div className="capability-desc">Accept incoming funds</div>
-  </div>
-  <div className="capability-card">
+    <div className="capability-desc">Collect bank transfers and stablecoin deposits, with a webhook on arrival</div>
+  </a>
+  <a href="/platform-overview/core-concepts/quote-system" className="capability-card">
     <div className="capability-header">
       <svg className="capability-toggle" width="32" height="16" viewBox="0 0 32 16" fill="none"><rect width="32" height="16" fill="#FF21CC"/><rect x="17.6" y="1.6" width="12.8" height="12.8" fill="#F8F8F7"/></svg>
       <div className="capability-title">Convert</div>
     </div>
-    <div className="capability-desc">Exchange currencies and assets</div>
-  </div>
-  <div className="capability-card">
+    <div className="capability-desc">Exchange currencies at a rate locked before you execute</div>
+  </a>
+  <a href="/flow-builder" className="capability-card">
+    <div className="capability-header">
+      <svg className="capability-toggle" width="32" height="16" viewBox="0 0 32 16" fill="none"><rect width="32" height="16" fill="#CF00A7"/><rect x="17.6" y="1.6" width="12.8" height="12.8" fill="#F8F8F7"/></svg>
+      <div className="capability-title">Orchestration</div>
+    </div>
+    <div className="capability-desc">Route a payment across bank rails, stablecoins, and any currency in one flow</div>
+  </a>
+  <a href="/platform-overview/core-concepts/account-model" className="capability-card">
     <div className="capability-header">
       <svg className="capability-toggle" width="32" height="16" viewBox="0 0 32 16" fill="none"><rect width="32" height="16" fill="#F77D26"/><rect x="17.6" y="1.6" width="12.8" height="12.8" fill="#F8F8F7"/></svg>
       <div className="capability-title">Hold</div>
     </div>
-    <div className="capability-desc">Store multi-currency balances</div>
-  </div>
-  <div className="capability-card">
+    <div className="capability-desc">Keep balances in USD, EUR, stablecoins, and more</div>
+  </a>
+  <a href="/cards" className="capability-card">
     <div className="capability-header">
-      <svg className="capability-toggle" width="32" height="16" viewBox="0 0 32 16" fill="none"><rect width="32" height="16" fill="#CF00A7"/><rect x="17.6" y="1.6" width="12.8" height="12.8" fill="#F8F8F7"/></svg>
-      <div className="capability-title">Ramp</div>
+      <svg className="capability-toggle" width="32" height="16" viewBox="0 0 32 16" fill="none"><rect width="32" height="16" fill="#8263E8"/><rect x="17.6" y="1.6" width="12.8" height="12.8" fill="#F8F8F7"/></svg>
+      <div className="capability-title">Card issuing</div>
     </div>
-    <div className="capability-desc">Bridge fiat and crypto</div>
-  </div>
-  <div className="capability-card">
-    <div className="capability-header">
-      <svg className="capability-toggle" width="32" height="16" viewBox="0 0 32 16" fill="none"><rect width="32" height="16" fill="#118453"/><rect x="17.6" y="1.6" width="12.8" height="12.8" fill="#F8F8F7"/></svg>
-      <div className="capability-title">Bill</div>
-    </div>
-    <div className="capability-desc">Invoice and collect payments</div>
-  </div>
-  <div className="capability-card">
+    <div className="capability-desc">Issue debit cards that spend from an account balance</div>
+  </a>
+  <a href="/payouts-and-b2b/depositing-funds/rule-based-accounts" className="capability-card">
     <div className="capability-header">
       <svg className="capability-toggle" width="32" height="16" viewBox="0 0 32 16" fill="none"><rect width="32" height="16" fill="#44DDB5"/><rect x="17.6" y="1.6" width="12.8" height="12.8" fill="#F8F8F7"/></svg>
-      <div className="capability-title">Program</div>
+      <div className="capability-title">Virtual accounts</div>
     </div>
-    <div className="capability-desc">Create programmable flows</div>
-  </div>
-  <div className="capability-card">
+    <div className="capability-desc">Issue a dedicated account number per customer, payer, or invoice</div>
+  </a>
+  <a href="/agent-accounts" className="capability-card">
     <div className="capability-header">
       <svg className="capability-toggle" width="32" height="16" viewBox="0 0 32 16" fill="none"><rect width="32" height="16" fill="#0072DB"/><rect x="17.6" y="1.6" width="12.8" height="12.8" fill="#F8F8F7"/></svg>
-      <div className="capability-title">Identify</div>
+      <div className="capability-title">Agent accounts</div>
     </div>
-    <div className="capability-desc">KYC/KYB verification</div>
-  </div>
+    <div className="capability-desc">Give an AI agent a balance and a card, under limits the customer sets</div>
+  </a>
 </div>
 
 <div className="section-what-you-can-build">
@@ -243,13 +286,8 @@ export const gridCategories = [
 <div className="section-header">
   <div className="section-header-text">
     <span className="section-title">What you can build</span>
-    <span className="section-subtitle">Combine primitives, ship products</span>
+    <span className="section-subtitle">Combine building blocks, ship products</span>
   </div>
-  <a href="/platform-overview/use-cases" className="section-header-arrow" aria-label="View all use cases">
-    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 10h12M11 5l5 5-5 5"/>
-    </svg>
-  </a>
 </div>
 
 <ProductTiles categories={gridCategories} />
@@ -258,7 +296,7 @@ export const gridCategories = [
 
 {/* Trusted By Section */}
 <div className="trusted-by">
-  <span className="trusted-by-label">Building on Grid</span>
+  <span className="trusted-by-label">Building on Lightspark</span>
   <div className="trusted-by-logos">
     <img src="/images/logos/coinbase.svg" alt="Coinbase" className="trusted-by-logo" />
     <img src="/images/logos/sofi.svg" alt="SoFi" className="trusted-by-logo" />
@@ -278,7 +316,7 @@ export const gridCategories = [
     <div className="resources-column-title">Quick links</div>
     <a href="https://github.com/lightsparkdev/grid-api" className="resources-link">
       <svg className="resources-link-icon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 0C4.477 0 0 4.477 0 10c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 10 4.836c.85.004 1.705.115 2.504.337 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C17.137 18.163 20 14.418 20 10c0-5.523-4.477-10-10-10Z"/></svg>
-      Grid GitHub repo
+      GitHub repo
     </a>
     <a href="/payouts-and-b2b/platform-tools/sandbox-testing" className="resources-link">
       <img src="/images/icons/hammer.svg" alt="" className="resources-link-icon" />

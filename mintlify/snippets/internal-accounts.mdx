@@ -36,6 +36,21 @@ Each internal account:
 - Includes unique payment instructions for depositing funds
 - Supports multiple funding methods depending on the currency
 
+### Account status
+
+An internal account's `status` decides whether it can send or receive payments:
+
+| `status` | Meaning |
+|----------|---------|
+| `PENDING` | Under review and being provisioned. It can't send or receive payments until provisioning completes. |
+| `PENDING_AUTHORIZATION` | A `RULE_BASED` account for a customer in a region where Strong Customer Authentication is required (the EU), waiting for the account holder to authorize it. It can't receive payments until it's authorized. |
+| `ACTIVE` | Ready to send and receive payments. |
+| `FROZEN` | The account is frozen, for example in response to compliance or fraud signals. It can't send or receive payments while it stays frozen. |
+| `CLOSED` | Closed. It can't send or receive payments. |
+| `FAILED` | The account couldn't be provisioned. It can't send or receive payments. |
+
+The API sends `INTERNAL_ACCOUNT.STATUS_UPDATED` when an account's status changes, and `INTERNAL_ACCOUNT.FUNDING_INSTRUCTIONS_UPDATED` when its `fundingPaymentInstructions` change, for example when new deposit details become available or old ones are withdrawn. Both carry the full internal account. While funding is withheld, `fundingPaymentInstructions` is empty.
+
 ## Retrieving internal accounts
 
 ### List customer internal accounts
@@ -152,6 +167,8 @@ Each internal account includes `fundingPaymentInstructions` that tell your custo
       Each internal account has its own account number, and deposits are
       credited by account number. The payer doesn't need to include the
       `reference`. A deposit sent without it is still credited to this account.
+      The whole deposit is credited to that account. To tell payers apart, give each payer its own account number with
+      a [rule-based account](/payouts-and-b2b/depositing-funds/rule-based-accounts).
     </Tip>
 
     The account is held in the account owner's own legal name: the customer's
@@ -176,6 +193,31 @@ Each internal account includes `fundingPaymentInstructions` that tell your custo
       }
     }
     ```
+  </Accordion>
+
+  <Accordion title="International wires (SWIFT)">
+    When an account can receive international wires, its
+    `fundingPaymentInstructions` include a `SWIFT_ACCOUNT` entry:
+
+    ```json
+    {
+      "accountOrWalletInfo": {
+        "accountType": "SWIFT_ACCOUNT",
+        "accountHolderName": "Acme Exports LLC",
+        "swiftCode": "EXMPUS33",
+        "bankName": "Example Bank",
+        "country": "US",
+        "accountNumber": "1234567890",
+        "paymentRails": ["SWIFT"]
+      }
+    }
+    ```
+
+    Remitting banks match the beneficiary name against `accountHolderName`, so
+    payers should copy it exactly. SWIFT deposits are credited by account
+    number or IBAN, so payers don't need a reference. SWIFT details can appear
+    after the account is created. When they do, the API sends
+    `INTERNAL_ACCOUNT.FUNDING_INSTRUCTIONS_UPDATED`.
   </Accordion>
 
   <Accordion title="Spark Stablecoin Funding">
@@ -293,12 +335,28 @@ Each internal account includes `fundingPaymentInstructions` that tell your custo
   </Accordion>
 </AccordionGroup>
 
+<Note>
+  A crypto deposit is credited after the transfer confirms on-chain and
+  passes compliance screening, so `INTERNAL_ACCOUNT.BALANCE_UPDATED` can arrive
+  after a block explorer shows the transfer as confirmed. A deposit waiting on
+  screening is held, not lost, and is credited once screening completes.
+</Note>
+
 ## Checking account balances
 
 The internal account balance reflects all deposits and withdrawals. The balance includes:
 
 - **amount**: The balance amount in the smallest currency unit (cents for USD, centavos for MXN/BRL, etc.)
 - **currency**: Full currency details including code, name, symbol, and decimal places
+
+Each internal account reports two balances:
+
+| Field | What it includes |
+|-------|------------------|
+| `balance` | Funds available to spend now. It excludes pending and held funds. An outgoing payment reduces it as soon as you create the payment. |
+| `totalBalance` | Everything in `balance`, plus pending and held funds, such as an ACH pull still in its [settlement hold](/payouts-and-b2b/depositing-funds/ach-pull#settlement-holds). |
+
+Check `balance` before you send. To set funds aside, such as a refund reserve, track the amount in your own ledger and check it before you create a quote.
 
 ### Example balance check
 
@@ -347,6 +405,26 @@ curl -X GET 'https://api.lightspark.com/grid/2025-10-13/customers/internal-accou
   between display amounts and API amounts. For example, USD has 2 decimals, so
   an amount of 50000 represents $500.00.
 </Tip>
+
+## Moving funds between internal accounts
+
+To move money from one internal account to another, such as between two of your platform accounts or two of one customer's accounts, create a quote with both accounts and execute it. A same-currency transfer has no exchange rate to review, so you can set `immediatelyExecute: true`:
+
+```bash cURL
+curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes' \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: 3b1f7c2e-move-2026-10-19' \
+  -d '{
+    "source": { "sourceType": "ACCOUNT", "accountId": "InternalAccount:e85dcbd6-dced-4ec4-b756-3c3a9ea3d965" },
+    "destination": { "destinationType": "ACCOUNT", "accountId": "InternalAccount:a12dcbd6-dced-4ec4-b756-3c3a9ea3d123" },
+    "lockedCurrencySide": "SENDING",
+    "lockedCurrencyAmount": 10000,
+    "immediatelyExecute": true
+  }'
+```
+
+If the two accounts hold different currencies, the quote converts at the quoted rate. The transfer settles internally, so its transaction has no `railDetails`. Its `type` is `INCOMING`, as for any transfer into an internal account (see [Transaction lifecycle](/platform-overview/core-concepts/transaction-lifecycle#incoming-or-outgoing)).
 
 ## Displaying funding instructions to customers
 
@@ -429,6 +507,6 @@ const accountsByCurrency = accounts.data.reduce((acc, account) => {
 </Accordion>
 
 <Accordion title="Cache account data appropriately">
-Internal account details (especially funding instructions) rarely change, so you can cache them safely. However, always fetch fresh balance data before initiating transfers.
+Internal account details (especially funding instructions) rarely change, so you can cache them safely. Refresh cached funding instructions when you receive `INTERNAL_ACCOUNT.FUNDING_INSTRUCTIONS_UPDATED`. However, always fetch fresh balance data before initiating transfers.
 </Accordion>
 </AccordionGroup>
