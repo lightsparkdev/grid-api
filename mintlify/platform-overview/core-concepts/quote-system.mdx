@@ -357,24 +357,8 @@ All fees are transparently displayed in the quote response:
   "feesIncluded": 500,
   "platformFeesIncluded": 0,
   ... quote response ...
-  "rateDetails": {
-    "counterpartyMultiplier": 1.08,
-    "counterpartyFixedFee": 10,
-    "gridApiMultiplier": 0.925,
-    "gridApiFixedFee": 10,
-    "gridApiVariableFeeRate": 0.003,
-    "gridApiVariableFeeAmount": 300
-  }
 }
 ```
-
-**Rate Details Breakdown:**
-- **`counterpartyMultiplier`**: Exchange rate from mSATs to receiving currency (1.08 = 1 mSAT = 1.08 cents EUR)
-- **`counterpartyFixedFee`**: Fixed fee charged by counterparty (10 cents EUR)
-- **`gridApiMultiplier`**: Exchange rate from sending currency to mSATs including variable fees (0.925 = $1 USD = 0.925 mSATs)
-- **`gridApiFixedFee`**: Fixed fee charged by Grid API (10 cents USD)
-- **`gridApiVariableFeeRate`**: Variable fee rate as percentage (0.003 = 0.3%)
-- **`gridApiVariableFeeAmount`**: Variable fee amount (300 cents USD for $1,000 transaction)
 
 Fees are deducted from the sending amount, so:
 - **Customer sends**: $1,000
@@ -383,17 +367,16 @@ Fees are deducted from the sending amount, so:
 - **Recipient receives**: €915.40 (1 USD ≈ 0.92 EUR, or exchangeRate: 1.08695652)
 
 <Note>
-  Quoted fees may fluctuate between quotes. Some fee components (e.g.
-  `counterpartyFixedFee` on outgoing transfers, and `gridApiFixedFee` on
-  incoming transfers) are denominated in the receiving currency, so their
-  value in the sending currency moves with the FX rate. Always reference the
+  Quoted fees may fluctuate between quotes. Some fixed fee components are
+  denominated in the receiving currency, so their value in the sending
+  currency moves with the FX rate. Always reference the
   fees in the latest quote response — they are locked only for the lifetime
   of that quote.
 </Note>
 
 ### How the variable fee is applied
 
-The variable fee (`gridApiVariableFeeRate`) is always assessed as a fraction of the **sending** amount. How that plays out depends on which side of the quote you lock (see [Locked Currency Side](#locked-currency-side)).
+The variable fee is always assessed as a fraction of the **sending** amount. How that plays out depends on which side of the quote you lock (see [Locked Currency Side](#locked-currency-side)).
 
 **Sending amount locked** (`lockedCurrencySide: "SENDING"`) — the fee is taken out of the amount you send, and the recipient receives the remainder:
 

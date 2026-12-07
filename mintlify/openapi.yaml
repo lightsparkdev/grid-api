@@ -19655,13 +19655,6 @@ webhooks:
                     createdAt: '2025-08-15T14:25:18Z'
                     description: 'Payment for invoice #1234'
                     paymentInstructions: []
-                    rateDetails:
-                      counterpartyMultiplier: 1.08
-                      counterpartyFixedFee: 10
-                      gridApiMultiplier: 0.925
-                      gridApiFixedFee: 10
-                      gridApiVariableFeeRate: 0.003
-                      gridApiVariableFeeAmount: 30
               outgoingCompletedCryptoPayment:
                 summary: Completed crypto payout to an external wallet
                 value:
@@ -35790,53 +35783,6 @@ components:
         | `PROCESSING` | Executing the quote after receiving funds |
         | `COMPLETED` | The funds are at the destination. A bank return moves the payout to `FAILED` |
         | `FAILED` | The payout did not reach the destination, or was returned after it did — accompanied by a `failureReason`, and refunded to the source. A returned payout stays `FAILED` even if the return is later dishonored, since the refund has already been posted; the dishonor shows on `destination.railDetails` |
-    OutgoingRateDetails:
-      description: 'Details about the rate and fees for an outgoing transaction or quote. Note: `counterpartyFixedFee` is denominated in the receiving currency, so its equivalent value in the sending currency fluctuates with the FX rate. As a result, the total fee on a subsequent quote for the same transfer may differ even if the underlying fee structure is unchanged.'
-      type: object
-      required:
-        - counterpartyMultiplier
-        - counterpartyFixedFee
-        - gridApiMultiplier
-        - gridApiFixedFee
-        - gridApiVariableFeeRate
-        - gridApiVariableFeeAmount
-      properties:
-        counterpartyMultiplier:
-          type: number
-          format: double
-          description: The underlying multiplier from mSATs to the receiving currency as returned by the counterparty institution.
-          exclusiveMinimum: 0
-          example: 1.08
-        counterpartyFixedFee:
-          type: integer
-          format: int64
-          description: The fixed fee charged by the counterparty institution to execute the quote in the smallest unit of the receiving currency (eg. cents).
-          minimum: 0
-          example: 10
-        gridApiMultiplier:
-          type: number
-          format: double
-          description: The underlying multiplier from the sending currency to mSATS, including variable fees.
-          exclusiveMinimum: 0
-          example: 0.925
-        gridApiFixedFee:
-          type: integer
-          format: int64
-          description: The fixed fee charged by the Grid product to execute the quote in the smallest unit of the sending currency (eg. cents).
-          minimum: 0
-          example: 10
-        gridApiVariableFeeRate:
-          type: number
-          format: double
-          description: The variable fee rate charged by the Grid product to execute the quote as a percentage of the sending currency amount.
-          minimum: 0
-          example: 0.003
-        gridApiVariableFeeAmount:
-          type: number
-          format: int64
-          description: The variable fee amount charged by the Grid product to execute the quote in the smallest unit of the sending currency (eg. cents). This is the sending amount times gridApiVariableFeeRate.
-          minimum: 0
-          example: 30
     OutgoingTransactionFailureReason:
       type: string
       enum:
@@ -35966,9 +35912,6 @@ components:
                     assetType: BTC
                     address: spark1pgssyuuuhnrrdjswal5c3s3rafw9w3y5dd4cjy3duxlf7hjzkp0rqx6dj6mrhu
                     invoice: lnbc15u1p3xnhl2pp5jptserfk3zk4qy42tlucycrfwxhydvlemu9pqr93tuzlv9cc7g3sdqsvfhkcap3xyhx7un8cqzpgxqzjcsp5f8c52y2stc300gl6s4xswtjpc37hrnnr3c9wvtgjfuvqmpm35evq9qyyssqy4lgd8tj637qcjp05rdpxxykjenthxftej7a2zzmwrmrl70fyj9hvj0rewhzj7jfyuwkwcg9g2jpwtk3wkjtwnkdks84hsnu8xps5vsq4gj5hs
-            rateDetails:
-              $ref: '#/components/schemas/OutgoingRateDetails'
-              description: Details about the rate and fees for the transaction.
             failureReason:
               $ref: '#/components/schemas/OutgoingTransactionFailureReason'
               description: If the transaction failed, this field provides the reason for failure.
@@ -36921,9 +36864,6 @@ components:
         counterpartyInformation:
           $ref: '#/components/schemas/CounterpartyInformation'
           description: Additional information about the counterparty, if available and required by the platform in their configuration.
-        rateDetails:
-          $ref: '#/components/schemas/OutgoingRateDetails'
-          description: Details about the rate and fees for the transaction.
         purposeOfPayment:
           $ref: '#/components/schemas/PurposeOfPayment'
           description: The purpose of payment the quote was created with. Present only when the quote request set `purposeOfPayment`.

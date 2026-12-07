@@ -177,7 +177,6 @@ Quotes are created individually and fetched by ID; there is no list endpoint.
 - `scaChallenge`: Present while `status` is `PENDING_AUTHORIZATION` — the SCA challenge to authorize
 - `expiresAt`: Quote expiration timestamp
 - `transactionId`: Associated transaction ID
-- `rateDetails`: Detailed rate and fee breakdown
 
 ### Quote Statuses
 

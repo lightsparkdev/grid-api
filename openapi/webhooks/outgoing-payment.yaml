@@ -89,13 +89,6 @@ post:
                 createdAt: '2025-08-15T14:25:18Z'
                 description: 'Payment for invoice #1234'
                 paymentInstructions: []
-                rateDetails:
-                  counterpartyMultiplier: 1.08
-                  counterpartyFixedFee: 10
-                  gridApiMultiplier: 0.925
-                  gridApiFixedFee: 10
-                  gridApiVariableFeeRate: 0.003
-                  gridApiVariableFeeAmount: 30
           outgoingCompletedCryptoPayment:
             summary: Completed crypto payout to an external wallet
             value:
