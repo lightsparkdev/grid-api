@@ -17,10 +17,10 @@ allOf:
         description: >-
           The card to charge, added with
           `POST /customers/{customerId}/external-cards`. The card must be
-          `ACTIVE`. Any other card, including one stored only for agents, fails
-          the quote with `CARD_NOT_SUPPORTED`. A card whose issuing country
-          cannot fund quotes fails quote creation with
-          `400 CARD_COUNTRY_NOT_SUPPORTED`.
+          `ACTIVE`. Any other card, including a `REMOVED` card and one stored
+          only for agents, is refused at quote creation with
+          `400 INVALID_INPUT`. A card whose issuing country cannot fund quotes
+          is refused with `400 CARD_COUNTRY_NOT_SUPPORTED`.
         example: StoredCard:019542f5-b3e7-1d02-0000-000000000077
       customerId:
         type: string
@@ -67,9 +67,11 @@ allOf:
       The card data never goes through quote creation or execute. Before
       executing, meet the quote's `requirements`: send the card's security
       code with `POST /quotes/{quoteId}/card-security-code`, and set any
-      missing cardholder details on the card. A quote created with
-      `immediatelyExecute: true` while a requirement is unmet is refused with
-      `400 CARD_SECURITY_CODE_REQUIRED` or `400 SENDER_DETAILS_REQUIRED`.
+      missing cardholder details on the card. Executing while a requirement is
+      unmet is refused with `400 CARD_SECURITY_CODE_REQUIRED` or
+      `400 SENDER_DETAILS_REQUIRED`. `immediatelyExecute: true` is not
+      supported with a `CARD` source, because a quote's requirements are known
+      only once it exists.
 
 
       The card issuer may ask the customer to authenticate the charge: the

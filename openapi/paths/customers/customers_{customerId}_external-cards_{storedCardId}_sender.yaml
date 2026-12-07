@@ -11,15 +11,16 @@ parameters:
     required: true
     schema:
       type: string
-put:
-  summary: Set an external card's sender details
+patch:
+  summary: Update an external card's sender details
   description: >-
-    Set the details of the person whose card is charged. Send the whole object:
-    it replaces any details set before, and a field left out is cleared. The
-    card's `QUOTE_FUNDING` capability then lists what a charge still needs.
-    Any quote on the card lists a `SENDER_DETAILS` requirement until those
-    fields are set.
-  operationId: setExternalCardSender
+    Set details of the person whose card is charged. Only the fields sent are
+    changed, so a request can carry just the `fields` a `SENDER_DETAILS`
+    requirement lists. An `address`, when sent, replaces the whole address.
+    The card's `QUOTE_FUNDING` capability then lists what a charge still
+    needs. Any quote on the card lists a `SENDER_DETAILS` requirement until
+    those fields are set.
+  operationId: updateExternalCardSender
   x-hidden: true
   tags:
     - Customers
@@ -33,7 +34,7 @@ put:
           $ref: ../../components/schemas/stored_cards/CardSender.yaml
   responses:
     '200':
-      description: Sender details set
+      description: Sender details updated
       content:
         application/json:
           schema:

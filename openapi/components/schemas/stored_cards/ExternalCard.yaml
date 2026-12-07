@@ -31,7 +31,7 @@ allOf:
         $ref: ./CardSender.yaml
         description: >-
           The cardholder details set with
-          `PUT /customers/{customerId}/external-cards/{storedCardId}/sender`.
+          `PATCH /customers/{customerId}/external-cards/{storedCardId}/sender`.
           Absent until set, and once the card is `REMOVED`.
       capabilities:
         type: array
@@ -42,7 +42,7 @@ allOf:
           everything a charge needs before creating a quote. Empty once the
           card is `REMOVED`.
         items:
-          $ref: ./CardCapability.yaml
+          $ref: ./StoredCardCapability.yaml
         example:
           - capability: QUOTE_FUNDING
             status: REQUIREMENTS_DUE

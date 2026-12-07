@@ -9,9 +9,9 @@ required:
   - requirements
 properties:
   capability:
-    $ref: ./CardCapabilityType.yaml
+    $ref: ./StoredCardCapabilityType.yaml
   status:
-    $ref: ./CardCapabilityStatus.yaml
+    $ref: ./StoredCardCapabilityStatus.yaml
   requirements:
     type: array
     maxItems: 20

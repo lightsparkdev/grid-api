@@ -13,7 +13,8 @@ post:
     network when the quote is executed. It deletes the code then, whatever the
     issuer answers, and deletes it when the quote expires if it was not
     executed. Sending a code again replaces the one held, so retrying after a
-    lost response is safe.
+    lost response is safe. A code sent for a `CARD` quote that does not list
+    the requirement is accepted and held the same way.
 
 
     Once Grid accepts the code, the quote no longer lists `CARD_SECURITY_CODE`.
@@ -59,6 +60,12 @@ post:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: Forbidden - card payments are not enabled for the platform
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
     '404':
       description: Quote not found
       content:
@@ -71,6 +78,19 @@ post:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error409.yaml
+    '429':
+      description: >-
+        Too many requests. `RATE_LIMITED` when the platform sends too many
+        requests. The `Retry-After` header says when to try again.
+      headers:
+        Retry-After:
+          description: Seconds to wait before sending the code again.
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error429.yaml
     '500':
       description: Internal service error
       content:

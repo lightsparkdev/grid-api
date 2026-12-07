@@ -29,4 +29,8 @@ allOf:
         example: '0005'
       brand:
         $ref: ../stored_cards/StoredCardBrand.yaml
+      currency:
+        type: string
+        description: Currency code charged to the card.
+        example: EUR
     description: Transaction was funded by charging one of the customer's stored cards. Not yet available.

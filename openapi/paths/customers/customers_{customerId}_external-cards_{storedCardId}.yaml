@@ -116,8 +116,9 @@ delete:
   description: >-
     Remove an external card. Grid erases its encrypted number and sender details
     at once, so the card cannot be recovered. The card stays readable with its
-    display fields and status `REMOVED`. A quote that names a removed card
-    fails with `CARD_NOT_SUPPORTED`. Removing a removed card succeeds and
+    display fields and status `REMOVED`. A new quote that names a removed
+    card is refused with `400 INVALID_INPUT`, and a quote created before the
+    removal fails with `CARD_NOT_SUPPORTED` when executed. Removing a removed card succeeds and
     changes nothing.
   operationId: removeExternalCard
   x-hidden: true

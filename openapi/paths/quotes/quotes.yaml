@@ -216,7 +216,12 @@ post:
         header, `documentIds` sent to a destination that does not require
         documents, a document whose `documentType` fills no remaining
         requirement for the `purposeOfPayment`, and a `purposeOfPayment` the
-        destination does not accept.
+        destination does not accept. For a `CARD` source they also include
+        `immediatelyExecute: true`, a card that is not one of the customer's
+        `ACTIVE` external cards, a currency other than `EUR`, and a
+        `returnUrl` that is not on the platform's allow-list. Returned with
+        `CARD_COUNTRY_NOT_SUPPORTED` when the card's issuing country cannot
+        fund quotes.
       content:
         application/json:
           schema:
