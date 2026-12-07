@@ -69,6 +69,12 @@ allOf:
         $ref: ./OutgoingRateDetails.yaml
         x-docs-hidden: true
         description: Details about the rate and fees for the transaction.
+      exchangeRateDetails:
+        $ref: ./ExchangeRateDetails.yaml
+        description: >-
+          The market rate behind the transaction's currency conversion. Present
+          when Grid has a market rate for the currency pair.
+        x-docs-hidden: true
       failureReason:
         $ref: ./OutgoingTransactionFailureReason.yaml
         description: If the transaction failed, this field provides the reason for failure.
