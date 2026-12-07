@@ -34951,6 +34951,10 @@ components:
         network:
           $ref: '#/components/schemas/CryptoNetwork'
           description: Blockchain network the transaction settled on (mainnet vs test network is determined by your platform environment).
+        sourceAddress:
+          type: string
+          description: Blockchain address that sent the funds. Only set for incoming crypto transfers, and only when the sending address is known.
+          example: 7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV
       description: A crypto transfer to or from an external wallet.
     UsdBankAccountDetails:
       title: US Bank Account Details
@@ -35336,6 +35340,10 @@ components:
         network:
           $ref: '#/components/schemas/CryptoNetwork'
           description: Blockchain network the transaction settled on (mainnet vs test network is determined by your platform environment).
+        sourceAddress:
+          type: string
+          description: Blockchain address that sent the funds. Only set for incoming crypto transfers, and only when the sending address is known.
+          example: 7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV
     AccountTransactionDestination:
       title: Account Destination
       allOf:
