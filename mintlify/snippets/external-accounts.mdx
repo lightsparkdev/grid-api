@@ -2371,8 +2371,8 @@ if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) {
   throw new Error("Invalid IFSC");
 }
 
-// BRL: taxId is the CPF or CNPJ, 11 to 14 digits only
-if (!/^\d{11,14}$/.test(taxId)) {
+// BRL: taxId is the CPF (11 digits) or CNPJ (14 digits)
+if (!/^(?:\d{11}|\d{14})$/.test(taxId)) {
   throw new Error("Invalid CPF or CNPJ");
 }
 

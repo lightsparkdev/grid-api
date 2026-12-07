@@ -8,7 +8,7 @@
 
 You also need:
 
-- A platform configured with `USDB` in its supported currencies. In sandbox, USDB is enabled by default alongside `USD` and `USDC`.
+- A platform configured with `USDL` or `USDB` in its supported currencies. In sandbox, USDB is enabled by default alongside `USD` and `USDC`. The examples on this page use USDB. USDL works the same way.
 - Sandbox or production API credentials with access to the `Embedded Wallet Auth` and `Internal Accounts` endpoints.
 
 ```bash
@@ -23,7 +23,7 @@ The walkthrough below is the happy path: create a customer, find the auto-provis
 
 ### 1. Create a customer
 
-Create the customer record. A Global Account is provisioned automatically whenever a customer is created on a platform that has `USDB` in its supported currencies — you don't need to pass it on the customer.
+Create the customer record. A Global Account is provisioned automatically whenever a customer is created on a platform that has `USDL` or `USDB` in its supported currencies — you don't need to pass it on the customer.
 
 ```bash
 curl -X POST "$GRID_BASE_URL/customers" \
@@ -44,7 +44,7 @@ curl -X POST "$GRID_BASE_URL/customers" \
 
 ### 2. Find the Global Account
 
-When a customer is created on a USDB-enabled platform, Grid automatically provisions a Global Account alongside their other internal accounts. Fetch it by filtering the customer's internal accounts by `type=EMBEDDED_WALLET`.
+When a customer is created on a platform with USDL or USDB enabled, Grid automatically provisions a Global Account alongside their other internal accounts. Fetch it by filtering the customer's internal accounts by `type=EMBEDDED_WALLET`.
 
 ```bash
 curl -X GET "$GRID_BASE_URL/internal-accounts?customerId=Customer:019542f5-b3e7-1d02-0000-000000000001&type=EMBEDDED_WALLET" \
