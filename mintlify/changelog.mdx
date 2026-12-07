@@ -11,6 +11,59 @@ changes and roadmap, [contact our team](https://www.lightspark.com/contact).
 
 <Update label="December 2026">
 
+## Check your ACH return rates
+
+`GET /ach/return-rates` returns your 60-day rolling ACH return rates in three Nacha
+categories: `unauthorized`, `administrative`, and `overall`. Each rate has a
+`returnCount`, a `ratePpm` (parts per million of `debitCount`), and a `thresholdState`
+of `NORMAL`, `EARLY_WARNING`, `WARNING`, or `BREACH` against the Nacha threshold for
+that category. Omit `customerId` for platform-wide rates, or pass it to get one
+customer's rates. Below 500 debits in the window, `lowVolume` is `true` and
+`thresholdState` stays `NORMAL`. See [ACH pull returns](/payouts-and-b2b/depositing-funds/ach-pull#returns).
+
+## USDT on Polygon and Solana
+
+Polygon and Solana wallets now accept USDT as well as USDC. Create a Polygon or Solana
+external account with `assetType: USDT`, and fund transfers with USDT on either network.
+See [crypto funding](/payouts-and-b2b/depositing-funds/external-accounts).
+
+## DKK pays out by bank transfer only
+
+DKK accounts take only the `BANK_TRANSFER` payment rail. A DKK quote that pins `SEPA` or
+`SEPA_INSTANT` returns `400 INVALID_INPUT`, and `GET /exchange-rates` lists DKK on
+`BANK_TRANSFER` instead of `SEPA`. Unpinned DKK quotes work as before. EUR payouts to
+Denmark still go over SEPA.
+
+## `accountId` on auth credentials and sessions is deprecated
+
+A credential and its sessions belong to the customer's whole embedded wallet and can sign
+for every account in it. `accountId` on auth credentials and on `AuthSession` is
+deprecated. Grid still returns it, set to the wallet's first account. Don't compare it
+with the account you're working with, because a wallet can hold several accounts. The
+`accountId` request field on `POST /auth/credentials` and query parameter on
+`GET /auth/sessions` don't change.
+
+## Periodic statements: monthly and quarterly minimum
+
+A periodic statement is due for each month in which the account had a transfer. An
+account with no transfer all quarter needs at least one statement in that quarter.
+Send a receipt with `POST /internal-accounts/{id}/confirm-statement` for each statement
+you issue. A receipt for any month of a calendar quarter, in US Central time, covers that
+quarter. See [periodic statements](/payouts-and-b2b/payment-flow/statements#when-to-send-a-statement).
+
+## Upload several business documents of one type
+
+A holder can have several documents of one business type, such as a contrato social and
+each of its amendments. Upload each one with `POST /documents`. Identity documents still
+take one image per type and side. A second upload returns `409 DOCUMENT_ALREADY_EXISTS`,
+so replace it with `PUT /documents/{documentId}`.
+
+## EU cards documentation
+
+A new [EU cards](/cards/eu-cards/overview) section covers how cards in the EU program
+differ from US cards: what they support, what a cardholder needs before issuing, and how
+to fund them. Check `cardCapabilities` on a card to see what it supports.
+
 ## Receiver lookup failures caused by the counterparty return `424`
 
 When the receiving counterparty causes a receiver lookup to fail, Grid now returns `424
