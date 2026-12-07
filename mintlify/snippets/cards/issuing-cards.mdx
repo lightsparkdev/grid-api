@@ -93,9 +93,28 @@ decline. They then return to the merchant's checkout to finish. Grid handles
 the response, so your app can use this flow without embedding an iframe,
 collecting a code, or calling a challenge API.
 
-The SMS wording and review-page styling are shared across platforms. The
-`panRevealCssUrl` setting below styles the card-details iframe, and the
-digital-wallet SMS settings apply when adding a card to a wallet.
+### Branding the purchase review
+
+The SMS link uses your platform's Grid-managed subdomain. For example, a
+platform with the subdomain `acme` sends cardholders to
+`acme.umaaas.uma.money/grid/cards/3ds` in production. Grid supplies the
+expiring verification link and manages DNS and HTTPS.
+
+The page shows your platform name by default. To use your card program's
+display name and logo, send these fields in `PATCH /config`. They also brand
+your digital-wallet verification messages. Changes apply to new challenges.
+
+```json
+{
+  "cardTokenization2faConfig": {
+    "displayName": "Acme Rewards",
+    "logoUrl": "https://cards.example.com/acme-logo.png"
+  }
+}
+```
+
+Host the logo at a publicly reachable HTTPS URL. Grid supplies the SMS
+wording, page layout, and approval buttons.
 
 ## Revealing the PAN
 
