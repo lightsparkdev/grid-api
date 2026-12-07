@@ -10,3 +10,7 @@ properties:
   network:
     $ref: ../crypto/CryptoNetwork.yaml
     description: Blockchain network the transaction settled on (mainnet vs test network is determined by your platform environment).
+  sourceAddress:
+    type: string
+    description: Blockchain address that sent the funds. Only set for incoming crypto transfers, and only when the sending address is known.
+    example: '7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV'
