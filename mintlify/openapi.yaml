@@ -15643,9 +15643,9 @@ paths:
     post:
       summary: Start consent to read encrypted card details
       description: |-
-        EU cards only: use when the card's `cardCapabilities.supportsEncryptedPanReveal` is true. Sends a one-time code to the cardholder's phone and returns a consent to confirm with that code through `POST /cards/{id}/encrypted-details/consent/{consentId}/confirm`. A confirmed consent lets you fetch the card's details encrypted to a key only your app holds. See the "EU cards: encrypted card details" guide.
+        EU cards only: use when the card's `cardCapabilities.supportsEncryptedPanReveal` is true. Sends a one-time code to the cardholder's phone and returns a consent. Send the consent and the code with `POST /cards/{id}/encrypted-details` to get the card's details encrypted to a key only your app holds. See the "EU cards: encrypted card details" guide.
 
-        Starting a new consent does not cancel an earlier one. You can start at most 5 consents per card per hour.
+        Starting a new consent does not cancel an earlier one. You can start at most 5 consents per cardholder per hour, across all their cards. Every start is audit-logged with the requesting actor.
       operationId: startCardEncryptedDetailsConsent
       tags:
         - Cards
@@ -15677,82 +15677,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error409'
         '429':
-          description: More than 5 consent starts for this card in an hour. Retry after the `Retry-After` interval.
+          description: More than 5 consent starts for this card's cardholder in an hour. Retry after the `Retry-After` interval.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error429'
-        '500':
-          description: Internal service error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error500'
-        '501':
-          description: Not implemented in this environment. Cards are not enabled for every Grid deployment.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error501'
-  /cards/{id}/encrypted-details/consent/{consentId}/confirm:
-    parameters:
-      - name: id
-        in: path
-        description: System-generated unique card identifier
-        required: true
-        schema:
-          type: string
-      - name: consentId
-        in: path
-        description: The consent returned when it was started.
-        required: true
-        schema:
-          type: string
-    post:
-      summary: Confirm consent to read encrypted card details
-      description: Confirms a consent with the code the cardholder received. Grid keeps the resulting authorization itself, bound to this card and your platform; your app holds only the `consentId`. A wrong code can be retried up to 5 times before the consent is refused.
-      operationId: confirmCardEncryptedDetailsConsent
-      tags:
-        - Cards
-      security:
-        - BasicAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CardEncryptedDetailsConsentConfirmRequest'
-      responses:
-        '200':
-          description: Consent confirmed. `expiresAt` is when it stops being usable to fetch the card's encrypted details.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CardEncryptedDetailsConsentResponse'
-        '400':
-          description: The code is wrong, or the consent expired, was already confirmed, or was refused after too many attempts. Start a new consent if it can no longer be confirmed.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error400'
-        '401':
-          description: Unauthorized
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error401'
-        '404':
-          description: Card not found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error404'
-        '409':
-          description: Conflict. The card's `cardCapabilities.supportsEncryptedPanReveal` is false. This capability is fixed for the card, so retrying will not help.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error409'
         '500':
           description: Internal service error
           content:
@@ -15776,7 +15705,9 @@ paths:
     post:
       summary: Get encrypted card details
       description: |-
-        Returns the card's number and CVV encrypted to the RSA `publicKey` you send, plus its expiry. Requires a consent for this card that was confirmed and has not expired; sandbox requires one too.
+        Confirms the consent with the cardholder's code and returns the card's number and CVV encrypted to the RSA `publicKey` you send, plus its expiry. Grid uses the cardholder's approval for this one request only. It does not keep the approval, and it revokes it with the card issuer before responding, whether or not the request succeeds. To show the details again, start a new consent. Sandbox requires a consent too.
+
+        A wrong code can be retried with the same consent up to 5 times in all, until it expires.
 
         Generate the key pair in the cardholder's app and decrypt there. Grid passes along only ciphertext and cannot read the card number. Your app does read it, so it, and anything it sends the number to, is in scope for PCI DSS on your side.
 
@@ -15800,7 +15731,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/CardEncryptedDetailsResponse'
         '400':
-          description: '`publicKey` is not a base64 DER SubjectPublicKeyInfo RSA key of at least 2048 bits, or `consentId` names no confirmed, unexpired consent for this card. Start and confirm a new consent.'
+          description: '`publicKey` is not a base64 DER SubjectPublicKeyInfo RSA key of at least 2048 bits, the code is wrong, or `consentId` names no usable consent for this card: it has expired, was already used, or has had 5 attempts. Start a new consent for the last three.'
           content:
             application/json:
               schema:
@@ -45393,34 +45324,30 @@ components:
       properties:
         consentId:
           type: string
-          description: Opaque identifier of this consent. Send it to confirm the consent and then to fetch the card's encrypted details.
+          description: Opaque identifier of this consent. Send it with the cardholder's code to fetch the card's encrypted details.
           example: CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006
         expiresAt:
           type: string
           format: date-time
-          description: When this consent stops being usable. Before confirmation, the cardholder must enter the code by this time. After confirmation, the card's encrypted details can be fetched until this time.
+          description: The cardholder's code must be sent with `POST /cards/{id}/encrypted-details` before this time.
           example: '2026-05-08T14:16:00Z'
-    CardEncryptedDetailsConsentConfirmRequest:
-      type: object
-      required:
-        - verificationCode
-      properties:
-        verificationCode:
-          type: string
-          minLength: 5
-          maxLength: 6
-          description: The code the card issuer sent to the cardholder's phone. In sandbox the code is always `123456`. Never store or log it.
-          example: '123456'
     CardEncryptedDetailsRequest:
       type: object
       required:
         - consentId
+        - verificationCode
         - publicKey
       properties:
         consentId:
           type: string
-          description: A confirmed, unexpired consent for this card, from `POST /cards/{id}/encrypted-details/consent`.
+          description: An unexpired consent for this card, from `POST /cards/{id}/encrypted-details/consent`.
           example: CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006
+        verificationCode:
+          type: string
+          minLength: 5
+          maxLength: 6
+          description: The code the cardholder received for this consent. In sandbox the code is always `123456`. Never store or log it.
+          example: '123456'
         publicKey:
           type: string
           description: Base64 of the DER-encoded SubjectPublicKeyInfo of an RSA public key of at least 2048 bits, as WebCrypto's `exportKey('spki', ...)` returns it. Generate the key pair in the cardholder's app and keep the private key there. Grid never sees the private key, so it cannot read the details it returns.

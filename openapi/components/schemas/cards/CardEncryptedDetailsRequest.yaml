@@ -1,14 +1,23 @@
 type: object
 required:
   - consentId
+  - verificationCode
   - publicKey
 properties:
   consentId:
     type: string
     description: >-
-      A confirmed, unexpired consent for this card, from
+      An unexpired consent for this card, from
       `POST /cards/{id}/encrypted-details/consent`.
     example: CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006
+  verificationCode:
+    type: string
+    minLength: 5
+    maxLength: 6
+    description: >-
+      The code the cardholder received for this consent. In sandbox the code
+      is always `123456`. Never store or log it.
+    example: '123456'
   publicKey:
     type: string
     description: >-

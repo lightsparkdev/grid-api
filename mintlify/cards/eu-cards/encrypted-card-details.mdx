@@ -6,10 +6,11 @@ icon: "/images/icons/lock.svg"
 "og:image": "/images/og/pages/cards/eu-cards/encrypted-card-details.webp"
 ---
 
-EU cards can't use `POST /cards/{id}/reveal`. Instead, your app makes an
-RSA key pair, the cardholder confirms a code sent to their phone, and Grid
-returns the card number and CVV encrypted to your public key. Your app
-decrypts them on the cardholder's device.
+EU cards can't use `POST /cards/{id}/reveal`. Instead, the cardholder
+receives a code on their phone, your app makes an RSA key pair, and you send
+the code and the public key in one request. Grid returns the card number and
+CVV encrypted to your public key, and your app decrypts them on the
+cardholder's device.
 
 Grid passes along only ciphertext and never sees your private key, so it
 can't read the card number. **Your app does read it.** Your app, and
@@ -22,7 +23,7 @@ cardholder, and never send it to your servers, store it, or log it.
 - Check that the card's `cardCapabilities.supportsEncryptedPanReveal` is
   `true`. For any other card, these routes return `409 CONFLICT`.
 - The cardholder needs a verified phone number. The code goes there.
-- Every step requires a consent, in sandbox too. In sandbox the code is
+- Sandbox requires a consent too. In sandbox the code is
   always `123456`, and the card number you decrypt is a real test card
   number for that card.
 
@@ -32,7 +33,8 @@ cardholder, and never send it to your servers, store it, or log it.
   <Step title="Start a consent">
     Call this when the cardholder asks to see their card. The cardholder
     receives a code by text message. You can start at most 5 consents per
-    card per hour. After that you get `429` with a `Retry-After` header.
+    cardholder per hour, across all their cards. After that you get `429`
+    with a `Retry-After` header.
 
     <RequestExample>
     ```bash cURL
@@ -50,51 +52,19 @@ cardholder, and never send it to your servers, store it, or log it.
     ```
     </ResponseExample>
   </Step>
-  <Step title="Confirm it with the cardholder's code">
-    Send the code the cardholder typed into your app. In sandbox it is
-    always `123456`.
-
-    <RequestExample>
-    ```bash cURL
-    curl -X POST "$GRID_BASE_URL/cards/Card:019542f5-b3e7-1d02-0000-000000000010/encrypted-details/consent/CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006/confirm" \
-      -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
-      -H "Content-Type: application/json" \
-      -d '{"verificationCode": "123456"}'
-    ```
-    </RequestExample>
-
-    <ResponseExample>
-    ```json 200 OK
-    {
-      "consentId": "CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006",
-      "expiresAt": "2026-05-08T14:21:00Z"
-    }
-    ```
-
-    ```json 400 Wrong or expired code
-    {
-      "code": "INVALID_INPUT",
-      "reason": "The verification code is wrong or has expired. Start a new consent if it has expired."
-    }
-    ```
-    </ResponseExample>
-
-    A wrong code can be retried up to 5 times. After that, or once the
-    consent expires, start a new one. The `expiresAt` on a confirmed
-    consent is when it stops working for the next step.
-  </Step>
-  <Step title="Fetch the encrypted details">
-    Your app makes the key pair and sends only the public key to your
-    backend. Your backend makes this call and returns the response to your
-    app unchanged. `$PUBLIC_KEY` is the `publicKey` that `makeRevealKey()`
-    returns in the browser code below.
+  <Step title="Fetch the encrypted details with the code">
+    Your app makes the key pair and sends only the public key and the code
+    the cardholder typed to your backend. Your backend makes this call and
+    returns the response to your app unchanged. `$PUBLIC_KEY` is the
+    `publicKey` that `makeRevealKey()` returns in the browser code below. In
+    sandbox the code is always `123456`.
 
     <RequestExample>
     ```bash cURL
     curl -X POST "$GRID_BASE_URL/cards/Card:019542f5-b3e7-1d02-0000-000000000010/encrypted-details" \
       -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
       -H "Content-Type: application/json" \
-      -d "{\"consentId\": \"CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006\", \"publicKey\": \"$PUBLIC_KEY\"}"
+      -d "{\"consentId\": \"CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006\", \"verificationCode\": \"123456\", \"publicKey\": \"$PUBLIC_KEY\"}"
     ```
     </RequestExample>
 
@@ -109,13 +79,26 @@ cardholder, and never send it to your servers, store it, or log it.
     }
     ```
 
+    ```json 400 Wrong code
+    {
+      "code": "INVALID_INPUT",
+      "reason": "The verification code is wrong. Check it and try again."
+    }
+    ```
+
     ```json 400 No usable consent
     {
       "code": "INVALID_INPUT",
-      "reason": "This consent is not confirmed for this card, or it has expired. Start and confirm a new consent."
+      "reason": "This consent has expired, was already used, or has had too many attempts. Start a new consent."
     }
     ```
     </ResponseExample>
+
+    A wrong code can be retried with the same consent, up to 5 attempts in
+    all, until the consent expires. A consent works for one successful
+    request. Grid uses the cardholder's approval only inside this request and
+    revokes it with the card issuer before responding, even when the request
+    fails. To show the details again, start a new consent.
   </Step>
   <Step title="Decrypt in the cardholder's app">
     See the browser code below.
@@ -184,7 +167,7 @@ Use it like this:
 const { publicKey, privateKey } = await makeRevealKey();
 // Your backend calls POST /cards/{id}/encrypted-details with publicKey
 // and returns Grid's response to this page unchanged.
-const details = await yourBackend.getEncryptedCardDetails(cardId, consentId, publicKey);
+const details = await yourBackend.getEncryptedCardDetails(cardId, consentId, code, publicKey);
 const { pan, cvv, expiryMonth, expiryYear } = await decryptCardDetails(privateKey, details);
 ```
 
@@ -195,6 +178,6 @@ without the label `CardNumber`, or `encryptedCvv` without `CVV2`, fails.
 
 | Status | When |
 |--------|------|
-| `400` | Wrong or expired code, a consent that isn't confirmed or has expired, or a `publicKey` that isn't an RSA key of at least 2048 bits |
+| `400` | A wrong code, a consent that has expired, was already used or has had 5 attempts, or a `publicKey` that isn't an RSA key of at least 2048 bits |
 | `409 CONFLICT` | The card's `supportsEncryptedPanReveal` is `false` |
-| `429` | More than 5 consent starts for this card in an hour. Wait for `Retry-After` |
+| `429` | More than 5 consent starts for this cardholder in an hour. Wait for `Retry-After` |

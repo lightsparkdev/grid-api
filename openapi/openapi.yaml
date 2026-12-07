@@ -639,8 +639,6 @@ paths:
     $ref: paths/cards/cards_{id}_reveal.yaml
   /cards/{id}/encrypted-details/consent:
     $ref: paths/cards/cards_{id}_encrypted_details_consent.yaml
-  /cards/{id}/encrypted-details/consent/{consentId}/confirm:
-    $ref: paths/cards/cards_{id}_encrypted_details_consent_{consentId}_confirm.yaml
   /cards/{id}/encrypted-details:
     $ref: paths/cards/cards_{id}_encrypted_details.yaml
   /cards/{id}/tokenize:

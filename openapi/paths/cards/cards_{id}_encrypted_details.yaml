@@ -8,9 +8,16 @@ parameters:
 post:
   summary: Get encrypted card details
   description: >-
-    Returns the card's number and CVV encrypted to the RSA `publicKey` you
-    send, plus its expiry. Requires a consent for this card that was
-    confirmed and has not expired; sandbox requires one too.
+    Confirms the consent with the cardholder's code and returns the card's
+    number and CVV encrypted to the RSA `publicKey` you send, plus its expiry.
+    Grid uses the cardholder's approval for this one request only. It does
+    not keep the approval, and it revokes it with the card issuer before
+    responding, whether or not the request succeeds. To show the details again, start a new
+    consent. Sandbox requires a consent too.
+
+
+    A wrong code can be retried with the same consent up to 5 times in all,
+    until it expires.
 
 
     Generate the key pair in the cardholder's app and decrypt there. Grid
@@ -41,8 +48,9 @@ post:
     '400':
       description: >-
         `publicKey` is not a base64 DER SubjectPublicKeyInfo RSA key of at
-        least 2048 bits, or `consentId` names no confirmed, unexpired consent
-        for this card. Start and confirm a new consent.
+        least 2048 bits, the code is wrong, or `consentId` names no usable
+        consent for this card: it has expired, was already used, or has had 5
+        attempts. Start a new consent for the last three.
       content:
         application/json:
           schema:
