@@ -2,5 +2,6 @@ type: string
 enum:
   - ACCOUNT
   - REALTIME_FUNDING
-description: Type of quote funding source
+  - CARD
+description: Type of quote funding source. `CARD` is not yet available.
 example: ACCOUNT

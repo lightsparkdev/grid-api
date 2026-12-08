@@ -49,6 +49,10 @@ properties:
       | STABLECOIN_PROVIDER_ACCOUNT_REVOKED | The stablecoin provider account link has been revoked |
       | STABLECOIN_PROVIDER_ACCOUNT_SELECTION_REQUIRED | Multiple active provider account links exist; pass `stablecoinProviderAccountId` to select one |
       | STORED_CARD_VERIFICATION_FAILED | The card's issuer did not confirm the card: its security code, billing address or name did not match. Nothing was stored |
+      | CARD_TYPE_NOT_SUPPORTED | The card's type (for example credit or prepaid) cannot be charged, or cannot be determined |
+      | CARD_COUNTRY_NOT_SUPPORTED | Cards from the card's issuing country are not supported, or the country cannot be determined |
+      | CARD_SECURITY_CODE_REQUIRED | The quote lists a `CARD_SECURITY_CODE` requirement. Send the code with `POST /quotes/{quoteId}/card-security-code`, then execute again |
+      | CARDHOLDER_DETAILS_REQUIRED | The quote lists a `CARDHOLDER_DETAILS` requirement. Set the missing fields with `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder`, then execute again |
       | CARDHOLDER_KYC_NOT_APPROVED | The cardholder's KYC status is not `APPROVED`, so a card cannot be issued |
       | ACCOUNTHOLDER_AGREEMENT_NOT_ACCEPTED | The customer create request omits an accountholder agreement its accounts require |
       | CARDHOLDER_AGREEMENT_NOT_ACCEPTED | The customer has not accepted the cardholder agreement the platform requires before a card is issued |
@@ -119,6 +123,10 @@ properties:
       - STABLECOIN_PROVIDER_ACCOUNT_REVOKED
       - STABLECOIN_PROVIDER_ACCOUNT_SELECTION_REQUIRED
       - STORED_CARD_VERIFICATION_FAILED
+      - CARD_TYPE_NOT_SUPPORTED
+      - CARD_COUNTRY_NOT_SUPPORTED
+      - CARD_SECURITY_CODE_REQUIRED
+      - CARDHOLDER_DETAILS_REQUIRED
       - CARDHOLDER_KYC_NOT_APPROVED
       - ACCOUNTHOLDER_AGREEMENT_NOT_ACCEPTED
       - CARDHOLDER_AGREEMENT_NOT_ACCEPTED

@@ -1037,6 +1037,7 @@ openapi:
         target:
           - "$.components.schemas.AccountQuoteSource.allOf[0]"
           - "$.components.schemas.RealtimeFundingQuoteSource.allOf[0]"
+          - "$.components.schemas.CardQuoteSource.allOf[0]"
         keys: [ "$ref" ]
 
     # ── Remove $ref to BaseDestination from destination variants ──
@@ -1060,6 +1061,7 @@ openapi:
           - "$.components.schemas.AccountTransactionSource.allOf[0]"
           - "$.components.schemas.UmaAddressTransactionSource.allOf[0]"
           - "$.components.schemas.RealtimeFundingTransactionSource.allOf[0]"
+          - "$.components.schemas.CardTransactionSource.allOf[0]"
         keys: [ "$ref" ]
 
     # ── Remove $ref to BaseTransactionDestination from transaction destination variants ──

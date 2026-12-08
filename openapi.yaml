@@ -1199,6 +1199,357 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+  /customers/{customerId}/external-cards:
+    parameters:
+      - name: customerId
+        in: path
+        description: System-generated unique customer identifier
+        required: true
+        schema:
+          type: string
+    post:
+      summary: Add an external card
+      description: |
+        Add a card Grid can charge in the customer's quotes. The request carries the card number and expiry only. A quote that needs the security code lists a `CARD_SECURITY_CODE` requirement, and the cardholder details are set with `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder`.
+
+        Send this request to the card encryption relay, which encrypts the card number before it reaches Grid. The relay serves production and sandbox, and forwards the request's credentials to Grid unchanged, so authentication is the same as for the rest of the API. Call it from your server, not from a browser. This route is served only on the relay: a number sent to the main server is refused with `400 INVALID_INPUT` and never stored or logged.
+
+        Grid makes no card-network call when a card is added. It reads the card's type and issuing country from the number. Only a card of a supported type (currently debit) from a supported issuing country can be added.
+
+        Adding a card the customer already has as an `ACTIVE` external card returns that card with `200`, so retrying after a lost response is safe. The card keeps its id and takes the request's expiry. A removed card can be added again and gets a new id.
+      operationId: createExternalCard
+      x-hidden: true
+      tags:
+        - Customers
+      servers:
+        - url: https://vault.lightspark.com/grid/2025-10-13
+          description: Card encryption relay, for production and sandbox
+      security:
+        - BasicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExternalCardCreateRequest'
+      responses:
+        '200':
+          description: The customer already has this card as an `ACTIVE` external card. Returns that card, with its expiry set to the request's, so a renewed card or a mistyped expiry is corrected in place
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalCard'
+        '201':
+          description: Card added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalCard'
+        '400':
+          description: Bad request. `CARD_TYPE_NOT_SUPPORTED` when the card's type (for example credit or prepaid) cannot be charged or cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its issuing country is not supported or cannot be determined, and `INVALID_INPUT` for a number sent to the main server or an expiry in the past.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden - card payments are not enabled for the platform
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Customer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '429':
+          description: Too many cards added. `EXTERNAL_CARD_LIMIT_REACHED` when the customer added the most cards allowed in the period; removed cards count, so removing one does not free a slot. `RATE_LIMITED` when the platform sends too many requests. The `Retry-After` header says when to try again.
+          headers:
+            Retry-After:
+              description: Seconds to wait before adding another card.
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error429'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+    get:
+      summary: List external cards
+      description: The customer's `ACTIVE` external cards, newest first.
+      operationId: listExternalCards
+      x-hidden: true
+      tags:
+        - Customers
+      security:
+        - BasicAuth: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalCardListResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden - card payments are not enabled for the platform
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Customer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /customers/{customerId}/external-cards/{externalCardId}:
+    parameters:
+      - name: customerId
+        in: path
+        description: System-generated unique customer identifier
+        required: true
+        schema:
+          type: string
+      - name: externalCardId
+        in: path
+        description: System-generated unique external card identifier
+        required: true
+        schema:
+          type: string
+    get:
+      summary: Get an external card
+      description: Retrieve one of the customer's external cards, including a `REMOVED` one.
+      operationId: getExternalCard
+      x-hidden: true
+      tags:
+        - Customers
+      security:
+        - BasicAuth: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalCard'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden - card payments are not enabled for the platform
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Customer or external card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+    patch:
+      summary: Update an external card
+      description: 'Change an external card''s own label. This is a direct call to the main server: it carries no card data. A removed card cannot be updated.'
+      operationId: updateExternalCard
+      x-hidden: true
+      tags:
+        - Customers
+      security:
+        - BasicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExternalCardUpdateRequest'
+      responses:
+        '200':
+          description: Card updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalCard'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden - card payments are not enabled for the platform
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Customer or external card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: Conflict - the card is `REMOVED`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+    delete:
+      summary: Remove an external card
+      description: Remove an external card. Grid erases its encrypted number and cardholder details at once, so the card cannot be recovered. The card stays readable with its display fields and status `REMOVED`. A new quote that names a removed card is refused with `400 INVALID_INPUT`, and a quote created before the removal fails with `CARD_NOT_SUPPORTED` when executed. Removing a removed card succeeds and changes nothing.
+      operationId: removeExternalCard
+      x-hidden: true
+      tags:
+        - Customers
+      security:
+        - BasicAuth: []
+      responses:
+        '200':
+          description: Card removed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalCard'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden - card payments are not enabled for the platform
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Customer or external card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /customers/{customerId}/external-cards/{externalCardId}/cardholder:
+    parameters:
+      - name: customerId
+        in: path
+        description: System-generated unique customer identifier
+        required: true
+        schema:
+          type: string
+      - name: externalCardId
+        in: path
+        description: System-generated unique external card identifier
+        required: true
+        schema:
+          type: string
+    patch:
+      summary: Update an external card's cardholder details
+      description: 'Set details of the person whose card is charged. Only the fields sent are changed, so a request can carry just the top-level fields a `CARDHOLDER_DETAILS` requirement names. An `address`, when sent, replaces the whole address: when a requirement lists any `address.` field, send the complete address. The card''s `QUOTE_FUNDING` capability then lists what a charge still needs. Any quote on the card lists a `CARDHOLDER_DETAILS` requirement until those fields are set.'
+      operationId: updateExternalCardCardholder
+      x-hidden: true
+      tags:
+        - Customers
+      security:
+        - BasicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExternalCardCardholder'
+      responses:
+        '200':
+          description: Cardholder details updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExternalCard'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden - card payments are not enabled for the platform
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Customer or external card not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: Conflict - the card is `REMOVED`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
   /customers/{customerId}/stored-cards:
     parameters:
       - name: customerId
@@ -5439,7 +5790,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Quote'
         '400':
-          description: Bad request. Returned with `DOCUMENTS_REQUIRED` when the destination requires supporting documents for the `purposeOfPayment` and `documentIds` does not supply all of them. `details.missingRequirements` lists the requirement ID of each missing document. Returned with `INVALID_INPUT` for missing or invalid parameters. These include `documentIds` without an `Idempotency-Key` header, `documentIds` sent to a destination that does not require documents, a document whose `documentType` fills no remaining requirement for the `purposeOfPayment`, and a `purposeOfPayment` the destination does not accept.
+          description: 'Bad request. Returned with `DOCUMENTS_REQUIRED` when the destination requires supporting documents for the `purposeOfPayment` and `documentIds` does not supply all of them. `details.missingRequirements` lists the requirement ID of each missing document. Returned with `INVALID_INPUT` for missing or invalid parameters. These include `documentIds` without an `Idempotency-Key` header, `documentIds` sent to a destination that does not require documents, a document whose `documentType` fills no remaining requirement for the `purposeOfPayment`, and a `purposeOfPayment` the destination does not accept. For a `CARD` source they also include `immediatelyExecute: true`, a card that is not one of the customer''s `ACTIVE` external cards, a currency other than `EUR`, and a `returnUrl` that is not on the platform''s allow-list. Returned with `CARD_COUNTRY_NOT_SUPPORTED` when the card''s issuing country cannot fund quotes.'
           content:
             application/json:
               schema:
@@ -5587,17 +5938,19 @@ paths:
       responses:
         '200':
           description: |
-            Quote processed. The outcome depends on whether SCA applies to the customer (currently EU customers):
+            Quote processed. The outcome depends on whether the customer must authorize the quote, through SCA (currently EU customers) or a card issuer check:
 
-            - **No SCA required:** the transfer is initiated and the quote status advances (`PROCESSING` / `COMPLETED`).
+            - **No authorization required:** the transfer is initiated and the quote status advances (`PROCESSING` / `COMPLETED`).
 
             - **SCA required:** the transfer is **not** initiated yet. The quote is returned with status `PENDING_AUTHORIZATION` and an `scaChallenge`; release the transfer by authorizing the quote you already hold — `POST /quotes/{quoteId}/authorize` (re-calling `execute` returns 409). A pre-funded send is a single challenge, so one authorization releases it. The challenge (and its SMS code / passkey assertion) only comes into existence once this call initiates the transfer, so the proof is always supplied on the follow-up authorize, never inline on this call. If an SMS code lapses, re-send it via `POST /quotes/{quoteId}/authorize/resend`.
+
+            - **Card issuer check:** for a `CARD` source, the card issuer may ask the customer to authenticate the charge. The quote is returned with status `PENDING_AUTHORIZATION` and a `cardAuthentication`; open its `url` in the customer's browser. The quote then moves to `PROCESSING`, or to `FAILED` with a `failureReason`.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Quote'
         '400':
-          description: Bad request - Invalid quote ID or quote cannot be confirmed
+          description: 'Bad request - Invalid quote ID or quote cannot be confirmed. For a `CARD` source, `CARD_SECURITY_CODE_REQUIRED` or `CARDHOLDER_DETAILS_REQUIRED` when the quote still lists that requirement. The quote stays `PENDING`: meet the requirement and execute again with a new `Idempotency-Key`, because a repeated key returns this same response.'
           content:
             application/json:
               schema:
@@ -5638,6 +5991,88 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+  /quotes/{quoteId}/card-security-code:
+    post:
+      summary: Send the card security code for a quote
+      description: |
+        Send the card's security code for a quote funded by a `CARD` source, when the quote lists a `CARD_SECURITY_CODE` requirement. Send this request to the card encryption relay, which encrypts the code before it reaches Grid. The relay forwards the request's credentials to Grid unchanged, so authentication is the same as for the rest of the API. Call it from your server, not from a browser. This route is served only on the relay: a code sent to the main server is refused with `400 INVALID_INPUT`.
+
+        Grid holds the encrypted code only until it submits the charge to the card network when the quote is executed. It deletes the code then, whatever the issuer answers, and deletes it when the quote expires if it was not executed. Sending a code again replaces the one held, so retrying after a lost response is safe. A code sent for a `CARD` quote that does not list the requirement is accepted and held the same way.
+
+        Once Grid accepts the code, the quote no longer lists `CARD_SECURITY_CODE`. Whether a quote needs the code depends on the card and the charge, and can change over time, so check each quote's `requirements` before executing.
+      operationId: setQuoteCardSecurityCode
+      x-hidden: true
+      tags:
+        - Cross-Currency Transfers
+      servers:
+        - url: https://vault.lightspark.com/grid/2025-10-13
+          description: Card encryption relay, for production and sandbox
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: quoteId
+          in: path
+          required: true
+          description: The unique identifier of the quote
+          schema:
+            type: string
+          example: Quote:019542f5-b3e7-1d02-0000-000000000001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteCardSecurityCodeRequest'
+      responses:
+        '204':
+          description: Security code held for the quote
+        '400':
+          description: Bad request - `INVALID_INPUT` when the code reaches Grid unencrypted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden - card payments are not enabled for the platform
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Quote not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: Conflict - the quote is not `PENDING`, or its source is not `CARD`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '429':
+          description: Too many requests. `RATE_LIMITED` when the platform sends too many requests. The `Retry-After` header says when to try again.
+          headers:
+            Retry-After:
+              description: Seconds to wait before sending the code again.
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error429'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
   /quotes/{quoteId}/authorize:
     parameters:
       - name: quoteId
@@ -5654,8 +6089,13 @@ paths:
         `PENDING_AUTHORIZATION` status by submitting an `ScaAuthorization` proof.
 
         Use it for a quote that `POST /quotes/{quoteId}/execute`, or `POST /quotes`
-        with `immediatelyExecute`, returned in `PENDING_AUTHORIZATION`. A customer
-        who needs SCA can't fund a quote in realtime.
+        with `immediatelyExecute`, returned in `PENDING_AUTHORIZATION` with an
+        `scaChallenge`. A customer who needs SCA can't fund a quote in realtime.
+
+        A card-funded quote in `PENDING_AUTHORIZATION` carries a
+        `cardAuthentication` and no `scaChallenge`. It is not authorized here: the
+        customer completes the check at `cardAuthentication.url`, and this endpoint
+        returns `409` for it.
 
         As with all SCA, a quote may require more than one authorization: after
         authorizing, if the quote is still `PENDING_AUTHORIZATION` it carries the
@@ -11883,7 +12323,7 @@ paths:
       summary: Create a transfer quote
       description: |
         Generate a quote for a cross-currency transfer on behalf of the authenticated agent's customer. Accounts referenced in the request must belong to the agent's customer. Requires the CREATE_QUOTES permission in the agent's policy.
-        The destination is another embedded wallet, one of the customer's Spark addresses, or one of the customer's saved bank accounts (`ACCOUNT`; save a Spark address or bank account with `POST /agents/me/external-accounts`), an address on another chain (`CHAIN_ADDRESS`), or a BOLT11 Lightning invoice (`LIGHTNING_INVOICE`). Grid answers `DESTINATION_NOT_ALLOWED` for a Spark address that was refused, or is held for review, on any of the customer's records of it, under either prefix and including removed ones. A bank account must belong to the agent's customer on the agent's platform and be `ACTIVE`, which Grid sets when it screens the account; any other bank account is refused with `DESTINATION_NOT_ALLOWED`. A bank payout cannot be called back once it leaves, so executing one needs the customer's approval unless it is at or below a small amount Lightspark sets for the platform, whatever the agent's `defaultExecutionMode` and approval thresholds. Spending pools count it as a `BANK_PAYOUTS` payment. An `ACCOUNT` destination must not set `paymentRail`; a quote that does is refused with `400`. A `CHAIN_ADDRESS` quote sends `USDB`. Grid pays the chain itself at a locked rate, so the amount the recipient receives is fixed when the quote is created and equals the quote's `minimumReceivingAmount`. A `LIGHTNING_INVOICE` quote debits the source wallet and pays exactly the invoice's amount, which it locks on the receiving side in satoshis, through the platform's Lightning invoice quote (`POST /quotes`).
+        The destination is another embedded wallet, one of the customer's Spark addresses, or one of the customer's saved bank accounts (`ACCOUNT`; save a Spark address or bank account with `POST /agents/me/external-accounts`), an address on another chain (`CHAIN_ADDRESS`), or a BOLT11 Lightning invoice (`LIGHTNING_INVOICE`). Grid answers `DESTINATION_NOT_ALLOWED` for a Spark address that was refused, or is held for review, on any of the customer's records of it, under either prefix and including removed ones. A bank account must belong to the agent's customer on the agent's platform and be `ACTIVE`, which Grid sets when it screens the account; any other bank account is refused with `DESTINATION_NOT_ALLOWED`. A bank payout cannot be called back once it leaves, so executing one needs the customer's approval unless it is at or below a small amount Lightspark sets for the platform, whatever the agent's `defaultExecutionMode` and approval thresholds. Spending pools count it as a `BANK_PAYOUTS` payment. An `ACCOUNT` destination must not set `paymentRail`; a quote that does is refused with `400`. A `CHAIN_ADDRESS` quote sends `USDB`. Grid pays the chain itself at a locked rate, so the amount the recipient receives is fixed when the quote is created and equals the quote's `minimumReceivingAmount`. A `LIGHTNING_INVOICE` quote debits the source wallet and pays exactly the invoice's amount, which it locks on the receiving side in satoshis, through the platform's Lightning invoice quote (`POST /quotes`). A `CARD` source is not accepted here and is refused with `400`.
         If the agent's defaultExecutionMode is APPROVAL_REQUIRED, or the quote amount exceeds the agent's approvalThresholds or the approvalThreshold of the spending pool the agent belongs to, the resulting transaction will require explicit approval before funds move.
       operationId: agentCreateQuote
       tags:
@@ -19295,6 +19735,8 @@ webhooks:
 
         For transactions with other statuses (COMPLETED, FAILED, REFUNDED), this webhook is purely informational.
 
+        A card-funded payment into the customer's own account sends `INCOMING_PAYMENT.PENDING_AUTHORIZATION` while the card issuer waits on the customer's authentication check. Read the check from the quote's `cardAuthentication`. A declined charge sends `INCOMING_PAYMENT.FAILED` with the decline in `failureReason`.
+
         An ACH deposit can be returned after `COMPLETED`, days after it settled. The return takes the funds back, so the payment moves to `FAILED` and `INCOMING_PAYMENT.FAILED` is sent with `source.railDetails.status` set to `RETURNED` and `returnedAt` set. If the return is dishonored and the funds come back, the payment moves to `COMPLETED` again and `INCOMING_PAYMENT.COMPLETED` is sent with `railDetails.status` set to `RETURN_DISHONORED` and `dishonoredAt` set. A contested dishonor sends `INCOMING_PAYMENT.FAILED` once more with `RETURN_CONTESTED`.
 
         An agent `ACH_PULL` deposit (see `POST /agents/me/deposits`) credits the destination USDB account when the debit is submitted. If the bank later returns the debit, the payment's transaction follows the return rules above, but the USDB already credited is not taken back. The deposit reports `FAILED` with `achPull.returnCode`.
@@ -22498,6 +22940,10 @@ components:
             | STABLECOIN_PROVIDER_ACCOUNT_REVOKED | The stablecoin provider account link has been revoked |
             | STABLECOIN_PROVIDER_ACCOUNT_SELECTION_REQUIRED | Multiple active provider account links exist; pass `stablecoinProviderAccountId` to select one |
             | STORED_CARD_VERIFICATION_FAILED | The card's issuer did not confirm the card: its security code, billing address or name did not match. Nothing was stored |
+            | CARD_TYPE_NOT_SUPPORTED | The card's type (for example credit or prepaid) cannot be charged, or cannot be determined |
+            | CARD_COUNTRY_NOT_SUPPORTED | Cards from the card's issuing country are not supported, or the country cannot be determined |
+            | CARD_SECURITY_CODE_REQUIRED | The quote lists a `CARD_SECURITY_CODE` requirement. Send the code with `POST /quotes/{quoteId}/card-security-code`, then execute again |
+            | CARDHOLDER_DETAILS_REQUIRED | The quote lists a `CARDHOLDER_DETAILS` requirement. Set the missing fields with `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder`, then execute again |
             | CARDHOLDER_KYC_NOT_APPROVED | The cardholder's KYC status is not `APPROVED`, so a card cannot be issued |
             | ACCOUNTHOLDER_AGREEMENT_NOT_ACCEPTED | The customer create request omits an accountholder agreement its accounts require |
             | CARDHOLDER_AGREEMENT_NOT_ACCEPTED | The customer has not accepted the cardholder agreement the platform requires before a card is issued |
@@ -22568,6 +23014,10 @@ components:
             - STABLECOIN_PROVIDER_ACCOUNT_REVOKED
             - STABLECOIN_PROVIDER_ACCOUNT_SELECTION_REQUIRED
             - STORED_CARD_VERIFICATION_FAILED
+            - CARD_TYPE_NOT_SUPPORTED
+            - CARD_COUNTRY_NOT_SUPPORTED
+            - CARD_SECURITY_CODE_REQUIRED
+            - CARDHOLDER_DETAILS_REQUIRED
             - CARDHOLDER_KYC_NOT_APPROVED
             - ACCOUNTHOLDER_AGREEMENT_NOT_ACCEPTED
             - CARDHOLDER_AGREEMENT_NOT_ACCEPTED
@@ -24242,9 +24692,11 @@ components:
             |------------|-------------|
             | RATE_LIMITED | Too many requests in a short window; retry after the interval indicated by the `Retry-After` response header |
             | DAILY_VOLUME_LIMIT_EXCEEDED | The requested amount would exceed the configured daily volume limit for this trade corridor or withdrawal currency |
+            | EXTERNAL_CARD_LIMIT_REACHED | The customer added the most external cards allowed in the period. Removed cards count. The `Retry-After` response header says when the next card can be added |
           enum:
             - RATE_LIMITED
             - DAILY_VOLUME_LIMIT_EXCEEDED
+            - EXTERNAL_CARD_LIMIT_REACHED
         reason:
           type: string
           description: Error message
@@ -24360,6 +24812,274 @@ components:
           type: string
           description: Provider-specific token that can be used in place of the hosted URL — for example, to embed the provider's SDK directly in your application. Only returned for providers that support direct SDK integration. Whether to use the hosted URL or the embedded SDK is up to you; both flows result in the same `kycStatus` update on the customer.
           example: _act-sbx-jwt-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+    ExternalCardStatus:
+      type: string
+      enum:
+        - ACTIVE
+        - REMOVED
+      description: |
+        | Status | Description |
+        |--------|-------------|
+        | `ACTIVE` | The card can be charged in quotes |
+        | `REMOVED` | The card was removed. Grid erased its encrypted number and its `cardholder` details; only the display fields remain |
+      example: ACTIVE
+    ExternalCardBrand:
+      type: string
+      maxLength: 32
+      description: 'The card network, from the issuer''s BIN data. Known values: `VISA`, `MASTERCARD`, `AMERICAN_EXPRESS`, `DISCOVER`, `DINERS_CLUB`, `JCB`, `UNIONPAY`, `UNKNOWN`. Treat an unrecognized value as `UNKNOWN` rather than an error.'
+      example: VISA
+    ExternalCardFunding:
+      type: string
+      maxLength: 32
+      description: 'How the card is funded, from the issuer''s BIN data. Known values: `CREDIT`, `DEBIT`, `PREPAID`, `CHARGE`, `DEFERRED_DEBIT`, `UNKNOWN`. Treat an unrecognized value as `UNKNOWN` rather than an error.'
+      example: DEBIT
+    ExternalCardCardholder:
+      type: object
+      description: The person whose card is charged, as the card network needs them named on a funding charge. The cardholder may be someone other than the customer. Every field is optional so a card can be added first and completed later; the card's `QUOTE_FUNDING` capability lists what a charge still needs.
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: The cardholder's full name.
+          example: Jana Novak
+        address:
+          $ref: '#/components/schemas/Address'
+          description: The cardholder's address.
+        birthDate:
+          type: string
+          format: date
+          description: The cardholder's date of birth.
+          example: '1990-04-12'
+    ExternalCardCapabilityType:
+      type: string
+      enum:
+        - QUOTE_FUNDING
+      description: |
+        Something an external card can be used for. This list may grow: ignore a value
+        you do not recognize.
+
+        | Capability | Description |
+        |------------|-------------|
+        | `QUOTE_FUNDING` | Charged as the `CARD` source of a quote |
+      example: QUOTE_FUNDING
+    ExternalCardCapabilityStatus:
+      type: string
+      enum:
+        - ACTIVE
+        - REQUIREMENTS_DUE
+      description: |
+        Whether the card can be used for the capability.
+
+        | Status | Description |
+        |--------|-------------|
+        | `ACTIVE` | The card can be used for the capability |
+        | `REQUIREMENTS_DUE` | The capability's `requirements` must be met first |
+      example: ACTIVE
+    RequirementType:
+      type: string
+      enum:
+        - CARD_SECURITY_CODE
+        - CARDHOLDER_DETAILS
+      description: |
+        What Grid needs, and the request that provides it. This list may grow: a
+        client that meets a value it does not recognize should report it, because
+        the requirement stays unmet.
+
+        | Type | `resourceId` | Request | `fields` |
+        |------|--------------|---------|----------|
+        | `CARD_SECURITY_CODE` | The quote | `POST /quotes/{quoteId}/card-security-code`. Clears once Grid accepts the code | `cvc` |
+        | `CARDHOLDER_DETAILS` | The external card | `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder` | The missing `ExternalCardCardholder` fields, such as `fullName`, `address.line1` or `birthDate` |
+      example: CARDHOLDER_DETAILS
+    Requirement:
+      type: object
+      description: 'Something Grid needs before an action can go ahead: which resource to update and which of its fields to send.'
+      required:
+        - type
+        - resourceId
+        - fields
+      properties:
+        type:
+          $ref: '#/components/schemas/RequirementType'
+        resourceId:
+          type: string
+          maxLength: 64
+          description: 'The resource to update: an `ExternalCard:` id for `CARDHOLDER_DETAILS`, a `Quote:` id for `CARD_SECURITY_CODE`.'
+          example: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
+        fields:
+          type: array
+          maxItems: 20
+          description: Dot-notation paths of the fields to send, each naming a single leaf field of the request body that meets the requirement, for example `fullName` or `address.line1`.
+          items:
+            type: string
+            maxLength: 64
+          example:
+            - fullName
+            - address.line1
+            - address.postalCode
+            - address.country
+    ExternalCardCapability:
+      type: object
+      description: One use of an external card and what it still needs. The requirements cover any charge the capability can make on this card, so meeting them when the card is added avoids requirements on later quotes.
+      required:
+        - capability
+        - status
+        - requirements
+      properties:
+        capability:
+          $ref: '#/components/schemas/ExternalCardCapabilityType'
+        status:
+          $ref: '#/components/schemas/ExternalCardCapabilityStatus'
+        requirements:
+          type: array
+          maxItems: 20
+          description: What the card needs before it can be used for this capability. Empty when `status` is `ACTIVE`. The card network and its processor set the fields, and they can depend on the card's issuing country.
+          items:
+            $ref: '#/components/schemas/Requirement'
+    ExternalCard:
+      type: object
+      description: A card the customer added for Grid to charge in quotes. A `CARD` quote source names it in `externalCardId`. Grid holds the card number only in encrypted form and never stores the security code.
+      required:
+        - id
+        - customerId
+        - status
+        - lastFour
+        - brand
+        - funding
+        - expiryMonth
+        - expiryYear
+        - capabilities
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          maxLength: 64
+          description: System-generated unique identifier of the external card.
+          example: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
+        customerId:
+          type: string
+          maxLength: 64
+          description: The customer who added the card.
+          example: Customer:019542f5-b3e7-1d02-0000-000000000010
+        status:
+          $ref: '#/components/schemas/ExternalCardStatus'
+        lastFour:
+          type: string
+          pattern: ^[0-9]{4}$
+          minLength: 4
+          maxLength: 4
+          description: Last four digits of the card number.
+          example: '0005'
+        brand:
+          $ref: '#/components/schemas/ExternalCardBrand'
+        funding:
+          $ref: '#/components/schemas/ExternalCardFunding'
+        issuerCountry:
+          type: string
+          minLength: 2
+          maxLength: 2
+          description: ISO 3166-1 alpha-2 country of the card's issuer, when the BIN data names one.
+          example: US
+        expiryMonth:
+          type: integer
+          minimum: 1
+          maximum: 12
+          description: Expiry month, 1 to 12.
+          example: 8
+        expiryYear:
+          type: integer
+          minimum: 2000
+          maximum: 2199
+          description: Four-digit expiry year.
+          example: 2029
+        nickname:
+          type: string
+          maxLength: 64
+          description: The customer's own label for the card.
+          example: Personal Visa
+        cardholder:
+          $ref: '#/components/schemas/ExternalCardCardholder'
+          description: The cardholder details set with `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder`. Absent until set, and once the card is `REMOVED`.
+        capabilities:
+          type: array
+          maxItems: 10
+          description: What the card can be used for, each with what it still needs. Read it after adding the card or setting its cardholder details to collect everything a charge needs before creating a quote. Empty once the card is `REMOVED`.
+          items:
+            $ref: '#/components/schemas/ExternalCardCapability'
+          example:
+            - capability: QUOTE_FUNDING
+              status: REQUIREMENTS_DUE
+              requirements:
+                - type: CARDHOLDER_DETAILS
+                  resourceId: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
+                  fields:
+                    - fullName
+                    - address.line1
+                    - address.postalCode
+                    - address.country
+        createdAt:
+          type: string
+          format: date-time
+          description: When the card was added.
+          example: '2026-12-02T15:00:00Z'
+        updatedAt:
+          type: string
+          format: date-time
+          description: When the card was last changed.
+          example: '2026-12-02T15:00:00Z'
+        removedAt:
+          type: string
+          format: date-time
+          description: When the card was removed. Present only once it is `REMOVED`.
+          example: '2026-12-03T09:30:00Z'
+    ExternalCardListResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          maxItems: 100
+          description: The customer's external cards, newest first. `REMOVED` cards are not listed.
+          items:
+            $ref: '#/components/schemas/ExternalCard'
+    ExternalCardCreateRequest:
+      type: object
+      description: 'A card the customer adds for Grid to charge in quotes. Send it to the card encryption relay: `number` is the plain card number, and the relay encrypts it before the request reaches Grid. Grid refuses a number sent to the main server with `400 INVALID_INPUT` and never stores or logs it. The security code is not part of this request. When a quote needs it, the quote lists a `CARD_SECURITY_CODE` requirement and the code is sent with `POST /quotes/{quoteId}/card-security-code`.'
+      required:
+        - number
+        - expiryMonth
+        - expiryYear
+      properties:
+        number:
+          type: string
+          maxLength: 2048
+          description: The card number. The encryption relay encrypts it before it reaches Grid.
+          example: '4111111111111111'
+        expiryMonth:
+          type: integer
+          minimum: 1
+          maximum: 12
+          description: Expiry month, 1 to 12.
+          example: 8
+        expiryYear:
+          type: integer
+          minimum: 2000
+          maximum: 2199
+          description: Four-digit expiry year.
+          example: 2029
+    ExternalCardUpdateRequest:
+      type: object
+      description: Fields of an external card that can be changed after it is added. Only the fields sent are changed.
+      properties:
+        nickname:
+          type:
+            - string
+            - 'null'
+          maxLength: 64
+          description: The customer's own label for the card. Send `null` to clear it.
+          example: Personal Visa
     StoredCardBrand:
       type: string
       maxLength: 32
@@ -34945,8 +35665,8 @@ components:
         |--------|-------------|
         | `CREATED` | Initial lookup has been created |
         | `PENDING` | Quote has been created |
-        | `PENDING_AUTHORIZATION` | Awaiting Strong Customer Authentication. Only occurs for customers in a region where SCA is required (e.g. EU). The challenge is carried by the quote, not the transaction — fetch `GET /quotes/{quoteId}` using the transaction's `quoteId`, then authorize its `scaChallenge` via `POST /quotes/{quoteId}/authorize`. |
-        | `PROCESSING` | Funding has been received and payment initiated |
+        | `PENDING_AUTHORIZATION` | Waiting on the customer. Either Strong Customer Authentication is required (customers in a region where SCA is required, e.g. EU), or the card issuer of a card-funded payment asked for an authentication check. The challenge is carried by the quote, not the transaction — fetch `GET /quotes/{quoteId}` using the transaction's `quoteId`, then authorize its `scaChallenge` via `POST /quotes/{quoteId}/authorize`, or have the customer complete its `cardAuthentication`. |
+        | `PROCESSING` | Funding has been received and payment initiated. For a card-funded payment, the card was charged and delivery is still pending. If delivery then fails, the transaction moves to `FAILED` and its `refund` object reports the money going back to the card; wait for that before creating a new quote for the same payment |
         | `COMPLETED` | The funds are where settlement put them. A return that takes them back moves the transaction to `FAILED`, and the returned side's `railDetails` shows `RETURNED`. A transaction stays `COMPLETED` through a return only when a later step that can't be undone already used the funds |
         | `REJECTED` | Receiving institution or wallet rejected payment, payment has been refunded |
         | `FAILED` | The payment did not reach its destination, or the funds were sent back after it did. Not terminal for an incoming payment: a dishonored return restores the credit and moves it to `COMPLETED`. A returned payout stays `FAILED`, since it has already been refunded. Each step shows on the returned side's `railDetails` |
@@ -35598,6 +36318,7 @@ components:
         - ACCOUNT
         - UMA_ADDRESS
         - REALTIME_FUNDING
+        - CARD
       description: Type of transaction source
       example: ACCOUNT
     BaseTransactionSource:
@@ -35721,17 +36442,56 @@ components:
               deprecated: true
               description: Deprecated. Use `railDetails`, which carries the same hash and network when `paymentRail` is `ONCHAIN`.
           description: Transaction was funded using an external funding source. `railDetails` describes the transfer that delivered the funds; its fields are populated on a best-effort basis depending on what the funding source provides. Rails without a `railDetails` variant, such as SWIFT, carry the originator's details in the deprecated flat fields only.
+    CardTransactionSource:
+      title: Card
+      allOf:
+        - $ref: '#/components/schemas/BaseTransactionSource'
+        - type: object
+          required:
+            - sourceType
+            - externalCardId
+            - lastFour
+            - brand
+          properties:
+            sourceType:
+              type: string
+              enum:
+                - CARD
+            externalCardId:
+              type: string
+              description: The external card that was charged.
+              example: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
+            customerId:
+              type: string
+              description: The customer who owns the card.
+              example: Customer:019542f5-b3e7-1d02-0000-000000000010
+            lastFour:
+              type: string
+              pattern: ^[0-9]{4}$
+              minLength: 4
+              maxLength: 4
+              description: Last four digits of the card number.
+              example: '0005'
+            brand:
+              $ref: '#/components/schemas/ExternalCardBrand'
+            currency:
+              type: string
+              description: Currency code charged to the card.
+              example: EUR
+          description: Transaction was funded by charging one of the customer's external cards. Not yet available.
     TransactionSourceOneOf:
       oneOf:
         - $ref: '#/components/schemas/AccountTransactionSource'
         - $ref: '#/components/schemas/UmaAddressTransactionSource'
         - $ref: '#/components/schemas/RealtimeFundingTransactionSource'
+        - $ref: '#/components/schemas/CardTransactionSource'
       discriminator:
         propertyName: sourceType
         mapping:
           ACCOUNT: '#/components/schemas/AccountTransactionSource'
           UMA_ADDRESS: '#/components/schemas/UmaAddressTransactionSource'
           REALTIME_FUNDING: '#/components/schemas/RealtimeFundingTransactionSource'
+          CARD: '#/components/schemas/CardTransactionSource'
     ReconciliationInstructions:
       type: object
       minProperties: 1
@@ -35766,9 +36526,16 @@ components:
         - COLLECTION_FAILED
         - SWEEP_AMOUNT_OUT_OF_RANGE
         - SWEEP_QUOTE_FAILED
+        - INSUFFICIENT_FUNDS
+        - CARD_DECLINED
+        - AUTHENTICATION_FAILED
+        - CARD_NOT_SUPPORTED
+        - LIMIT_EXCEEDED
+        - TRY_AGAIN_LATER
       description: |-
         Reason for failure of an incoming transaction. This is used to provide more context on why a transaction failed. If the transaction is not in a failed state, this field is omitted. COMPLIANCE_REJECTED means compliance blocked the incoming funds. COLLECTION_FAILED means an inbound bank-rail collection deposit (e.g. a SWIFT wire) failed after arrival and did not credit — most commonly a compliance-screening rejection or an unresolved request for information, on either the collection provider's side or Grid's. Failed collections are returned to the sender per the collection provider's process.
         A payment that settled into a rule-based account but could not be swept to the destination of the account's rule fails with one of the `SWEEP_*` reasons. A rule-based account never holds a balance, so the funds are moved to the account holder's own account in the same currency. SWEEP_AMOUNT_OUT_OF_RANGE means the amount was outside the band the corridor to the destination can carry — the rule's minimumAmount and maximumAmount give the current band — and SWEEP_QUOTE_FAILED that Grid could not price it. A sweep that was priced and then failed on the way to settlement reports QUOTE_EXECUTION_FAILED, the same as any other payment.
+        A card-funded payment into the customer's own account that the card issuer declined fails with the same reason as its quote's `failureReason`: INSUFFICIENT_FUNDS, CARD_DECLINED, AUTHENTICATION_FAILED, CARD_NOT_SUPPORTED, LIMIT_EXCEEDED or TRY_AGAIN_LATER. This list may grow: treat a value you do not recognize as a generic failure.
     IncomingTransaction:
       title: Incoming Transaction
       allOf:
@@ -35813,7 +36580,7 @@ components:
         | Status | Description |
         |--------|-------------|
         | `PENDING` | Quote is pending confirmation |
-        | `PENDING_AUTHORIZATION` | Awaiting Strong Customer Authentication. Only occurs for customers in a region where SCA is required (e.g. EU). The challenge is carried by the quote, not the transaction — fetch `GET /quotes/{quoteId}` using the transaction's `quoteId`, then authorize its `scaChallenge` via `POST /quotes/{quoteId}/authorize`. |
+        | `PENDING_AUTHORIZATION` | Waiting on the customer. Either Strong Customer Authentication is required (customers in a region where SCA is required, e.g. EU), or the card issuer of a card-funded payment asked for an authentication check. The challenge is carried by the quote, not the transaction — fetch `GET /quotes/{quoteId}` using the transaction's `quoteId`, then authorize its `scaChallenge` via `POST /quotes/{quoteId}/authorize`, or have the customer complete its `cardAuthentication`. |
         | `EXPIRED` | Quote wasn't executed before expiry window. Terminal |
         | `PROCESSING` | Executing the quote after receiving funds |
         | `COMPLETED` | The funds are at the destination. A bank return moves the payout to `FAILED` |
@@ -35895,6 +36662,11 @@ components:
         - SWEEP_AMOUNT_OUT_OF_RANGE
         - SWEEP_QUOTE_FAILED
         - CANCELED
+        - INSUFFICIENT_FUNDS
+        - CARD_DECLINED
+        - AUTHENTICATION_FAILED
+        - CARD_NOT_SUPPORTED
+        - TRY_AGAIN_LATER
       description: |
         Reason for failure of an outgoing transaction. This is used to provide more
         context on why a transaction failed. If the transaction is not in a failed
@@ -35925,7 +36697,7 @@ components:
         | `FUNDING_AMOUNT_MISMATCH` | The funds received did not match the expected amount |
         | `SCA_NOT_COMPLETED` | The customer did not complete the Strong Customer Authentication challenge before it expired |
         | `PAYOUT_RETURNED` | The receiving bank accepted the payout and then returned or reversed it |
-        | `LIMIT_EXCEEDED` | The payout exceeds a recipient-, account-, or corridor-level limit at the partner |
+        | `LIMIT_EXCEEDED` | The payout exceeds a recipient-, account-, or corridor-level limit at the partner. For a card-funded payment, the charge exceeds a limit set by the card issuer or by Grid for card funding |
         | `ACCOUNT_CANNOT_RECEIVE` | The account exists but can't accept this payment — dormant, frozen, restricted, or the currency or payment rail isn't supported for that account. A sweep whose rule names a rail the destination cannot accept reports this |
         | `ACCOUNT_INVALID` | The recipient account couldn't be found or the details are wrong — bad IBAN/account number, beneficiary not found, or account closed |
         | `COMPLIANCE_REJECTED` | The payout partner rejected the recipient on compliance grounds — sanctions, watchlist, or KYC/AML screening |
@@ -35934,6 +36706,11 @@ components:
         | `SWEEP_AMOUNT_OUT_OF_RANGE` | The amount was outside the range the corridor to the rule's destination can carry — below its minimum or above its maximum. The rule's `minimumAmount` and `maximumAmount` give the current band |
         | `CANCELED` | The transaction was cancelled before its bank transfer settled, at the platform's request through `POST /transactions/{transactionId}/cancel` or by Lightspark support at the platform's request. A refund of any amount already debited starts automatically |
         | `SWEEP_QUOTE_FAILED` | Grid could not price the sweep to the rule's destination. A sweep that was priced and then failed on the way to settlement reports `QUOTE_EXECUTION_FAILED`, the same as any other payout |
+        | `INSUFFICIENT_FUNDS` | Card-funded payment: the card's account did not have enough funds for the charge |
+        | `CARD_DECLINED` | Card-funded payment: the card issuer declined the charge without a more specific reason |
+        | `AUTHENTICATION_FAILED` | Card-funded payment: the customer did not pass the card issuer's authentication check, or did not complete it in time |
+        | `CARD_NOT_SUPPORTED` | Card-funded payment: the card cannot fund a payment, for example because its type is not supported |
+        | `TRY_AGAIN_LATER` | Card-funded payment: a temporary problem stopped the charge. Create a new quote to try again |
 
         The `SWEEP_*` reasons apply to a payment that settled into a rule-based
         account and could not be swept onward. A rule-based account never holds a
@@ -36721,14 +37498,15 @@ components:
         - COMPLETED
         - FAILED
         - EXPIRED
-      description: 'Current status of the quote. `PENDING_AUTHORIZATION` occurs only for customers in a region where Strong Customer Authentication is required (e.g. EU): the quote carries an `scaChallenge` that must be authorized before execution.'
+      description: 'Current status of the quote. `PENDING_AUTHORIZATION` means the quote is waiting on the customer, in one of two cases. A customer in a region where Strong Customer Authentication is required (e.g. EU) must authorize the quote''s `scaChallenge`. A card-funded quote whose card issuer asks for an authentication check carries a `cardAuthentication` for the customer to complete. A quote carries one of the two at a time, never both: handle whichever is present. A `FAILED` quote may carry a `failureReason`.'
       example: PENDING
     QuoteSourceType:
       type: string
       enum:
         - ACCOUNT
         - REALTIME_FUNDING
-      description: Type of quote funding source
+        - CARD
+      description: Type of quote funding source. `CARD` is not yet available.
       example: ACCOUNT
     BaseQuoteSource:
       type: object
@@ -36789,15 +37567,59 @@ components:
                 - $ref: '#/components/schemas/CryptoRefundDestination'
               description: Optional. Where the deposit is returned if the quote cannot complete. Applies only when `currency` is a stablecoin, and its `cryptoNetwork` must match the quote's `cryptoNetwork`. The address the deposit was sent from is safe only when it is the customer's own wallet. When omitted, a failed quote returns the deposit to the customer's internal account for that currency.
           description: Fund the quote using a real-time funding source (RTP, SEPA Instant, Spark, Stables, etc.). This will require manual just-in-time funding using `paymentInstructions` in the response. Because quotes expire quickly, this option is only valid for instant payment methods. Do not try to fund a quote with a non-instant payment method (ACH, etc.).
+    CardQuoteSource:
+      title: Card
+      allOf:
+        - $ref: '#/components/schemas/BaseQuoteSource'
+        - type: object
+          required:
+            - sourceType
+            - externalCardId
+            - currency
+            - returnUrl
+          properties:
+            sourceType:
+              type: string
+              enum:
+                - CARD
+            externalCardId:
+              type: string
+              description: The card to charge, added with `POST /customers/{customerId}/external-cards`. The card must be `ACTIVE`. Any other card, including a `REMOVED` card, is refused at quote creation with `400 INVALID_INPUT`. A card whose issuing country cannot fund quotes is refused with `400 CARD_COUNTRY_NOT_SUPPORTED`.
+              example: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
+            customerId:
+              type: string
+              description: The customer on whose behalf the quote is created. Defaults to the card's owner. If set, it must be the card's owner, or the request is refused with `400 INVALID_INPUT`.
+              example: Customer:019542f5-b3e7-1d02-0000-000000000010
+            currency:
+              type: string
+              description: Currency code charged to the card. Cards are charged in `EUR`; any other currency is refused with `400 INVALID_INPUT`.
+              example: EUR
+            returnUrl:
+              type: string
+              format: uri
+              pattern: ^https://
+              maxLength: 1024
+              description: 'The `https` page the customer''s browser returns to after the card issuer''s authentication check (see `cardAuthentication` on the quote). The issuer decides whether to ask for that check, so every card quote names a return page. The URL must match an entry on the platform''s return URL allow-list. Any other URL is refused with `400 INVALID_INPUT`. To add entries to the allow-list, contact Grid support with the return pages to register before creating card quotes. Grid adds a `quoteId` query parameter naming this quote and keeps any query parameters already present, so one page can serve every quote. Reaching this page does not mean the charge succeeded: read the outcome from `GET /quotes/{quoteId}` or the payment webhooks. Ignore any other query parameters added on the way back.'
+              example: https://app.example.com/add-funds/return
+          description: |-
+            Not yet available: Grid refuses a `CARD` source with `400 INVALID_INPUT`.
+
+            Fund the quote by charging one of the customer's cards. The destination can be any account the customer can fund, including a crypto wallet or a USDB internal account. For example, a `EUR` charge can settle as USDB, with the conversion done as part of the same payment.
+
+            The card data never goes through quote creation or execute. Before executing, meet the quote's `requirements`: send the card's security code with `POST /quotes/{quoteId}/card-security-code`, and set any missing cardholder details on the card. Executing while a requirement is unmet is refused with `400 CARD_SECURITY_CODE_REQUIRED` or `400 CARDHOLDER_DETAILS_REQUIRED`. `immediatelyExecute: true` is not supported with a `CARD` source, because a quote's requirements are known only once it exists.
+
+            The card issuer may ask the customer to authenticate the charge: the quote then has status `PENDING_AUTHORIZATION` and carries a `cardAuthentication`. A declined charge fails the quote with a `failureReason`. Once the card is charged, the payment is `PROCESSING` until it is delivered.
     QuoteSourceOneOf:
       oneOf:
         - $ref: '#/components/schemas/AccountQuoteSource'
         - $ref: '#/components/schemas/RealtimeFundingQuoteSource'
+        - $ref: '#/components/schemas/CardQuoteSource'
       discriminator:
         propertyName: sourceType
         mapping:
           ACCOUNT: '#/components/schemas/AccountQuoteSource'
           REALTIME_FUNDING: '#/components/schemas/RealtimeFundingQuoteSource'
+          CARD: '#/components/schemas/CardQuoteSource'
     DestinationType:
       type: string
       enum:
@@ -36867,6 +37689,51 @@ components:
         mapping:
           ACCOUNT: '#/components/schemas/AccountDestination'
           UMA_ADDRESS: '#/components/schemas/UmaAddressDestination'
+    CardAuthentication:
+      type: object
+      description: An authentication check the card issuer requires before charging the card, such as 3-D Secure. Open `url` in the customer's browser. When the customer finishes, the browser returns to the quote's `returnUrl`, and the quote moves on to `PROCESSING`, or to `FAILED` with a `failureReason`.
+      required:
+        - url
+        - expiresAt
+      properties:
+        url:
+          type: string
+          format: uri
+          maxLength: 2048
+          description: The page where the customer completes the card issuer's check.
+          example: https://authentication.example.com/challenge/abc123
+        expiresAt:
+          type: string
+          format: date-time
+          description: When the check expires. A check not completed by then fails the quote with `AUTHENTICATION_FAILED`.
+          example: '2025-10-03T12:10:00Z'
+    QuoteFailureReason:
+      type: string
+      enum:
+        - INSUFFICIENT_FUNDS
+        - CARD_DECLINED
+        - AUTHENTICATION_FAILED
+        - CARD_NOT_SUPPORTED
+        - LIMIT_EXCEEDED
+        - TRY_AGAIN_LATER
+      description: |
+        Why the quote failed. Present only when the quote's `status` is `FAILED`. This
+        list may grow: treat a value you do not recognize as a generic failure that
+        should not be tried again with the same card.
+
+        A failed quote cannot be executed again. Where the last column says yes, a
+        new quote can charge the same card. Otherwise ask the customer for another
+        card.
+
+        | Reason | Description | Try the same card again |
+        |--------|-------------|-------------------------|
+        | `INSUFFICIENT_FUNDS` | The card's account did not have enough funds for the charge | Yes, once the customer has added funds |
+        | `CARD_DECLINED` | The card issuer declined the charge without a more specific reason. Ask the customer to use another card or contact their issuer | No |
+        | `AUTHENTICATION_FAILED` | The customer did not pass the card issuer's authentication check, or did not complete it before `cardAuthentication.expiresAt` | Yes |
+        | `CARD_NOT_SUPPORTED` | The card cannot fund a quote: its type is not supported, it was removed after the quote was created, or its issuer or network is not supported | No |
+        | `LIMIT_EXCEEDED` | The charge exceeds a limit set by the card issuer or by Grid for card funding | No |
+        | `TRY_AGAIN_LATER` | The charge could not be completed because of a temporary problem | Yes |
+      example: CARD_DECLINED
     Quote:
       type: object
       required:
@@ -36988,7 +37855,24 @@ components:
             - PaymentDocument:019542f5-b3e7-1d02-0000-000000000003
         scaChallenge:
           $ref: '#/components/schemas/ScaChallenge'
-          description: 'Present only while `status` is `PENDING_AUTHORIZATION`: the Strong Customer Authentication challenge to satisfy before this quote can be executed. Omitted for customers outside SCA-regulated regions (non-EU).'
+          description: 'Present only while `status` is `PENDING_AUTHORIZATION` for a customer in an SCA-regulated region: the Strong Customer Authentication challenge to satisfy before this quote can be executed. Omitted for customers outside SCA-regulated regions (non-EU), and never present together with `cardAuthentication`.'
+        cardAuthentication:
+          $ref: '#/components/schemas/CardAuthentication'
+          description: 'Present only while `status` is `PENDING_AUTHORIZATION` and the source is `CARD`: the card issuer''s authentication check for the customer to complete before the card is charged. Never present together with `scaChallenge`.'
+        requirements:
+          type: array
+          maxItems: 20
+          description: What the quote still needs before it can be executed. The quote can be executed when this is empty or absent. `GET /quotes/{quoteId}` returns the current list, which shrinks as each requirement is met. A client that meets a requirement `type` it does not recognize cannot execute the quote.
+          items:
+            $ref: '#/components/schemas/Requirement'
+          example:
+            - type: CARD_SECURITY_CODE
+              resourceId: Quote:019542f5-b3e7-1d02-0000-000000000006
+              fields:
+                - cvc
+        failureReason:
+          $ref: '#/components/schemas/QuoteFailureReason'
+          description: Why the quote failed. Present only when `status` is `FAILED`, and not on every failed quote.
     QuoteLockSide:
       type: string
       enum:
@@ -37039,6 +37923,7 @@ components:
             Whether to immediately execute the quote after creation. If true, the quote will be executed and the transaction will be created at the current exchange rate. It should only be used if you don't want to lock and view rate details before executing the quote. If you are executing a pre-existing quote, use the `/quotes/{quoteId}/execute` endpoint instead. This is false by default.
             This can only be used for quotes with a `source` which is either an internal account, or has direct pull functionality (e.g. ACH pull with an external account).
             Not supported when the `source` is an internal account of type `EMBEDDED_WALLET`: those transfers require a `Grid-Wallet-Signature` over the `payloadToSign` returned in the quote response, which is not available in a combined create-and-execute call. Create the quote first with `immediatelyExecute: false` and then call `POST /quotes/{quoteId}/execute` with the `Grid-Wallet-Signature` stamp header.
+            Not supported when the `source` is `CARD`: the quote's `requirements`, such as the card's security code, are known only once the quote exists. The request is refused with `400 INVALID_INPUT`.
           example: false
         description:
           type: string
@@ -37148,6 +38033,17 @@ components:
         scaFactor:
           $ref: '#/components/schemas/ScaFactor'
           description: Optional preferred factor for the Strong Customer Authentication challenge this call issues. Only relevant for customers in a region where SCA is required (e.g. EU); ignored otherwise. Valid values for a per-transaction challenge are `SMS_OTP` (default) and `PASSKEY` — `TOTP` cannot carry the required dynamic linking and is rejected here. Omit to default to `SMS_OTP`.
+    QuoteCardSecurityCodeRequest:
+      type: object
+      description: 'The card''s security code for one quote. Send it to the card encryption relay: `cvc` is the plain code, and the relay encrypts it before the request reaches Grid. Grid refuses a code sent to the main server with `400 INVALID_INPUT` and never stores or logs it.'
+      required:
+        - cvc
+      properties:
+        cvc:
+          type: string
+          maxLength: 2048
+          description: The card's security code, as printed on the card. The encryption relay encrypts it before it reaches Grid.
+          example: '123'
     ScaAuthorization:
       type: object
       description: Proof that satisfies an `ScaChallenge`. Provide exactly one of `code` (for `SMS_OTP` / `TOTP`) or `passkeyAssertion` (for `PASSKEY`). When supplying a `passkeyAssertion`, `origin` is **required** — the WebAuthn assertion is bound to the origin it was produced against, and a passkey confirmation is rejected without it.
@@ -45783,6 +46679,7 @@ components:
         - OUTGOING_PAYMENT.REFUND_COMPLETED
         - OUTGOING_PAYMENT.REFUND_FAILED
         - INCOMING_PAYMENT.PENDING
+        - INCOMING_PAYMENT.PENDING_AUTHORIZATION
         - INCOMING_PAYMENT.PROCESSING
         - INCOMING_PAYMENT.COMPLETED
         - INCOMING_PAYMENT.FAILED
@@ -45909,6 +46806,7 @@ components:
       type: string
       enum:
         - INCOMING_PAYMENT.PENDING
+        - INCOMING_PAYMENT.PENDING_AUTHORIZATION
         - INCOMING_PAYMENT.PROCESSING
         - INCOMING_PAYMENT.COMPLETED
         - INCOMING_PAYMENT.FAILED

@@ -1,0 +1,12 @@
+type: object
+description: >-
+  Fields of an external card that can be changed after it is added. Only the
+  fields sent are changed.
+properties:
+  nickname:
+    type:
+      - string
+      - 'null'
+    maxLength: 64
+    description: The customer's own label for the card. Send `null` to clear it.
+    example: Personal Visa

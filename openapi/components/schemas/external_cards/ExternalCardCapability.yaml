@@ -1,0 +1,23 @@
+type: object
+description: >-
+  One use of an external card and what it still needs. The requirements cover any
+  charge the capability can make on this card, so meeting them when the card is
+  added avoids requirements on later quotes.
+required:
+  - capability
+  - status
+  - requirements
+properties:
+  capability:
+    $ref: ./ExternalCardCapabilityType.yaml
+  status:
+    $ref: ./ExternalCardCapabilityStatus.yaml
+  requirements:
+    type: array
+    maxItems: 20
+    description: >-
+      What the card needs before it can be used for this capability. Empty
+      when `status` is `ACTIVE`. The card network and its processor set the
+      fields, and they can depend on the card's issuing country.
+    items:
+      $ref: ../common/Requirement.yaml

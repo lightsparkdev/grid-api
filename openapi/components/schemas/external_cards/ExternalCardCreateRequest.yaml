@@ -1,0 +1,33 @@
+type: object
+description: >-
+  A card the customer adds for Grid to charge in quotes. Send it to the card
+  encryption relay: `number` is the plain card number, and the relay encrypts
+  it before the request reaches Grid. Grid refuses a number sent to the main
+  server with `400 INVALID_INPUT` and never stores or logs it. The
+  security code is not part of this request. When a quote needs it, the quote
+  lists a `CARD_SECURITY_CODE` requirement and the code is sent with
+  `POST /quotes/{quoteId}/card-security-code`.
+required:
+  - number
+  - expiryMonth
+  - expiryYear
+properties:
+  number:
+    type: string
+    maxLength: 2048
+    description: >-
+      The card number. The encryption relay encrypts it before it reaches
+      Grid.
+    example: '4111111111111111'
+  expiryMonth:
+    type: integer
+    minimum: 1
+    maximum: 12
+    description: Expiry month, 1 to 12.
+    example: 8
+  expiryYear:
+    type: integer
+    minimum: 2000
+    maximum: 2199
+    description: Four-digit expiry year.
+    example: 2029

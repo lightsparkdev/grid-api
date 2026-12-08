@@ -54,6 +54,10 @@ properties:
       first with `immediatelyExecute: false` and then call
       `POST /quotes/{quoteId}/execute` with the `Grid-Wallet-Signature` stamp
       header.
+
+      Not supported when the `source` is `CARD`: the quote's `requirements`,
+      such as the card's security code, are known only once the quote exists.
+      The request is refused with `400 INVALID_INPUT`.
     example: false
   description:
     type: string

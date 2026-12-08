@@ -1,0 +1,79 @@
+parameters:
+  - name: customerId
+    in: path
+    description: System-generated unique customer identifier
+    required: true
+    schema:
+      type: string
+  - name: externalCardId
+    in: path
+    description: System-generated unique external card identifier
+    required: true
+    schema:
+      type: string
+patch:
+  summary: Update an external card's cardholder details
+  description: >-
+    Set details of the person whose card is charged. Only the fields sent are
+    changed, so a request can carry just the top-level fields a
+    `CARDHOLDER_DETAILS` requirement names. An `address`, when sent, replaces
+    the whole address: when a requirement lists any `address.` field, send the
+    complete address.
+    The card's `QUOTE_FUNDING` capability then lists what a charge still
+    needs. Any quote on the card lists a `CARDHOLDER_DETAILS` requirement until
+    those fields are set.
+  operationId: updateExternalCardCardholder
+  x-hidden: true
+  tags:
+    - Customers
+  security:
+    - BasicAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/external_cards/ExternalCardCardholder.yaml
+  responses:
+    '200':
+      description: Cardholder details updated
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/external_cards/ExternalCard.yaml
+    '400':
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: Forbidden - card payments are not enabled for the platform
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Customer or external card not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: Conflict - the card is `REMOVED`
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml

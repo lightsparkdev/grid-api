@@ -1,0 +1,16 @@
+type: object
+description: >-
+  The card's security code for one quote. Send it to the card encryption
+  relay: `cvc` is the plain code, and the relay encrypts it before the request
+  reaches Grid. Grid refuses a code sent to the main server with
+  `400 INVALID_INPUT` and never stores or logs it.
+required:
+  - cvc
+properties:
+  cvc:
+    type: string
+    maxLength: 2048
+    description: >-
+      The card's security code, as printed on the card. The encryption relay
+      encrypts it before it reaches Grid.
+    example: '123'
