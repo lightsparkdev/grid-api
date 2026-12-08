@@ -50,26 +50,7 @@ In FBO mode:
 
 - You verify your customers yourself. The API doesn't run its own KYC or KYB on the customers you create.
 - Your customers don't get internal accounts in that currency. Their money stays in your platform's internal account.
-- To pay out for a customer, quote from your platform's internal account and set `source.customerId` to that customer. The transaction is attributed to the customer, and their customer record is the sender. If you omit `customerId`, your platform is the sender.
-
-```bash
-curl -X POST "https://api.lightspark.com/grid/2025-10-13/quotes" \
-  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "source": {
-      "sourceType": "ACCOUNT",
-      "accountId": "InternalAccount:e85dcbd6-dced-4ec4-b756-3c3a9ea3d965",
-      "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001"
-    },
-    "destination": {
-      "destinationType": "ACCOUNT",
-      "accountId": "ExternalAccount:a12dcbd6-dced-4ec4-b756-3c3a9ea3d123"
-    },
-    "lockedCurrencySide": "SENDING",
-    "lockedCurrencyAmount": 10000
-  }'
-```
+- To pay out for a customer, [create a quote](/payouts-and-b2b/payment-flow/send-payment#send-a-payment) from your platform's internal account and set `source.customerId` to that customer. The transaction is attributed to the customer, and their customer record is the sender. If you omit `customerId`, your platform is the sender.
 
 ## Unregulated Platforms
 
