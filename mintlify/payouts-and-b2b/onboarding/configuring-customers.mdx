@@ -42,21 +42,15 @@ The path depends on whether your platform is a regulated financial institution:
 
 <KycRegulated />
 
-### FBO mode
+### FBO Mode
 
-In FBO mode, you hold your customers' money in your platform's own omnibus account, often called
-an FBO (for benefit of) account, and pay out from it on their behalf. Lightspark turns on FBO mode
-for each currency. Contact us to set it up.
+In FBO mode, you hold your customers' money in your platform's own omnibus account, often called an FBO (for benefit of) account, and pay out from it on their behalf. FBO mode is enabled per currency. To set it up, ask your Lightspark contact.
 
 In FBO mode:
 
-- You verify your customers yourself. The API doesn't run its own KYC or KYB on the customers you
-  create.
-- Your customers don't get internal accounts in that currency. Their money stays in your platform's
-  internal account.
-- To pay out for a customer, quote from your platform's internal account and set
-  `source.customerId` to that customer. The transaction is attributed to the customer, and their
-  customer record is the sender. If you omit `customerId`, your platform is the sender.
+- You verify your customers yourself. The API doesn't run its own KYC or KYB on the customers you create.
+- Your customers don't get internal accounts in that currency. Their money stays in your platform's internal account.
+- To pay out for a customer, quote from your platform's internal account and set `source.customerId` to that customer. The transaction is attributed to the customer, and their customer record is the sender. If you omit `customerId`, your platform is the sender.
 
 ```bash
 curl -X POST "https://api.lightspark.com/grid/2025-10-13/quotes" \
@@ -70,7 +64,7 @@ curl -X POST "https://api.lightspark.com/grid/2025-10-13/quotes" \
     },
     "destination": {
       "destinationType": "ACCOUNT",
-      "accountId": "ExternalAccount:a12dcbd6-dced-4ec4-b756-3c3a9ea3d965"
+      "accountId": "ExternalAccount:a12dcbd6-dced-4ec4-b756-3c3a9ea3d123"
     },
     "lockedCurrencySide": "SENDING",
     "lockedCurrencyAmount": 10000
