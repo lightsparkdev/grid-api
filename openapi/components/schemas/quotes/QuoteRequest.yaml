@@ -16,7 +16,6 @@ properties:
       than the earlier lookup, with different sender field requirements.
 
       NOTE: This is required for UMA destinations due to counterparty institution requirements.
-      See `senderCustomerInfo` for more information.
     example: Lookup:019542f5-b3e7-1d02-0000-000000000009
   source:
     $ref: ./QuoteSourceOneOf.yaml
@@ -131,6 +130,7 @@ properties:
   platformFeeOverride:
     $ref: ./PlatformFeeOverride.yaml
   senderCustomerInfo:
+    x-docs-hidden: true
     type: object
     additionalProperties: true
     description: >

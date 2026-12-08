@@ -36916,7 +36916,7 @@ components:
           type: string
           description: |-
             Lookup ID from a previous receiver lookup request. If provided and the lookup is still valid, the quote reuses the cached lookup data and keeps the payout partner selected at lookup time. If omitted, or if the lookup is no longer valid, the quote runs a fresh lookup. On corridors with more than one payout partner, a fresh lookup may select a different partner than the earlier lookup, with different sender field requirements.
-            NOTE: This is required for UMA destinations due to counterparty institution requirements. See `senderCustomerInfo` for more information.
+            NOTE: This is required for UMA destinations due to counterparty institution requirements.
           example: Lookup:019542f5-b3e7-1d02-0000-000000000009
         source:
           $ref: '#/components/schemas/QuoteSourceOneOf'
@@ -36988,15 +36988,6 @@ components:
             - PaymentDocument:019542f5-b3e7-1d02-0000-000000000003
         platformFeeOverride:
           $ref: '#/components/schemas/PlatformFeeOverride'
-        senderCustomerInfo:
-          type: object
-          additionalProperties: true
-          description: |
-            Key-value pairs of additional information about the sender which was requested by the destination. This is relevant when the destination requires more sender info than was provided during customer creation.
-            Any fields specified in `requiredPayerDataFields` from the response of the `/receiver/uma/{receiverUmaAddress}` (lookupUma) or `/receiver/external-account/{accountId}` (lookupExternalAccount) endpoints MUST be provided here if they were requested. If the destination did not request any additional information, this field can be omitted.
-          example:
-            FULL_NAME: Jane Receiver
-            NATIONALITY: FR
     Error408:
       type: object
       required:

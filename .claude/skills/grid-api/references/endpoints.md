@@ -164,7 +164,6 @@ Quotes are created individually and fetched by ID; there is no list endpoint.
 - `lockedCurrencyAmount`: Amount in smallest currency unit
 - `immediatelyExecute`: Skip confirmation and execute immediately (default false)
 - `purposeOfPayment`: Required for certain geographies (e.g., India). Values: `GIFT`, `SELF`, `GOODS_OR_SERVICES`, `EDUCATION`, `HEALTH_OR_MEDICAL`, `REAL_ESTATE_PURCHASE`, `TAX_PAYMENT`, `LOAN_PAYMENT`, `UTILITY_BILL`, `DONATION`, `TRAVEL`, `OTHER`
-- `senderCustomerInfo`: Key-value pairs of sender info requested by destination (from receiver lookup `requiredPayerDataFields`)
 - `description`: Optional memo
 
 ### Quote Response Fields

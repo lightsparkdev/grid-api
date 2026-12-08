@@ -369,8 +369,7 @@ curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   "$GRID_BASE_URL/quotes/<quoteId>" | jq .
 ```
 
-**Optional top-level quote fields** (siblings of `source`/`destination`, NOT nested inside
-`senderCustomerInfo`):
+**Optional top-level quote fields** (siblings of `source`/`destination`):
 
 - `purposeOfPayment` — enum describing why the payment is being made
   (`GOODS_OR_SERVICES`, `GIFT`, `SELF`, `SALARY_PAYMENT`, `FAMILY_SUPPORT`, `OTHER`, and more).
