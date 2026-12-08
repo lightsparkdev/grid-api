@@ -31,7 +31,7 @@ When creating or updating customers, the `customerType` field must be specified 
 
 The path depends on whether your platform is a regulated financial institution:
 
-- **Regulated platforms:** you verify customers with your own compliance processes and create them directly with `POST /customers`. The API uses the information you send for compliance screening. See [Regulated platforms](#regulated-platforms).
+- **Regulated platforms:** you verify customers with your own compliance processes and create them directly with `POST /customers`. The API uses the information you send for compliance screening. You can also hold your customers' money in your own account and pay out on their behalf. See [Regulated platforms](#regulated-platforms) and [FBO mode](#fbo-mode).
 - **Unregulated platforms:** the API runs KYC or KYB on every customer, including customers you've already verified with your own provider. To avoid asking customers for the same information twice, send the data and documents you already hold through [direct API onboarding](#direct-api-onboarding). A customer must reach `APPROVED` before they can move money, whatever your own provider decided.
 
 ## What to Collect
@@ -41,6 +41,16 @@ The path depends on whether your platform is a regulated financial institution:
 ## Regulated Platforms
 
 <KycRegulated />
+
+### FBO Mode
+
+In FBO mode, you hold your customers' money in your platform's own omnibus account, often called an FBO (for benefit of) account, and pay out from it on their behalf. FBO mode is enabled per currency. To set it up, ask your Lightspark contact.
+
+In FBO mode:
+
+- You verify your customers yourself. The API doesn't run its own KYC or KYB on the customers you create.
+- Your customers don't get internal accounts in that currency. Their money stays in your platform's internal account.
+- To pay out for a customer, [create a quote](/payouts-and-b2b/payment-flow/send-payment#send-a-payment) from your platform's internal account and set `source.customerId` to that customer. The transaction is attributed to the customer, and their customer record is the sender. If you omit `customerId`, your platform is the sender.
 
 ## Unregulated Platforms
 
@@ -99,8 +109,7 @@ Note that not all customer information can be updated. Particularly for non-regu
 
 ## Bank Account Information
 
-The API supports various bank account formats based on country and funding type. There are two types of funding
-mechanisms: an omnibus FBO (for benefit of) account owned by the platform, or direct customer-owned accounts. You must provide the correct format based on the customer's region and bank account type.
+The API supports various bank account formats based on country. You must provide the correct format based on the customer's region and bank account type.
 
 ### Optional Platform Account ID
 
@@ -126,21 +135,6 @@ Common use cases for `platformAccountId`:
 - Facilitating account reconciliation and reporting
 
 <AccordionGroup>
-  <Accordion title="FBO Accounts">
-    FBO accounts are used when the platform has a single omnibus account that is used to fund all customers. Account details
-    must be provided manually at the platform level. For each customer, during you should simply provide:
-
-    ```json
-    "bankAccountInfo": {
-      "accountType": "FBO",
-      "currencyCode": "USD" // or any other currency code supported by the API
-    }
-    ```
-
-    <Tip>
-    Please contact us to set up FBO account for a specific currency.
-    </Tip>
-  </Accordion>
   <Accordion title="Mexico: CLABE">
     ```json
     {
