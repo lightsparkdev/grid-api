@@ -1210,7 +1210,7 @@ paths:
       description: |
         Add a card Grid can charge in the customer's quotes. The request carries the card number and expiry only. A quote that needs the security code lists a `CARD_SECURITY_CODE` requirement, and the cardholder details are set with `PATCH /customers/{customerId}/external-cards/{storedCardId}/cardholder`.
 
-        Send this request to the card encryption relay, which encrypts the card number before it reaches Grid. The relay serves production and sandbox. A platform that already encrypts card data in the format Grid accepts can send the same body to the same path on the main server. Authentication is the same on both hosts. A number reaching Grid unencrypted is refused with `400 INVALID_INPUT` and never stored or logged.
+        Send this request to the card encryption relay, which encrypts the card number before it reaches Grid. The relay serves production and sandbox, and forwards the request's credentials to Grid unchanged, so authentication is the same as for the rest of the API. Call it from your server, not from a browser. This route is served only on the relay: a number sent to the main server is refused with `400 INVALID_INPUT` and never stored or logged.
 
         Grid makes no card-network call when a card is added. It reads the card's type and issuing country from the number. Only a card of a supported type (currently debit) from a supported issuing country can be added.
 
@@ -1222,8 +1222,6 @@ paths:
       servers:
         - url: https://vault.lightspark.com/grid/2025-10-13
           description: Card encryption relay, for production and sandbox
-        - url: https://api.lightspark.com/grid/2025-10-13
-          description: Main server, for a request whose number the platform encrypted itself
       security:
         - BasicAuth: []
       requestBody:
@@ -1246,7 +1244,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ExternalCard'
         '400':
-          description: Bad request. `CARD_TYPE_NOT_SUPPORTED` when the card's type (for example credit or prepaid) cannot be charged or cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its issuing country is not supported or cannot be determined, and `INVALID_INPUT` for a number that reaches Grid unencrypted or an expiry in the past.
+          description: Bad request. `CARD_TYPE_NOT_SUPPORTED` when the card's type (for example credit or prepaid) cannot be charged or cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its issuing country is not supported or cannot be determined, and `INVALID_INPUT` for a number sent to the main server or an expiry in the past.
           content:
             application/json:
               schema:
@@ -1269,6 +1267,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error404'
+        '409':
+          description: Conflict. `EXTERNAL_CARD_IN_USE` when the card is already an `ACTIVE` external card of another customer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
         '429':
           description: Too many cards added. `EXTERNAL_CARD_LIMIT_REACHED` when the customer added the most cards allowed in the period; removed cards count, so removing one does not free a slot. `RATE_LIMITED` when the platform sends too many requests. The `Retry-After` header says when to try again.
           headers:
@@ -1494,7 +1498,7 @@ paths:
           type: string
     patch:
       summary: Update an external card's cardholder details
-      description: Set details of the person whose card is charged. Only the fields sent are changed, so a request can carry just the `fields` a `CARDHOLDER_DETAILS` requirement lists. An `address`, when sent, replaces the whole address. The card's `QUOTE_FUNDING` capability then lists what a charge still needs. Any quote on the card lists a `CARDHOLDER_DETAILS` requirement until those fields are set.
+      description: 'Set details of the person whose card is charged. Only the fields sent are changed, so a request can carry just the top-level fields a `CARDHOLDER_DETAILS` requirement names. An `address`, when sent, replaces the whole address: when a requirement lists any `address.` field, send the complete address. The card''s `QUOTE_FUNDING` capability then lists what a charge still needs. Any quote on the card lists a `CARDHOLDER_DETAILS` requirement until those fields are set.'
       operationId: updateExternalCardCardholder
       x-hidden: true
       tags:
@@ -5765,11 +5769,7 @@ paths:
                 transactionId: Transaction:019542f5-b3e7-1d02-0000-000000000005
         '202':
           description: |
-            Quote created and its execution started, but paused waiting on the customer. Returned only when `immediatelyExecute` is true, with the quote in status `PENDING_AUTHORIZATION`, in one of two cases:
-
-            - **Strong Customer Authentication:** the customer's provider requires SCA (e.g. EU) and the quote carries an `scaChallenge`. Authorize it via `POST /quotes/{quoteId}/authorize`, the same as a quote executed through `POST /quotes/{quoteId}/execute`.
-
-            - **Card issuer check:** the source is `CARD`, the card issuer asks the customer to authenticate the charge, and the quote carries a `cardAuthentication`. Open its `url` in the customer's browser; do not call `/authorize`. The quote then moves to `PROCESSING`, or to `FAILED` with a `failureReason`.
+            Quote created and its execution started, but paused for Strong Customer Authentication. Returned only when `immediatelyExecute` is true and the customer's provider requires SCA (e.g. EU): the quote has status `PENDING_AUTHORIZATION` and carries an `scaChallenge`. Authorize it via `POST /quotes/{quoteId}/authorize`, the same as a quote executed through `POST /quotes/{quoteId}/execute`.
           content:
             application/json:
               schema:
@@ -5935,7 +5935,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Quote'
         '400':
-          description: 'Bad request - Invalid quote ID or quote cannot be confirmed. For a `CARD` source, `CARD_SECURITY_CODE_REQUIRED` or `CARDHOLDER_DETAILS_REQUIRED` when the quote still lists that requirement. The quote stays `PENDING`: meet the requirement and execute again.'
+          description: 'Bad request - Invalid quote ID or quote cannot be confirmed. For a `CARD` source, `CARD_SECURITY_CODE_REQUIRED` or `CARDHOLDER_DETAILS_REQUIRED` when the quote still lists that requirement. The quote stays `PENDING`: meet the requirement and execute again with a new `Idempotency-Key`, because a repeated key returns this same response.'
           content:
             application/json:
               schema:
@@ -5980,7 +5980,7 @@ paths:
     post:
       summary: Send the card security code for a quote
       description: |
-        Send the card's security code for a quote funded by a `CARD` source, when the quote lists a `CARD_SECURITY_CODE` requirement. Send this request to the card encryption relay, which encrypts the code before it reaches Grid. A platform that already encrypts card data in the format Grid accepts can send the same body to the same path on the main server. Authentication is the same on both hosts.
+        Send the card's security code for a quote funded by a `CARD` source, when the quote lists a `CARD_SECURITY_CODE` requirement. Send this request to the card encryption relay, which encrypts the code before it reaches Grid. The relay forwards the request's credentials to Grid unchanged, so authentication is the same as for the rest of the API. Call it from your server, not from a browser. This route is served only on the relay: a code sent to the main server is refused with `400 INVALID_INPUT`.
 
         Grid holds the encrypted code only until it submits the charge to the card network when the quote is executed. It deletes the code then, whatever the issuer answers, and deletes it when the quote expires if it was not executed. Sending a code again replaces the one held, so retrying after a lost response is safe. A code sent for a `CARD` quote that does not list the requirement is accepted and held the same way.
 
@@ -5992,8 +5992,6 @@ paths:
       servers:
         - url: https://vault.lightspark.com/grid/2025-10-13
           description: Card encryption relay, for production and sandbox
-        - url: https://api.lightspark.com/grid/2025-10-13
-          description: Main server, for a request whose code the platform encrypted itself
       security:
         - BasicAuth: []
       parameters:
@@ -24272,6 +24270,7 @@ components:
             | PIN_CHANGE_REQUIRED | The card's PIN unblock allowance is consumed for seven days. Change the PIN to recover sooner. `details.pinUnblockAvailableAt` gives the next allowed unblock time |
             | AGENT_CARD_EXISTS | The agent already holds a card that is not `CLOSED`, so it cannot issue another. Close that card first |
             | PURCHASE_CARD_LIMIT_REACHED | The agent already holds the most open purchase cards allowed, counting purchase cards awaiting approval. Use or close one first |
+            | EXTERNAL_CARD_IN_USE | The card is already an `ACTIVE` external card of another customer, so it cannot be added for this one |
             | CARD_LIMIT_REACHED | The platform has reached the maximum number of live cards it may hold, or the cardholder already holds a card and the platform is limited to one per cardholder. Closing a card frees its slot; contact Lightspark to raise the limit |
             | STABLECOIN_GRID_ENABLEMENT_NOT_REQUESTABLE | Grid enablement can only be requested while the stablecoin is `NOT_ENABLED` (a repeat request while already `PENDING_APPROVAL` succeeds). `ENABLING`, `ENABLED` and `DISABLED` are driven by Lightspark and cannot be requested |
             | NOT_YET_AVAILABLE | The request is valid, but its result is not available yet because the data it depends on could still change. Retry later. `reason` says what is outstanding. For balance changes, card settlement for a window boundary has not closed |
@@ -24306,6 +24305,7 @@ components:
             - PIN_CHANGE_REQUIRED
             - AGENT_CARD_EXISTS
             - PURCHASE_CARD_LIMIT_REACHED
+            - EXTERNAL_CARD_IN_USE
             - CARD_LIMIT_REACHED
             - STABLECOIN_GRID_ENABLEMENT_NOT_REQUESTABLE
             - NOT_YET_AVAILABLE
@@ -24911,7 +24911,7 @@ components:
             $ref: '#/components/schemas/ExternalCard'
     ExternalCardCreateRequest:
       type: object
-      description: A card the customer adds for Grid to charge in quotes. Sent to the card encryption relay, `number` is the plain card number, and the relay encrypts it before the request reaches Grid. Sent to the main server, it must already be encrypted in the format Grid accepts. Grid refuses a number that reaches it unencrypted with `400 INVALID_INPUT` and never stores or logs it. The security code is not part of this request. When a quote needs it, the quote lists a `CARD_SECURITY_CODE` requirement and the code is sent with `POST /quotes/{quoteId}/card-security-code`.
+      description: 'A card the customer adds for Grid to charge in quotes. Send it to the card encryption relay: `number` is the plain card number, and the relay encrypts it before the request reaches Grid. Grid refuses a number sent to the main server with `400 INVALID_INPUT` and never stores or logs it. The security code is not part of this request. When a quote needs it, the quote lists a `CARD_SECURITY_CODE` requirement and the code is sent with `POST /quotes/{quoteId}/card-security-code`.'
       required:
         - number
         - expiryMonth
@@ -24920,7 +24920,7 @@ components:
         number:
           type: string
           maxLength: 2048
-          description: 'The card number: plain when sent to the encryption relay, already encrypted when sent to the main server.'
+          description: The card number. The encryption relay encrypts it before it reaches Grid.
           example: '4111111111111111'
         expiryMonth:
           type: integer
@@ -37205,7 +37205,7 @@ components:
         - COMPLETED
         - FAILED
         - EXPIRED
-      description: Current status of the quote. `PENDING_AUTHORIZATION` means the quote is waiting on the customer, in one of two cases. A customer in a region where Strong Customer Authentication is required (e.g. EU) must authorize the quote's `scaChallenge`. A card-funded quote whose card issuer asks for an authentication check carries a `cardAuthentication` for the customer to complete. A quote carries one or the other, never both. A `FAILED` quote may carry a `failureReason`.
+      description: 'Current status of the quote. `PENDING_AUTHORIZATION` means the quote is waiting on the customer, in one of two cases. A customer in a region where Strong Customer Authentication is required (e.g. EU) must authorize the quote''s `scaChallenge`. A card-funded quote whose card issuer asks for an authentication check carries a `cardAuthentication` for the customer to complete. A quote carries one of the two at a time, never both: handle whichever is present. A `FAILED` quote may carry a `failureReason`.'
       example: PENDING
     QuoteSourceType:
       type: string
@@ -37425,16 +37425,21 @@ components:
         - TRY_AGAIN_LATER
       description: |
         Why the quote failed. Present only when the quote's `status` is `FAILED`. This
-        list may grow: treat a value you do not recognize as a generic failure.
+        list may grow: treat a value you do not recognize as a generic failure that
+        should not be tried again with the same card.
 
-        | Reason | Description |
-        |--------|-------------|
-        | `INSUFFICIENT_FUNDS` | The card's account did not have enough funds for the charge |
-        | `CARD_DECLINED` | The card issuer declined the charge without a more specific reason. Ask the customer to use another card or contact their issuer |
-        | `AUTHENTICATION_FAILED` | The customer did not pass the card issuer's authentication check, or did not complete it before `cardAuthentication.expiresAt` |
-        | `CARD_NOT_SUPPORTED` | The card cannot fund a quote: its type is not supported, it was removed after the quote was created, or its issuer or network is not supported |
-        | `LIMIT_EXCEEDED` | The charge exceeds a limit set by the card issuer or by Grid for card funding |
-        | `TRY_AGAIN_LATER` | The charge could not be completed because of a temporary problem. Create a new quote to try again |
+        A failed quote cannot be executed again. Where the last column says yes, a
+        new quote can charge the same card. Otherwise ask the customer for another
+        card.
+
+        | Reason | Description | Try the same card again |
+        |--------|-------------|-------------------------|
+        | `INSUFFICIENT_FUNDS` | The card's account did not have enough funds for the charge | Yes, once the customer has added funds |
+        | `CARD_DECLINED` | The card issuer declined the charge without a more specific reason. Ask the customer to use another card or contact their issuer | No |
+        | `AUTHENTICATION_FAILED` | The customer did not pass the card issuer's authentication check, or did not complete it before `cardAuthentication.expiresAt` | Yes |
+        | `CARD_NOT_SUPPORTED` | The card cannot fund a quote: its type is not supported, it was removed after the quote was created, or its issuer or network is not supported | No |
+        | `LIMIT_EXCEEDED` | The charge exceeds a limit set by the card issuer or by Grid for card funding | No |
+        | `TRY_AGAIN_LATER` | The charge could not be completed because of a temporary problem | Yes |
       example: CARD_DECLINED
     Quote:
       type: object
@@ -37731,14 +37736,14 @@ components:
           description: Optional preferred factor for the Strong Customer Authentication challenge this call issues. Only relevant for customers in a region where SCA is required (e.g. EU); ignored otherwise. Valid values for a per-transaction challenge are `SMS_OTP` (default) and `PASSKEY` — `TOTP` cannot carry the required dynamic linking and is rejected here. Omit to default to `SMS_OTP`.
     QuoteCardSecurityCodeRequest:
       type: object
-      description: The card's security code for one quote. Sent to the card encryption relay, `cvc` is the plain code, and the relay encrypts it before the request reaches Grid. Sent to the main server, it must already be encrypted in the format Grid accepts. Grid refuses a code that reaches it unencrypted with `400 INVALID_INPUT` and never stores or logs it.
+      description: 'The card''s security code for one quote. Send it to the card encryption relay: `cvc` is the plain code, and the relay encrypts it before the request reaches Grid. Grid refuses a code sent to the main server with `400 INVALID_INPUT` and never stores or logs it.'
       required:
         - cvc
       properties:
         cvc:
           type: string
           maxLength: 2048
-          description: 'The card''s security code: plain when sent to the encryption relay, already encrypted when sent to the main server.'
+          description: The card's security code, as printed on the card. The encryption relay encrypts it before it reaches Grid.
           example: '123'
     ScaAuthorization:
       type: object

@@ -307,6 +307,8 @@ The payload carries no `scaChallenge` — that field lives on the quote. Use `qu
 
 ```javascript
 app.post('/webhooks/grid', async (req, res) => {
+  // Reject any request whose X-Grid-Signature does not verify
+  if (!verifyGridSignature(req)) return res.status(401).end();
   const { data, type } = req.body;
 
   switch (type) {

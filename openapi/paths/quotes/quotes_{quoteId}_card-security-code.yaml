@@ -4,9 +4,10 @@ post:
     Send the card's security code for a quote funded by a `CARD` source, when
     the quote lists a `CARD_SECURITY_CODE` requirement. Send this request to
     the card encryption relay, which encrypts the code before it reaches Grid.
-    A platform that already encrypts card data in the format Grid accepts can
-    send the same body to the same path on the main server. Authentication is
-    the same on both hosts.
+    The relay forwards the request's credentials to Grid unchanged, so
+    authentication is the same as for the rest of the API. Call it from your
+    server, not from a browser. This route is served only on the relay: a code
+    sent to the main server is refused with `400 INVALID_INPUT`.
 
 
     Grid holds the encrypted code only until it submits the charge to the card
@@ -27,8 +28,6 @@ post:
   servers:
     - url: https://vault.lightspark.com/grid/2025-10-13
       description: Card encryption relay, for production and sandbox
-    - url: https://api.lightspark.com/grid/2025-10-13
-      description: Main server, for a request whose code the platform encrypted itself
   security:
     - BasicAuth: []
   parameters:

@@ -12,6 +12,7 @@ description: >-
   Strong Customer Authentication is required (e.g. EU) must authorize the
   quote's `scaChallenge`. A card-funded quote whose card issuer asks for an
   authentication check carries a `cardAuthentication` for the customer to
-  complete. A quote carries one or the other, never both. A `FAILED` quote
+  complete. A quote carries one of the two at a time, never both: handle
+  whichever is present. A `FAILED` quote
   may carry a `failureReason`.
 example: PENDING

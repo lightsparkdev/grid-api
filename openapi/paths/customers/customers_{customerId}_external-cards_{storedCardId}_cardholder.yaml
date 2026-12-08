@@ -15,8 +15,10 @@ patch:
   summary: Update an external card's cardholder details
   description: >-
     Set details of the person whose card is charged. Only the fields sent are
-    changed, so a request can carry just the `fields` a `CARDHOLDER_DETAILS`
-    requirement lists. An `address`, when sent, replaces the whole address.
+    changed, so a request can carry just the top-level fields a
+    `CARDHOLDER_DETAILS` requirement names. An `address`, when sent, replaces
+    the whole address: when a requirement lists any `address.` field, send the
+    complete address.
     The card's `QUOTE_FUNDING` capability then lists what a charge still
     needs. Any quote on the card lists a `CARDHOLDER_DETAILS` requirement until
     those fields are set.

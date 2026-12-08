@@ -15,11 +15,11 @@ post:
 
 
     Send this request to the card encryption relay, which encrypts the card
-    number before it reaches Grid. The relay serves production and sandbox. A
-    platform that already encrypts card data in the format Grid accepts can
-    send the same body to the same path on the main server. Authentication is
-    the same on both hosts. A number reaching Grid unencrypted is refused with
-    `400 INVALID_INPUT` and never stored or logged.
+    number before it reaches Grid. The relay serves production and sandbox, and
+    forwards the request's credentials to Grid unchanged, so authentication is
+    the same as for the rest of the API. Call it from your server, not from a
+    browser. This route is served only on the relay: a number sent to the main
+    server is refused with `400 INVALID_INPUT` and never stored or logged.
 
 
     Grid makes no card-network call when a card is added. It reads the card's
@@ -38,8 +38,6 @@ post:
   servers:
     - url: https://vault.lightspark.com/grid/2025-10-13
       description: Card encryption relay, for production and sandbox
-    - url: https://api.lightspark.com/grid/2025-10-13
-      description: Main server, for a request whose number the platform encrypted itself
   security:
     - BasicAuth: []
   requestBody:
@@ -68,7 +66,7 @@ post:
       description: >-
         Bad request. `CARD_TYPE_NOT_SUPPORTED` when the card's type (for
         example credit or prepaid) cannot be charged or cannot be determined, `CARD_COUNTRY_NOT_SUPPORTED` when its
-        issuing country is not supported or cannot be determined, and `INVALID_INPUT` for a number that reaches Grid unencrypted
+        issuing country is not supported or cannot be determined, and `INVALID_INPUT` for a number sent to the main server
         or an expiry in the past.
       content:
         application/json:
@@ -92,6 +90,14 @@ post:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: >-
+        Conflict. `EXTERNAL_CARD_IN_USE` when the card is already an `ACTIVE`
+        external card of another customer.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
     '429':
       description: >-
         Too many cards added. `EXTERNAL_CARD_LIMIT_REACHED` when the customer
