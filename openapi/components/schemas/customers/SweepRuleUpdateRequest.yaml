@@ -19,7 +19,7 @@ properties:
     items:
       $ref: ../crypto/CryptoRefundDestination.yaml
     description: >-
-      For `USDC` and `USDT` accounts only. Replaces the rule's
+      For `USDC`, `USDT` and `OUSD` accounts only. Replaces the rule's
       `refundDestinations` in full; send an empty array to remove them all.
       Applies to deposits whose sweep fails after the update. The same rules
       apply as on create: Grid rejects a network the account does not take

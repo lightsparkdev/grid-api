@@ -28,9 +28,10 @@ properties:
     type: string
     description: >-
       Currency code the account is denominated in. Rule-based accounts are
-      currently available in `USD`, `USDC`, and `USDT`. A `USD` account is
-      issued its own bank account number; a `USDC` or `USDT` account is issued
-      its own deposit address on each network your platform supports.
+      currently available in `USD`, `USDC`, `USDT`, and `OUSD`. A `USD`
+      account is issued its own bank account number; a `USDC` or `USDT`
+      account is issued its own deposit address on each network your platform
+      supports, and an `OUSD` account one on `TEMPO`.
 
 
       For customers in a region where Strong Customer Authentication is
