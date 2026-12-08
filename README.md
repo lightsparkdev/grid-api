@@ -856,7 +856,7 @@ make install
 make build
 ```
 
-This will bundle and mirror the full openapi spec into the `openapi.yaml` file and the `mintlify/openapi.yaml` file.
+This will bundle the full openapi spec into `openapi.yaml` (used for the SDKs) and a docs copy into `mintlify/openapi.yaml` with any `x-docs-hidden` fields removed.
 
 ### Serving Documentation Locally
 

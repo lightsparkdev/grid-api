@@ -70,7 +70,6 @@ The response includes:
 - `feesIncluded` (fees in smallest unit of sending currency)
 - `expiresAt` (quote validity)
 - `transactionId` (associated transaction)
-- `rateDetails` (detailed rate breakdown)
 
 4. **Show the user the exchange details and get confirmation**
 

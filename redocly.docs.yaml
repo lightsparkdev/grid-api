@@ -1,0 +1,6 @@
+apis:
+  docs:
+    root: ./openapi/openapi.yaml
+    decorators:
+      remove-x-internal:
+        internalFlagProperty: x-docs-hidden

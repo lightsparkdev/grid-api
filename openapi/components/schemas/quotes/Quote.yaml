@@ -126,6 +126,7 @@ properties:
       by the platform in their configuration.
   rateDetails:
     $ref: ../transactions/OutgoingRateDetails.yaml
+    x-docs-hidden: true
     description: Details about the rate and fees for the transaction.
   purposeOfPayment:
     $ref: ./PurposeOfPayment.yaml
