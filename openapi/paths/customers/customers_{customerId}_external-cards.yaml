@@ -90,14 +90,6 @@ post:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error404.yaml
-    '409':
-      description: >-
-        Conflict. `EXTERNAL_CARD_IN_USE` when the card is already an `ACTIVE`
-        external card of another customer.
-      content:
-        application/json:
-          schema:
-            $ref: ../../components/schemas/errors/Error409.yaml
     '429':
       description: >-
         Too many cards added. `EXTERNAL_CARD_LIMIT_REACHED` when the customer
