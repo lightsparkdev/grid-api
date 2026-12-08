@@ -4571,6 +4571,7 @@ paths:
                         type: MISSING_FIELD
                         field: personalInfo.birthDate
                         reason: Date of birth is required for beneficial owners
+                    reviewerComments: []
                     createdAt: '2025-10-03T12:00:00Z'
                 submitted:
                   summary: Verification submitted successfully
@@ -4579,6 +4580,7 @@ paths:
                     customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
                     verificationStatus: IN_PROGRESS
                     errors: []
+                    reviewerComments: []
                     createdAt: '2025-10-03T12:00:00Z'
         '400':
           description: Bad request - Invalid parameters
@@ -20736,6 +20738,7 @@ webhooks:
                     customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
                     verificationStatus: APPROVED
                     errors: []
+                    reviewerComments: []
                     createdAt: '2025-08-15T14:00:00Z'
               resolveErrors:
                 summary: Verification requires action
@@ -20753,6 +20756,9 @@ webhooks:
                         acceptedDocumentTypes:
                           - PROOF_OF_ADDRESS
                         reason: Proof of address document is required
+                    reviewerComments:
+                      - resourceId: Customer:019542f5-b3e7-1d02-0000-000000000001
+                        comment: Please provide a lease or utility bill in the business's name that shows the address it operates from.
                     createdAt: '2025-08-15T14:00:00Z'
       responses:
         '200':
@@ -34751,6 +34757,20 @@ components:
           type: string
           description: Human-readable description of the issue
           example: Business address line 1 is required
+    VerificationReviewerComment:
+      type: object
+      required:
+        - resourceId
+        - comment
+      properties:
+        resourceId:
+          type: string
+          description: ID of the customer or beneficial owner the comment is about
+          example: BeneficialOwner:019542f5-b3e7-1d02-0000-000000000001
+        comment:
+          type: string
+          description: The reviewer's comment, written to be shown to the customer
+          example: The residence permit photo is blurry. Please upload a clear photo of both sides.
     Verification:
       type: object
       required:
@@ -34758,6 +34778,7 @@ components:
         - customerId
         - verificationStatus
         - errors
+        - reviewerComments
         - createdAt
       properties:
         id:
@@ -34775,6 +34796,11 @@ components:
           description: List of issues preventing verification from proceeding. Empty when verificationStatus is APPROVED or IN_PROGRESS.
           items:
             $ref: '#/components/schemas/VerificationError'
+        reviewerComments:
+          type: array
+          description: Comments a compliance reviewer wrote when sending the verification back for corrections, at most one for the customer and one for each beneficial owner. Show them to the customer next to `errors`. Empty until a reviewer comments, and cleared when the customer is submitted for verification again.
+          items:
+            $ref: '#/components/schemas/VerificationReviewerComment'
         createdAt:
           type: string
           format: date-time

@@ -4,6 +4,7 @@ required:
   - customerId
   - verificationStatus
   - errors
+  - reviewerComments
   - createdAt
 properties:
   id:
@@ -23,6 +24,16 @@ properties:
       verificationStatus is APPROVED or IN_PROGRESS.
     items:
       $ref: ./VerificationError.yaml
+  reviewerComments:
+    type: array
+    description: >-
+      Comments a compliance reviewer wrote when sending the verification back
+      for corrections, at most one for the customer and one for each beneficial
+      owner. Show them to the customer next to `errors`. Empty until a reviewer
+      comments, and cleared when the customer is submitted for verification
+      again.
+    items:
+      $ref: ./VerificationReviewerComment.yaml
   createdAt:
     type: string
     format: date-time
