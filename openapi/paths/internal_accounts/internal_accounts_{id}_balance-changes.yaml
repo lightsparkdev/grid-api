@@ -35,9 +35,13 @@ get:
     window. Consecutive windows therefore tile with no gap and no overlap.
 
 
-    A window whose card settlement has not closed is refused with `409
-    NOT_YET_AVAILABLE`, because its figures could still change. Retry once
-    it has settled.
+    A window that is not final yet is refused with `409 NOT_YET_AVAILABLE`,
+    because its figures could still change. For an account that has ever
+    funded a card, a window is final at midnight US Central time three days
+    after the Central-time date of `endDate`, because card transactions can
+    still settle into it: for a monthly statement, the 4th of the following
+    month. For any other account, a window is final about a minute after
+    `endDate`. Retry a `409` later.
 
 
     A fee is already inside a change's `amount`. For the fee itself, read
@@ -119,9 +123,12 @@ get:
             $ref: ../../components/schemas/errors/Error404.yaml
     '409':
       description: >-
-        The window is not final yet. Card settlement for one of its boundaries
-        has not closed, so its balances and changes could still change. Retry
-        once it has settled.
+        The window is not final yet, so its balances and changes could still
+        change. For an account that has ever funded a card, a window is final
+        at midnight US Central time three days after the Central-time date of
+        `endDate` (for a monthly statement, the 4th of the following month).
+        For any other account, it is final about a minute after `endDate`.
+        Retry later.
       content:
         application/json:
           schema:

@@ -72,10 +72,11 @@ post:
             $ref: ../../components/schemas/errors/Error404.yaml
     '409':
       description: >-
-        The period is not final yet. Card settlement for the month has not
-        closed, so its statement could still change and cannot have been
-        issued. Send the receipt once `GET
-        /internal-accounts/{id}/balance-changes` serves the month.
+        The period is not final yet, so its statement could still change and
+        cannot have been issued. Send the receipt once `GET
+        /internal-accounts/{id}/balance-changes` serves the month: for an
+        account that has ever funded a card, from midnight US Central time on
+        the 4th of the following month.
       content:
         application/json:
           schema:
