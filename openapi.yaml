@@ -35864,6 +35864,18 @@ components:
           description: The variable fee amount charged by the Grid product to execute the quote in the smallest unit of the sending currency (eg. cents). This is the sending amount times gridApiVariableFeeRate.
           minimum: 0
           example: 30
+    ExchangeRateDetails:
+      description: 'The market rate behind a payment''s currency conversion. For reference only: Grid does not apply it, and it does not affect amounts or fees.'
+      type: object
+      required:
+        - marketRate
+      properties:
+        marketRate:
+          type: number
+          format: double
+          description: The market rate for the currency pair, as the number of sending currency units per receiving currency unit, in the same units as `exchangeRate`. On a quote it is observed when the quote is created. On a transaction it is observed when the transaction executes. It usually equals `exchangeRate`. It differs when the platform converts between USD and a USD stablecoin at par while the stablecoin's market rate is off par.
+          exclusiveMinimum: 0
+          example: 10002
     OutgoingTransactionFailureReason:
       type: string
       enum:
@@ -35997,6 +36009,10 @@ components:
               $ref: '#/components/schemas/OutgoingRateDetails'
               x-docs-hidden: true
               description: Details about the rate and fees for the transaction.
+            exchangeRateDetails:
+              $ref: '#/components/schemas/ExchangeRateDetails'
+              description: The market rate behind the transaction's currency conversion. Present when Grid has a market rate for the currency pair.
+              x-docs-hidden: true
             failureReason:
               $ref: '#/components/schemas/OutgoingTransactionFailureReason'
               description: If the transaction failed, this field provides the reason for failure.
@@ -36953,6 +36969,10 @@ components:
           $ref: '#/components/schemas/OutgoingRateDetails'
           x-docs-hidden: true
           description: Details about the rate and fees for the transaction.
+        exchangeRateDetails:
+          $ref: '#/components/schemas/ExchangeRateDetails'
+          description: The market rate behind the quote's currency conversion. Present when Grid has a market rate for the currency pair.
+          x-docs-hidden: true
         purposeOfPayment:
           $ref: '#/components/schemas/PurposeOfPayment'
           description: The purpose of payment the quote was created with. Present only when the quote request set `purposeOfPayment`.
