@@ -2911,6 +2911,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '503':
+          description: Service unavailable - Sanction screening could not reach its vendor, so the request was refused and nothing was created or sent (`SERVICE_UNAVAILABLE`). Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
   /customers/internal-accounts:
     get:
       summary: List Customer internal accounts
@@ -4794,6 +4800,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '503':
+          description: Service unavailable - Sanction screening could not reach its vendor, so the request was refused and nothing was created or sent (`SERVICE_UNAVAILABLE`). Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
   /transfer-out:
     post:
       summary: Create a transfer-out request
@@ -5517,6 +5529,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error502'
+        '503':
+          description: Service unavailable - Sanction screening could not reach its vendor, so the request was refused and nothing was created or sent (`SERVICE_UNAVAILABLE`). Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
         '504':
           description: Counterparty could not be reached or timed out
           content:
@@ -5636,6 +5654,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '503':
+          description: Service unavailable - Sanction screening could not reach its vendor, so the request was refused and nothing was created or sent (`SERVICE_UNAVAILABLE`). Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
   /quotes/{quoteId}/authorize:
     parameters:
       - name: quoteId
@@ -10087,7 +10111,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error500'
         '503':
-          description: Service unavailable - The deposit provider is unavailable, or is holding the order for review. Retry with the same Idempotency-Key.
+          description: Service unavailable - The deposit provider is unavailable, or is holding the order for review, or sanction screening could not reach its vendor. Retry with the same Idempotency-Key.
           content:
             application/json:
               schema:
@@ -11959,7 +11983,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error502'
         '503':
-          description: Service unavailable - Grid could not screen a `CHAIN_ADDRESS` destination or price the conversion right now. Retry later.
+          description: Service unavailable - Grid could not screen a `CHAIN_ADDRESS` destination or price the conversion right now, or sanction screening could not reach its vendor. Retry later.
           content:
             application/json:
               schema:
@@ -12091,6 +12115,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '503':
+          description: Service unavailable - Sanction screening could not reach its vendor, so the request was refused and nothing was created or sent (`SERVICE_UNAVAILABLE`). Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
   /agents/me/actions:
     get:
       summary: List agent's own actions
@@ -18204,6 +18234,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '503':
+          description: Service unavailable - Sanction screening could not reach its vendor, so the request was refused and nothing was created or sent (`SERVICE_UNAVAILABLE`). Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
   /payout-runs/{payoutRunId}:
     parameters:
       - name: payoutRunId
@@ -26414,6 +26450,27 @@ components:
           format: date-time
           description: Timestamp when the internal account was last updated
           example: '2025-10-03T12:30:00Z'
+    Error503:
+      type: object
+      required:
+        - reason
+        - code
+      properties:
+        code:
+          type: string
+          description: |
+            | Error Code | Description |
+            |------------|-------------|
+            | SERVICE_UNAVAILABLE | Downstream service is temporarily unavailable |
+          enum:
+            - SERVICE_UNAVAILABLE
+        reason:
+          type: string
+          description: Error message
+        details:
+          type: object
+          description: Additional error details
+          additionalProperties: true
     InternalAccountListResponse:
       type: object
       required:
@@ -40629,27 +40686,6 @@ components:
           format: date-time
           description: Time when the deposit was last updated.
           example: '2026-10-09T18:01:00Z'
-    Error503:
-      type: object
-      required:
-        - reason
-        - code
-      properties:
-        code:
-          type: string
-          description: |
-            | Error Code | Description |
-            |------------|-------------|
-            | SERVICE_UNAVAILABLE | Downstream service is temporarily unavailable |
-          enum:
-            - SERVICE_UNAVAILABLE
-        reason:
-          type: string
-          description: Error message
-        details:
-          type: object
-          description: Additional error details
-          additionalProperties: true
     AgentUpdateRequest:
       type: object
       description: Partial update to an agent's basic fields. At least one field must be provided.
