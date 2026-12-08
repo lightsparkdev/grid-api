@@ -37020,6 +37020,7 @@ components:
           description: |
             Key-value pairs of additional information about the sender which was requested by the destination. This is relevant when the destination requires more sender info than was provided during customer creation.
             Any fields specified in `requiredPayerDataFields` from the response of the `/receiver/uma/{receiverUmaAddress}` (lookupUma) or `/receiver/external-account/{accountId}` (lookupExternalAccount) endpoints MUST be provided here if they were requested. If the destination did not request any additional information, this field can be omitted.
+            Sender identity fields are the exception. Grid fills them from the customer record. Unless your platform is a regulated financial institution, Grid rejects a quote that sets any of them here. To change them, update the customer. The identity fields are `FULL_NAME`, `COMPANY_LEGAL_NAME`, `REGISTRATION_NUMBER`, `TAX_ID`, `BUSINESS_TYPE`, `POSTAL_ADDRESS`, `COUNTRY_OF_RESIDENCE`, `PHONE_NUMBER`, `EMAIL`, `ACCOUNT_IDENTIFIER`, `BIRTH_DATE`, `NATIONALITY`, `ID_TYPE` and `ID_NUMBER`.
           example:
             FULL_NAME: Jane Receiver
             NATIONALITY: FR
