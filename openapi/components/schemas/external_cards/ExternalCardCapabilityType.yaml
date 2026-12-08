@@ -2,7 +2,7 @@ type: string
 enum:
   - QUOTE_FUNDING
 description: |
-  Something a stored card can be used for. This list may grow: ignore a value
+  Something an external card can be used for. This list may grow: ignore a value
   you do not recognize.
 
   | Capability | Description |

@@ -1,0 +1,106 @@
+type: object
+description: >-
+  A card the customer added for Grid to charge in quotes. A `CARD` quote
+  source names it in `externalCardId`. Grid holds the card number only in
+  encrypted form and never stores the security code.
+required:
+  - id
+  - customerId
+  - status
+  - lastFour
+  - brand
+  - funding
+  - expiryMonth
+  - expiryYear
+  - capabilities
+  - createdAt
+  - updatedAt
+properties:
+  id:
+    type: string
+    maxLength: 64
+    description: System-generated unique identifier of the external card.
+    example: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
+  customerId:
+    type: string
+    maxLength: 64
+    description: The customer who added the card.
+    example: Customer:019542f5-b3e7-1d02-0000-000000000010
+  status:
+    $ref: ./ExternalCardStatus.yaml
+  lastFour:
+    type: string
+    pattern: '^[0-9]{4}$'
+    minLength: 4
+    maxLength: 4
+    description: Last four digits of the card number.
+    example: '0005'
+  brand:
+    $ref: ./ExternalCardBrand.yaml
+  funding:
+    $ref: ./ExternalCardFunding.yaml
+  issuerCountry:
+    type: string
+    minLength: 2
+    maxLength: 2
+    description: ISO 3166-1 alpha-2 country of the card's issuer, when the BIN data names one.
+    example: US
+  expiryMonth:
+    type: integer
+    minimum: 1
+    maximum: 12
+    description: Expiry month, 1 to 12.
+    example: 8
+  expiryYear:
+    type: integer
+    minimum: 2000
+    maximum: 2199
+    description: Four-digit expiry year.
+    example: 2029
+  nickname:
+    type: string
+    maxLength: 64
+    description: The customer's own label for the card.
+    example: Personal Visa
+  cardholder:
+    $ref: ./ExternalCardCardholder.yaml
+    description: >-
+      The cardholder details set with
+      `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder`.
+      Absent until set, and once the card is `REMOVED`.
+  capabilities:
+    type: array
+    maxItems: 10
+    description: >-
+      What the card can be used for, each with what it still needs. Read
+      it after adding the card or setting its cardholder details to collect
+      everything a charge needs before creating a quote. Empty once the
+      card is `REMOVED`.
+    items:
+      $ref: ./ExternalCardCapability.yaml
+    example:
+      - capability: QUOTE_FUNDING
+        status: REQUIREMENTS_DUE
+        requirements:
+          - type: CARDHOLDER_DETAILS
+            resourceId: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
+            fields:
+              - fullName
+              - address.line1
+              - address.postalCode
+              - address.country
+  createdAt:
+    type: string
+    format: date-time
+    description: When the card was added.
+    example: '2026-12-02T15:00:00Z'
+  updatedAt:
+    type: string
+    format: date-time
+    description: When the card was last changed.
+    example: '2026-12-02T15:00:00Z'
+  removedAt:
+    type: string
+    format: date-time
+    description: When the card was removed. Present only once it is `REMOVED`.
+    example: '2026-12-03T09:30:00Z'

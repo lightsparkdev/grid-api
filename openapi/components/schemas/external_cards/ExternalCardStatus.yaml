@@ -1,0 +1,10 @@
+type: string
+enum:
+  - ACTIVE
+  - REMOVED
+description: |
+  | Status | Description |
+  |--------|-------------|
+  | `ACTIVE` | The card can be charged in quotes |
+  | `REMOVED` | The card was removed. Grid erased its encrypted number and its `cardholder` details; only the display fields remain |
+example: ACTIVE

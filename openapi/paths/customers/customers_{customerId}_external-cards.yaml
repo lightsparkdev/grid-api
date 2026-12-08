@@ -11,7 +11,7 @@ post:
     Add a card Grid can charge in the customer's quotes. The request carries the
     card number and expiry only. A quote that needs the security code lists a
     `CARD_SECURITY_CODE` requirement, and the cardholder details are set with
-    `PATCH /customers/{customerId}/external-cards/{storedCardId}/cardholder`.
+    `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder`.
 
 
     Send this request to the card encryption relay, which encrypts the card
@@ -45,7 +45,7 @@ post:
     content:
       application/json:
         schema:
-          $ref: ../../components/schemas/stored_cards/ExternalCardCreateRequest.yaml
+          $ref: ../../components/schemas/external_cards/ExternalCardCreateRequest.yaml
   responses:
     '200':
       description: >-
@@ -55,13 +55,13 @@ post:
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/stored_cards/ExternalCard.yaml
+            $ref: ../../components/schemas/external_cards/ExternalCard.yaml
     '201':
       description: Card added
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/stored_cards/ExternalCard.yaml
+            $ref: ../../components/schemas/external_cards/ExternalCard.yaml
     '400':
       description: >-
         Bad request. `CARD_TYPE_NOT_SUPPORTED` when the card's type (for
@@ -127,7 +127,7 @@ get:
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/stored_cards/ExternalCardListResponse.yaml
+            $ref: ../../components/schemas/external_cards/ExternalCardListResponse.yaml
     '401':
       description: Unauthorized
       content:

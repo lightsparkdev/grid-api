@@ -10,5 +10,5 @@ description: |
   | Type | `resourceId` | Request | `fields` |
   |------|--------------|---------|----------|
   | `CARD_SECURITY_CODE` | The quote | `POST /quotes/{quoteId}/card-security-code`. Clears once Grid accepts the code | `cvc` |
-  | `CARDHOLDER_DETAILS` | The stored card | `PATCH /customers/{customerId}/external-cards/{storedCardId}/cardholder` | The missing `StoredCardCardholder` fields, such as `fullName`, `address.line1` or `birthDate` |
+  | `CARDHOLDER_DETAILS` | The external card | `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder` | The missing `ExternalCardCardholder` fields, such as `fullName`, `address.line1` or `birthDate` |
 example: CARDHOLDER_DETAILS

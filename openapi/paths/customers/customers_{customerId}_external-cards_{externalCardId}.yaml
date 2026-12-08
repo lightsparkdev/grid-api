@@ -5,9 +5,9 @@ parameters:
     required: true
     schema:
       type: string
-  - name: storedCardId
+  - name: externalCardId
     in: path
-    description: System-generated unique stored card identifier
+    description: System-generated unique external card identifier
     required: true
     schema:
       type: string
@@ -26,7 +26,7 @@ get:
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/stored_cards/ExternalCard.yaml
+            $ref: ../../components/schemas/external_cards/ExternalCard.yaml
     '401':
       description: Unauthorized
       content:
@@ -67,14 +67,14 @@ patch:
     content:
       application/json:
         schema:
-          $ref: ../../components/schemas/stored_cards/ExternalCardUpdateRequest.yaml
+          $ref: ../../components/schemas/external_cards/ExternalCardUpdateRequest.yaml
   responses:
     '200':
       description: Card updated
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/stored_cards/ExternalCard.yaml
+            $ref: ../../components/schemas/external_cards/ExternalCard.yaml
     '400':
       description: Bad request
       content:
@@ -132,7 +132,7 @@ delete:
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/stored_cards/ExternalCard.yaml
+            $ref: ../../components/schemas/external_cards/ExternalCard.yaml
     '401':
       description: Unauthorized
       content:

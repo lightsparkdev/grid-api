@@ -300,10 +300,10 @@ paths:
     $ref: paths/customers/customers_{customerId}_kyc-link.yaml
   /customers/{customerId}/external-cards:
     $ref: paths/customers/customers_{customerId}_external-cards.yaml
-  /customers/{customerId}/external-cards/{storedCardId}:
-    $ref: paths/customers/customers_{customerId}_external-cards_{storedCardId}.yaml
-  /customers/{customerId}/external-cards/{storedCardId}/cardholder:
-    $ref: paths/customers/customers_{customerId}_external-cards_{storedCardId}_cardholder.yaml
+  /customers/{customerId}/external-cards/{externalCardId}:
+    $ref: paths/customers/customers_{customerId}_external-cards_{externalCardId}.yaml
+  /customers/{customerId}/external-cards/{externalCardId}/cardholder:
+    $ref: paths/customers/customers_{customerId}_external-cards_{externalCardId}_cardholder.yaml
   /customers/{customerId}/stored-cards:
     $ref: paths/customers/customers_{customerId}_stored-cards.yaml
   /customers/{customerId}/stored-cards/{storedCardId}:

@@ -1,6 +1,6 @@
 type: object
 description: >-
-  One use of a stored card and what it still needs. The requirements cover any
+  One use of an external card and what it still needs. The requirements cover any
   charge the capability can make on this card, so meeting them when the card is
   added avoids requirements on later quotes.
 required:
@@ -9,9 +9,9 @@ required:
   - requirements
 properties:
   capability:
-    $ref: ./StoredCardCapabilityType.yaml
+    $ref: ./ExternalCardCapabilityType.yaml
   status:
-    $ref: ./StoredCardCapabilityStatus.yaml
+    $ref: ./ExternalCardCapabilityStatus.yaml
   requirements:
     type: array
     maxItems: 20

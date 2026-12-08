@@ -1208,7 +1208,7 @@ paths:
     post:
       summary: Add an external card
       description: |
-        Add a card Grid can charge in the customer's quotes. The request carries the card number and expiry only. A quote that needs the security code lists a `CARD_SECURITY_CODE` requirement, and the cardholder details are set with `PATCH /customers/{customerId}/external-cards/{storedCardId}/cardholder`.
+        Add a card Grid can charge in the customer's quotes. The request carries the card number and expiry only. A quote that needs the security code lists a `CARD_SECURITY_CODE` requirement, and the cardholder details are set with `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder`.
 
         Send this request to the card encryption relay, which encrypts the card number before it reaches Grid. The relay serves production and sandbox, and forwards the request's credentials to Grid unchanged, so authentication is the same as for the rest of the API. Call it from your server, not from a browser. This route is served only on the relay: a number sent to the main server is refused with `400 INVALID_INPUT` and never stored or logged.
 
@@ -1324,7 +1324,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
-  /customers/{customerId}/external-cards/{storedCardId}:
+  /customers/{customerId}/external-cards/{externalCardId}:
     parameters:
       - name: customerId
         in: path
@@ -1332,9 +1332,9 @@ paths:
         required: true
         schema:
           type: string
-      - name: storedCardId
+      - name: externalCardId
         in: path
-        description: System-generated unique stored card identifier
+        description: System-generated unique external card identifier
         required: true
         schema:
           type: string
@@ -1476,7 +1476,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
-  /customers/{customerId}/external-cards/{storedCardId}/cardholder:
+  /customers/{customerId}/external-cards/{externalCardId}/cardholder:
     parameters:
       - name: customerId
         in: path
@@ -1484,9 +1484,9 @@ paths:
         required: true
         schema:
           type: string
-      - name: storedCardId
+      - name: externalCardId
         in: path
-        description: System-generated unique stored card identifier
+        description: System-generated unique external card identifier
         required: true
         schema:
           type: string
@@ -1504,7 +1504,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/StoredCardCardholder'
+              $ref: '#/components/schemas/ExternalCardCardholder'
       responses:
         '200':
           description: Cardholder details updated
@@ -22793,7 +22793,7 @@ components:
             | CARD_TYPE_NOT_SUPPORTED | The card's type (for example credit or prepaid) cannot be charged, or cannot be determined |
             | CARD_COUNTRY_NOT_SUPPORTED | Cards from the card's issuing country are not supported, or the country cannot be determined |
             | CARD_SECURITY_CODE_REQUIRED | The quote lists a `CARD_SECURITY_CODE` requirement. Send the code with `POST /quotes/{quoteId}/card-security-code`, then execute again |
-            | CARDHOLDER_DETAILS_REQUIRED | The quote lists a `CARDHOLDER_DETAILS` requirement. Set the missing fields with `PATCH /customers/{customerId}/external-cards/{storedCardId}/cardholder`, then execute again |
+            | CARDHOLDER_DETAILS_REQUIRED | The quote lists a `CARDHOLDER_DETAILS` requirement. Set the missing fields with `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder`, then execute again |
             | CARDHOLDER_KYC_NOT_APPROVED | The cardholder's KYC status is not `APPROVED`, so a card cannot be issued |
             | ACCOUNTHOLDER_AGREEMENT_NOT_ACCEPTED | The customer create request omits an accountholder agreement its accounts require |
             | CARDHOLDER_AGREEMENT_NOT_ACCEPTED | The customer has not accepted the cardholder agreement the platform requires before a card is issued |
@@ -24662,6 +24662,274 @@ components:
           type: string
           description: Provider-specific token that can be used in place of the hosted URL — for example, to embed the provider's SDK directly in your application. Only returned for providers that support direct SDK integration. Whether to use the hosted URL or the embedded SDK is up to you; both flows result in the same `kycStatus` update on the customer.
           example: _act-sbx-jwt-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+    ExternalCardStatus:
+      type: string
+      enum:
+        - ACTIVE
+        - REMOVED
+      description: |
+        | Status | Description |
+        |--------|-------------|
+        | `ACTIVE` | The card can be charged in quotes |
+        | `REMOVED` | The card was removed. Grid erased its encrypted number and its `cardholder` details; only the display fields remain |
+      example: ACTIVE
+    ExternalCardBrand:
+      type: string
+      maxLength: 32
+      description: 'The card network, from the issuer''s BIN data. Known values: `VISA`, `MASTERCARD`, `AMERICAN_EXPRESS`, `DISCOVER`, `DINERS_CLUB`, `JCB`, `UNIONPAY`, `UNKNOWN`. Treat an unrecognized value as `UNKNOWN` rather than an error.'
+      example: VISA
+    ExternalCardFunding:
+      type: string
+      maxLength: 32
+      description: 'How the card is funded, from the issuer''s BIN data. Known values: `CREDIT`, `DEBIT`, `PREPAID`, `CHARGE`, `DEFERRED_DEBIT`, `UNKNOWN`. Treat an unrecognized value as `UNKNOWN` rather than an error.'
+      example: DEBIT
+    ExternalCardCardholder:
+      type: object
+      description: The person whose card is charged, as the card network needs them named on a funding charge. The cardholder may be someone other than the customer. Every field is optional so a card can be added first and completed later; the card's `QUOTE_FUNDING` capability lists what a charge still needs.
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: The cardholder's full name.
+          example: Jana Novak
+        address:
+          $ref: '#/components/schemas/Address'
+          description: The cardholder's address.
+        birthDate:
+          type: string
+          format: date
+          description: The cardholder's date of birth.
+          example: '1990-04-12'
+    ExternalCardCapabilityType:
+      type: string
+      enum:
+        - QUOTE_FUNDING
+      description: |
+        Something an external card can be used for. This list may grow: ignore a value
+        you do not recognize.
+
+        | Capability | Description |
+        |------------|-------------|
+        | `QUOTE_FUNDING` | Charged as the `CARD` source of a quote |
+      example: QUOTE_FUNDING
+    ExternalCardCapabilityStatus:
+      type: string
+      enum:
+        - ACTIVE
+        - REQUIREMENTS_DUE
+      description: |
+        Whether the card can be used for the capability.
+
+        | Status | Description |
+        |--------|-------------|
+        | `ACTIVE` | The card can be used for the capability |
+        | `REQUIREMENTS_DUE` | The capability's `requirements` must be met first |
+      example: ACTIVE
+    RequirementType:
+      type: string
+      enum:
+        - CARD_SECURITY_CODE
+        - CARDHOLDER_DETAILS
+      description: |
+        What Grid needs, and the request that provides it. This list may grow: a
+        client that meets a value it does not recognize should report it, because
+        the requirement stays unmet.
+
+        | Type | `resourceId` | Request | `fields` |
+        |------|--------------|---------|----------|
+        | `CARD_SECURITY_CODE` | The quote | `POST /quotes/{quoteId}/card-security-code`. Clears once Grid accepts the code | `cvc` |
+        | `CARDHOLDER_DETAILS` | The external card | `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder` | The missing `ExternalCardCardholder` fields, such as `fullName`, `address.line1` or `birthDate` |
+      example: CARDHOLDER_DETAILS
+    Requirement:
+      type: object
+      description: 'Something Grid needs before an action can go ahead: which resource to update and which of its fields to send.'
+      required:
+        - type
+        - resourceId
+        - fields
+      properties:
+        type:
+          $ref: '#/components/schemas/RequirementType'
+        resourceId:
+          type: string
+          maxLength: 64
+          description: 'The resource to update: an `ExternalCard:` id for `CARDHOLDER_DETAILS`, a `Quote:` id for `CARD_SECURITY_CODE`.'
+          example: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
+        fields:
+          type: array
+          maxItems: 20
+          description: Dot-notation paths of the fields to send, each naming a single leaf field of the request body that meets the requirement, for example `fullName` or `address.line1`.
+          items:
+            type: string
+            maxLength: 64
+          example:
+            - fullName
+            - address.line1
+            - address.postalCode
+            - address.country
+    ExternalCardCapability:
+      type: object
+      description: One use of an external card and what it still needs. The requirements cover any charge the capability can make on this card, so meeting them when the card is added avoids requirements on later quotes.
+      required:
+        - capability
+        - status
+        - requirements
+      properties:
+        capability:
+          $ref: '#/components/schemas/ExternalCardCapabilityType'
+        status:
+          $ref: '#/components/schemas/ExternalCardCapabilityStatus'
+        requirements:
+          type: array
+          maxItems: 20
+          description: What the card needs before it can be used for this capability. Empty when `status` is `ACTIVE`. The card network and its processor set the fields, and they can depend on the card's issuing country.
+          items:
+            $ref: '#/components/schemas/Requirement'
+    ExternalCard:
+      type: object
+      description: A card the customer added for Grid to charge in quotes. A `CARD` quote source names it in `externalCardId`. Grid holds the card number only in encrypted form and never stores the security code.
+      required:
+        - id
+        - customerId
+        - status
+        - lastFour
+        - brand
+        - funding
+        - expiryMonth
+        - expiryYear
+        - capabilities
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          maxLength: 64
+          description: System-generated unique identifier of the external card.
+          example: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
+        customerId:
+          type: string
+          maxLength: 64
+          description: The customer who added the card.
+          example: Customer:019542f5-b3e7-1d02-0000-000000000010
+        status:
+          $ref: '#/components/schemas/ExternalCardStatus'
+        lastFour:
+          type: string
+          pattern: ^[0-9]{4}$
+          minLength: 4
+          maxLength: 4
+          description: Last four digits of the card number.
+          example: '0005'
+        brand:
+          $ref: '#/components/schemas/ExternalCardBrand'
+        funding:
+          $ref: '#/components/schemas/ExternalCardFunding'
+        issuerCountry:
+          type: string
+          minLength: 2
+          maxLength: 2
+          description: ISO 3166-1 alpha-2 country of the card's issuer, when the BIN data names one.
+          example: US
+        expiryMonth:
+          type: integer
+          minimum: 1
+          maximum: 12
+          description: Expiry month, 1 to 12.
+          example: 8
+        expiryYear:
+          type: integer
+          minimum: 2000
+          maximum: 2199
+          description: Four-digit expiry year.
+          example: 2029
+        nickname:
+          type: string
+          maxLength: 64
+          description: The customer's own label for the card.
+          example: Personal Visa
+        cardholder:
+          $ref: '#/components/schemas/ExternalCardCardholder'
+          description: The cardholder details set with `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder`. Absent until set, and once the card is `REMOVED`.
+        capabilities:
+          type: array
+          maxItems: 10
+          description: What the card can be used for, each with what it still needs. Read it after adding the card or setting its cardholder details to collect everything a charge needs before creating a quote. Empty once the card is `REMOVED`.
+          items:
+            $ref: '#/components/schemas/ExternalCardCapability'
+          example:
+            - capability: QUOTE_FUNDING
+              status: REQUIREMENTS_DUE
+              requirements:
+                - type: CARDHOLDER_DETAILS
+                  resourceId: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
+                  fields:
+                    - fullName
+                    - address.line1
+                    - address.postalCode
+                    - address.country
+        createdAt:
+          type: string
+          format: date-time
+          description: When the card was added.
+          example: '2026-12-02T15:00:00Z'
+        updatedAt:
+          type: string
+          format: date-time
+          description: When the card was last changed.
+          example: '2026-12-02T15:00:00Z'
+        removedAt:
+          type: string
+          format: date-time
+          description: When the card was removed. Present only once it is `REMOVED`.
+          example: '2026-12-03T09:30:00Z'
+    ExternalCardListResponse:
+      type: object
+      required:
+        - data
+      properties:
+        data:
+          type: array
+          maxItems: 100
+          description: The customer's external cards, newest first. `REMOVED` cards are not listed.
+          items:
+            $ref: '#/components/schemas/ExternalCard'
+    ExternalCardCreateRequest:
+      type: object
+      description: 'A card the customer adds for Grid to charge in quotes. Send it to the card encryption relay: `number` is the plain card number, and the relay encrypts it before the request reaches Grid. Grid refuses a number sent to the main server with `400 INVALID_INPUT` and never stores or logs it. The security code is not part of this request. When a quote needs it, the quote lists a `CARD_SECURITY_CODE` requirement and the code is sent with `POST /quotes/{quoteId}/card-security-code`.'
+      required:
+        - number
+        - expiryMonth
+        - expiryYear
+      properties:
+        number:
+          type: string
+          maxLength: 2048
+          description: The card number. The encryption relay encrypts it before it reaches Grid.
+          example: '4111111111111111'
+        expiryMonth:
+          type: integer
+          minimum: 1
+          maximum: 12
+          description: Expiry month, 1 to 12.
+          example: 8
+        expiryYear:
+          type: integer
+          minimum: 2000
+          maximum: 2199
+          description: Four-digit expiry year.
+          example: 2029
+    ExternalCardUpdateRequest:
+      type: object
+      description: Fields of an external card that can be changed after it is added. Only the fields sent are changed.
+      properties:
+        nickname:
+          type:
+            - string
+            - 'null'
+          maxLength: 64
+          description: The customer's own label for the card. Send `null` to clear it.
+          example: Personal Visa
     StoredCardBrand:
       type: string
       maxLength: 32
@@ -24724,219 +24992,8 @@ components:
       description: |
         | Status | Description |
         |--------|-------------|
-        | `ACTIVE` | The card can be used: by the agents it is shared with, or, for an external card, to be charged in quotes |
-        | `REMOVED` | The card was removed. Grid erased its encrypted number and its cardholder details (holder name and billing address, or an external card's `cardholder`); only the display fields remain |
-    StoredCardCardholder:
-      type: object
-      description: The person whose card is charged, as the card network needs them named on a funding charge. The cardholder may be someone other than the customer. Every field is optional so a card can be added first and completed later; the card's `QUOTE_FUNDING` capability lists what a charge still needs.
-      properties:
-        fullName:
-          type: string
-          minLength: 1
-          maxLength: 255
-          description: The cardholder's full name.
-          example: Jana Novak
-        address:
-          $ref: '#/components/schemas/Address'
-          description: The cardholder's address.
-        birthDate:
-          type: string
-          format: date
-          description: The cardholder's date of birth.
-          example: '1990-04-12'
-    StoredCardCapabilityType:
-      type: string
-      enum:
-        - QUOTE_FUNDING
-      description: |
-        Something a stored card can be used for. This list may grow: ignore a value
-        you do not recognize.
-
-        | Capability | Description |
-        |------------|-------------|
-        | `QUOTE_FUNDING` | Charged as the `CARD` source of a quote |
-      example: QUOTE_FUNDING
-    StoredCardCapabilityStatus:
-      type: string
-      enum:
-        - ACTIVE
-        - REQUIREMENTS_DUE
-      description: |
-        Whether the card can be used for the capability.
-
-        | Status | Description |
-        |--------|-------------|
-        | `ACTIVE` | The card can be used for the capability |
-        | `REQUIREMENTS_DUE` | The capability's `requirements` must be met first |
-      example: ACTIVE
-    RequirementType:
-      type: string
-      enum:
-        - CARD_SECURITY_CODE
-        - CARDHOLDER_DETAILS
-      description: |
-        What Grid needs, and the request that provides it. This list may grow: a
-        client that meets a value it does not recognize should report it, because
-        the requirement stays unmet.
-
-        | Type | `resourceId` | Request | `fields` |
-        |------|--------------|---------|----------|
-        | `CARD_SECURITY_CODE` | The quote | `POST /quotes/{quoteId}/card-security-code`. Clears once Grid accepts the code | `cvc` |
-        | `CARDHOLDER_DETAILS` | The stored card | `PATCH /customers/{customerId}/external-cards/{storedCardId}/cardholder` | The missing `StoredCardCardholder` fields, such as `fullName`, `address.line1` or `birthDate` |
-      example: CARDHOLDER_DETAILS
-    Requirement:
-      type: object
-      description: 'Something Grid needs before an action can go ahead: which resource to update and which of its fields to send.'
-      required:
-        - type
-        - resourceId
-        - fields
-      properties:
-        type:
-          $ref: '#/components/schemas/RequirementType'
-        resourceId:
-          type: string
-          maxLength: 64
-          description: 'The resource to update: a `StoredCard:` id for `CARDHOLDER_DETAILS`, a `Quote:` id for `CARD_SECURITY_CODE`.'
-          example: StoredCard:019542f5-b3e7-1d02-0000-000000000077
-        fields:
-          type: array
-          maxItems: 20
-          description: Dot-notation paths of the fields to send, each naming a single leaf field of the request body that meets the requirement, for example `fullName` or `address.line1`.
-          items:
-            type: string
-            maxLength: 64
-          example:
-            - fullName
-            - address.line1
-            - address.postalCode
-            - address.country
-    StoredCardCapability:
-      type: object
-      description: One use of a stored card and what it still needs. The requirements cover any charge the capability can make on this card, so meeting them when the card is added avoids requirements on later quotes.
-      required:
-        - capability
-        - status
-        - requirements
-      properties:
-        capability:
-          $ref: '#/components/schemas/StoredCardCapabilityType'
-        status:
-          $ref: '#/components/schemas/StoredCardCapabilityStatus'
-        requirements:
-          type: array
-          maxItems: 20
-          description: What the card needs before it can be used for this capability. Empty when `status` is `ACTIVE`. The card network and its processor set the fields, and they can depend on the card's issuing country.
-          items:
-            $ref: '#/components/schemas/Requirement'
-    ExternalCard:
-      type: object
-      description: 'A card the customer added for Grid to charge in quotes. It is a stored card: its id is a stored card id, and a `CARD` quote source names it in `storedCardId`. Grid holds the card number only in encrypted form and never stores the security code.'
-      allOf:
-        - $ref: '#/components/schemas/StoredCardDisplay'
-        - type: object
-          required:
-            - id
-            - customerId
-            - status
-            - capabilities
-            - createdAt
-            - updatedAt
-          properties:
-            id:
-              type: string
-              maxLength: 64
-              description: System-generated unique identifier of the stored card.
-              example: StoredCard:019542f5-b3e7-1d02-0000-000000000077
-            customerId:
-              type: string
-              maxLength: 64
-              description: The customer who added the card.
-              example: Customer:019542f5-b3e7-1d02-0000-000000000010
-            status:
-              $ref: '#/components/schemas/StoredCardStatus'
-            cardholder:
-              $ref: '#/components/schemas/StoredCardCardholder'
-              description: The cardholder details set with `PATCH /customers/{customerId}/external-cards/{storedCardId}/cardholder`. Absent until set, and once the card is `REMOVED`.
-            capabilities:
-              type: array
-              maxItems: 10
-              description: What the card can be used for, each with what it still needs. Read it after adding the card or setting its cardholder details to collect everything a charge needs before creating a quote. Empty once the card is `REMOVED`.
-              items:
-                $ref: '#/components/schemas/StoredCardCapability'
-              example:
-                - capability: QUOTE_FUNDING
-                  status: REQUIREMENTS_DUE
-                  requirements:
-                    - type: CARDHOLDER_DETAILS
-                      resourceId: StoredCard:019542f5-b3e7-1d02-0000-000000000077
-                      fields:
-                        - fullName
-                        - address.line1
-                        - address.postalCode
-                        - address.country
-            createdAt:
-              type: string
-              format: date-time
-              description: When the card was added.
-              example: '2026-12-02T15:00:00Z'
-            updatedAt:
-              type: string
-              format: date-time
-              description: When the card was last changed.
-              example: '2026-12-02T15:00:00Z'
-            removedAt:
-              type: string
-              format: date-time
-              description: When the card was removed. Present only once it is `REMOVED`.
-              example: '2026-12-03T09:30:00Z'
-    ExternalCardListResponse:
-      type: object
-      required:
-        - data
-      properties:
-        data:
-          type: array
-          maxItems: 100
-          description: The customer's external cards, newest first. `REMOVED` cards are not listed.
-          items:
-            $ref: '#/components/schemas/ExternalCard'
-    ExternalCardCreateRequest:
-      type: object
-      description: 'A card the customer adds for Grid to charge in quotes. Send it to the card encryption relay: `number` is the plain card number, and the relay encrypts it before the request reaches Grid. Grid refuses a number sent to the main server with `400 INVALID_INPUT` and never stores or logs it. The security code is not part of this request. When a quote needs it, the quote lists a `CARD_SECURITY_CODE` requirement and the code is sent with `POST /quotes/{quoteId}/card-security-code`.'
-      required:
-        - number
-        - expiryMonth
-        - expiryYear
-      properties:
-        number:
-          type: string
-          maxLength: 2048
-          description: The card number. The encryption relay encrypts it before it reaches Grid.
-          example: '4111111111111111'
-        expiryMonth:
-          type: integer
-          minimum: 1
-          maximum: 12
-          description: Expiry month, 1 to 12.
-          example: 8
-        expiryYear:
-          type: integer
-          minimum: 2000
-          maximum: 2199
-          description: Four-digit expiry year.
-          example: 2029
-    ExternalCardUpdateRequest:
-      type: object
-      description: Fields of an external card that can be changed after it is added. Only the fields sent are changed.
-      properties:
-        nickname:
-          type:
-            - string
-            - 'null'
-          maxLength: 64
-          description: The customer's own label for the card. Send `null` to clear it.
-          example: Personal Visa
+        | `ACTIVE` | The card can be used by the agents it is shared with |
+        | `REMOVED` | The customer removed the card. Grid erased its encrypted number, holder name and billing address; only the display fields remain |
     StoredCardAutoApproval:
       type: object
       description: A merchant where an agent may use the stored card without asking the customer again, set when the customer approves a use with `autoApproveMerchant`.
@@ -36211,7 +36268,7 @@ components:
         - type: object
           required:
             - sourceType
-            - storedCardId
+            - externalCardId
             - lastFour
             - brand
           properties:
@@ -36219,10 +36276,10 @@ components:
               type: string
               enum:
                 - CARD
-            storedCardId:
+            externalCardId:
               type: string
-              description: The stored card that was charged.
-              example: StoredCard:019542f5-b3e7-1d02-0000-000000000077
+              description: The external card that was charged.
+              example: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
             customerId:
               type: string
               description: The customer who owns the card.
@@ -36235,12 +36292,12 @@ components:
               description: Last four digits of the card number.
               example: '0005'
             brand:
-              $ref: '#/components/schemas/StoredCardBrand'
+              $ref: '#/components/schemas/ExternalCardBrand'
             currency:
               type: string
               description: Currency code charged to the card.
               example: EUR
-          description: Transaction was funded by charging one of the customer's stored cards. Not yet available.
+          description: Transaction was funded by charging one of the customer's external cards. Not yet available.
     TransactionSourceOneOf:
       oneOf:
         - $ref: '#/components/schemas/AccountTransactionSource'
@@ -37273,7 +37330,7 @@ components:
         - type: object
           required:
             - sourceType
-            - storedCardId
+            - externalCardId
             - currency
             - returnUrl
           properties:
@@ -37281,10 +37338,10 @@ components:
               type: string
               enum:
                 - CARD
-            storedCardId:
+            externalCardId:
               type: string
-              description: The card to charge, added with `POST /customers/{customerId}/external-cards`. The card must be `ACTIVE`. Any other card, including a `REMOVED` card and one stored only for agents, is refused at quote creation with `400 INVALID_INPUT`. A card whose issuing country cannot fund quotes is refused with `400 CARD_COUNTRY_NOT_SUPPORTED`.
-              example: StoredCard:019542f5-b3e7-1d02-0000-000000000077
+              description: The card to charge, added with `POST /customers/{customerId}/external-cards`. The card must be `ACTIVE`. Any other card, including a `REMOVED` card, is refused at quote creation with `400 INVALID_INPUT`. A card whose issuing country cannot fund quotes is refused with `400 CARD_COUNTRY_NOT_SUPPORTED`.
+              example: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
             customerId:
               type: string
               description: The customer on whose behalf the quote is created. Defaults to the card's owner. If set, it must be the card's owner, or the request is refused with `400 INVALID_INPUT`.

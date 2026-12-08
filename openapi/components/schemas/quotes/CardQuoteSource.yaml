@@ -4,7 +4,7 @@ allOf:
   - type: object
     required:
       - sourceType
-      - storedCardId
+      - externalCardId
       - currency
       - returnUrl
     properties:
@@ -12,16 +12,15 @@ allOf:
         type: string
         enum:
           - CARD
-      storedCardId:
+      externalCardId:
         type: string
         description: >-
           The card to charge, added with
           `POST /customers/{customerId}/external-cards`. The card must be
-          `ACTIVE`. Any other card, including a `REMOVED` card and one stored
-          only for agents, is refused at quote creation with
-          `400 INVALID_INPUT`. A card whose issuing country cannot fund quotes
-          is refused with `400 CARD_COUNTRY_NOT_SUPPORTED`.
-        example: StoredCard:019542f5-b3e7-1d02-0000-000000000077
+          `ACTIVE`. Any other card, including a `REMOVED` card, is refused at
+          quote creation with `400 INVALID_INPUT`. A card whose issuing country
+          cannot fund quotes is refused with `400 CARD_COUNTRY_NOT_SUPPORTED`.
+        example: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
       customerId:
         type: string
         description: >-

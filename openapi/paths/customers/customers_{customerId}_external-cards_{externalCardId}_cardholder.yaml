@@ -5,9 +5,9 @@ parameters:
     required: true
     schema:
       type: string
-  - name: storedCardId
+  - name: externalCardId
     in: path
-    description: System-generated unique stored card identifier
+    description: System-generated unique external card identifier
     required: true
     schema:
       type: string
@@ -33,14 +33,14 @@ patch:
     content:
       application/json:
         schema:
-          $ref: ../../components/schemas/stored_cards/StoredCardCardholder.yaml
+          $ref: ../../components/schemas/external_cards/ExternalCardCardholder.yaml
   responses:
     '200':
       description: Cardholder details updated
       content:
         application/json:
           schema:
-            $ref: ../../components/schemas/stored_cards/ExternalCard.yaml
+            $ref: ../../components/schemas/external_cards/ExternalCard.yaml
     '400':
       description: Bad request
       content:
