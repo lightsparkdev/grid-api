@@ -442,4 +442,56 @@ export const accountTypeSpecs: Record<string, AccountTypeSpec> = {
     ],
     beneficiaryRequired: true,
   },
+  RON_ACCOUNT: {
+    accountType: 'RON_ACCOUNT',
+    fields: [
+      { name: 'iban', example: 'RO49AAAA1B31007593840000', description: 'Romanian IBAN (24 characters)' },
+    ],
+    beneficiaryRequired: true,
+  },
+  KRW_ACCOUNT: {
+    accountType: 'KRW_ACCOUNT',
+    fields: [
+      { name: 'accountNumber', example: '1002123456789' },
+      { name: 'bankName', example: 'Kookmin Bank', description: 'From GET /discoveries' },
+    ],
+    beneficiaryRequired: true,
+  },
+  AUD_ACCOUNT: {
+    accountType: 'AUD_ACCOUNT',
+    fields: [
+      { name: 'bsbNumber', example: '062000', description: 'BSB number (6 digits)' },
+      { name: 'accountNumber', example: '12345678', description: '5-10 digits' },
+    ],
+    beneficiaryRequired: true,
+  },
+  ARS_ACCOUNT: {
+    accountType: 'ARS_ACCOUNT',
+    fields: [
+      { name: 'cbu', example: '2850590940090418135201', description: 'CBU or CVU (22 digits)' },
+      { name: 'bankAccountType', example: 'CHECKING', description: 'CHECKING or SAVINGS' },
+    ],
+    beneficiaryRequired: true,
+  },
+  CZK_ACCOUNT: {
+    accountType: 'CZK_ACCOUNT',
+    fields: [
+      { name: 'iban', example: 'CZ6508000000192000145399', description: 'Czech IBAN (24 characters)' },
+    ],
+    beneficiaryRequired: true,
+  },
+  PLN_ACCOUNT: {
+    accountType: 'PLN_ACCOUNT',
+    fields: [
+      { name: 'iban', example: 'PL61109010140000071219812874', description: 'Polish IBAN (28 characters)' },
+    ],
+    beneficiaryRequired: true,
+  },
+  SEK_ACCOUNT: {
+    accountType: 'SEK_ACCOUNT',
+    fields: [
+      { name: 'iban', example: 'SE4550000000058398257466', description: 'Swedish IBAN (24 characters)' },
+    ],
+    beneficiaryRequired: true,
+  },
 };
