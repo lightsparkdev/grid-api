@@ -30,6 +30,22 @@ Failed Dependency`. This covers `GET /receiver/uma/{receiverUmaAddress}` and `GE
 Match on `code` rather than status to decide whether to retry. See
 [Error handling](/payouts-and-b2b/payment-flow/error-handling).
 
+## Cancel a pending bank transfer
+
+`POST /transactions/{transactionId}/cancel` requests cancellation of a pending ACH or
+wire transfer before it settles. The request is forwarded to the banking partner's
+cancellation facility; a transfer that the partner has already processed cannot be
+cancelled. Once confirmed, an outgoing transaction moves to `FAILED` with
+`failureReason: CANCELED`, and a refund of any debited amount starts automatically. See
+[Transaction lifecycle](/platform-overview/core-concepts/transaction-lifecycle#manual-cancellation).
+
+## USDT on Polygon and Solana wallets
+
+Polygon and Solana wallets now accept USDT alongside USDC. Create an external account
+with `accountType: POLYGON_WALLET` or `SOLANA_WALLET` and `currency: USDT` to send USDT
+payouts to those networks. See
+[External accounts](/payouts-and-b2b/payment-flow/external-accounts#cryptocurrency).
+
 </Update>
 
 <Update label="November 2026">
