@@ -460,6 +460,10 @@ paths:
     $ref: paths/internal_accounts/internal_accounts_{id}_open-banking-payments_{openBankingPaymentId}.yaml
   /internal-accounts/{id}/export:
     $ref: paths/internal_accounts/internal_accounts_{id}_export.yaml
+  /internal-accounts/{id}/provision:
+    $ref: paths/internal_accounts/internal_accounts_{id}_provision.yaml
+  /customers/{customerId}/internal-accounts/provision:
+    $ref: paths/customers/customers_{customerId}_internal-accounts_provision.yaml
   /internal-accounts/{id}/balance-changes:
     $ref: paths/internal_accounts/internal_accounts_{id}_balance-changes.yaml
   /internal-accounts/{id}/confirm-statement:
