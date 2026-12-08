@@ -1,5 +1,5 @@
 A card can be funded from a customer's Embedded Wallet: an `EMBEDDED_WALLET`
-internal account that holds USDB and that only the customer can sign for.
+internal account that holds USDL and that only the customer can sign for.
 Grid cannot debit that account the way it debits a custodial funding source,
 and a card authorization has to be answered in seconds, so the cardholder
 cannot sign each purchase. Instead the cardholder authorizes a **delegated
@@ -16,8 +16,8 @@ key.
   enabled Embedded Wallet card funding for it.
 - The cardholder is a `Customer` with `kycStatus: APPROVED` and has an
   `EMBEDDED_WALLET` internal account. To find it, list the customer's
-  internal accounts with `GET /internal-accounts?customerId=...` and pick
-  the account with `type: "EMBEDDED_WALLET"`.
+  internal accounts with `GET /customers/internal-accounts` and filter by
+  `customerId`, `type=EMBEDDED_WALLET`, and `currency=USDL`.
 - The wallet is provisioned. Grid provisions the wallet's signer the first
   time a credential on the account is verified, so the cardholder must have
   completed at least one credential verification. See
@@ -25,7 +25,7 @@ key.
 - Your client can hold a session signing key and stamp a `payloadToSign`.
   Creating the delegated key needs two stamps from the cardholder's active
   session. See [Client keys](/global-accounts/client-keys).
-- The wallet holds USDB on Spark. Each authorization spends the wallet's
+- The wallet holds USDL on Spark. Each authorization spends the wallet's
   on-chain balance at authorization time.
 
 ## How the pieces fit
@@ -35,9 +35,9 @@ key.
    through a three-leg signed-retry flow. Grid generates the keypair,
    registers it as a signer on the wallet, and keeps the private key.
 3. When an authorization arrives, Grid runs its usual decisioning, then pays
-   the hold from the wallet: it builds a USDB transfer for the authorized
+   the hold from the wallet: it builds a USDL transfer for the authorized
    amount, signs it with the delegated key, and broadcasts it on Spark.
-4. Clearings capture the held USDB. Reversals and expiries return it to the
+4. Clearings capture the held USDL. Reversals and expiries return it to the
    wallet. Neither needs the cardholder.
 
 ## Issue the card
@@ -46,9 +46,10 @@ Issue the card the same way as any other, with the Embedded Wallet account
 as the funding source:
 
 ```bash
+CARD_ISSUANCE_KEY=$(uuidgen)  # Generate once per card and reuse for retries.
 curl -X POST "$GRID_BASE_URL/cards" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
-  -H "Idempotency-Key: 7f3c2a10-5b6e-4d8a-9c1f-000000000004" \
+  -H "Idempotency-Key: $CARD_ISSUANCE_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
@@ -57,8 +58,8 @@ curl -X POST "$GRID_BASE_URL/cards" \
   }'
 ```
 
-The card's `currency` is `USD`. The wallet holds USDB, which Grid converts
-1:1, so a $12.50 authorization pulls 12.50 USDB.
+The card's `currency` is `USD`. A $12.50 authorization uses `1250` USD cents
+on the card. The corresponding 12.50 USDL wallet hold uses `12500000` token units.
 
 The card comes back in `status: "PROCESSING"` and moves to `PENDING_AUTH` through the
 `CARD.STATUS_CHANGE` webhook as described in
@@ -69,11 +70,11 @@ the cardholder.
 Manage transaction amount, daily amount, and daily count caps through
 [Velocity limits](/cards/card-management/velocity-limits). Omit `cardId` for
 platform defaults or supply the issued card's id for a card-specific limit.
-USD- and USDB-funded USD cards both use USD cents for amount caps.
+USD- and USDL-funded USD cards both use USD cents for amount caps.
 
 ## Authorize card funding once per wallet
 
-Use `POST /auth/delegated-keys` with the card’s ID, wallet account ID and nickname. On every platform that issues USDB-funded cards, the first eligible card on a Turnkey wallet without a prior card-specific signer starts a wallet-wide approval. Before signing the policy, ask the wallet owner to authorize **current and future eligible cards**. Later cards use the same signer automatically. When an active signer covers the card, the first request returns `201` without a signature.
+Use `POST /auth/delegated-keys` with the card’s ID, wallet account ID and nickname. On every platform that issues USDL-funded cards, the first eligible card on a Turnkey wallet without a prior card-specific signer starts a wallet-wide approval. Before signing the policy, ask the wallet owner to authorize **current and future eligible cards**. Later cards use the same signer automatically. When an active signer covers the card, the first request returns `201` without a signature.
 
 A wallet that previously used a card-specific signer continues to use one signer per card (the old deprecated flow), even if the original signer was revoked. Use the same endpoint and request body. Grid selects the applicable scope and preserves it across signed retries. Agent grants continue to use their existing flow.
 
@@ -211,7 +212,7 @@ When the network asks Grid to authorize a purchase on the card:
 1. Grid applies the same checks as for any card: the card is `ACTIVE`, the
    amount fits the effective card velocity limits, and program
    rules allow the merchant.
-2. Grid builds a USDB transfer from the wallet for the authorized amount,
+2. Grid builds a USDL transfer from the wallet for the authorized amount,
    signs it with the delegated key, and broadcasts it on Spark. The wallet's
    balance drops by the authorized amount now, not at clearing.
 3. Grid approves the authorization once the broadcast is accepted and sends
@@ -220,18 +221,18 @@ When the network asks Grid to authorize a purchase on the card:
 
 Later events on the transaction:
 
-- **Clearing.** Grid captures the held USDB. The wallet is not touched
+- **Clearing.** Grid captures the held USDL. The wallet is not touched
   again for the authorized amount. If the merchant clears for more than the
   authorization, Grid pulls the difference from the wallet the same way it
   pulled the hold, signed with the delegated key.
-- **Reversal or expiry.** Grid returns the held USDB to the wallet on Spark.
+- **Reversal or expiry.** Grid returns the held USDL to the wallet on Spark.
   The return is a separate on-chain transfer into the wallet and does not
   use the delegated key.
 
 Two behaviors differ from a custodial funding source:
 
 - **The balance check is real and synchronous.** Grid selects the wallet's
-  USDB outputs before it signs. If the wallet cannot cover the amount, the
+  USDL outputs before it signs. If the wallet cannot cover the amount, the
   authorization is declined, and no hold is placed.
 - **Approval waits on the broadcast.** The authorization is approved only
   after the signed transfer has been accepted by the Spark network.
@@ -284,18 +285,17 @@ Grid returns `204`. Revoking the shared signer affects every card that used it. 
 ## Testing in Sandbox
 
 The flow is the same in Sandbox. Sandbox wallets run on Spark regtest, and a
-sandbox authorization pulls regtest USDB from the wallet into a sandbox
+sandbox authorization pulls regtest USDL from the wallet into a sandbox
 treasury.
 
 - Sign the delegated-key legs with a real API-key stamp over
   `payloadToSign`, signed with the session signing key. It works in
   Sandbox exactly as in production. See
   [Sign a `payloadToSign`](/global-accounts/client-keys#2-sign-a-payloadtosign).
-- `POST /sandbox/internal-accounts/{id}/fund` credits the account's ledger
-  balance only. A card hold spends the wallet's balance on Spark, so fund
-  the wallet with a quote whose destination is the wallet account, as
-  described in the [Global Accounts walkthrough](/global-accounts/implementation-overview),
-  before you simulate an authorization.
+- Fund the provisioned USDL wallet with `POST /sandbox/internal-accounts/{id}/fund`.
+  For example, `{"amount": 20000000}` funds 20 USDL on Spark regtest. To test
+  a USD onramp as well, create and execute a quote from a funded USD account
+  to the USDL wallet. Wait for the wallet balance before simulating a purchase.
 - `POST /sandbox/cards/{id}/simulate/authorization` with any non-magic
   descriptor drives the pull. Run it once with the key in place and once
   after revoking the key to see both outcomes.

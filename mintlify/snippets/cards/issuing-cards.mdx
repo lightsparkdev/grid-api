@@ -5,9 +5,10 @@ happens after issuance, and the errors you should handle.
 ## Request shape
 
 ```bash
+CARD_ISSUANCE_KEY=$(uuidgen)  # Generate once per card and reuse for retries.
 curl -X POST "$GRID_BASE_URL/cards" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
-  -H "Idempotency-Key: 7f3c2a10-5b6e-4d8a-9c1f-000000000003" \
+  -H "Idempotency-Key: $CARD_ISSUANCE_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
@@ -30,9 +31,8 @@ the first request created. Reusing a key for a different card request returns `4
 </Note>
 
 The card program fixes the card's `currency` at issuance and returns it on
-the `Card` resource. USDB-funded cards have `currency: "USD"`, with funding
-converted at 1 USDB = 1 USD. Spending limits use the smallest unit of the
-card's currency: for a USDB-funded card, `50000` means $500.00 in USD cents.
+the `Card` resource. USDL-funded US cards have `currency: "USD"`. Set their spending limits in USD cents.
+For example, `50000` means $500.00.
 Changing the funding source does not change the card's currency or
 spending-limit units.
 
@@ -87,7 +87,7 @@ USD:  PROCESSING ──► ACTIVE ◄──► FROZEN
                         │           │
                         └───────────┴──► CLOSED
 
-USDB: PROCESSING ──► PENDING_AUTH ◄──► ACTIVE ◄──► FROZEN
+USDL: PROCESSING ──► PENDING_AUTH ◄──► ACTIVE ◄──► FROZEN
                         │                 │           │
                         └─────────────────┴───────────┴──► CLOSED
 ```
@@ -95,7 +95,7 @@ USDB: PROCESSING ──► PENDING_AUTH ◄──► ACTIVE ◄──► FROZEN
 | State | When you see it |
 |-------|-----------------|
 | `PROCESSING` | Returned synchronously from `POST /cards`. The card cannot transact yet. |
-| `PENDING_AUTH` | The issuer has provisioned the card, but its USDB Embedded Wallet funding source has no active delegated key. Complete delegated-key setup. |
+| `PENDING_AUTH` | The issuer has provisioned the card, but its USDL Embedded Wallet funding source has no active delegated key. Complete delegated-key setup. |
 | `ACTIVE` | Issuer provisioned the card. Reached via `CARD.STATUS_CHANGE` webhook. |
 | `FROZEN` | You called `PATCH /cards/{id}` with `status: "FROZEN"`. |
 | `CLOSED` | You called `PATCH /cards/{id}` with `status: "CLOSED"`. Terminal. |
@@ -110,7 +110,7 @@ issuer provisions the card asynchronously; on success a
 `CARD.STATUS_CHANGE` webhook fires with the activated `Card` resource
 including the populated `last4`, `expMonth`, and `expYear`.
 
-For USDB Embedded Wallet funding without an active delegated key, the
+For USDL Embedded Wallet funding without an active delegated key, the
 provisioning webhook reports `PENDING_AUTH` with `statusReason: "DELEGATION_REQUIRED"`.
 Call `POST /auth/delegated-keys`. A `201` with an active key completes authorization.
 For each `202`, sign that response's challenge and retry. Once authorized, the pending
@@ -119,7 +119,7 @@ card becomes `ACTIVE` automatically and emits `CARD.STATUS_CHANGE`.
 USD funding does not require delegation. If delegation completes before
 provisioning, the card can go directly from `PROCESSING` to `ACTIVE`.
 
-Replacing USD funding with USDB lacking an active key can move an active
+Replacing USD funding with USDL lacking an active key can move an active
 card back to `PENDING_AUTH`. Switching back to USD, or completing delegation,
 restores readiness. Revoking the required key also moves an active card to
 `PENDING_AUTH`. Frozen and closed cards retain their status.

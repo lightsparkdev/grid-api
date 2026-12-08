@@ -51,14 +51,14 @@ Bundled and linted with Redocly (`@redocly/cli`), configured in `.redocly.yaml`.
 
 ## Helper scripts (`scripts/`)
 
-For the **USDB embedded wallet → USD bank offramp** flow, see [`scripts/README.md`](./scripts/README.md). It walks through onboarding, on-ramp, and off-ramp with copy-pasteable curl, and points at the only operations that can't be done with curl alone:
+For the **USDL embedded wallet → USD bank offramp** flow, see [`scripts/README.md`](./scripts/README.md). It walks through onboarding, on-ramp, and off-ramp with copy-pasteable curl, and points at the only operations that can't be done with curl alone:
 
 - HPKE bundle decrypt (the `encryptedSessionSigningKey` returned by `POST /auth/credentials/{id}/verify`)
 - Turnkey API stamp construction (the `Grid-Wallet-Signature` header on `POST /quotes/{id}/execute`)
 
 Both are wrapped by [`scripts/embedded-wallet-sign.js`](./scripts/embedded-wallet-sign.js) (uses `@turnkey/crypto` + `@turnkey/api-key-stamper`). One-time setup: `cd scripts && npm install`.
 
-**Important gotcha**: the USDB embedded wallet's Turnkey sub-org and Spark network wallet aren't fully bootstrapped when a customer is created. **Verify the auto-created `EMAIL_OTP` auth credential on the USDB account before the first quote**, otherwise on-ramp quotes fail with `to_network INTERNAL_FUNDED_FIAT does not support USDB`. This is documented in `scripts/README.md` step 1.4.
+**Important gotcha**: the USDL embedded wallet's Turnkey sub-org and Spark network wallet aren't fully bootstrapped when a customer is created. **Verify the auto-created `EMAIL_OTP` auth credential on the USDL account before the first quote**, so the on-ramp can use the provisioned Spark wallet. This is documented in `scripts/README.md` step 1.4.
 
 Read `scripts/README.md` whenever the task involves Turnkey signing, offramp, or `Grid-Wallet-Signature`.
 

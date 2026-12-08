@@ -29,7 +29,7 @@ See [Card PINs](/cards/card-management/pins) to let cardholders set, change, or 
 | Network and type | Debit. Each card's `brand` field names its card network, such as Visa. |
 | Form | Virtual. Physical cards are set up with your Lightspark contact during card program onboarding; see [Card design guidelines](/cards/card-design/guidelines). |
 | Cardholders | Individual and business customers. A business's card can go to the business or to a named person; see [Business cards](/cards/card-management/issuing-cards#business-cards). |
-| Funding | A USD account or a USDB Embedded Wallet that belongs to the cardholder; see [Funding sources](/cards/card-management/funding-sources). |
+| Funding | The cardholder’s USD account, USDL Embedded Wallet, or USDB Embedded Wallet. See [Funding sources](/cards/card-management/funding-sources). |
 
 For cards issued in Europe, see [EU cards](/cards/eu-cards/overview).
 
@@ -41,7 +41,7 @@ A card moves through six states:
 |-------|---------|
 | `PENDING_KYC` | Cardholder has not finished KYC; the card cannot transact yet. |
 | `PROCESSING` | Card has been requested and is being provisioned with the issuer. |
-| `PENDING_AUTH` | Issuer provisioning is complete; USDB Embedded Wallet funding requires delegated signing authorization. |
+| `PENDING_AUTH` | Issuer provisioning is complete; USDL Embedded Wallet funding requires delegated signing authorization. |
 | `ACTIVE` | Card is live and can authorize transactions. |
 | `FROZEN` | Card is temporarily disabled. New authorizations are declined; in-flight settlements continue. |
 | `CLOSED` | Card is permanently closed. Terminal, irreversible. |
