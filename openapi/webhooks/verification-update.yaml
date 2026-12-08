@@ -48,6 +48,7 @@ post:
                 customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
                 verificationStatus: APPROVED
                 errors: []
+                reviewerComments: []
                 createdAt: '2025-08-15T14:00:00Z'
           resolveErrors:
             summary: Verification requires action
@@ -65,6 +66,11 @@ post:
                     acceptedDocumentTypes:
                       - PROOF_OF_ADDRESS
                     reason: Proof of address document is required
+                reviewerComments:
+                  - resourceId: Customer:019542f5-b3e7-1d02-0000-000000000001
+                    comment: >-
+                      Please provide a lease or utility bill in the business's
+                      name that shows the address it operates from.
                 createdAt: '2025-08-15T14:00:00Z'
   responses:
     '200':

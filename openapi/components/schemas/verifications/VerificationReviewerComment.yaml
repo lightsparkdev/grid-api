@@ -1,0 +1,13 @@
+type: object
+required:
+  - resourceId
+  - comment
+properties:
+  resourceId:
+    type: string
+    description: ID of the customer or beneficial owner the comment is about
+    example: BeneficialOwner:019542f5-b3e7-1d02-0000-000000000001
+  comment:
+    type: string
+    description: The reviewer's comment, written to be shown to the customer
+    example: The residence permit photo is blurry. Please upload a clear photo of both sides.
