@@ -9,7 +9,7 @@ import { FeatureCard, FeatureCardGrid } from '/snippets/feature-card.mdx';
 
 A rule-based account is an additional account number for an account holder, with a routing rule attached. Every payment that settles into it is attributed to that account and then swept to the rule's destination. Issue one account per payer, invoice, or use case, and you can reconcile incoming payments by the account they arrived at instead of matching on remittance text.
 
-Rule-based accounts never hold a balance. Funds that land in one are always moved on, either to the rule's destination or, if the sweep can't complete, to the account holder's own internal account in the same currency. A `USDC` or `USDT` account can instead return a failed sweep's deposit on-chain to a refund destination (see [Refund destinations](#refund-destinations)). The other exception is an EU account whose payout fails after the conversion: those funds wait for an authorized transfer (see [Funds a sweep couldn't deliver](#funds-a-sweep-couldnt-deliver)).
+Rule-based accounts never hold a balance. Funds that land in one are always moved on, either to the rule's destination or, if the sweep can't complete, to the account holder's own internal account in the same currency. A `USDC`, `USDT` or `OUSD` account can instead return a failed sweep's deposit on-chain to a refund destination (see [Refund destinations](#refund-destinations)). The other exception is an EU account whose payout fails after the conversion: those funds wait for an authorized transfer (see [Funds a sweep couldn't deliver](#funds-a-sweep-couldnt-deliver)).
 
 ## Supported currencies
 
@@ -139,7 +139,7 @@ The response is the new internal account. Share its `fundingPaymentInstructions`
 | `description` | Recorded on each sweep for your own records. Not sent to the recipient. |
 | `remittanceInformation` | Sent with each sweep to the recipient, for example in the ACH addenda or wire OBI. Printable ASCII only. |
 | `platformFeeOverride` | Fee terms for every sweep this rule drives. Omit it to use your platform's configured fees. Change or remove it later with `PATCH /internal-accounts/{id}`. |
-| `refundDestinations` | `USDC` and `USDT` accounts only. On-chain addresses, one per network, that a deposit is returned to when its sweep can't complete. See [Refund destinations](#refund-destinations). |
+| `refundDestinations` | `USDC`, `USDT` and `OUSD` accounts only. On-chain addresses, one per network, that a deposit is returned to when its sweep can't complete. See [Refund destinations](#refund-destinations). |
 
 When you read the account, `sweepRule.minimumAmount` and `sweepRule.maximumAmount` show the range the route to the destination can carry, in the rule-based account's currency.
 
@@ -147,7 +147,7 @@ After you create the account, `PATCH /internal-accounts/{id}` updates `sweepRule
 
 ### Refund destinations
 
-By default, a deposit whose sweep can't complete moves to the account holder's internal account in the same currency. For a `USDC` or `USDT` account, set `refundDestinations` to return it on-chain instead. Each entry names a `cryptoNetwork` and an `address` on that network. A deposit is returned in full, in the currency it arrived in, to the address for the network it arrived on. A deposit on a network with no entry still moves to the internal account.
+By default, a deposit whose sweep can't complete moves to the account holder's internal account in the same currency. For a `USDC`, `USDT` or `OUSD` account, set `refundDestinations` to return it on-chain instead. An `OUSD` account takes deposits on `TEMPO` only, so its refund destination is a `TEMPO` address. Each entry names a `cryptoNetwork` and an `address` on that network. A deposit is returned in full, in the currency it arrived in, to the address for the network it arrived on. A deposit on a network with no entry still moves to the internal account.
 
 - Use an address the account holder controls. An exchange or custodian withdrawal address often can't credit a refund back to them.
 - Grid rejects a network the account doesn't take deposits on, a network listed twice, or an address that isn't valid on its network. To use one EVM address on several EVM networks, list it once for each.

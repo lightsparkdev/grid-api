@@ -146,7 +146,7 @@ patch:
         Bad request. Returned when no update field is provided, when
         `sweepRule` is sent for an account that is not rule-based, when
         `sweepRule.refundDestinations` is sent for an account that is not a
-        `USDC` or `USDT` rule-based account, or when a fee override or refund
+        `USDC`, `USDT` or `OUSD` rule-based account, or when a fee override or refund
         destination is invalid.
       content:
         application/json:

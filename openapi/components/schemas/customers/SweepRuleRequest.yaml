@@ -49,7 +49,7 @@ properties:
     items:
       $ref: ../crypto/CryptoRefundDestination.yaml
     description: >-
-      Optional, for `USDC` and `USDT` accounts only. Where a deposit is
+      Optional, for `USDC`, `USDT` and `OUSD` accounts only. Where a deposit is
       returned when its sweep cannot complete, one destination per network. A
       deposit is returned in full, in the currency it arrived in, to the
       destination for the network it arrived on. A deposit on a network with
