@@ -34,6 +34,42 @@ Match on `code` rather than status to decide whether to retry. See
 
 <Update label="November 2026">
 
+## See which velocity rule declined a card transaction
+
+A card transaction declined by a velocity rule now carries `velocityRuleViolation`.
+It records the rule as it stood at the decline: its `ruleId`, `name`, `owner`
+(`PLATFORM` or `LIGHTSPARK`), `scope`, `metric`, `window`, and caps, plus the
+`observedCount` or `observedAmount` that tripped it. The snapshot keeps these values
+even if the rule changes or is deleted later. It appears on `GET /transactions`,
+`GET /transactions/{transactionId}`, and card transaction webhooks, and is absent for
+declines with other reasons and for older declines. See
+[velocity limits](/cards/card-management/velocity-limits).
+
+## Approve card funding once per embedded wallet
+
+A cardholder can now authorize Grid to fund current and future eligible cards on their
+Turnkey embedded wallet with one approval. Call `POST /auth/delegated-keys` with the
+same body as before. If the wallet already has an active signer that covers the card,
+the first request returns `201` with no signature needed. Otherwise it returns `202`
+and the signed-retry flow runs as before. Wallets that already used a card-specific
+signer keep approving each card. `DELETE /auth/delegated-keys/{id}` with any card's
+binding ID revokes the shared signer for every linked card. To stop spending on one
+card, freeze or close that card. See
+[Embedded Wallet funding](/cards/card-management/embedded-wallet-funding).
+
+## Cancel a payment from the dashboard
+
+The transaction details page in the Grid dashboard has a **Cancel payment** button for
+an outgoing payment or an incoming ACH pull that is still `CREATED`, `PENDING`, or
+`PROCESSING`. It calls `POST /transactions/{transactionId}/cancel`, which asks the bank
+to stop the payment. The bank can refuse, and some rails, such as wires, can't be
+cancelled. Admin and developer roles see the button.
+
+## Fewer required fields for TRY and GTQ beneficiaries
+
+Individual beneficiaries for TRY and GTQ payouts no longer require
+`countryOfResidence`. Business beneficiaries for TRY payouts don't require it either.
+
 ## Fund an EUR account by open banking
 
 `POST /internal-accounts/{id}/open-banking-payments` starts a payment that pulls euros
