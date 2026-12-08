@@ -95,11 +95,10 @@ collecting a code, or calling a challenge API.
 
 ### Branding the purchase review
 
-Grid uses your existing platform subdomain for purchase review links. For
-example, if your subdomain is `acme`, the production SMS link starts with
-`https://acme.verify.lightspark.com/review`. Each link includes a private,
-expiring reference for that purchase. Grid manages DNS and HTTPS for every
-platform automatically.
+You can find your platform's subdomain in the `proxyUmaSubdomain` field
+returned by `GET /config`. If its value is `example`, the production SMS link
+starts with `https://example.verify.lightspark.com/review`. Each link includes
+a private, expiring reference for that purchase.
 
 The page shows your platform name by default. To use your card program's
 display name and logo, send these fields in `PATCH /config`. They also brand
@@ -108,8 +107,8 @@ your digital-wallet verification messages. Changes apply to new challenges.
 ```json
 {
   "cardTokenization2faConfig": {
-    "displayName": "Acme Rewards",
-    "logoUrl": "https://cards.example.com/acme-logo.png"
+    "displayName": "Example",
+    "logoUrl": "https://cards.example.com/logo.png"
   }
 }
 ```

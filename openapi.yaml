@@ -21906,14 +21906,14 @@ components:
             Name shown in authentication messages and used to build the default
             subject, body, and sender name. The purchase review page displays this
             name as well. Defaults to the platform's name.
-          example: Acme
+          example: Example
         logoUrl:
           type: string
           format: uri
           pattern: ^https://
           maxLength: 512
           description: Public HTTPS URL of the logo displayed in email messages and on the purchase review page.
-          example: https://acme.com/card-email-logo.png
+          example: https://cards.example.com/logo.png
         email:
           $ref: '#/components/schemas/CardTokenization2FAEmailConfig'
         sms:
