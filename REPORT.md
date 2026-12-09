@@ -87,3 +87,65 @@ I ran the review twice before PR creation. Both attempts exited 1 because the co
 - Draft PR creation is blocked. `bolt-pr-create` returned `403 Resource not accessible by personal access token`. `gh api repos/lightsparkdev/grid-api --jq '.permissions'` reports all repository permissions as false for the active `ls-bolt[bot]` token. No PR exists for the branch.
 - Git push access works, and the implementation branch is pushed at the commit listed above.
 - The broken-link validator reports 54 existing links in 19 unchanged files. I did not make drive-by changes to them.
+
+## Review round 1
+
+### Changes
+
+- Replaced `GRID_API_TOKEN_ID` and `GRID_API_CLIENT_SECRET` in the three new curl examples with the established `GRID_CLIENT_ID` and `GRID_CLIENT_SECRET` names.
+- Removed `data` from every TEST webhook example in the changed schemas and shared webhook snippet.
+- Generated a throwaway P-256 key pair outside the repository and signed the exact UTF-8 body with ECDSA-SHA256. Updated the public key and DER signature consistently in `WebhookSigningKey.yaml`, `WebhookEventDetail.yaml`, and the offline test vector.
+- Renamed the offline test vector heading to sentence case and reduced its introduction to one sentence.
+- Confirmed that no private key or other generated key file appeared in the repository worktree.
+
+Implementation commit: `5a17fca6`
+
+### Signature verification
+
+Command:
+
+```bash
+printf '%s' '{"id":"Webhook:019542f5-b3e7-1d02-0000-000000000007","type":"TEST","timestamp":"2025-08-15T14:32:00Z"}' \
+  | openssl dgst -sha256 \
+      -verify <(printf '%s\n' \
+        '-----BEGIN PUBLIC KEY-----' \
+        'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEurB3rCyJtAZKD1aiXOfNZkcA/LWb' \
+        'OwanoNOyZSns45gHek7gEOk/02IN2kc3b5MHOfRmKbCRkKAwCP0caWPUzQ==' \
+        '-----END PUBLIC KEY-----') \
+      -signature <(printf '%s' 'MEUCID61XFWZtS9TkLZC6VYJiozdbIVub2fjyElNejEZtBrnAiEAu7E+mTzNOOxTIR1VoFEFNAxXFfCVJwMrw87VAk0sZqw=' \
+        | openssl base64 -d -A)
+```
+
+Output:
+
+```text
+Verified OK
+```
+
+### Checks
+
+`make build` exited 0 and regenerated both bundled specifications.
+
+Output tail:
+
+```text
+Created a bundle for openapi/openapi.yaml at openapi.yaml.
+Created a bundle for openapi/openapi.yaml at mintlify/openapi.yaml.
+```
+
+`make lint` exited 0. Redocly validated the API description with the same four existing warnings, and Spectral completed without errors.
+
+Output tail:
+
+```text
+Woohoo! Your API description is valid.
+You have 4 warnings.
+13 problems are explicitly ignored.
+Created a bundle for openapi/openapi.yaml at mintlify/openapi.yaml.
+```
+
+`bolt-adversarial-review` was attempted before push. The configured reviewer exited 1 without producing a verdict.
+
+### Open points
+
+- None for this review round.
