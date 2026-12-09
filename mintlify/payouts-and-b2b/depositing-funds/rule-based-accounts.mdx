@@ -1,6 +1,6 @@
 ---
 title: "Rule-Based Accounts"
-description: "Issue dedicated USD account numbers or USDC and USDT deposit addresses that forward every incoming payment to a destination you choose"
+description: "Issue dedicated USD account numbers or USDC, USDT and OUSD deposit addresses that forward every incoming payment to a destination you choose"
 icon: "/images/icons/arrow-path-right.svg"
 "og:image": "/images/og/pages/payouts-and-b2b/depositing-funds/rule-based-accounts.webp"
 ---
@@ -18,6 +18,7 @@ Rule-based accounts never hold a balance. Funds that land in one are always move
 | `USD` | A dedicated US bank account and routing number |
 | `USDC` | A dedicated deposit address on each supported network for your platform (for example, Solana or Base) |
 | `USDT` | A dedicated deposit address on each supported network for your platform (for example, Tron or Ethereum) |
+| `OUSD` | A dedicated deposit address on Tempo |
 
 ## Prerequisites
 
@@ -88,7 +89,7 @@ If you're a regulated financial institution collecting payments for your custome
   </Tab>
 </Tabs>
 
-The response is the new internal account. Share its `fundingPaymentInstructions` with the payer: a bank account number for USD, or one wallet address per network for USDC and USDT. If the account's `status` is `PENDING`, wait for `ACTIVE` before sharing them.
+The response is the new internal account. Share its `fundingPaymentInstructions` with the payer: a bank account number for USD, one wallet address per network for USDC and USDT, or a Tempo address for OUSD. If the account's `status` is `PENDING`, wait for `ACTIVE` before sharing them.
 
 <Accordion title="USDC response">
 ```json
