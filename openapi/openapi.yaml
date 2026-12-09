@@ -432,6 +432,12 @@ paths:
     $ref: paths/crypto/crypto_estimate-withdrawal-fee.yaml
   /webhooks/test:
     $ref: paths/sandbox/webhooks_test.yaml
+  /webhook-events:
+    $ref: paths/webhook-events/webhook_events.yaml
+  /webhook-events/{webhookEventId}:
+    $ref: paths/webhook-events/webhook_events_{webhookEventId}.yaml
+  /webhook-signing-key:
+    $ref: paths/webhook-events/webhook_signing-key.yaml
   /customers/bulk/csv:
     $ref: paths/customers/customers_bulk_csv.yaml
   /customers/bulk/jobs/{jobId}:

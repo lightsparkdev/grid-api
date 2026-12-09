@@ -1,0 +1,44 @@
+type: object
+required:
+  - id
+  - type
+  - createdAt
+  - payload
+  - deliveryStatus
+  - numAttempts
+properties:
+  id:
+    type: string
+    description: Unique identifier for the webhook event.
+    example: Webhook:019542f5-b3e7-1d02-0000-000000000007
+  type:
+    $ref: ./WebhookType.yaml
+  createdAt:
+    type: string
+    format: date-time
+    description: Time when Grid created the webhook event.
+    example: '2025-08-15T14:32:00Z'
+  payload:
+    type: object
+    additionalProperties: true
+    description: >-
+      Parsed form of the stored webhook body, provided for convenience. Only
+      the exact bytes of rawPayload in the single-event response are covered
+      by signature.
+    example:
+      id: Webhook:019542f5-b3e7-1d02-0000-000000000007
+      type: TEST
+      timestamp: '2025-08-15T14:32:00Z'
+  deliveryStatus:
+    $ref: ./WebhookDeliveryStatus.yaml
+  numAttempts:
+    type: integer
+    minimum: 0
+    description: Number of delivery attempts Grid made for this event.
+    example: 1
+  lastHttpResponseCode:
+    type: integer
+    minimum: 100
+    maximum: 599
+    description: HTTP status code from the most recent delivery attempt, if any.
+    example: 200

@@ -324,6 +324,9 @@ Drive card lifecycle events in sandbox to test authorization, clearing, and retu
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | POST | `/webhooks/test` | Send a test webhook to the configured endpoint |
+| GET | `/webhook-events` | List sandbox webhook events from the past 30 days |
+| GET | `/webhook-events/{webhookEventId}` | Get a sandbox webhook event with its raw payload and signature |
+| GET | `/webhook-signing-key` | Get the sandbox webhook signing public key |
 
 ### Webhook Events
 

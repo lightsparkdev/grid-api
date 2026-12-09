@@ -1,0 +1,71 @@
+get:
+  summary: List webhook events
+  description: >-
+    List webhook events for the platform that owns the API token, from newest
+    to oldest. Grid retains events for 30 days. Requires a token with the
+    `VIEW` permission. Available in sandbox only for now. Production platforms
+    receive 403.
+  operationId: listWebhookEvents
+  tags:
+    - Webhooks
+  security:
+    - BasicAuth: []
+  parameters:
+    - name: limit
+      in: query
+      description: Maximum number of results to return (default 20, max 100)
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    - name: cursor
+      in: query
+      description: Cursor for pagination (returned from previous request)
+      required: false
+      schema:
+        type: string
+    - name: type
+      in: query
+      description: Filter by webhook event type.
+      required: false
+      schema:
+        $ref: ../../components/schemas/webhooks/WebhookType.yaml
+    - name: deliveryStatus
+      in: query
+      description: Filter by delivery status.
+      required: false
+      schema:
+        $ref: ../../components/schemas/webhooks/WebhookDeliveryStatus.yaml
+  responses:
+    '200':
+      description: Successful operation
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/webhooks/WebhookEventListResponse.yaml
+    '400':
+      description: Bad request - Invalid parameters
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: Forbidden - request was made with a production platform token or the token lacks the VIEW permission
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml

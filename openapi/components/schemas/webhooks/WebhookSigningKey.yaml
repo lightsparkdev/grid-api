@@ -1,0 +1,22 @@
+type: object
+required:
+  - publicKey
+  - algorithm
+  - signatureHeader
+properties:
+  publicKey:
+    type: string
+    description: Platform webhook signing public key in PEM-encoded SubjectPublicKeyInfo format.
+    example: |-
+      -----BEGIN PUBLIC KEY-----
+      MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEurB3rCyJtAZKD1aiXOfNZkcA/LWb
+      OwanoNOyZSns45gHek7gEOk/02IN2kc3b5MHOfRmKbCRkKAwCP0caWPUzQ==
+      -----END PUBLIC KEY-----
+  algorithm:
+    type: string
+    description: Signature algorithm. The current value is `ECDSA_P256_SHA256`.
+    example: ECDSA_P256_SHA256
+  signatureHeader:
+    type: string
+    description: HTTP header that carries the signature. The current value is `X-Grid-Signature`.
+    example: X-Grid-Signature
