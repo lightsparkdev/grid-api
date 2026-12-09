@@ -87,12 +87,10 @@ post:
 
     **Platform factors.** Omit `customerId` to act on your platform's own
     passkey: the one that approves payouts from the platform's own funds. A
-    platform holds at most one passkey, and starting its enrollment requires a
-    recent sign-in by your platform's root administrator to the provider
-    dashboard; without one this returns `409` (`SCA_SESSION_REQUIRED`). Platform
-    factors are available only to platforms whose own funds are held in an
-    SCA-regulated region (e.g. EU); otherwise this returns `409`. Only
-    `PASSKEY` can be enrolled for a platform; `TOTP` returns `400`.
+    platform holds at most one passkey, and only `PASSKEY` can be enrolled for
+    it; `TOTP` returns `400`. Platform factors are available only to platforms
+    whose own funds are held in an SCA-regulated region (e.g. EU); otherwise
+    this returns `409`.
   operationId: startScaFactorEnrollment
   tags:
     - Strong Customer Authentication
@@ -133,10 +131,8 @@ post:
       description: >-
         SCA is not required for this customer or platform (`CONFLICT`), a
         passkey enrollment was requested while the customer or platform already
-        has the most passkeys allowed (`PASSKEY_ALREADY_ENROLLED`), or a
-        platform enrollment was started without a recent root-administrator
-        dashboard sign-in (`SCA_SESSION_REQUIRED`). A customer may have up to
-        two passkeys; a platform may have one.
+        has the most passkeys allowed (`PASSKEY_ALREADY_ENROLLED`). A customer
+        may have up to two passkeys; a platform may have one.
       content:
         application/json:
           schema:
