@@ -35,7 +35,8 @@ curl -X GET "https://api.lightspark.com/grid/2025-10-13/receiver/uma/\$recipient
 ```
 The response includes supported currencies and any required payer information fields.  
 
-If the receiver's VASP requires payer data, include it in `senderCustomerInfo` (applies to either tab).
+Grid fills the sender's identity fields, such as `FULL_NAME` and `BIRTH_DATE`, from the customer record. To change them, update the customer. If the receiver asks for other payer data, include it in `senderCustomerInfo` (applies to either tab).
+
 ### Create a quote
 
 <CodeGroup>
@@ -55,8 +56,7 @@ curl -X POST "https://api.lightspark.com/grid/2025-10-13/quotes" \
     },
     "lockedCurrencySide": "SENDING",
     "lockedCurrencyAmount": 10000,
-    "description": "Invoice #1234 payment",
-    "senderCustomerInfo": { "FULL_NAME": "John Sender", "BIRTH_DATE": "1985-06-15" }
+    "description": "Invoice #1234 payment"
   }'
 ```
 
