@@ -1,0 +1,34 @@
+get:
+  summary: Check platform integration readiness
+  description: |
+    Run a live technical and launch readiness self-check against the
+    authenticated platform's current configuration and activity.
+
+    Returns structured `PASS`, `WARN`, and `FAIL` checks covering currencies,
+    webhook configuration and delivery, customer creation, End User Terms
+    consent, KYC/KYB verification, completed transactions, and card program
+    enablement, each with actionable remediation guidance.
+  operationId: getPlatformReadiness
+  tags:
+    - Platform Configuration
+  security:
+    - BasicAuth: []
+  responses:
+    '200':
+      description: Platform readiness report generated successfully
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/config/PlatformReadinessResponse.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml

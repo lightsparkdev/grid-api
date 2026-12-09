@@ -1,0 +1,46 @@
+type: object
+required:
+  - mode
+  - ready
+  - passedCount
+  - failedCount
+  - warningCount
+  - totalCount
+  - checks
+properties:
+  mode:
+    type: string
+    enum:
+      - SANDBOX
+      - PRODUCTION
+    description: Environment mode of the authenticated platform
+    example: SANDBOX
+  ready:
+    type: boolean
+    description: True when zero checks have status `FAIL`
+    example: true
+  passedCount:
+    type: integer
+    minimum: 0
+    description: Number of checks with status `PASS`
+    example: 6
+  failedCount:
+    type: integer
+    minimum: 0
+    description: Number of checks with status `FAIL`
+    example: 0
+  warningCount:
+    type: integer
+    minimum: 0
+    description: Number of checks with status `WARN`
+    example: 1
+  totalCount:
+    type: integer
+    minimum: 0
+    description: Total number of readiness checks evaluated
+    example: 7
+  checks:
+    type: array
+    description: Ordered list of technical and launch readiness checks for this platform
+    items:
+      $ref: ./PlatformReadinessCheck.yaml

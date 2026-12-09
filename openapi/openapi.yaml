@@ -356,6 +356,8 @@ paths:
     $ref: paths/customers/customers_internal_accounts.yaml
   /platform/internal-accounts:
     $ref: paths/platform/platform_internal_accounts.yaml
+  /platform/readiness:
+    $ref: paths/platform/platform_readiness.yaml
   /customers/{customerId}/bank-link-token:
     $ref: paths/customers/customers_{customerId}_bank-link-token.yaml
   /customers/{customerId}/bank-links:
