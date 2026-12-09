@@ -48,7 +48,7 @@ Use Basic Auth in cURL with `-u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"`.
 </Tip>
 
 ## Onboard a Customer
-Onboard a customer using the hosted KYC/KYB link flow. The flow is two steps: create the customer, then generate a hosted KYC link for that customer.
+Onboard a customer using the hosted KYC/KYB link flow below, or submit verification data directly over the API via `POST /documents` and `POST /verifications` (see [Configuring Customers](/payouts-and-b2b/onboarding/configuring-customers) and [Sandbox Testing](/api-reference/sandbox-testing) for headless sandbox KYC suffixes). The hosted flow is two steps: create the customer, then generate a hosted KYC link for that customer.
 
 ### Create the customer
 Call `POST /customers` with the customer's `customerType`, their End User Terms consent in `agreementConsents`, and any details you already have. Fetch the current `version` for `termsVersion` from `GET /customers/agreements`; for consent requirements, see [Disclosures](/payouts-and-b2b/onboarding/disclosures).

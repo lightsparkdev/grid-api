@@ -337,7 +337,7 @@ Drive card lifecycle events in sandbox to test authorization, clearing, and retu
 - `card-transaction`: Card transaction event
 - `bulk-upload`: Bulk job completion
 - `invitation-claimed`: Invitation claimed
-- `test-webhook`: Test event (sandbox only)
+- `test-webhook`: Test event (available in sandbox and production)
 
 ## Invitations
 

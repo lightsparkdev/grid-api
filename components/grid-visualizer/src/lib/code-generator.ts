@@ -130,6 +130,15 @@ export function generateSteps(
       fullName: source.examplePerson.fullName,
       birthDate: '1990-01-15',
       nationality: source.examplePerson.nationality,
+      agreementConsents: [
+        {
+          type: 'LIGHTSPARK_END_USER_TERMS',
+          acceptedAt: '2025-10-03T12:00:00Z',
+          ipAddress: '198.51.100.24',
+          termsVersion: '2025-10-13',
+          acceptanceMethod: 'CHECKBOX',
+        },
+      ],
     },
   });
 

@@ -138,9 +138,8 @@ Common use cases for `platformAccountId`:
   <Accordion title="Mexico: CLABE">
     ```json
     {
-      "accountType": "CLABE",
+      "accountType": "MXN_ACCOUNT",
       "clabeNumber": "123456789012345678",
-      "bankName": "Banco de México",
       "platformAccountId": "banco_mx_primary_5678"
     }
     ```
@@ -161,20 +160,21 @@ Common use cases for `platformAccountId`:
   <Accordion title="Brazil PIX">
     ```json
     {
-      "accountType": "PIX",
+      "accountType": "BRL_ACCOUNT",
       "pixKey": "12345678901",
       "pixKeyType": "CPF",
+      "taxId": "12345678901",
       "platformAccountId": "pix_main_9012"
     }
     ```
 
-    PIX key types can be one of: `CPF`, `CNPJ`, `PHONE`, `EMAIL`, or `RANDOM`.
+    PIX key types can be one of: `CPF`, `CNPJ`, `PHONE`, `EMAIL`, or `RANDOM`. `taxId` (11-digit CPF or 14-digit CNPJ) is required for `BRL_ACCOUNT`.
   </Accordion>
 
   <Accordion title="India: UPI (Unified Payments Interface)">
     ```json
     {
-      "accountType": "UPI",
+      "accountType": "INR_ACCOUNT",
       "vpa": "somecustomer@okbank",
       "platformAccountId": "upi_primary_1234"
     }
