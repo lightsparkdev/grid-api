@@ -1,0 +1,18 @@
+title: Card Dispute Claim Requirement
+type: object
+required:
+  - kind
+  - description
+description: >-
+  Something the card service still needs before the claim can be submitted,
+  beyond the answers. Lightspark collects documents; contact Lightspark
+  support with the claim `id`.
+properties:
+  kind:
+    type: string
+    description: The card service's name for what it needs.
+    example: DOCUMENT
+  description:
+    type: string
+    description: What is needed, in words.
+    example: A copy of the cardholder's correspondence with the merchant.

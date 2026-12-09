@@ -1,0 +1,10 @@
+type: string
+enum:
+  - SELECT
+  - MULTI_SELECT
+  - TEXT
+  - NUMBER
+  - DATETIME
+  - TRANSACTION
+description: The kind of answer a question takes.
+example: SELECT

@@ -1,0 +1,81 @@
+parameters:
+  - name: transactionId
+    in: path
+    description: The id of the card transaction.
+    required: true
+    schema:
+      type: string
+    example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+  - name: claimId
+    in: path
+    description: The id of the dispute claim.
+    required: true
+    schema:
+      type: string
+    example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+post:
+  summary: Submit a dispute claim
+  description: |
+    File the claim with the card network. Submitting a claim that is already
+    submitted returns it unchanged and files nothing again. The issuer opens
+    a `CardDispute` afterwards; follow it through the claim's `disputeIds`.
+  operationId: submitCardDisputeClaim
+  x-hidden: true
+  tags:
+    - Cards
+  security:
+    - BasicAuth: []
+  parameters:
+    - name: Idempotency-Key
+      in: header
+      description: >
+        A unique identifier for the request, up to 255 characters. A retry
+        carrying the same key returns the first request's result.
+      required: false
+      schema:
+        type: string
+        maxLength: 255
+        example: 550e8400-e29b-41d4-a716-446655440000
+  responses:
+    '200':
+      description: The submitted claim.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/cards/CardDisputeClaim.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: The API token cannot file disputes, or filing is not enabled for the platform.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Transaction or claim not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: >-
+        `CARD_DISPUTE_CLAIM_NOT_READY` while questions or requirements
+        are outstanding, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a
+        claim Lightspark support opened, `CARD_DISPUTE_CLAIM_SUBMITTED`
+        for a withdrawn claim, an eligibility code (`REFUNDED`,
+        `PAST_NETWORK_WINDOW`) when the charge changed since the claim
+        opened, or `OPERATION_IN_PROGRESS`.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml

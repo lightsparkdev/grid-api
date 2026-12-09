@@ -1,0 +1,79 @@
+title: Card Dispute Claim
+type: object
+required:
+  - id
+  - cardTransactionId
+  - status
+  - filedBy
+  - questions
+  - readyToSubmit
+  - disputeIds
+  - createdAt
+  - updatedAt
+description: >-
+  A cardholder's dispute claim on a settled card transaction. The claim asks
+  the questions the card network needs answered; once it is submitted, the
+  card issuer opens a `CardDispute` for each disputed charge.
+properties:
+  id:
+    type: string
+    description: System-generated unique claim identifier.
+    readOnly: true
+    example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+  cardTransactionId:
+    type: string
+    description: The id of the disputed card transaction.
+    example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+  status:
+    $ref: ./CardDisputeClaimStatus.yaml
+  filedBy:
+    $ref: ./CardDisputeClaimFiler.yaml
+  disputeType:
+    $ref: ./CardDisputeType.yaml
+  reason:
+    $ref: ./CardDisputeClaimReason.yaml
+  questions:
+    type: array
+    description: >-
+      The questions and notices on the claim's current path, in order. The
+      path depends on the reason and on earlier answers.
+    items:
+      $ref: ./CardDisputeClaimQuestion.yaml
+  readyToSubmit:
+    type: boolean
+    description: Whether `POST .../submit` would file the claim now.
+    example: false
+  requirements:
+    type: array
+    description: What the card service still needs besides the answers.
+    items:
+      $ref: ./CardDisputeClaimRequirement.yaml
+  warnings:
+    type: array
+    description: Facts about the charge that do not stop the claim.
+    items:
+      $ref: ./CardDisputeClaimWarning.yaml
+  disputeIds:
+    type: array
+    description: >-
+      The `CardDispute`s the issuer opened from this claim. Empty until the
+      issuer opens one, which can be days after submission. Read each with
+      `GET /card-disputes/{disputeId}`.
+    items:
+      type: string
+      example: CardDispute:019542f5-b3e7-1d02-0000-000000000200
+  submittedAt:
+    type: string
+    format: date-time
+    description: When the claim was submitted.
+    example: '2026-10-30T10:00:00Z'
+  createdAt:
+    type: string
+    format: date-time
+    description: When the claim was opened.
+    example: '2026-10-29T15:05:00Z'
+  updatedAt:
+    type: string
+    format: date-time
+    description: When the claim last changed.
+    example: '2026-10-29T15:10:00Z'

@@ -1,0 +1,31 @@
+title: Card Dispute Claim Answers Request
+type: object
+required:
+  - answers
+properties:
+  answers:
+    type: object
+    description: >-
+      Answers keyed by question `id`. Send the `value` of an option for a
+      `SELECT`, comma-separated option values for a `MULTI_SELECT`, an
+      ISO 8601 date-time for a `DATETIME`, digits with an optional decimal
+      point for a `NUMBER` (such as `82.50`, with no thousands separators),
+      and the cardholder's own words for a `TEXT`. A `TRANSACTION` question
+      cannot be answered through the API yet and is refused with `400`; leave
+      it unanswered. When one is required, the claim's status is
+      `NEEDS_REVIEW` and Lightspark support completes it. An empty string
+      clears an earlier answer. Answers to questions
+      no longer on the claim's path are ignored. Each answer can change which
+      questions follow, so read `questions` from the response after every
+      call.
+    additionalProperties:
+      type: string
+    example:
+      EverDoneBusiness: 'No'
+      CardPossessionInd: 'Yes'
+      DisputedAmount: '82.50'
+  timezone:
+    type: string
+    description: >-
+      The IANA time zone the cardholder gave dates in. Defaults to `UTC`.
+    example: America/New_York

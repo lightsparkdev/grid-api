@@ -1,0 +1,10 @@
+type: string
+enum:
+  - UNDER_AUTO_CREDIT
+description: |
+  A fact about the charge that does not stop the claim.
+
+  | Warning | Meaning |
+  |---------|---------|
+  | `UNDER_AUTO_CREDIT` | The charge is small enough that the issuer credits it without investigating. The platform carries the loss. |
+example: UNDER_AUTO_CREDIT

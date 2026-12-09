@@ -428,6 +428,16 @@ paths:
     $ref: paths/transactions/transactions_{transactionId}_cancel.yaml
   /transactions/{transactionId}/disputes:
     $ref: paths/transactions/transactions_{transactionId}_disputes.yaml
+  /transactions/{transactionId}/dispute-claims:
+    $ref: paths/transactions/transactions_{transactionId}_dispute-claims.yaml
+  /transactions/{transactionId}/dispute-claims/{claimId}:
+    $ref: paths/transactions/transactions_{transactionId}_dispute-claims_{claimId}.yaml
+  /transactions/{transactionId}/dispute-claims/{claimId}/answers:
+    $ref: paths/transactions/transactions_{transactionId}_dispute-claims_{claimId}_answers.yaml
+  /transactions/{transactionId}/dispute-claims/{claimId}/submit:
+    $ref: paths/transactions/transactions_{transactionId}_dispute-claims_{claimId}_submit.yaml
+  /transactions/{transactionId}/dispute-claims/{claimId}/withdraw:
+    $ref: paths/transactions/transactions_{transactionId}_dispute-claims_{claimId}_withdraw.yaml
   /crypto/estimate-withdrawal-fee:
     $ref: paths/crypto/crypto_estimate-withdrawal-fee.yaml
   /webhooks/test:

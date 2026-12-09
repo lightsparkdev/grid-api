@@ -1,0 +1,14 @@
+title: Card Dispute Claim Question Option
+type: object
+required:
+  - value
+  - label
+properties:
+  value:
+    type: string
+    description: What to send as the answer.
+    example: 'No'
+  label:
+    type: string
+    description: What to show the cardholder.
+    example: 'No'

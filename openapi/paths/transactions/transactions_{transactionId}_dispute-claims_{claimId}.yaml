@@ -1,0 +1,51 @@
+parameters:
+  - name: transactionId
+    in: path
+    description: The id of the card transaction.
+    required: true
+    schema:
+      type: string
+    example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+  - name: claimId
+    in: path
+    description: The id of the dispute claim.
+    required: true
+    schema:
+      type: string
+    example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+get:
+  summary: Get a dispute claim
+  description: >-
+    Returns the claim with the questions on its current path. A claim the card
+    service is still setting up is `OPENING`; poll until it is not.
+  operationId: getCardDisputeClaim
+  x-hidden: true
+  tags:
+    - Cards
+  security:
+    - BasicAuth: []
+  responses:
+    '200':
+      description: The claim.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/cards/CardDisputeClaim.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '404':
+      description: Transaction or claim not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml

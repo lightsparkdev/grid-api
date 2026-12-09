@@ -31,7 +31,7 @@ properties:
       | DUPLICATE_EXTERNAL_ACCOUNT | The `platformAccountId` is already used, or, without one, the wallet is already registered. When the conflicting account belongs to your platform, `details.externalAccountId` and `details.platformAccountId` identify it; otherwise `details` is omitted |
       | DUPLICATE_PAY_REQUEST | A pay request with this idempotency key already exists |
       | DUPLICATE_PLATFORM_TRANSACTION_ID | The `platformTransactionId` is already used by another transaction |
-      | OPERATION_IN_PROGRESS | A conflicting Embedded Wallet operation is still in progress |
+      | OPERATION_IN_PROGRESS | A conflicting operation is still in progress, such as an Embedded Wallet operation or another change to the same dispute claim. Retry shortly |
       | SMS_OTP_PHONE_NUMBER_ALREADY_EXISTS | The phone number is already associated with an SMS_OTP credential |
       | STABLECOIN_SYMBOL_ALREADY_EXISTS | A stablecoin with this symbol is already registered |
       | STABLECOIN_TOKEN_IDENTIFIER_ALREADY_EXISTS | A stablecoin with this token identifier is already registered |
@@ -41,6 +41,13 @@ properties:
       | DEPOSIT_NOT_PENDING | The deposit is not waiting for authorization (already authorized, expired or failed) |
       | SPENDING_RULE_DRAFT_STALE | The spending rule draft can no longer be confirmed or submitted. `details.staleReason`, a string, says why, as one of these upper-case values: `NOT_PROPOSED` (it was refused, confirmed or withdrawn), `EXPIRED`, `RULE_CHANGED` (the `ruleHash` sent is not the draft's, or the draft's stored rule no longer hashes to it), `IN_FORCE_CHANGED` (the agent's rule was replaced or removed since the draft was proposed) or `VALIDITY_ENDED` (the rule's `validUntil` has passed). Propose the rule again, and show the new restatement |
       | SPENDING_RULE_PROPOSAL_LIMIT_REACHED | Ten spending rule drafts that could still be confirmed already await confirmation for the agent: proposed, unexpired, and proposed while its current rule was in force. Confirm one, or wait for some to expire, then propose again |
+      | NOT_SETTLED | The card transaction has not settled, so there is nothing to dispute yet. Retry once it settles |
+      | REFUNDED | The merchant has already refunded the card transaction in full |
+      | PAST_NETWORK_WINDOW | The card transaction is past the card network's window for disputes. Contact Lightspark support if the cardholder has grounds for a late claim |
+      | CARD_SERVICE_UNSUPPORTED | Disputes on this card cannot be filed through the API. Contact Lightspark support to file one |
+      | CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED | Lightspark support opened the transaction's dispute claim, so only Lightspark can change it |
+      | CARD_DISPUTE_CLAIM_NOT_READY | The dispute claim still has unanswered questions or outstanding requirements |
+      | CARD_DISPUTE_CLAIM_SUBMITTED | The dispute claim was already submitted or withdrawn, so it can no longer be changed |
     enum:
       - TRANSACTION_NOT_PENDING_PLATFORM_APPROVAL
       - TRANSACTION_NOT_CANCELLABLE
@@ -75,6 +82,13 @@ properties:
       - DEPOSIT_NOT_PENDING
       - SPENDING_RULE_DRAFT_STALE
       - SPENDING_RULE_PROPOSAL_LIMIT_REACHED
+      - NOT_SETTLED
+      - REFUNDED
+      - PAST_NETWORK_WINDOW
+      - CARD_SERVICE_UNSUPPORTED
+      - CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED
+      - CARD_DISPUTE_CLAIM_NOT_READY
+      - CARD_DISPUTE_CLAIM_SUBMITTED
   reason:
     type: string
     description: Error message
