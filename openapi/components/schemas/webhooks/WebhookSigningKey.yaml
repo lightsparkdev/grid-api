@@ -14,11 +14,9 @@ properties:
       -----END PUBLIC KEY-----
   algorithm:
     type: string
-    enum:
-      - ECDSA_P256_SHA256
-    description: Algorithm Grid uses to sign webhook payloads.
+    description: Signature algorithm. The current value is `ECDSA_P256_SHA256`.
+    example: ECDSA_P256_SHA256
   signatureHeader:
     type: string
-    enum:
-      - X-Grid-Signature
-    description: HTTP header that carries the webhook signature.
+    description: HTTP header that carries the signature. The current value is `X-Grid-Signature`.
+    example: X-Grid-Signature

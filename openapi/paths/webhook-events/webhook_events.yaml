@@ -1,9 +1,10 @@
 get:
   summary: List webhook events
   description: >-
-    List the platform's webhook events from newest to oldest. Grid retains
-    events for 30 days. This endpoint is available only in sandbox and returns
-    403 for production platforms.
+    List webhook events for the platform that owns the API token, from newest
+    to oldest. Grid retains events for 30 days. Requires a token with the
+    `VIEW` permission. Available in sandbox only for now. Production platforms
+    receive 403.
   operationId: listWebhookEvents
   tags:
     - Webhooks
@@ -21,7 +22,7 @@ get:
         default: 20
     - name: cursor
       in: query
-      description: Cursor for pagination (returned from the previous request)
+      description: Cursor for pagination (returned from previous request)
       required: false
       schema:
         type: string
@@ -57,7 +58,7 @@ get:
           schema:
             $ref: ../../components/schemas/errors/Error401.yaml
     '403':
-      description: Forbidden - request was made with a production platform token
+      description: Forbidden - request was made with a production platform token or the token lacks the VIEW permission
       content:
         application/json:
           schema:

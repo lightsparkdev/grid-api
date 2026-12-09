@@ -21,7 +21,10 @@ properties:
   payload:
     type: object
     additionalProperties: true
-    description: Exact JSON object that Grid sent or would have sent to the webhook endpoint.
+    description: >-
+      Parsed form of the stored webhook body, provided for convenience. Only
+      the exact bytes of rawPayload in the single-event response are covered
+      by signature.
     example:
       id: Webhook:019542f5-b3e7-1d02-0000-000000000007
       type: TEST

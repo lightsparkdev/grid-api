@@ -1,9 +1,11 @@
 get:
   summary: Get a webhook event
   description: >-
-    Get a webhook event, its exact signed request body, and its signature. Grid
-    retains events for 30 days. This endpoint is available only in sandbox and
-    returns 403 for production platforms.
+    Get a webhook event for the platform that owns the API token, including its
+    exact stored request body and a current signature test fixture. Grid
+    retains events for 30 days. An event ID belonging to another platform
+    returns 404. Requires a token with the `VIEW` permission. Available in
+    sandbox only for now. Production platforms receive 403.
   operationId: getWebhookEvent
   tags:
     - Webhooks
@@ -16,6 +18,7 @@ get:
       required: true
       schema:
         type: string
+        example: Webhook:019542f5-b3e7-1d02-0000-000000000007
   responses:
     '200':
       description: Successful operation
@@ -30,13 +33,13 @@ get:
           schema:
             $ref: ../../components/schemas/errors/Error401.yaml
     '403':
-      description: Forbidden - request was made with a production platform token
+      description: Forbidden - request was made with a production platform token or the token lacks the VIEW permission
       content:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error403.yaml
     '404':
-      description: Webhook event not found
+      description: Not found - No webhook event with this id
       content:
         application/json:
           schema:

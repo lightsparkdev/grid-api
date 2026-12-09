@@ -7,12 +7,18 @@ allOf:
     properties:
       rawPayload:
         type: string
-        description: Exact UTF-8 request body that Grid signs and sends to the webhook endpoint.
+        description: >-
+          Exact stored UTF-8 request body. payload is its parsed form for
+          convenience, and only the exact bytes of rawPayload are covered by
+          signature.
         example: '{"id":"Webhook:019542f5-b3e7-1d02-0000-000000000007","type":"TEST","timestamp":"2025-08-15T14:32:00Z"}'
       signature:
         type: string
         description: >-
-          Exact value Grid sends in the X-Grid-Signature header. Grid computes
-          the signature over the exact UTF-8 bytes of rawPayload. Parsing and
-          re-serializing the payload can change those bytes.
+          The X-Grid-Signature value Grid would send if it delivered this event
+          now, computed over the exact bytes of rawPayload with the platform's
+          current signing key (the one GET /webhook-signing-key returns). This
+          is a test fixture for verifying signature handling, not proof that
+          the event was delivered; handlers should still deduplicate by event
+          ID.
         example: '{"v":1,"s":"MEUCID61XFWZtS9TkLZC6VYJiozdbIVub2fjyElNejEZtBrnAiEAu7E+mTzNOOxTIR1VoFEFNAxXFfCVJwMrw87VAk0sZqw="}'

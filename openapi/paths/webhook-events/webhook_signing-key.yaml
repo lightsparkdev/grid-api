@@ -1,9 +1,9 @@
 get:
   summary: Get the webhook signing public key
   description: >-
-    Get the platform's webhook signing public key and signature metadata. This
-    endpoint is available only in sandbox and returns 403 for production
-    platforms.
+    Get the webhook signing public key and signature metadata for the platform
+    that owns the API token. Requires a token with the `VIEW` permission.
+    Available in sandbox only for now. Production platforms receive 403.
   operationId: getWebhookSigningKey
   tags:
     - Webhooks
@@ -23,7 +23,7 @@ get:
           schema:
             $ref: ../../components/schemas/errors/Error401.yaml
     '403':
-      description: Forbidden - request was made with a production platform token
+      description: Forbidden - request was made with a production platform token or the token lacks the VIEW permission
       content:
         application/json:
           schema:

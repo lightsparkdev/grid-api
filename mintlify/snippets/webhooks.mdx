@@ -176,7 +176,7 @@ if __name__ == '__main__':
 
 ### Test webhooks without a public URL
 
-In sandbox, you can poll webhook events for 30 days without configuring a public endpoint. List events, fetch one event's exact signed body and signature, then fetch your platform's public key to test the same verification code that handles delivered webhooks. These endpoints return `403` for production platforms.
+In sandbox, you can poll webhook events for 30 days without configuring a public endpoint. List events, fetch one event's exact signed body and signature, then fetch the Grid public key for your platform to test the same verification code that handles delivered webhooks. Each platform has its own Grid public key, and these endpoints return `403` for production platforms.
 
 ```bash
 curl -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
@@ -189,7 +189,7 @@ curl -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   "https://api.lightspark.com/grid/2025-10-13/webhook-signing-key"
 ```
 
-Verify the returned `signature` against the exact UTF-8 bytes in `rawPayload` without re-serializing `payload`, because serialization can change the signed bytes.
+The event ID in the second URL must be URL-encoded. Verify the returned `signature` against the exact UTF-8 bytes in `rawPayload` without re-serializing `payload`, because serialization can change the signed bytes.
 
 To test your webhook implementation, you can trigger a test webhook from the Grid dashboard. This will send a test webhook to the endpoint you provided during the integration process. The test webhook will also be sent automatically when you update your platform configuration with a new webhook URL.
 

@@ -2,7 +2,6 @@ type: object
 required:
   - data
   - hasMore
-  - totalCount
 properties:
   data:
     type: array
@@ -11,10 +10,12 @@ properties:
       $ref: ./WebhookEvent.yaml
   hasMore:
     type: boolean
-    description: Indicates whether more results are available beyond this page.
+    description: Indicates if more results are available beyond this page
   nextCursor:
     type: string
-    description: Cursor for the next page. Present only when hasMore is true.
+    description: >-
+      Cursor to retrieve the next page of results (only present if
+      hasMore is true)
   totalCount:
     type: integer
     description: Total number of matching webhook events, excluding pagination.

@@ -6881,7 +6881,7 @@ paths:
   /webhook-events:
     get:
       summary: List webhook events
-      description: List the platform's webhook events from newest to oldest. Grid retains events for 30 days. This endpoint is available only in sandbox and returns 403 for production platforms.
+      description: List webhook events for the platform that owns the API token, from newest to oldest. Grid retains events for 30 days. Requires a token with the `VIEW` permission. Available in sandbox only for now. Production platforms receive 403.
       operationId: listWebhookEvents
       tags:
         - Webhooks
@@ -6899,7 +6899,7 @@ paths:
             default: 20
         - name: cursor
           in: query
-          description: Cursor for pagination (returned from the previous request)
+          description: Cursor for pagination (returned from previous request)
           required: false
           schema:
             type: string
@@ -6935,7 +6935,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden - request was made with a production platform token
+          description: Forbidden - request was made with a production platform token or the token lacks the VIEW permission
           content:
             application/json:
               schema:
@@ -6949,7 +6949,7 @@ paths:
   /webhook-events/{webhookEventId}:
     get:
       summary: Get a webhook event
-      description: Get a webhook event, its exact signed request body, and its signature. Grid retains events for 30 days. This endpoint is available only in sandbox and returns 403 for production platforms.
+      description: Get a webhook event for the platform that owns the API token, including its exact stored request body and a current signature test fixture. Grid retains events for 30 days. An event ID belonging to another platform returns 404. Requires a token with the `VIEW` permission. Available in sandbox only for now. Production platforms receive 403.
       operationId: getWebhookEvent
       tags:
         - Webhooks
@@ -6962,6 +6962,7 @@ paths:
           required: true
           schema:
             type: string
+            example: Webhook:019542f5-b3e7-1d02-0000-000000000007
       responses:
         '200':
           description: Successful operation
@@ -6976,13 +6977,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden - request was made with a production platform token
+          description: Forbidden - request was made with a production platform token or the token lacks the VIEW permission
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error403'
         '404':
-          description: Webhook event not found
+          description: Not found - No webhook event with this id
           content:
             application/json:
               schema:
@@ -6996,7 +6997,7 @@ paths:
   /webhook-signing-key:
     get:
       summary: Get the webhook signing public key
-      description: Get the platform's webhook signing public key and signature metadata. This endpoint is available only in sandbox and returns 403 for production platforms.
+      description: Get the webhook signing public key and signature metadata for the platform that owns the API token. Requires a token with the `VIEW` permission. Available in sandbox only for now. Production platforms receive 403.
       operationId: getWebhookSigningKey
       tags:
         - Webhooks
@@ -7016,7 +7017,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error401'
         '403':
-          description: Forbidden - request was made with a production platform token
+          description: Forbidden - request was made with a production platform token or the token lacks the VIEW permission
           content:
             application/json:
               schema:
@@ -38615,7 +38616,7 @@ components:
         payload:
           type: object
           additionalProperties: true
-          description: Exact JSON object that Grid sent or would have sent to the webhook endpoint.
+          description: Parsed form of the stored webhook body, provided for convenience. Only the exact bytes of rawPayload in the single-event response are covered by signature.
           example:
             id: Webhook:019542f5-b3e7-1d02-0000-000000000007
             type: TEST
@@ -38638,7 +38639,6 @@ components:
       required:
         - data
         - hasMore
-        - totalCount
       properties:
         data:
           type: array
@@ -38647,10 +38647,10 @@ components:
             $ref: '#/components/schemas/WebhookEvent'
         hasMore:
           type: boolean
-          description: Indicates whether more results are available beyond this page.
+          description: Indicates if more results are available beyond this page
         nextCursor:
           type: string
-          description: Cursor for the next page. Present only when hasMore is true.
+          description: Cursor to retrieve the next page of results (only present if hasMore is true)
         totalCount:
           type: integer
           description: Total number of matching webhook events, excluding pagination.
@@ -38664,11 +38664,11 @@ components:
           properties:
             rawPayload:
               type: string
-              description: Exact UTF-8 request body that Grid signs and sends to the webhook endpoint.
+              description: Exact stored UTF-8 request body. payload is its parsed form for convenience, and only the exact bytes of rawPayload are covered by signature.
               example: '{"id":"Webhook:019542f5-b3e7-1d02-0000-000000000007","type":"TEST","timestamp":"2025-08-15T14:32:00Z"}'
             signature:
               type: string
-              description: Exact value Grid sends in the X-Grid-Signature header. Grid computes the signature over the exact UTF-8 bytes of rawPayload. Parsing and re-serializing the payload can change those bytes.
+              description: The X-Grid-Signature value Grid would send if it delivered this event now, computed over the exact bytes of rawPayload with the platform's current signing key (the one GET /webhook-signing-key returns). This is a test fixture for verifying signature handling, not proof that the event was delivered; handlers should still deduplicate by event ID.
               example: '{"v":1,"s":"MEUCID61XFWZtS9TkLZC6VYJiozdbIVub2fjyElNejEZtBrnAiEAu7E+mTzNOOxTIR1VoFEFNAxXFfCVJwMrw87VAk0sZqw="}'
     WebhookSigningKey:
       type: object
@@ -38687,14 +38687,12 @@ components:
             -----END PUBLIC KEY-----
         algorithm:
           type: string
-          enum:
-            - ECDSA_P256_SHA256
-          description: Algorithm Grid uses to sign webhook payloads.
+          description: Signature algorithm. The current value is `ECDSA_P256_SHA256`.
+          example: ECDSA_P256_SHA256
         signatureHeader:
           type: string
-          enum:
-            - X-Grid-Signature
-          description: HTTP header that carries the webhook signature.
+          description: HTTP header that carries the signature. The current value is `X-Grid-Signature`.
+          example: X-Grid-Signature
     BulkCustomerImportJobAcceptedStatus:
       type: string
       enum:
