@@ -128,7 +128,7 @@ This will trigger the same webhook flow as a real incoming payment:
 
 Here's a complete example of testing both directions of payments:
 
-1. First, register a test customer:
+1. First, register a test customer. Unregulated platforms must include `agreementConsents` (regulated platforms omit it). Fetch the current `version` for `termsVersion` from `GET /customers/agreements`; for consent requirements, see [Disclosures](/payouts-and-b2b/onboarding/disclosures).
 
 ```bash
 curl -X POST "https://api.lightspark.com/grid/2025-10-13/customers" \
@@ -146,7 +146,16 @@ curl -X POST "https://api.lightspark.com/grid/2025-10-13/customers" \
       "state": "TS",
       "postalCode": "12345",
       "country": "US"
-    }
+    },
+    "agreementConsents": [
+      {
+        "type": "LIGHTSPARK_END_USER_TERMS",
+        "acceptedAt": "2025-10-03T12:00:00Z",
+        "ipAddress": "198.51.100.24",
+        "termsVersion": "2025-10-13",
+        "acceptanceMethod": "CHECKBOX"
+      }
+    ]
   }'
 ```
 

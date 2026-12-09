@@ -48,6 +48,8 @@ Fix-and-resubmit example — the standard integration loop on the default unregu
 <Step title="Create a customer with a 001 suffix">
   A `fullName` ending in `001` leaves the customer submittable rather than resolving it terminally — `UNVERIFIED` on an unregulated platform, `PENDING` where the suffix resolves at creation. Persist the returned `id` for the following steps.
 
+  Unregulated platforms must include `agreementConsents` (regulated platforms omit it). Fetch the current `version` for `termsVersion` from `GET /customers/agreements`; for consent requirements, see [Disclosures](/payouts-and-b2b/onboarding/disclosures).
+
   ```bash
   curl -X POST "https://api.lightspark.com/grid/2025-10-13/customers" \
     -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
@@ -56,7 +58,16 @@ Fix-and-resubmit example — the standard integration loop on the default unregu
       "customerType": "INDIVIDUAL",
       "fullName": "Jane Doe 001",
       "birthDate": "1990-01-15",
-      "nationality": "US"
+      "nationality": "US",
+      "agreementConsents": [
+        {
+          "type": "LIGHTSPARK_END_USER_TERMS",
+          "acceptedAt": "2025-10-03T12:00:00Z",
+          "ipAddress": "198.51.100.24",
+          "termsVersion": "2025-10-13",
+          "acceptanceMethod": "CHECKBOX"
+        }
+      ]
     }'
   ```
 </Step>

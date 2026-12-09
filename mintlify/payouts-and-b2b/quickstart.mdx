@@ -51,7 +51,7 @@ Use Basic Auth in cURL with `-u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"`.
 Onboard a customer using the hosted KYC/KYB link flow. The flow is two steps: create the customer, then generate a hosted KYC link for that customer.
 
 ### Create the customer
-Call `POST /customers` with the customer's `customerType` and any details you already have.
+Call `POST /customers` with the customer's `customerType`, their End User Terms consent in `agreementConsents`, and any details you already have. Fetch the current `version` for `termsVersion` from `GET /customers/agreements`; for consent requirements, see [Disclosures](/payouts-and-b2b/onboarding/disclosures).
 
 ```bash
 curl -X POST "https://api.lightspark.com/grid/2025-10-13/customers" \
@@ -63,7 +63,16 @@ curl -X POST "https://api.lightspark.com/grid/2025-10-13/customers" \
     "region": "US",
     "currencies": ["USD", "USDC"],
     "email": "jane.doe@example.com",
-    "fullName": "Jane Doe"
+    "fullName": "Jane Doe",
+    "agreementConsents": [
+      {
+        "type": "LIGHTSPARK_END_USER_TERMS",
+        "acceptedAt": "2025-10-03T12:00:00Z",
+        "ipAddress": "198.51.100.24",
+        "termsVersion": "2025-10-13",
+        "acceptanceMethod": "CHECKBOX"
+      }
+    ]
   }'
 ```
 
