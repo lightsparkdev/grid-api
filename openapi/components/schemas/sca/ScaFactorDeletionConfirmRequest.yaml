@@ -1,0 +1,30 @@
+type: object
+description: >-
+  The WebAuthn assertion, made by the passkey being removed, that confirms a
+  platform passkey deletion.
+required:
+  - challengeId
+  - origin
+  - passkeyAssertion
+  - ipAddress
+properties:
+  challengeId:
+    type: string
+    description: The `challengeId` returned by `DELETE /sca/factors/{credentialId}`.
+    example: 8a3f2c1e-6b4d-4e8a-9c2f-1d5e7b9a0c3f
+  origin:
+    type: string
+    description: >-
+      The WebAuthn origin the `passkeyAssertion` was produced against (one of
+      the challenge's `allowedOrigins`).
+    example: https://app.example.com
+  passkeyAssertion:
+    type: object
+    additionalProperties: true
+    description: Opaque WebAuthn assertion produced from the challenge's `options`.
+  ipAddress:
+    type: string
+    description: >-
+      The IP address the deletion is being performed from, recorded by the SCA
+      provider against the event.
+    example: 203.0.113.42
