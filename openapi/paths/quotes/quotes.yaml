@@ -115,7 +115,7 @@ post:
               lockedCurrencyAmount: 1000
               description: 'Payment for invoice #1234'
           realTimeFundingToSparkWallet:
-            summary: Real-time funding to Spark Wallet as an on-ramp flow. Immediate execution.
+            summary: Real-time funding to Spark Wallet as an on-ramp flow
             value:
               source:
                 sourceType: REALTIME_FUNDING
@@ -126,7 +126,6 @@ post:
                 accountId: ExternalAccount:b23dcbd6-dced-4ec4-b756-3c3a9ea3d456
               lockedCurrencySide: RECEIVING
               lockedCurrencyAmount: 10000
-              immediatelyExecute: true
               description: 'Bitcoin reward payout!'
           payoutWithSupportingDocuments:
             summary: Payout with supporting documents

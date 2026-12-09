@@ -191,6 +191,31 @@ An example of the test webhook payload is shown below:
 
 You should verify the signature of the webhook using the Grid public key and the process outlined in the [Signature Verification Process](#signature-verification-process) section and then reply with a 200 OK response to acknowledge receipt of the webhook.
 
+### Offline Verification Test Vector
+
+You can unit-test your signature verifier offline (without exposing a public URL) using this verified ECDSA P-256 test vector. Never use this test public key in production.
+
+**Test public key (PEM):**
+
+```text
+-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQ+wwkbJUukAHcrtsz7cjyoSE5ZVg
+CqHOaU1rag5cB6Bz/TTYJGloAQHVo31aSQDOj88HVOKij7/6n04uHzp0rA==
+-----END PUBLIC KEY-----
+```
+
+**Exact raw request body (UTF-8 bytes, no trailing newline):**
+
+```json
+{"id":"Webhook:019542f5-b3e7-1d02-0000-000000000007","type":"TEST","timestamp":"2025-08-15T14:32:00Z","data":{}}
+```
+
+**`X-Grid-Signature` header:**
+
+```json
+{"v":1,"s":"MEUCIE4/Fj2wnCeTrKpAoWpd1KJfjcV9pk2jiJWNGJRQ8ksoAiEAhVlF2na+T5mzeHXF3hfBJljbaQbI7pRU8O0KrYQ3PYc="}
+```
+
 ## Security Considerations
 
 - **Always verify signatures**: Never process webhooks without verifying their signatures.

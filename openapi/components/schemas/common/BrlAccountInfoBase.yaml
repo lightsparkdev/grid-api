@@ -31,6 +31,6 @@ properties:
     pattern: ^[0-9]{11,14}$
 example:
   accountType: BRL_ACCOUNT
-  pixKey: user@example.com
+  pixKey: '11111111111'
   pixKeyType: CPF
   taxId: '11111111111'

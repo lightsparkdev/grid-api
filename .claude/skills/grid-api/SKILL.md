@@ -420,12 +420,12 @@ challenge:
 - **Creating a realtime-funding quote** — `POST /quotes` may return `202` with the quote in
   `PENDING_AUTHORIZATION`, withholding `paymentInstructions` until the challenge is authorized.
 
-Authorize the challenge (sandbox SMS code is always `123456`):
+Authorize the challenge (sandbox SMS code is always `000000`):
 
 ```bash
 curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   -X POST -H "Content-Type: application/json" \
-  -d '{"code": "123456"}' \
+  -d '{"code": "000000"}' \
   "$GRID_BASE_URL/quotes/<quoteId>/authorize" | jq .
 ```
 
@@ -534,7 +534,7 @@ curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
 curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   -X POST -H "Content-Type: application/json" \
   -d '{
-    "senderUmaAddress": "$sender@sandbox.grid.uma.money",
+    "senderUmaAddress": "$success.usd@sandbox.uma.money",
     "receiverUmaAddress": "<receiverAddress>",
     "receivingCurrencyCode": "USD",
     "receivingCurrencyAmount": 1000
