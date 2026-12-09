@@ -1,0 +1,49 @@
+get:
+  summary: Get a webhook event
+  description: >-
+    Get a webhook event, its exact signed request body, and its signature. Grid
+    retains events for 30 days. This endpoint is available only in sandbox and
+    returns 403 for production platforms.
+  operationId: getWebhookEvent
+  tags:
+    - Webhooks
+  security:
+    - BasicAuth: []
+  parameters:
+    - name: webhookEventId
+      in: path
+      description: Webhook event ID
+      required: true
+      schema:
+        type: string
+  responses:
+    '200':
+      description: Successful operation
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/webhooks/WebhookEventDetail.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: Forbidden - request was made with a production platform token
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Webhook event not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml

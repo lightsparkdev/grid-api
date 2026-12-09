@@ -1,0 +1,20 @@
+type: object
+required:
+  - data
+  - hasMore
+  - totalCount
+properties:
+  data:
+    type: array
+    description: Webhook events in reverse chronological order.
+    items:
+      $ref: ./WebhookEvent.yaml
+  hasMore:
+    type: boolean
+    description: Indicates whether more results are available beyond this page.
+  nextCursor:
+    type: string
+    description: Cursor for the next page. Present only when hasMore is true.
+  totalCount:
+    type: integer
+    description: Total number of matching webhook events, excluding pagination.

@@ -1,0 +1,21 @@
+type: string
+enum:
+  - NOT_ATTEMPTED
+  - PENDING
+  - AWAITING_RETRY
+  - DELIVERED
+  - CONFLICT
+  - FAILED_MAXIMUM_ATTEMPTS
+  - FAILED_BAD_URL
+description: |
+  Delivery status of a webhook event.
+
+  | Status | Description |
+  |--------|-------------|
+  | `NOT_ATTEMPTED` | Grid did not attempt delivery because the platform has no webhook endpoint configured. |
+  | `PENDING` | The event is waiting for its first delivery attempt. |
+  | `AWAITING_RETRY` | A delivery attempt failed, and Grid will retry it. |
+  | `DELIVERED` | The webhook endpoint accepted the event. |
+  | `CONFLICT` | The webhook endpoint returned HTTP 409 to indicate that it already processed the event. |
+  | `FAILED_MAXIMUM_ATTEMPTS` | Grid stopped retrying after the event reached the maximum number of delivery attempts. |
+  | `FAILED_BAD_URL` | Grid could not deliver the event because the configured webhook URL is invalid. |

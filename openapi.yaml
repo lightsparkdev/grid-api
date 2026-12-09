@@ -6878,6 +6878,155 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+  /webhook-events:
+    get:
+      summary: List webhook events
+      description: List the platform's webhook events from newest to oldest. Grid retains events for 30 days. This endpoint is available only in sandbox and returns 403 for production platforms.
+      operationId: listWebhookEvents
+      tags:
+        - Webhooks
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: limit
+          in: query
+          description: Maximum number of results to return (default 20, max 100)
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: cursor
+          in: query
+          description: Cursor for pagination (returned from the previous request)
+          required: false
+          schema:
+            type: string
+        - name: type
+          in: query
+          description: Filter by webhook event type.
+          required: false
+          schema:
+            $ref: '#/components/schemas/WebhookType'
+        - name: deliveryStatus
+          in: query
+          description: Filter by delivery status.
+          required: false
+          schema:
+            $ref: '#/components/schemas/WebhookDeliveryStatus'
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEventListResponse'
+        '400':
+          description: Bad request - Invalid parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden - request was made with a production platform token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /webhook-events/{webhookEventId}:
+    get:
+      summary: Get a webhook event
+      description: Get a webhook event, its exact signed request body, and its signature. Grid retains events for 30 days. This endpoint is available only in sandbox and returns 403 for production platforms.
+      operationId: getWebhookEvent
+      tags:
+        - Webhooks
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: webhookEventId
+          in: path
+          description: Webhook event ID
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEventDetail'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden - request was made with a production platform token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Webhook event not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /webhook-signing-key:
+    get:
+      summary: Get the webhook signing public key
+      description: Get the platform's webhook signing public key and signature metadata. This endpoint is available only in sandbox and returns 403 for production platforms.
+      operationId: getWebhookSigningKey
+      tags:
+        - Webhooks
+      security:
+        - BasicAuth: []
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookSigningKey'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden - request was made with a production platform token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
   /customers/bulk/csv:
     post:
       summary: Upload customers via CSV file
@@ -38425,6 +38574,203 @@ components:
         response_body:
           type: string
           description: The raw body content returned by the webhook endpoint in response to the request
+    WebhookType:
+      type: string
+      enum:
+        - OUTGOING_PAYMENT.PENDING
+        - OUTGOING_PAYMENT.PENDING_AUTHORIZATION
+        - OUTGOING_PAYMENT.PROCESSING
+        - OUTGOING_PAYMENT.COMPLETED
+        - OUTGOING_PAYMENT.FAILED
+        - OUTGOING_PAYMENT.EXPIRED
+        - OUTGOING_PAYMENT.REFUND_PENDING
+        - OUTGOING_PAYMENT.REFUND_COMPLETED
+        - OUTGOING_PAYMENT.REFUND_FAILED
+        - INCOMING_PAYMENT.PENDING
+        - INCOMING_PAYMENT.PENDING_AUTHORIZATION
+        - INCOMING_PAYMENT.PROCESSING
+        - INCOMING_PAYMENT.COMPLETED
+        - INCOMING_PAYMENT.FAILED
+        - INCOMING_PAYMENT.REFUND_PENDING
+        - INCOMING_PAYMENT.REFUND_COMPLETED
+        - INCOMING_PAYMENT.REFUND_FAILED
+        - CUSTOMER.KYC_APPROVED
+        - CUSTOMER.KYC_REJECTED
+        - CUSTOMER.KYC_PENDING
+        - CUSTOMER.KYB_APPROVED
+        - CUSTOMER.KYB_REJECTED
+        - CUSTOMER.KYB_PENDING
+        - VERIFICATION.APPROVED
+        - VERIFICATION.REJECTED
+        - VERIFICATION.RESOLVE_ERRORS
+        - VERIFICATION.IN_PROGRESS
+        - VERIFICATION.PENDING_MANUAL_REVIEW
+        - VERIFICATION.READY_FOR_VERIFICATION
+        - EXTERNAL_ACCOUNT.STATUS_UPDATED
+        - EXTERNAL_ACCOUNT.ACCOUNT_INFO_UPDATED
+        - INTERNAL_ACCOUNT.BALANCE_UPDATED
+        - INTERNAL_ACCOUNT.STATUS_UPDATED
+        - INTERNAL_ACCOUNT.FUNDING_INSTRUCTIONS_UPDATED
+        - OPEN_BANKING_PAYMENT.COMPLETED
+        - OPEN_BANKING_PAYMENT.FAILED
+        - OPEN_BANKING_PAYMENT.EXPIRED
+        - INVITATION.CLAIMED
+        - BULK_UPLOAD.COMPLETED
+        - BULK_UPLOAD.FAILED
+        - AGENT_ACTION.PENDING_APPROVAL
+        - AGENT_ACTION.APPROVED
+        - AGENT_ACTION.REJECTED
+        - AGENT_ACTION.FAILED
+        - CLAIMABLE_PAYOUT.CLAIMED
+        - CLAIMABLE_PAYOUT.PAID
+        - CLAIMABLE_PAYOUT.EXPIRED
+        - CLAIMABLE_PAYOUT.FAILED
+        - PAYOUT_RUN.COMPLETED
+        - PAYOUT_RUN.PARTIALLY_FAILED
+        - PAYOUT_RUN.FAILED
+        - SETTLEMENT_RULE.EXECUTED
+        - SETTLEMENT_RULE.FAILED
+        - SETTLEMENT_RULE.SKIPPED
+        - CARD.STATUS_CHANGE
+        - CARD.PIN_STATUS_CHANGE
+        - CARD_TRANSACTION.AUTHORIZED
+        - CARD_TRANSACTION.PARTIALLY_SETTLED
+        - CARD_TRANSACTION.SETTLED
+        - CARD_TRANSACTION.DECLINED
+        - CARD_TRANSACTION.VOIDED
+        - CARD_TRANSACTION.EXCEPTION
+        - CARD_AUTHORIZATION.REQUEST
+        - WALLET_OPERATION.COMPLETED
+        - WALLET_OPERATION.FAILED
+        - TEST
+      description: Type of webhook event in OBJECT.EVENT dot-notation. The part before the dot identifies the resource, the part after identifies the event. This lets consumers route purely on type without inspecting data.status. `CARD_AUTHORIZATION.REQUEST` is a synchronous decision request that Grid sends only while `cardConfigs.realTimeAuthorization` is set.
+    WebhookDeliveryStatus:
+      type: string
+      enum:
+        - NOT_ATTEMPTED
+        - PENDING
+        - AWAITING_RETRY
+        - DELIVERED
+        - CONFLICT
+        - FAILED_MAXIMUM_ATTEMPTS
+        - FAILED_BAD_URL
+      description: |
+        Delivery status of a webhook event.
+
+        | Status | Description |
+        |--------|-------------|
+        | `NOT_ATTEMPTED` | Grid did not attempt delivery because the platform has no webhook endpoint configured. |
+        | `PENDING` | The event is waiting for its first delivery attempt. |
+        | `AWAITING_RETRY` | A delivery attempt failed, and Grid will retry it. |
+        | `DELIVERED` | The webhook endpoint accepted the event. |
+        | `CONFLICT` | The webhook endpoint returned HTTP 409 to indicate that it already processed the event. |
+        | `FAILED_MAXIMUM_ATTEMPTS` | Grid stopped retrying after the event reached the maximum number of delivery attempts. |
+        | `FAILED_BAD_URL` | Grid could not deliver the event because the configured webhook URL is invalid. |
+    WebhookEvent:
+      type: object
+      required:
+        - id
+        - type
+        - createdAt
+        - payload
+        - deliveryStatus
+        - numAttempts
+      properties:
+        id:
+          type: string
+          description: Unique identifier for the webhook event.
+          example: Webhook:019542f5-b3e7-1d02-0000-000000000007
+        type:
+          $ref: '#/components/schemas/WebhookType'
+        createdAt:
+          type: string
+          format: date-time
+          description: Time when Grid created the webhook event.
+          example: '2025-08-15T14:32:00Z'
+        payload:
+          type: object
+          additionalProperties: true
+          description: Exact JSON object that Grid sent or would have sent to the webhook endpoint.
+          example:
+            id: Webhook:019542f5-b3e7-1d02-0000-000000000007
+            type: TEST
+            timestamp: '2025-08-15T14:32:00Z'
+            data: {}
+        deliveryStatus:
+          $ref: '#/components/schemas/WebhookDeliveryStatus'
+        numAttempts:
+          type: integer
+          minimum: 0
+          description: Number of delivery attempts Grid made for this event.
+          example: 1
+        lastHttpResponseCode:
+          type: integer
+          minimum: 100
+          maximum: 599
+          description: HTTP status code from the most recent delivery attempt, if any.
+          example: 200
+    WebhookEventListResponse:
+      type: object
+      required:
+        - data
+        - hasMore
+        - totalCount
+      properties:
+        data:
+          type: array
+          description: Webhook events in reverse chronological order.
+          items:
+            $ref: '#/components/schemas/WebhookEvent'
+        hasMore:
+          type: boolean
+          description: Indicates whether more results are available beyond this page.
+        nextCursor:
+          type: string
+          description: Cursor for the next page. Present only when hasMore is true.
+        totalCount:
+          type: integer
+          description: Total number of matching webhook events, excluding pagination.
+    WebhookEventDetail:
+      allOf:
+        - $ref: '#/components/schemas/WebhookEvent'
+        - type: object
+          required:
+            - rawPayload
+            - signature
+          properties:
+            rawPayload:
+              type: string
+              description: Exact UTF-8 request body that Grid signs and sends to the webhook endpoint.
+              example: '{"id":"Webhook:019542f5-b3e7-1d02-0000-000000000007","type":"TEST","timestamp":"2025-08-15T14:32:00Z","data":{}}'
+            signature:
+              type: string
+              description: Exact value Grid sends in the X-Grid-Signature header. Grid computes the signature over the exact UTF-8 bytes of rawPayload. Parsing and re-serializing the payload can change those bytes.
+              example: '{"v":1,"s":"MEUCIE4/Fj2wnCeTrKpAoWpd1KJfjcV9pk2jiJWNGJRQ8ksoAiEAhVlF2na+T5mzeHXF3hfBJljbaQbI7pRU8O0KrYQ3PYc="}'
+    WebhookSigningKey:
+      type: object
+      required:
+        - publicKey
+        - algorithm
+        - signatureHeader
+      properties:
+        publicKey:
+          type: string
+          description: Platform webhook signing public key in PEM-encoded SubjectPublicKeyInfo format.
+          example: |-
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQ+wwkbJUukAHcrtsz7cjyoSE5ZVg
+            CqHOaU1rag5cB6Bz/TTYJGloAQHVo31aSQDOj88HVOKij7/6n04uHzp0rA==
+            -----END PUBLIC KEY-----
+        algorithm:
+          type: string
+          enum:
+            - ECDSA_P256_SHA256
+          description: Algorithm Grid uses to sign webhook payloads.
+        signatureHeader:
+          type: string
+          enum:
+            - X-Grid-Signature
+          description: HTTP header that carries the webhook signature.
     BulkCustomerImportJobAcceptedStatus:
       type: string
       enum:
@@ -46812,76 +47158,6 @@ components:
         rates:
           $ref: '#/components/schemas/AchReturnRates'
           description: '60-day rolling return-rate metrics keyed by `unauthorized`, `administrative`, and `overall`. When no ACH debit activity has been evaluated yet, each metric reports `returnCount: 0`, `ratePpm: 0`, and `thresholdState: NORMAL`.'
-    WebhookType:
-      type: string
-      enum:
-        - OUTGOING_PAYMENT.PENDING
-        - OUTGOING_PAYMENT.PENDING_AUTHORIZATION
-        - OUTGOING_PAYMENT.PROCESSING
-        - OUTGOING_PAYMENT.COMPLETED
-        - OUTGOING_PAYMENT.FAILED
-        - OUTGOING_PAYMENT.EXPIRED
-        - OUTGOING_PAYMENT.REFUND_PENDING
-        - OUTGOING_PAYMENT.REFUND_COMPLETED
-        - OUTGOING_PAYMENT.REFUND_FAILED
-        - INCOMING_PAYMENT.PENDING
-        - INCOMING_PAYMENT.PENDING_AUTHORIZATION
-        - INCOMING_PAYMENT.PROCESSING
-        - INCOMING_PAYMENT.COMPLETED
-        - INCOMING_PAYMENT.FAILED
-        - INCOMING_PAYMENT.REFUND_PENDING
-        - INCOMING_PAYMENT.REFUND_COMPLETED
-        - INCOMING_PAYMENT.REFUND_FAILED
-        - CUSTOMER.KYC_APPROVED
-        - CUSTOMER.KYC_REJECTED
-        - CUSTOMER.KYC_PENDING
-        - CUSTOMER.KYB_APPROVED
-        - CUSTOMER.KYB_REJECTED
-        - CUSTOMER.KYB_PENDING
-        - VERIFICATION.APPROVED
-        - VERIFICATION.REJECTED
-        - VERIFICATION.RESOLVE_ERRORS
-        - VERIFICATION.IN_PROGRESS
-        - VERIFICATION.PENDING_MANUAL_REVIEW
-        - VERIFICATION.READY_FOR_VERIFICATION
-        - EXTERNAL_ACCOUNT.STATUS_UPDATED
-        - EXTERNAL_ACCOUNT.ACCOUNT_INFO_UPDATED
-        - INTERNAL_ACCOUNT.BALANCE_UPDATED
-        - INTERNAL_ACCOUNT.STATUS_UPDATED
-        - INTERNAL_ACCOUNT.FUNDING_INSTRUCTIONS_UPDATED
-        - OPEN_BANKING_PAYMENT.COMPLETED
-        - OPEN_BANKING_PAYMENT.FAILED
-        - OPEN_BANKING_PAYMENT.EXPIRED
-        - INVITATION.CLAIMED
-        - BULK_UPLOAD.COMPLETED
-        - BULK_UPLOAD.FAILED
-        - AGENT_ACTION.PENDING_APPROVAL
-        - AGENT_ACTION.APPROVED
-        - AGENT_ACTION.REJECTED
-        - AGENT_ACTION.FAILED
-        - CLAIMABLE_PAYOUT.CLAIMED
-        - CLAIMABLE_PAYOUT.PAID
-        - CLAIMABLE_PAYOUT.EXPIRED
-        - CLAIMABLE_PAYOUT.FAILED
-        - PAYOUT_RUN.COMPLETED
-        - PAYOUT_RUN.PARTIALLY_FAILED
-        - PAYOUT_RUN.FAILED
-        - SETTLEMENT_RULE.EXECUTED
-        - SETTLEMENT_RULE.FAILED
-        - SETTLEMENT_RULE.SKIPPED
-        - CARD.STATUS_CHANGE
-        - CARD.PIN_STATUS_CHANGE
-        - CARD_TRANSACTION.AUTHORIZED
-        - CARD_TRANSACTION.PARTIALLY_SETTLED
-        - CARD_TRANSACTION.SETTLED
-        - CARD_TRANSACTION.DECLINED
-        - CARD_TRANSACTION.VOIDED
-        - CARD_TRANSACTION.EXCEPTION
-        - CARD_AUTHORIZATION.REQUEST
-        - WALLET_OPERATION.COMPLETED
-        - WALLET_OPERATION.FAILED
-        - TEST
-      description: Type of webhook event in OBJECT.EVENT dot-notation. The part before the dot identifies the resource, the part after identifies the event. This lets consumers route purely on type without inspecting data.status. `CARD_AUTHORIZATION.REQUEST` is a synchronous decision request that Grid sends only while `cardConfigs.realTimeAuthorization` is set.
     BaseWebhook:
       type: object
       required:

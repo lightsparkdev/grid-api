@@ -1,0 +1,24 @@
+type: object
+required:
+  - publicKey
+  - algorithm
+  - signatureHeader
+properties:
+  publicKey:
+    type: string
+    description: Platform webhook signing public key in PEM-encoded SubjectPublicKeyInfo format.
+    example: |-
+      -----BEGIN PUBLIC KEY-----
+      MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQ+wwkbJUukAHcrtsz7cjyoSE5ZVg
+      CqHOaU1rag5cB6Bz/TTYJGloAQHVo31aSQDOj88HVOKij7/6n04uHzp0rA==
+      -----END PUBLIC KEY-----
+  algorithm:
+    type: string
+    enum:
+      - ECDSA_P256_SHA256
+    description: Algorithm Grid uses to sign webhook payloads.
+  signatureHeader:
+    type: string
+    enum:
+      - X-Grid-Signature
+    description: HTTP header that carries the webhook signature.
