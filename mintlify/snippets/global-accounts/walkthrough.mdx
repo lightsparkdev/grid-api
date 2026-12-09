@@ -25,6 +25,8 @@ The walkthrough below is the happy path: create a customer, find the auto-provis
 
 Create the customer on your USDL-enabled platform. Grid provisions the Global Account alongside the customer's other internal accounts. This example requests USD and USDL using `currencies`.
 
+Unregulated platforms must include `agreementConsents` (regulated platforms omit it). Fetch the current `version` for `termsVersion` from `GET /customers/agreements`; for consent requirements, see [Disclosures](/payouts-and-b2b/onboarding/disclosures).
+
 ```bash
 curl -X POST "$GRID_BASE_URL/customers" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
@@ -37,7 +39,16 @@ curl -X POST "$GRID_BASE_URL/customers" \
     "email": "jane@example.com",
     "fullName": "Jane Doe",
     "birthDate": "1990-01-15",
-    "nationality": "US"
+    "nationality": "US",
+    "agreementConsents": [
+      {
+        "type": "LIGHTSPARK_END_USER_TERMS",
+        "acceptedAt": "2025-10-03T12:00:00Z",
+        "ipAddress": "198.51.100.24",
+        "termsVersion": "2025-10-13",
+        "acceptanceMethod": "CHECKBOX"
+      }
+    ]
   }'
 ```
 

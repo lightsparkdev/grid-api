@@ -85,7 +85,7 @@ curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
 
 **SCA note (EU and other regulated regions):** execute may return the quote in
 `PENDING_AUTHORIZATION` with an `scaChallenge` instead of initiating the transfer. Release it with
-`POST /quotes/Quote:xxx/authorize` (body `{"code": "123456"}` in sandbox) — re-calling execute
+`POST /quotes/Quote:xxx/authorize` (body `{"code": "000000"}` in sandbox) — re-calling execute
 returns 409. See the SCA subsection in `SKILL.md` for the full flow. Non-SCA customers skip this.
 
 6. **Monitor the transaction**

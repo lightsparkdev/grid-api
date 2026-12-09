@@ -48,6 +48,7 @@ Rates are cached ~5 minutes and include platform-specific fees.
 | GET | `/customers/{customerId}` | Get customer by ID |
 | PATCH | `/customers/{customerId}` | Update customer by ID |
 | DELETE | `/customers/{customerId}` | Delete customer by ID |
+| GET | `/customers/agreements` | List current Grid agreement documents (versions and URLs for `agreementConsents`) |
 | POST | `/customers/{customerId}/kyc-link` | Generate a hosted KYC link for an existing customer |
 | POST | `/customers/{customerId}/verify-email` | Send an email verification code to a customer |
 | POST | `/customers/{customerId}/verify-email/confirm` | Confirm a customer's email verification code |
@@ -336,7 +337,7 @@ Drive card lifecycle events in sandbox to test authorization, clearing, and retu
 - `card-transaction`: Card transaction event
 - `bulk-upload`: Bulk job completion
 - `invitation-claimed`: Invitation claimed
-- `test-webhook`: Test event (sandbox and production)
+- `test-webhook`: Test event (available in sandbox and production)
 
 ## Invitations
 

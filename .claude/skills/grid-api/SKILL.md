@@ -142,6 +142,8 @@ curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
 
 ### Customer Management
 
+Unregulated platforms must include `agreementConsents` when creating `INDIVIDUAL` or `BUSINESS` customers; regulated platforms omit it. Fetch each agreement's current `version` for `termsVersion` from `GET /customers/agreements`. For consent requirements, see <https://docs.lightspark.com/payouts-and-b2b/onboarding/disclosures>.
+
 ```bash
 # List customers
 curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
@@ -151,15 +153,29 @@ curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
 curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   "$GRID_BASE_URL/customers/<customerId>" | jq .
 
+# List current agreement documents (fetch version for termsVersion in agreementConsents)
+curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  "$GRID_BASE_URL/customers/agreements" | jq .
+
 # Create customer (INDIVIDUAL)
 # Optional individual fields: region, currencies, email, phoneNumber, nationality, address,
 # birthDate, and idType/identifier (US SSN/ITIN — write-only, never returned).
+# Unregulated platforms must include agreementConsents; regulated platforms omit it.
 curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   -X POST -H "Content-Type: application/json" \
   -d '{
     "platformCustomerId": "<platform-id>",
     "customerType": "INDIVIDUAL",
-    "fullName": "Name"
+    "fullName": "Name",
+    "agreementConsents": [
+      {
+        "type": "LIGHTSPARK_END_USER_TERMS",
+        "acceptedAt": "2025-10-03T12:00:00Z",
+        "ipAddress": "198.51.100.24",
+        "termsVersion": "2025-10-13",
+        "acceptanceMethod": "CHECKBOX"
+      }
+    ]
   }' \
   "$GRID_BASE_URL/customers" | jq .
 
@@ -167,6 +183,7 @@ curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
 # businessInfo REQUIRES legalName, taxId, and incorporatedOn (ISO date YYYY-MM-DD).
 # Always send businessType too: it's optional to the schema, but receivers can
 # require it, and without it POST /quotes fails with MISSING_MANDATORY_USER_INFO.
+# Unregulated platforms must include agreementConsents; regulated platforms omit it.
 curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   -X POST -H "Content-Type: application/json" \
   -d '{
@@ -177,7 +194,16 @@ curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
       "taxId": "47-1234567",
       "incorporatedOn": "2018-03-14",
       "businessType": "INFORMATION"
-    }
+    },
+    "agreementConsents": [
+      {
+        "type": "LIGHTSPARK_END_USER_TERMS",
+        "acceptedAt": "2025-10-03T12:00:00Z",
+        "ipAddress": "198.51.100.24",
+        "termsVersion": "2025-10-13",
+        "acceptanceMethod": "CHECKBOX"
+      }
+    ]
   }' \
   "$GRID_BASE_URL/customers" | jq .
 
@@ -394,12 +420,12 @@ challenge:
 - **Creating a realtime-funding quote** — `POST /quotes` may return `202` with the quote in
   `PENDING_AUTHORIZATION`, withholding `paymentInstructions` until the challenge is authorized.
 
-Authorize the challenge (sandbox SMS code is always `123456`):
+Authorize the challenge (sandbox SMS code is always `000000`):
 
 ```bash
 curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   -X POST -H "Content-Type: application/json" \
-  -d '{"code": "123456"}' \
+  -d '{"code": "000000"}' \
   "$GRID_BASE_URL/quotes/<quoteId>/authorize" | jq .
 ```
 
@@ -508,7 +534,7 @@ curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
 curl -s -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   -X POST -H "Content-Type: application/json" \
   -d '{
-    "senderUmaAddress": "$sender@sandbox.grid.uma.money",
+    "senderUmaAddress": "$success.usd@sandbox.uma.money",
     "receiverUmaAddress": "<receiverAddress>",
     "receivingCurrencyCode": "USD",
     "receivingCurrencyAmount": 1000

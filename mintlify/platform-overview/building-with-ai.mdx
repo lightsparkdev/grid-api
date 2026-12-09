@@ -65,7 +65,7 @@ Grid docs generate [llms.txt](https://llmstxt.org/) files that give AI tools a s
 - [`/llms.txt`](/llms.txt) — Concise index of all pages with titles and descriptions
 - [`/llms-full.txt`](/llms-full.txt) — Complete documentation content in a single file
 
-These are generated automatically and always up to date. Use `llms-full.txt` when you want to give an AI assistant full context about the Grid API in one shot.
+These are generated automatically and always up to date. Start with `/llms.txt` and fetch individual `.md` pages as needed — `/llms-full.txt` exceeds 2 MB and is too large for most single-prompt context windows.
 
 ### Markdown export
 
@@ -83,7 +83,7 @@ The full OpenAPI spec is `openapi.yaml` in the [grid-api repository](https://git
 
 ## Install the Grid API agent skill
 
-The Grid API skill shows [Claude Code](https://docs.anthropic.com/en/docs/claude-code) or another Skill-compatible agent how to call the Grid API with authenticated `curl` requests. Install it with:
+The Grid API skill gives [Claude Code](https://docs.anthropic.com/en/docs/claude-code) or another Skill-compatible agent guided access to the Grid API via `curl` commands against the REST API. Install it with:
 
 ```bash
 npx skills add lightsparkdev/grid-api
