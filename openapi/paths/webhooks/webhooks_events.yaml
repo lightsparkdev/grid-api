@@ -1,0 +1,65 @@
+get:
+  summary: List webhook events
+  description: >
+    List recent webhook events recorded for your platform, including delivery
+    status, attempt count, the exact raw `payload`, and the `X-Grid-Signature`
+    header value (`signature`).
+
+    Available in both sandbox and production. In sandbox, payment webhook events
+    are recorded even when `webhookEndpoint` is not yet set so you can verify
+    signature checking and event handling locally without exposing a public
+    HTTPS tunnel. In production, use this endpoint to inspect delivery status
+    and reconcile missed events after downtime.
+  operationId: listWebhookEvents
+  tags:
+    - Webhooks
+  security:
+    - BasicAuth: []
+  parameters:
+    - name: limit
+      in: query
+      required: false
+      description: Maximum number of webhook events to return (1–100)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    - name: eventType
+      in: query
+      required: false
+      description: Optional filter by webhook event category (for example `OUTGOING_PAYMENT` or `TEST`)
+      schema:
+        type: string
+        example: OUTGOING_PAYMENT
+    - name: cursor
+      in: query
+      required: false
+      description: Pagination cursor returned as `nextCursor` from a previous page
+      schema:
+        type: string
+  responses:
+    '200':
+      description: Webhook events retrieved successfully
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/webhooks/WebhookEventListResponse.yaml
+    '400':
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml
