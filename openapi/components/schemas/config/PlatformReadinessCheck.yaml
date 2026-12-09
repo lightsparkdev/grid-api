@@ -1,0 +1,45 @@
+type: object
+required:
+  - id
+  - category
+  - status
+  - title
+  - detail
+properties:
+  id:
+    type: string
+    description: Stable machine-readable identifier for this readiness check
+    example: webhook_delivered
+  category:
+    type: string
+    enum:
+      - CONFIGURATION
+      - WEBHOOKS
+      - CUSTOMERS
+      - COMPLIANCE
+      - TRANSACTIONS
+      - CARDS
+    description: Functional area this check belongs to
+    example: WEBHOOKS
+  status:
+    type: string
+    enum:
+      - PASS
+      - WARN
+      - FAIL
+    description: >
+      `PASS` when satisfied, `FAIL` when a required launch precondition is not
+      yet met, `WARN` when optional or recommended setup is incomplete
+    example: PASS
+  title:
+    type: string
+    description: Human-readable check name
+    example: Webhook endpoint verified
+  detail:
+    type: string
+    description: Observed state for this platform
+    example: At least one webhook event has been delivered with a 2xx response.
+  remediation:
+    type: string
+    description: Actionable next step to resolve a `FAIL` or `WARN` check
+    example: Configure webhookEndpoint via PATCH /config and verify delivery with POST /webhooks/test.

@@ -3385,6 +3385,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+  /platform/readiness:
+    get:
+      summary: Check platform integration readiness
+      description: |
+        Run a live technical and launch readiness self-check against the
+        authenticated platform's current configuration and activity.
+
+        Returns structured `PASS`, `WARN`, and `FAIL` checks covering currencies,
+        webhook configuration and delivery, customer creation, End User Terms
+        consent, KYC/KYB verification, completed transactions, and card program
+        enablement, each with actionable remediation guidance.
+      operationId: getPlatformReadiness
+      tags:
+        - Platform Configuration
+      security:
+        - BasicAuth: []
+      responses:
+        '200':
+          description: Platform readiness report generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformReadinessResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
   /customers/{customerId}/bank-link-token:
     parameters:
       - name: customerId
@@ -27174,6 +27209,98 @@ components:
           description: List of internal accounts matching the filter criteria
           items:
             $ref: '#/components/schemas/InternalAccount'
+    PlatformReadinessCheck:
+      type: object
+      required:
+        - id
+        - category
+        - status
+        - title
+        - detail
+      properties:
+        id:
+          type: string
+          description: Stable machine-readable identifier for this readiness check
+          example: webhook_delivered
+        category:
+          type: string
+          enum:
+            - CONFIGURATION
+            - WEBHOOKS
+            - CUSTOMERS
+            - COMPLIANCE
+            - TRANSACTIONS
+            - CARDS
+          description: Functional area this check belongs to
+          example: WEBHOOKS
+        status:
+          type: string
+          enum:
+            - PASS
+            - WARN
+            - FAIL
+          description: |
+            `PASS` when satisfied, `FAIL` when a required launch precondition is not yet met, `WARN` when optional or recommended setup is incomplete
+          example: PASS
+        title:
+          type: string
+          description: Human-readable check name
+          example: Webhook endpoint verified
+        detail:
+          type: string
+          description: Observed state for this platform
+          example: At least one webhook event has been delivered with a 2xx response.
+        remediation:
+          type: string
+          description: Actionable next step to resolve a `FAIL` or `WARN` check
+          example: Configure webhookEndpoint via PATCH /config and verify delivery with POST /webhooks/test.
+    PlatformReadinessResponse:
+      type: object
+      required:
+        - mode
+        - ready
+        - passedCount
+        - failedCount
+        - warningCount
+        - totalCount
+        - checks
+      properties:
+        mode:
+          type: string
+          enum:
+            - SANDBOX
+            - PRODUCTION
+          description: Environment mode of the authenticated platform
+          example: SANDBOX
+        ready:
+          type: boolean
+          description: True when zero checks have status `FAIL`
+          example: true
+        passedCount:
+          type: integer
+          minimum: 0
+          description: Number of checks with status `PASS`
+          example: 6
+        failedCount:
+          type: integer
+          minimum: 0
+          description: Number of checks with status `FAIL`
+          example: 0
+        warningCount:
+          type: integer
+          minimum: 0
+          description: Number of checks with status `WARN`
+          example: 1
+        totalCount:
+          type: integer
+          minimum: 0
+          description: Total number of readiness checks evaluated
+          example: 7
+        checks:
+          type: array
+          description: Ordered list of technical and launch readiness checks for this platform
+          items:
+            $ref: '#/components/schemas/PlatformReadinessCheck'
     BankLinkTokenCreateRequest:
       type: object
       properties:
