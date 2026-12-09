@@ -1,0 +1,55 @@
+get:
+  summary: List platform corridors and requirements
+  description: |
+    Retrieve machine-readable corridor capabilities for the authenticated platform,
+    including supported payment rails, minor-unit limits, decimals, external
+    account types, required customer/counterparty/payee fields, and live corridor
+    pause state.
+
+    Use this endpoint to discover corridor requirements programmatically before
+    creating customers, external accounts, or quotes.
+  operationId: listCorridors
+  tags:
+    - Discoveries
+  security:
+    - BasicAuth: []
+  parameters:
+    - name: currencyCode
+      in: query
+      description: Optional filter by currency code (e.g. BRL, MXN, EUR, USD)
+      required: false
+      schema:
+        type: string
+      example: BRL
+    - name: transactionType
+      in: query
+      description: Optional filter by enabled direction (`INCOMING` or `OUTGOING`)
+      required: false
+      schema:
+        $ref: ../../components/schemas/transactions/TransactionType.yaml
+      example: OUTGOING
+  responses:
+    "200":
+      description: Corridors retrieved successfully
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/discoveries/CorridorListResponse.yaml
+    "400":
+      description: Bad request - Invalid filter parameters
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    "401":
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    "500":
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml
