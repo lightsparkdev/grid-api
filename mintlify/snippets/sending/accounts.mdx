@@ -177,7 +177,7 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes/Quote:019542f5-b
 </Check>
 
 <Info>
-  **Real-time funding sources:** If your quote uses a real-time funding source (USDC, BTC, RTP, or FedNow), you don't call the execute endpoint. Instead, send a payment to the account specified in the quote's `paymentInstructions`. Grid detects the deposit and processes the transfer automatically.
+  **Real-time funded quotes:** You don't call the execute endpoint. Instead, send a payment using the quote's `paymentInstructions`. These quotes can include MXN, BRL, COP, ARS, Lightning, and Bitcoin L1 instructions. Grid detects the deposit and processes the transfer automatically.
 </Info>
 </Step>
 

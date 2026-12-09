@@ -19,7 +19,7 @@ import KycUnregulated from '/snippets/kyc/kyc-unregulated.mdx';
   className="page-hero hidden dark:block"
 />
 
-This quickstart covers an example of sending a prefunded cross-border payout for a business customer on an unregulated platform.
+This quickstart covers an example of sending a prefunded cross-border payout for an individual customer on an unregulated platform.
 
 ## Understanding Entity Mapping for B2B Payouts
 
@@ -28,10 +28,10 @@ In this guide, the entities map as follows:
 | Entity Type | Who They Are | In This Example |
 |------------|--------------|----------------|
 | **Platform** | Your payouts platform | Your company providing AP automation |
-| **Customer** | Business sending payments | Your client company (e.g., Acme Corp) |
+| **Customer** | Individual sending payments | Your customer (e.g., Jane Doe) |
 | **External Account** | Vendors receiving payments | Maria Garcia (freelance contractor in Mexico) |
 
-**Flow**: Your customer (a business) funds their internal account → uses your platform to send payments → to their vendors' external bank accounts.
+**Flow**: Your customer funds their internal account → uses your platform to send payments → to a beneficiary's external bank account.
 
 ## Get API credentials
 Create Sandbox API credentials in the dashboard, then set environment variables for local use.
@@ -118,7 +118,7 @@ Reaching the `redirectUri` only means the customer **finished the hosted flow** 
 Once the customer is created, internal accounts will automatically be created on their behalf. Get their internal account in the desired currency for funding instructions.
 
 ```bash
-curl -X GET "https://api.lightspark.com/grid/2025-10-13/internal-account?customerId=Customer:019542f5-b3e7-1d02-0000-000000000001&currency=USD" \
+curl -X GET "https://api.lightspark.com/grid/2025-10-13/customers/internal-accounts?customerId=Customer:019542f5-b3e7-1d02-0000-000000000001&currency=USD" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
 ```
 
@@ -241,7 +241,6 @@ curl -X POST "https://api.lightspark.com/grid/2025-10-13/customers/external-acco
     "accountInfo": {
       "accountType": "MXN_ACCOUNT",
       "clabeNumber": "123456789012345678",
-      "bankName": "BBVA Mexico",
       "beneficiary": {
         "beneficiaryType": "INDIVIDUAL",
         "fullName": "Maria Garcia",
@@ -270,7 +269,6 @@ curl -X POST "https://api.lightspark.com/grid/2025-10-13/customers/external-acco
   "accountInfo": {
     "accountType": "MXN_ACCOUNT",
     "clabeNumber": "123456789012345678",
-    "bankName": "BBVA Mexico",
     "beneficiary": {
       "beneficiaryType": "INDIVIDUAL",
       "fullName": "Maria Garcia",
@@ -297,7 +295,7 @@ curl -X POST "https://api.lightspark.com/grid/2025-10-13/quotes" \
   -d '{
     "source": {
       "sourceType": "ACCOUNT",
-      "accountId": "InternalAccount:e85dcbd6-dced-4ec4-b756-3c3a9ea3d965" # USD internal account
+      "accountId": "InternalAccount:e85dcbd6-dced-4ec4-b756-3c3a9ea3d965"
     },
     "destination": {
       "destinationType": "ACCOUNT",
@@ -345,7 +343,7 @@ curl -X POST "https://api.lightspark.com/grid/2025-10-13/quotes" \
   },
   "totalSendingAmount": 50000,
   "totalReceivingAmount": 861250,
-  "exchangeRate": 17.25,
+  "exchangeRate": 0.05776487663280116,
   "feesIncluded": 250,
   "platformFeesIncluded": 0,
   "transactionId": "Transaction:019542f5-b3e7-1d02-0000-000000000015"
@@ -355,7 +353,7 @@ curl -X POST "https://api.lightspark.com/grid/2025-10-13/quotes" \
 The quote shows:
 - **Sending**: \$500.00 USD (including $2.50 fee)
 - **Receiving**: $8,612.50 MXN
-- **Exchange rate**: 17.25 MXN per USD
+- **Exchange rate**: 0.05776487663280116 USD per MXN
 - **Quote expires**: In 5 minutes
 
 <Warning>
@@ -399,7 +397,7 @@ curl -X POST "https://api.lightspark.com/grid/2025-10-13/quotes/Quote:019542f5-b
   },
   "totalSendingAmount": 50000,
   "totalReceivingAmount": 861250,
-  "exchangeRate": 17.25,
+  "exchangeRate": 0.05776487663280116,
   "feesIncluded": 250,
   "platformFeesIncluded": 0,
   "transactionId": "Transaction:019542f5-b3e7-1d02-0000-000000000015"
@@ -441,7 +439,7 @@ The quote status changes to `PROCESSING` and the transfer is initiated. You'll r
     "settledAt": "2025-10-03T15:02:30Z",
     "createdAt": "2025-10-03T15:00:00Z",
     "description": "Payment to Maria Garcia for services",
-    "exchangeRate": 17.25,
+    "exchangeRate": 0.05776487663280116,
     "quoteId": "Quote:019542f5-b3e7-1d02-0000-000000000006"
   }
 }
