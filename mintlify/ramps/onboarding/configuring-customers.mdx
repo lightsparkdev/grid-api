@@ -43,6 +43,8 @@ Customers must complete identity verification before processing conversions. The
 
 ## Customer types
 
+Unregulated platforms must include `agreementConsents` for both `INDIVIDUAL` and `BUSINESS` customers; regulated platforms omit it. Fetch the current `version` for `termsVersion` from `GET /customers/agreements`; for consent requirements, see [Disclosures](/payouts-and-b2b/onboarding/disclosures).
+
 <AccordionGroup>
 <Accordion title="Individual customers" icon="user">
 For personal conversions and consumer wallets.
@@ -61,7 +63,16 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers' \
     "fullName": "Alice Johnson",
     "email": "alice@example.com",
     "birthDate": "1990-01-15",
-    "address": {...}
+    "address": {...},
+    "agreementConsents": [
+      {
+        "type": "LIGHTSPARK_END_USER_TERMS",
+        "acceptedAt": "2025-10-03T12:00:00Z",
+        "ipAddress": "198.51.100.24",
+        "termsVersion": "2025-10-13",
+        "acceptanceMethod": "CHECKBOX"
+      }
+    ]
   }'
 ```
 
@@ -87,7 +98,16 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers' \
       "incorporatedOn": "2018-03-14",
       "businessType": "INFORMATION"
     },
-    "address": {...}
+    "address": {...},
+    "agreementConsents": [
+      {
+        "type": "LIGHTSPARK_END_USER_TERMS",
+        "acceptedAt": "2025-10-03T12:00:00Z",
+        "ipAddress": "198.51.100.24",
+        "termsVersion": "2025-10-13",
+        "acceptanceMethod": "CHECKBOX"
+      }
+    ]
   }'
 ```
 

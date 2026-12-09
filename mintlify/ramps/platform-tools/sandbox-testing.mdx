@@ -71,6 +71,8 @@ Simulate the complete on-ramp flow in sandbox:
 
 ### Step 1: Create a test customer
 
+Unregulated platforms must include `agreementConsents` (regulated platforms omit it). Fetch the current `version` for `termsVersion` from `GET /customers/agreements`; for consent requirements, see [Disclosures](/payouts-and-b2b/onboarding/disclosures).
+
 ```bash
 curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers' \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
@@ -87,7 +89,16 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers' \
       "state": "WA",
       "postalCode": "98101",
       "country": "US"
-    }
+    },
+    "agreementConsents": [
+      {
+        "type": "LIGHTSPARK_END_USER_TERMS",
+        "acceptedAt": "2025-10-03T12:00:00Z",
+        "ipAddress": "198.51.100.24",
+        "termsVersion": "2025-10-13",
+        "acceptanceMethod": "CHECKBOX"
+      }
+    ]
   }'
 ```
 
