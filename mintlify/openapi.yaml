@@ -38620,7 +38620,6 @@ components:
             id: Webhook:019542f5-b3e7-1d02-0000-000000000007
             type: TEST
             timestamp: '2025-08-15T14:32:00Z'
-            data: {}
         deliveryStatus:
           $ref: '#/components/schemas/WebhookDeliveryStatus'
         numAttempts:
@@ -38666,11 +38665,11 @@ components:
             rawPayload:
               type: string
               description: Exact UTF-8 request body that Grid signs and sends to the webhook endpoint.
-              example: '{"id":"Webhook:019542f5-b3e7-1d02-0000-000000000007","type":"TEST","timestamp":"2025-08-15T14:32:00Z","data":{}}'
+              example: '{"id":"Webhook:019542f5-b3e7-1d02-0000-000000000007","type":"TEST","timestamp":"2025-08-15T14:32:00Z"}'
             signature:
               type: string
               description: Exact value Grid sends in the X-Grid-Signature header. Grid computes the signature over the exact UTF-8 bytes of rawPayload. Parsing and re-serializing the payload can change those bytes.
-              example: '{"v":1,"s":"MEUCIE4/Fj2wnCeTrKpAoWpd1KJfjcV9pk2jiJWNGJRQ8ksoAiEAhVlF2na+T5mzeHXF3hfBJljbaQbI7pRU8O0KrYQ3PYc="}'
+              example: '{"v":1,"s":"MEUCID61XFWZtS9TkLZC6VYJiozdbIVub2fjyElNejEZtBrnAiEAu7E+mTzNOOxTIR1VoFEFNAxXFfCVJwMrw87VAk0sZqw="}'
     WebhookSigningKey:
       type: object
       required:
@@ -38683,8 +38682,8 @@ components:
           description: Platform webhook signing public key in PEM-encoded SubjectPublicKeyInfo format.
           example: |-
             -----BEGIN PUBLIC KEY-----
-            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQ+wwkbJUukAHcrtsz7cjyoSE5ZVg
-            CqHOaU1rag5cB6Bz/TTYJGloAQHVo31aSQDOj88HVOKij7/6n04uHzp0rA==
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEurB3rCyJtAZKD1aiXOfNZkcA/LWb
+            OwanoNOyZSns45gHek7gEOk/02IN2kc3b5MHOfRmKbCRkKAwCP0caWPUzQ==
             -----END PUBLIC KEY-----
         algorithm:
           type: string

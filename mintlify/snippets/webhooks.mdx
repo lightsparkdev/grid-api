@@ -179,13 +179,13 @@ if __name__ == '__main__':
 In sandbox, you can poll webhook events for 30 days without configuring a public endpoint. List events, fetch one event's exact signed body and signature, then fetch your platform's public key to test the same verification code that handles delivered webhooks. These endpoints return `403` for production platforms.
 
 ```bash
-curl -u "$GRID_API_TOKEN_ID:$GRID_API_CLIENT_SECRET" \
+curl -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   "https://api.lightspark.com/grid/2025-10-13/webhook-events?limit=20"
 
-curl -u "$GRID_API_TOKEN_ID:$GRID_API_CLIENT_SECRET" \
+curl -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   "https://api.lightspark.com/grid/2025-10-13/webhook-events/Webhook%3A019542f5-b3e7-1d02-0000-000000000007"
 
-curl -u "$GRID_API_TOKEN_ID:$GRID_API_CLIENT_SECRET" \
+curl -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   "https://api.lightspark.com/grid/2025-10-13/webhook-signing-key"
 ```
 
@@ -201,36 +201,35 @@ An example of the test webhook payload is shown below:
 {
   "id": "Webhook:019542f5-b3e7-1d02-0000-000000000007",
   "type": "TEST",
-  "timestamp": "2025-08-15T14:32:00Z",
-  "data": {}
+  "timestamp": "2025-08-15T14:32:00Z"
 }
 ```
 
 You should verify the signature of the webhook using the Grid public key and the process outlined in the [Signature Verification Process](#signature-verification-process) section and then reply with a 200 OK response to acknowledge receipt of the webhook.
 
-### Offline Verification Test Vector
+### Offline verification test vector
 
-You can unit-test your signature verifier offline (without exposing a public URL) using this verified ECDSA P-256 test vector. Never use this test public key in production.
+Use this verified ECDSA P-256 test vector to test your signature verifier offline, and never use its public key in production.
 
 **Test public key (PEM):**
 
 ```text
 -----BEGIN PUBLIC KEY-----
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQ+wwkbJUukAHcrtsz7cjyoSE5ZVg
-CqHOaU1rag5cB6Bz/TTYJGloAQHVo31aSQDOj88HVOKij7/6n04uHzp0rA==
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEurB3rCyJtAZKD1aiXOfNZkcA/LWb
+OwanoNOyZSns45gHek7gEOk/02IN2kc3b5MHOfRmKbCRkKAwCP0caWPUzQ==
 -----END PUBLIC KEY-----
 ```
 
 **Exact raw request body (UTF-8 bytes, no trailing newline):**
 
 ```json
-{"id":"Webhook:019542f5-b3e7-1d02-0000-000000000007","type":"TEST","timestamp":"2025-08-15T14:32:00Z","data":{}}
+{"id":"Webhook:019542f5-b3e7-1d02-0000-000000000007","type":"TEST","timestamp":"2025-08-15T14:32:00Z"}
 ```
 
 **`X-Grid-Signature` header:**
 
 ```json
-{"v":1,"s":"MEUCIE4/Fj2wnCeTrKpAoWpd1KJfjcV9pk2jiJWNGJRQ8ksoAiEAhVlF2na+T5mzeHXF3hfBJljbaQbI7pRU8O0KrYQ3PYc="}
+{"v":1,"s":"MEUCID61XFWZtS9TkLZC6VYJiozdbIVub2fjyElNejEZtBrnAiEAu7E+mTzNOOxTIR1VoFEFNAxXFfCVJwMrw87VAk0sZqw="}
 ```
 
 ## Security Considerations

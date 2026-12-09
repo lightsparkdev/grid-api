@@ -9,8 +9,8 @@ properties:
     description: Platform webhook signing public key in PEM-encoded SubjectPublicKeyInfo format.
     example: |-
       -----BEGIN PUBLIC KEY-----
-      MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQ+wwkbJUukAHcrtsz7cjyoSE5ZVg
-      CqHOaU1rag5cB6Bz/TTYJGloAQHVo31aSQDOj88HVOKij7/6n04uHzp0rA==
+      MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEurB3rCyJtAZKD1aiXOfNZkcA/LWb
+      OwanoNOyZSns45gHek7gEOk/02IN2kc3b5MHOfRmKbCRkKAwCP0caWPUzQ==
       -----END PUBLIC KEY-----
   algorithm:
     type: string
