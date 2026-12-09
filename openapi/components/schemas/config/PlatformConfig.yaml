@@ -45,7 +45,8 @@ properties:
     $ref: ./CardTokenization2FAConfig.yaml
     description: |
       Branding and sender configuration for card-tokenization authentication
-      messages. This configuration is independent of embedded-wallet support.
+      messages. US card purchase reviews also use this display name and logo.
+      This configuration is independent of embedded-wallet support.
   cardConfigs:
     $ref: ./CardConfig.yaml
     description: Platform-level settings for cards issued by this platform.

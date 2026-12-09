@@ -23,6 +23,7 @@ properties:
     $ref: ./CardTokenization2FAConfig.yaml
     description: |
       Update card-tokenization authentication branding and delivery settings.
+      The display name and logo also apply to new US card purchase reviews.
       Fields omitted from the nested object are left unchanged. Changes apply
       to subsequent delivery attempts.
   cardConfigs:

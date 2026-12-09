@@ -1,23 +1,25 @@
 type: object
 description: >-
   Per-platform branding for authentication codes sent when a cardholder adds a
-  Grid-issued card to a digital wallet. Updates apply to subsequent delivery
-  attempts. Invalid sender or provider configuration can cause delivery to fail.
+  Grid-issued card to a digital wallet. The US card purchase review page also
+  uses the display name and logo. Branding updates apply to new purchase
+  challenges. Invalid sender or provider configuration can cause delivery to fail.
 properties:
   displayName:
     type: string
     maxLength: 255
     description: |
       Name shown in authentication messages and used to build the default
-      subject, body, and sender name. Defaults to the platform's name.
-    example: Acme
+      subject, body, and sender name. The purchase review page displays this
+      name as well. Defaults to the platform's name.
+    example: Example
   logoUrl:
     type: string
     format: uri
     pattern: '^https://'
     maxLength: 512
-    description: HTTPS URL of the logo displayed in email messages.
-    example: https://acme.com/card-email-logo.png
+    description: Public HTTPS URL of the logo displayed in email messages and on the purchase review page.
+    example: https://cards.example.com/logo.png
   email:
     $ref: ./CardTokenization2FAEmailConfig.yaml
   sms:

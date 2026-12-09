@@ -22343,22 +22343,23 @@ components:
           example: Use this code to finish adding your Acme card to your digital wallet.
     CardTokenization2FAConfig:
       type: object
-      description: Per-platform branding for authentication codes sent when a cardholder adds a Grid-issued card to a digital wallet. Updates apply to subsequent delivery attempts. Invalid sender or provider configuration can cause delivery to fail.
+      description: Per-platform branding for authentication codes sent when a cardholder adds a Grid-issued card to a digital wallet. The US card purchase review page also uses the display name and logo. Branding updates apply to new purchase challenges. Invalid sender or provider configuration can cause delivery to fail.
       properties:
         displayName:
           type: string
           maxLength: 255
           description: |
             Name shown in authentication messages and used to build the default
-            subject, body, and sender name. Defaults to the platform's name.
-          example: Acme
+            subject, body, and sender name. The purchase review page displays this
+            name as well. Defaults to the platform's name.
+          example: Example
         logoUrl:
           type: string
           format: uri
           pattern: ^https://
           maxLength: 512
-          description: HTTPS URL of the logo displayed in email messages.
-          example: https://acme.com/card-email-logo.png
+          description: Public HTTPS URL of the logo displayed in email messages and on the purchase review page.
+          example: https://cards.example.com/logo.png
         email:
           $ref: '#/components/schemas/CardTokenization2FAEmailConfig'
         sms:
@@ -22675,7 +22676,8 @@ components:
           $ref: '#/components/schemas/CardTokenization2FAConfig'
           description: |
             Branding and sender configuration for card-tokenization authentication
-            messages. This configuration is independent of embedded-wallet support.
+            messages. US card purchase reviews also use this display name and logo.
+            This configuration is independent of embedded-wallet support.
         cardConfigs:
           $ref: '#/components/schemas/CardConfig'
           description: Platform-level settings for cards issued by this platform.
@@ -22779,6 +22781,7 @@ components:
           $ref: '#/components/schemas/CardTokenization2FAConfig'
           description: |
             Update card-tokenization authentication branding and delivery settings.
+            The display name and logo also apply to new US card purchase reviews.
             Fields omitted from the nested object are left unchanged. Changes apply
             to subsequent delivery attempts.
         cardConfigs:
