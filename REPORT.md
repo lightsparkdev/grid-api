@@ -149,3 +149,56 @@ Created a bundle for openapi/openapi.yaml at mintlify/openapi.yaml.
 ### Open points
 
 - None for this review round.
+
+## Review round 2
+
+### Changes
+
+- Made `totalCount` optional in `WebhookEventListResponse`, matching the token and transaction list envelopes.
+- Changed `algorithm` and `signatureHeader` from one-member enums to plain strings with examples and descriptions that name their current values.
+- Clarified that `signature` is generated on read from `rawPayload` with the platform's current webhook signing key. Documented that it is a verification test fixture, not delivery proof, and that handlers must still deduplicate by event ID.
+- Clarified the relationship between the parsed `payload` and signed `rawPayload` fields.
+- Scoped all three endpoints to the platform that owns the API token, documented the `VIEW` permission and sandbox-only availability, and documented cross-platform event IDs as not found.
+- Added the webhook event ID path example and aligned pagination and 404 wording with sibling endpoints.
+- Updated the webhook docs to use Grid public key terminology, note that each platform has its own key, and require URL encoding for the event ID.
+- Kept the endpoint paths, Webhooks tag, TEST body, public key, and signature fixture unchanged.
+
+Implementation commit: `60236b3a`
+
+### Signature verification
+
+I re-ran the same OpenSSL verification command recorded in review round 1 against the unchanged exact body, public key, and DER signature.
+
+Output:
+
+```text
+Verified OK
+```
+
+### Checks
+
+`make build` exited 0 and regenerated both bundled specifications.
+
+Output tail:
+
+```text
+Created a bundle for openapi/openapi.yaml at openapi.yaml.
+Created a bundle for openapi/openapi.yaml at mintlify/openapi.yaml.
+```
+
+`make lint` exited 0. Redocly validated the API description with the same four existing warnings, and Spectral completed without errors.
+
+Output tail:
+
+```text
+Woohoo! Your API description is valid.
+You have 4 warnings.
+13 problems are explicitly ignored.
+Created a bundle for openapi/openapi.yaml at mintlify/openapi.yaml.
+```
+
+`bolt-adversarial-review` was attempted before push. The configured reviewer exited 1 without producing a verdict.
+
+### Open points
+
+- None for this review round.
