@@ -79,3 +79,10 @@ snippets/global-accounts/walkthrough.mdx
 ```
 
 All 37 failures are pre-existing. The new `/api-reference/sandbox-testing` link is not among them. The changed `building-with-ai.mdx` file already contained the reported `/llms.txt` and `/llms-full.txt` failures; those lines were not changed.
+
+## Review round 1
+
+- Restored USDC, BTC, RTP, and FedNow in both real-time funding notes, and added MXN, BRL, COP, ARS, Lightning, and Bitcoin L1.
+- Rounded the quickstart exchange rate to `0.05776488` in all three JSON examples. The prose also gives the approximate inverse rate of 17.31 MXN per USD.
+- Confirmed that `49750 / 861250` rounds to `0.05776488` at eight decimal places.
+- `mise exec node@22 -- npx -y mintlify@4.2.284 validate` exited 0 with `success build validation passed`.
