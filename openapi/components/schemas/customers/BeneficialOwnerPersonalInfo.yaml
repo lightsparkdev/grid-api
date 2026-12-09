@@ -45,6 +45,7 @@ properties:
     pattern: '^\+[1-9]\d{1,14}$'
   address:
     $ref: ../common/Address.yaml
+    description: Each of `line1`, `line2`, `city`, `state` and `postalCode` is limited to 100 characters.
   idType:
     $ref: ./IdentificationType.yaml
   identifier:

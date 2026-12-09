@@ -10,5 +10,6 @@ properties:
     $ref: ./KybStatus.yaml
   address:
     $ref: ../common/Address.yaml
+    description: Each of `line1`, `line2`, `city`, `state` and `postalCode` is limited to 100 characters.
   businessInfo:
     $ref: ./BusinessInfoUpdate.yaml

@@ -22,6 +22,7 @@ allOf:
         example: US
       address:
         $ref: ../common/Address.yaml
+        description: Each of `line1`, `line2`, `city`, `state` and `postalCode` is limited to 100 characters.
       idType:
         $ref: ../customers/IdentificationType.yaml
       identifier:
