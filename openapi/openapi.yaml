@@ -330,6 +330,8 @@ paths:
     $ref: paths/sca/sca_factors_confirm.yaml
   /sca/factors/{credentialId}:
     $ref: paths/sca/sca_factors_{credentialId}.yaml
+  /sca/factors/{credentialId}/delete/confirm:
+    $ref: paths/sca/sca_factors_{credentialId}_delete_confirm.yaml
   /sca/login/start:
     $ref: paths/sca/sca_login_start.yaml
   /sca/login/complete:

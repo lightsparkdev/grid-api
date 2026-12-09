@@ -1,0 +1,40 @@
+type: object
+description: >-
+  A challenge to delete the platform's own passkey, proven with that passkey.
+  Pass `options` to a WebAuthn assertion with the passkey being removed, then
+  submit the result to `POST /sca/factors/{credentialId}/delete/confirm`.
+required:
+  - challengeId
+  - expiresAt
+  - options
+  - allowedOrigins
+  - relyingPartyId
+properties:
+  challengeId:
+    type: string
+    description: The handle to submit with the deletion confirmation.
+    example: 8a3f2c1e-6b4d-4e8a-9c2f-1d5e7b9a0c3f
+  expiresAt:
+    type: string
+    format: date-time
+    description: When the challenge expires.
+    example: '2026-12-09T12:10:00Z'
+  options:
+    type: object
+    additionalProperties: true
+    description: >-
+      Opaque WebAuthn `PublicKeyCredentialRequestOptions` naming only the
+      passkey being removed. Pass them to the WebAuthn assertion API unmodified.
+  allowedOrigins:
+    type: array
+    description: >-
+      The origins the assertion may be produced against. Echo the one used as
+      `origin` on the confirmation.
+    items:
+      type: string
+    example:
+      - https://app.example.com
+  relyingPartyId:
+    type: string
+    description: The WebAuthn relying-party id the passkey is bound to.
+    example: app.example.com

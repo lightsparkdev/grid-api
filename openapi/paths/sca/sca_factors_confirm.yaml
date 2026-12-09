@@ -1,8 +1,11 @@
 parameters:
   - name: customerId
     in: query
-    description: The unique identifier of the customer confirming a factor enrollment.
-    required: true
+    description: >-
+      The unique identifier of the customer confirming a factor enrollment.
+      Omit it to confirm the platform's own passkey enrollment (see
+      `POST /sca/factors`).
+    required: false
     schema:
       type: string
     example: Customer:019542f5-b3e7-1d02-0000-000000000001
@@ -20,6 +23,9 @@ post:
     confirmation returns the enrolled factor.
 
     This endpoint is only meaningful for customers in a region where SCA is required (e.g. EU). For customers outside SCA-regulated regions, this returns `409`.
+
+    Omit `customerId` to confirm your platform's own passkey enrollment started
+    by `POST /sca/factors` without a `customerId`.
 
     In sandbox, the TOTP code is always `000000`.
   operationId: confirmScaFactorEnrollment
