@@ -6878,6 +6878,65 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+  /webhooks/events:
+    get:
+      summary: List webhook events
+      description: |
+        List recent webhook events recorded for your platform, including delivery status, attempt count, the exact raw `payload`, and the `X-Grid-Signature` header value (`signature`).
+        Available in both sandbox and production. In sandbox, payment webhook events are recorded even when `webhookEndpoint` is not yet set so you can verify signature checking and event handling locally without exposing a public HTTPS tunnel. In production, use this endpoint to inspect delivery status and reconcile missed events after downtime.
+      operationId: listWebhookEvents
+      tags:
+        - Webhooks
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of webhook events to return (1–100)
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: eventType
+          in: query
+          required: false
+          description: Optional filter by webhook event category (for example `OUTGOING_PAYMENT` or `TEST`)
+          schema:
+            type: string
+            example: OUTGOING_PAYMENT
+        - name: cursor
+          in: query
+          required: false
+          description: Pagination cursor returned as `nextCursor` from a previous page
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Webhook events retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookEventListResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
   /customers/bulk/csv:
     post:
       summary: Upload customers via CSV file
@@ -22857,6 +22916,16 @@ components:
           type: string
           description: URL where webhook notifications will be sent
           example: https://api.mycompany.com/webhooks/uma
+        webhookPublicKey:
+          type: string
+          description: |
+            PEM-encoded ECDSA P-256 public key used to verify the `X-Grid-Signature`
+            header on incoming Grid webhooks.
+          example: |
+            -----BEGIN PUBLIC KEY-----
+            MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQ+wwkbJUukAHcrtsz7cjyoSE5ZVg
+            CqHOaU1rag5cB6Bz/TTYJGloAQHVo31aSQDOj88HVOKij7/6n04uHzp0rA==
+            -----END PUBLIC KEY-----
         supportedCurrencies:
           type: array
           items:
@@ -38561,6 +38630,72 @@ components:
         response_body:
           type: string
           description: The raw body content returned by the webhook endpoint in response to the request
+    WebhookEventRecord:
+      type: object
+      required:
+        - id
+        - type
+        - status
+        - payload
+        - signature
+        - createdAt
+        - numAttempts
+      properties:
+        id:
+          type: string
+          description: System-generated webhook event identifier
+          example: Webhook:019542f5-b3e7-1d02-0000-000000000007
+        type:
+          type: string
+          description: Webhook event category
+          example: OUTGOING_PAYMENT
+        status:
+          type: string
+          description: Delivery status of the webhook event
+          example: DELIVERED
+        payload:
+          type: string
+          description: |
+            Exact raw UTF-8 JSON body signed by Grid. Verify `signature` against these exact bytes without re-serializing.
+          example: '{"id":"Webhook:019542f5-b3e7-1d02-0000-000000000007","type":"TEST","timestamp":"2025-08-15T14:32:00Z","data":{}}'
+        signature:
+          type: string
+          description: |
+            Exact `X-Grid-Signature` header value (`{"v": 1, "s": "<base64>"}`) computed over `payload` using the platform's webhook signing key.
+          example: '{"v": 1, "s": "MEUCIE4/Fj2wnCeTrKpAoWpd1KJfjcV9pk2jiJWNGJRQ8ksoAiEAhVlF2na+T5mzeHXF3hfBJljbaQbI7pRU8O0KrYQ3PYc="}'
+        createdAt:
+          type: string
+          format: date-time
+          description: When the webhook event was recorded
+          example: '2025-08-15T14:32:00Z'
+        numAttempts:
+          type: integer
+          minimum: 0
+          description: Number of HTTP delivery attempts made for this event
+          example: 1
+        lastHttpResponseCode:
+          type: integer
+          description: HTTP status code returned by the most recent delivery attempt, if any
+          example: 200
+    WebhookEventListResponse:
+      type: object
+      required:
+        - data
+        - hasMore
+      properties:
+        data:
+          type: array
+          description: Recent webhook events for the authenticated platform, newest first
+          items:
+            $ref: '#/components/schemas/WebhookEventRecord'
+        hasMore:
+          type: boolean
+          description: Whether more webhook events are available before `nextCursor`
+          example: false
+        nextCursor:
+          type: string
+          description: Opaque cursor to pass as `cursor` on the next request
+          example: Webhook:019542f5-b3e7-1d02-0000-000000000007
     BulkCustomerImportJobAcceptedStatus:
       type: string
       enum:
