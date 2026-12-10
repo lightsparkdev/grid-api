@@ -9,7 +9,7 @@ A US card spends USD. Fund it from one of the cardholder's own accounts:
 | Funding source | Cardholder signing |
 |----------------|--------------------|
 | USD internal account | None. The account is debited directly. |
-| USDL or USDB Embedded Wallet (`EMBEDDED_WALLET`) | The cardholder authorizes a delegated key. See [Embedded Wallet funding](/cards/card-management/embedded-wallet-funding). |
+| USDL Embedded Wallet (`EMBEDDED_WALLET`) | The cardholder authorizes a delegated key. See [Embedded Wallet funding](/cards/card-management/embedded-wallet-funding). |
 
 To let a cardholder spend another asset, such as USDC, convert it into the
 funding account first: create a quote with the funding account as the
@@ -42,8 +42,7 @@ The internal account must:
 - Be denominated in a card-eligible currency.
 
 For a USDL-funded card, pass the USDL wallet's internal account ID as
-`fundingSource`. Existing USDB-funded cards keep their funding account until
-you replace it.
+`fundingSource`.
 
 The US card program sets the card's `currency` to `USD` at issuance.
 The card's spending limits are in USD cents, including when a USDL wallet funds it. If the account does not qualify, Grid rejects the

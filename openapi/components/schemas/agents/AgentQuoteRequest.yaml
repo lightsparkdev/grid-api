@@ -9,10 +9,10 @@ description: >-
   invoice (`LIGHTNING_INVOICE`).
 
 
-  A `CHAIN_ADDRESS` quote sends `USDB`. With `lockedCurrencySide` `SENDING`
-  it commits to the `USDB` amount; with `RECEIVING` it commits to exactly the
+  A `CHAIN_ADDRESS` quote sends `USDL`. With `lockedCurrencySide` `SENDING`
+  it commits to the `USDL` amount; with `RECEIVING` it commits to exactly the
   amount the destination receives, in the smallest unit of the destination's
-  `currency`, and the fees are added to the `USDB` sent. Grid pays the chain
+  `currency`, and the fees are added to the `USDL` sent. Grid pays the chain
   itself at a locked rate, so the amount the destination receives is fixed
   when the quote is created and returned as `minimumReceivingAmount`. When
   Grid cannot deliver a `RECEIVING` amount exactly, it refuses the quote with

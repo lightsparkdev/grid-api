@@ -15,7 +15,7 @@ description: >-
   The source must be the agent customer's own `ACTIVE` USD external account
   with a Plaid ACH validation recorded through
   `POST /agents/{agentId}/external-accounts/{externalAccountId}/ach-validations`.
-  The destination must be the customer's USDB `EMBEDDED_WALLET`. Creating an
+  The destination must be the customer's USDL `EMBEDDED_WALLET`. Creating an
   `ACH_PULL` deposit moves no money and records no authorization; it returns
   the authorization text the customer must accept. Requires the
   `RECEIVE_FUNDS` permission.
@@ -39,7 +39,7 @@ properties:
     description: >-
       Internal account that will receive the converted deposit. It must belong
       to the agent's associated customer and be allowed by the agent policy.
-      For `ACH_PULL`, it must be the customer's USDB `EMBEDDED_WALLET`.
+      For `ACH_PULL`, it must be the customer's USDL `EMBEDDED_WALLET`.
     example: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
   sourceExternalAccountId:
     type: string

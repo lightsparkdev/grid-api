@@ -21,7 +21,7 @@ post:
     approval thresholds. Spending pools count it as a `BANK_PAYOUTS` payment.
     An `ACCOUNT` destination must not set `paymentRail`; a quote that does is
     refused with `400`.
-    A `CHAIN_ADDRESS` quote sends `USDB`. Grid
+    A `CHAIN_ADDRESS` quote sends `USDL`. Grid
     pays the chain itself at a locked rate, so the amount the recipient
     receives is fixed when the quote is created and equals the quote's
     `minimumReceivingAmount`. A `LIGHTNING_INVOICE` quote debits the source

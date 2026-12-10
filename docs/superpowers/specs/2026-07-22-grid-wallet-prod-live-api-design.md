@@ -47,12 +47,12 @@ against `GRID_WEBHOOK_PUBKEY`.
   `POST /verify` (202 `payloadToSign` + `requestId` → Turnkey stamp → 200 `Session`, ~10 min TTL).
   For EMAIL_OTP the TEK private key IS the session signing key. Sandbox honors magic OTP `000000`;
   production emails a real code (the demo's OTP sheet collects it either way).
-- A pre-created customer has `EMBEDDED_WALLET` (USDB, 6 decimals) + `INTERNAL_FIAT` +
+- A pre-created customer has `EMBEDDED_WALLET` (USDL, 6 decimals) + `INTERNAL_FIAT` +
   `INTERNAL_CRYPTO` accounts; balances via `GET /customers/internal-accounts`.
 - `POST /sandbox/internal-accounts/{id}/fund` credits the wallet instantly (sandbox/dev keys only).
 - Outbound quotes from the embedded wallet return `paymentInstructions[]` with a `payloadToSign`;
   `POST /quotes/{id}/execute` requires a `Grid-Wallet-Signature` stamp over it.
-- The dev cluster (probed first) cannot settle USDB on-chain (`COUNTERPARTY_POST_TX_FAILED`);
+- The dev cluster (probed first) cannot settle USDL on-chain (`COUNTERPARTY_POST_TX_FAILED`);
   the public sandbox is where the documented off-ramp completes in 60–180s. The sandbox keys were
   verified working (customers list, account list, `POST /sandbox/internal-accounts/{id}/fund`
   returns 200), pending the Global Accounts enablement for the embedded-wallet surface.
@@ -102,7 +102,7 @@ challenge → `/verify` with the assertion → session (+ HPKE-decrypt `encrypte
 | Action | Calls | Notes |
 |---|---|---|
 | Sign in | flows above | panel logs challenge/verify truthfully |
-| Balance | `GET /customers/internal-accounts` | USDB 6-dec → the app's cents model via a units layer |
+| Balance | `GET /customers/internal-accounts` | USDL 6-dec → the app's cents model via a units layer |
 | Activity | `GET /transactions?customerId` | loads REAL history on sign-in (key for the prod swap) |
 | Add money | sandbox: `POST /sandbox/internal-accounts/{id}/fund`; prod: real quote path | sandbox affordance gated on a probe of the endpoint (403 on prod keys ⇒ hide/fallback) |
 | Send / Cash out | `POST /customers/external-accounts` (once per dest) → `POST /quotes` → stamped `POST /quotes/{id}/execute` → poll `GET /transactions/{id}` | `Idempotency-Key` per action; fixed demo amounts stay |

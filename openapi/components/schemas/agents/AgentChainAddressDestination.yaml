@@ -29,7 +29,7 @@ properties:
     description: Recipient address on `network`.
     example: '0x1234567890abcdef1234567890abcdef12345678'
 description: >-
-  An address on another chain, paid from an `EMBEDDED_WALLET` holding `USDB`.
+  An address on another chain, paid from an `EMBEDDED_WALLET` holding `USDL`.
   Grid records the address as an external account of the agent's customer,
   reusing the account when the customer already has one for the same
   network, currency and address, and screens it before quoting. The quote's
