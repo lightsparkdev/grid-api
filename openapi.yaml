@@ -4447,6 +4447,72 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+  /beneficial-owners/share:
+    post:
+      summary: Add a beneficial owner from a reusable KYC share token
+      description: Add a beneficial owner, director, or company officer to a business customer from a partner's shared data, including their identity document, so it does not need to be uploaded again. Fields sent in `personalInfo` take priority over the shared data. Check the business customer's verification status to address any KYC gaps and then submit the customer for verification using `POST /verifications`.
+      operationId: createBeneficialOwnerFromShareToken
+      tags:
+        - KYC/KYB Verifications
+      security:
+        - BasicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BeneficialOwnerShareCreateRequest'
+            examples:
+              sharedBeneficialOwner:
+                summary: Add a beneficial owner from a share token
+                value:
+                  customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
+                  roles:
+                    - UBO
+                    - DIRECTOR
+                  ownershipPercentage: 51
+                  personalInfo:
+                    email: jane.smith@acmecorp.com
+                  shareToken:
+                    provider: SUMSUB
+                    token: _act-sbx-jwt-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      responses:
+        '201':
+          description: Beneficial owner created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BeneficialOwner'
+        '400':
+          description: Bad request. `INVALID_INPUT` when the provider rejects the share token, the customer is not a business, or the platform does not run Grid's business verification.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '404':
+          description: Customer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+        '503':
+          description: Service unavailable. The identity provider did not confirm the share token import, and the token may already be spent. Request a new share token and retry.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
   /beneficial-owners/{beneficialOwnerId}:
     get:
       summary: Get a beneficial owner
@@ -24174,14 +24240,7 @@ components:
       example: UBO
     BeneficialOwnerPersonalInfo:
       type: object
-      required:
-        - firstName
-        - lastName
-        - birthDate
-        - nationality
-        - address
-        - idType
-        - identifier
+      description: Personal details of a beneficial owner. A beneficial owner added from a share token can lack any of them until the platform fills them in.
       properties:
         firstName:
           type: string
@@ -35362,6 +35421,66 @@ components:
         totalCount:
           type: integer
           description: Total number of results matching the criteria
+    BeneficialOwnerPersonalInfoCreate:
+      type: object
+      required:
+        - firstName
+        - lastName
+        - birthDate
+        - nationality
+        - address
+        - idType
+        - identifier
+      properties:
+        firstName:
+          type: string
+          maxLength: 250
+          description: First name of the individual
+          example: Jane
+        middleName:
+          type: string
+          maxLength: 250
+          description: Middle name of the individual
+          example: Marie
+        lastName:
+          type: string
+          maxLength: 250
+          description: Last name of the individual
+          example: Smith
+        birthDate:
+          type: string
+          format: date
+          description: Date of birth in ISO 8601 format (YYYY-MM-DD)
+          example: '1978-06-15'
+        nationality:
+          type: string
+          description: Country of nationality (ISO 3166-1 alpha-2)
+          example: US
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          description: Email address of the individual
+          example: jane.smith@acmecorp.com
+        phoneNumber:
+          type: string
+          description: Phone number in E.164 format
+          example: '+14155550192'
+          pattern: ^\+[1-9]\d{1,14}$
+        address:
+          $ref: '#/components/schemas/Address'
+          description: Each of `line1`, `line2`, `city`, `state` and `postalCode` is limited to 100 characters.
+        idType:
+          $ref: '#/components/schemas/IdentificationType'
+        identifier:
+          type: string
+          maxLength: 100
+          description: The identification number or value
+          example: 123-45-6789
+        countryOfIssuance:
+          type: string
+          description: Country that issued the identification (ISO 3166-1 alpha-2)
+          example: US
     BeneficialOwnerCreateRequest:
       type: object
       required:
@@ -35395,7 +35514,66 @@ components:
           maximum: 100
           example: 51
         personalInfo:
+          $ref: '#/components/schemas/BeneficialOwnerPersonalInfoCreate'
+    BeneficialOwnerShareCreateRequest:
+      title: Beneficial Owner Share Create Request
+      type: object
+      required:
+        - customerId
+        - roles
+        - ownershipPercentage
+        - shareToken
+      properties:
+        customerId:
+          type: string
+          description: The ID of the business customer this beneficial owner is associated with
+          example: Customer:019542f5-b3e7-1d02-0000-000000000001
+        roles:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/BeneficialOwnerRole'
+          description: Roles of this person within the business
+          example:
+            - UBO
+            - DIRECTOR
+        title:
+          type: string
+          maxLength: 128
+          description: Job title of this person within the business, such as Chief Executive Officer. Sent to the banking partner for a control person.
+          example: Chief Executive Officer
+        ownershipPercentage:
+          type: integer
+          description: Percentage of ownership in the business (0-100). Relevant when role includes UBO.
+          minimum: 0
+          maximum: 100
+          example: 51
+        personalInfo:
           $ref: '#/components/schemas/BeneficialOwnerPersonalInfo'
+          description: Personal details that take priority over the shared data. Every field is optional. A field missing from both this object and the shared data is reported on the business customer's verification.
+        shareToken:
+          $ref: '#/components/schemas/KycShareToken'
+    Error503:
+      type: object
+      required:
+        - reason
+        - code
+      properties:
+        code:
+          type: string
+          description: |
+            | Error Code | Description |
+            |------------|-------------|
+            | SERVICE_UNAVAILABLE | Downstream service is temporarily unavailable |
+          enum:
+            - SERVICE_UNAVAILABLE
+        reason:
+          type: string
+          description: Error message
+        details:
+          type: object
+          description: Additional error details
+          additionalProperties: true
     BeneficialOwnerPersonalInfoUpdate:
       type: object
       description: Partial update for beneficial owner personal information. Only provided fields are updated.
@@ -41906,27 +42084,6 @@ components:
           format: date-time
           description: Time when the deposit was last updated.
           example: '2026-10-09T18:01:00Z'
-    Error503:
-      type: object
-      required:
-        - reason
-        - code
-      properties:
-        code:
-          type: string
-          description: |
-            | Error Code | Description |
-            |------------|-------------|
-            | SERVICE_UNAVAILABLE | Downstream service is temporarily unavailable |
-          enum:
-            - SERVICE_UNAVAILABLE
-        reason:
-          type: string
-          description: Error message
-        details:
-          type: object
-          description: Additional error details
-          additionalProperties: true
     AgentUpdateRequest:
       type: object
       description: Partial update to an agent's basic fields. At least one field must be provided.
