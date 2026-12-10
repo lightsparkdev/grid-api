@@ -2,6 +2,7 @@
 title: "SWIFT Payouts"
 description: "Pay out in USD or EUR by international wire to bank accounts in most countries"
 icon: "/images/icons/globe.svg"
+"og:image": "/images/og/pages/payouts-and-b2b/payment-flow/swift-payouts.webp"
 ---
 
 import SwiftUnavailableCountries from '/snippets/swift-unavailable-countries.mdx';
@@ -58,6 +59,38 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers/external-acco
   }'
 ```
 
+```json Success (201 Created)
+{
+  "id": "ExternalAccount:a12dcbd6-dced-4ec4-b756-3c3a9ea3d123",
+  "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
+  "status": "ACTIVE",
+  "currency": "USD",
+  "platformAccountId": "swift_usd_001",
+  "accountInfo": {
+    "accountType": "SWIFT_ACCOUNT",
+    "country": "PA",
+    "swiftCode": "BAGEPAPA",
+    "bankName": "Banco General",
+    "accountNumber": "0301010123456",
+    "paymentRails": ["SWIFT"],
+    "beneficiary": {
+      "beneficiaryType": "INDIVIDUAL",
+      "fullName": "Maria Rodriguez",
+      "birthDate": "1988-07-14",
+      "nationality": "PA",
+      "address": {
+        "line1": "Calle 50",
+        "city": "Panama City",
+        "postalCode": "0801",
+        "country": "PA"
+      }
+    }
+  }
+}
+```
+
+  Use the `id` from the response as the destination `accountId` in the quote.
+
 | Field | Required | Notes |
 | --- | --- | --- |
 | `country` | Yes | ISO 3166-1 alpha-2 code of the country where the bank account is |
@@ -94,6 +127,34 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes' \
   }'
 ```
 
+```json Success (200 OK)
+{
+  "id": "Quote:019542f5-b3e7-1d02-0000-000000000025",
+  "status": "PENDING",
+  "createdAt": "2025-10-03T15:00:00Z",
+  "expiresAt": "2025-10-03T15:15:00Z",
+  "source": {
+    "sourceType": "ACCOUNT",
+    "accountId": "InternalAccount:e85dcbd6-dced-4ec4-b756-3c3a9ea3d965"
+  },
+  "destination": {
+    "destinationType": "ACCOUNT",
+    "accountId": "ExternalAccount:a12dcbd6-dced-4ec4-b756-3c3a9ea3d123",
+    "paymentRail": "SWIFT"
+  },
+  "sendingCurrency": { "code": "USD", "name": "United States Dollar", "symbol": "$", "decimals": 2 },
+  "receivingCurrency": { "code": "USD", "name": "United States Dollar", "symbol": "$", "decimals": 2 },
+  "totalSendingAmount": 252500,
+  "totalReceivingAmount": 250000,
+  "exchangeRate": 1,
+  "feesIncluded": 2500,
+  "platformFeesIncluded": 0,
+  "transactionId": "Transaction:019542f5-b3e7-1d02-0000-000000000030"
+}
+```
+
+  Use the quote `id` to execute it before `expiresAt`. Use `transactionId` to track the payout.
+
   `purposeOfPayment` is required. SWIFT accepts every value except `DONATION`.
   The sending customer needs a full name, birth date and postal address on file.
 </Step>
@@ -106,7 +167,12 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes/Quote:019542f5-b
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
 ```
 
-  Grid sends the wire and the transaction moves to `PROCESSING`.
+  The quote returns with `status` `PROCESSING`, and Grid sends the wire.
+
+  If the customer needs Strong Customer Authentication (in practice, EU customers), execute
+  returns `PENDING_AUTHORIZATION` with an `scaChallenge`. Grid does not send the wire until
+  you authorize the quote. See
+  [Per-transaction authorization](/platform-overview/sca/per-transaction-authorization).
 </Step>
 
 <Step title="Track the wire">
@@ -135,8 +201,8 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes/Quote:019542f5-b
 
 ## What the beneficiary sees
 
-The sender name on the beneficiary's statement is the account holder name, up to 18
-characters. The payment reference is `remittanceInformation`. See
+The sender name on the beneficiary's statement is the account holder name. The payment
+reference is `remittanceInformation`, up to 18 characters. See
 [What recipients see](/payouts-and-b2b/payment-flow/recipient-descriptors).
 
 ## Errors
