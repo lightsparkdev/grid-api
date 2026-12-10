@@ -10,7 +10,7 @@ properties:
       |------------|-------------|
       | INVALID_INPUT | Invalid input provided. When Grid knows the cause, `details.refusalReason` names it. When a card cannot be issued because the customer record lacks fields, it is `CARDHOLDER_INFO_MISSING` and `details.missingFields` lists them |
       | END_USER_TERMS_VERSION_NOT_FOUND | The submitted version is not supported for the agreement it was sent for |
-      | MISSING_MANDATORY_USER_INFO | Required customer information is missing |
+      | MISSING_MANDATORY_USER_INFO | Required customer information is missing. When returned while executing a card-funded quote, `details.requirements` names the `Customer:` resource and fields to update with `PATCH /customers/{customerId}` |
       | INVITATION_ALREADY_CLAIMED | Invitation has already been claimed |
       | INVITATIONS_NOT_CONFIGURED | Invitations are not configured |
       | INVALID_UMA_ADDRESS | UMA address format is invalid |
@@ -52,7 +52,7 @@ properties:
       | CARD_TYPE_NOT_SUPPORTED | The card's type (for example credit or prepaid) cannot be charged, or cannot be determined |
       | CARD_COUNTRY_NOT_SUPPORTED | Cards from the card's issuing country are not supported, or the country cannot be determined |
       | CARD_SECURITY_CODE_REQUIRED | The quote lists a `CARD_SECURITY_CODE` requirement. Send the code with `POST /quotes/{quoteId}/card-security-code`, then execute again |
-      | CARDHOLDER_DETAILS_REQUIRED | The quote lists a `CARDHOLDER_DETAILS` requirement. Set the missing fields with `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder`, then execute again |
+      | CARDHOLDER_DETAILS_REQUIRED | The quote requires cardholder details before it can be executed. `details.requirements` names each unmet requirement (the `ExternalCard:` fields for `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder`, and any `Customer:` fields for `PATCH /customers/{customerId}` when both are missing), then execute again |
       | CARDHOLDER_KYC_NOT_APPROVED | The cardholder's KYC status is not `APPROVED`, so a card cannot be issued |
       | ACCOUNTHOLDER_AGREEMENT_NOT_ACCEPTED | The customer create request omits an accountholder agreement its accounts require |
       | CARDHOLDER_AGREEMENT_NOT_ACCEPTED | The customer has not accepted the cardholder agreement the platform requires before a card is issued |
@@ -192,4 +192,13 @@ properties:
         items:
           type: string
           example: PHONE_NUMBER
+      requirements:
+        type: array
+        description: >-
+          Unmet requirements that must be satisfied before the request can
+          succeed. Present on `CARDHOLDER_DETAILS_REQUIRED`, and on
+          `MISSING_MANDATORY_USER_INFO` when returned while executing a
+          card-funded quote.
+        items:
+          $ref: ../common/Requirement.yaml
     additionalProperties: true
