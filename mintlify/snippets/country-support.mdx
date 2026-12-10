@@ -8,7 +8,7 @@ import CountryPaymentRails, { payoutCountryCount, europeCountryCount, middleEast
     </FeatureCard>
     <FeatureCard icon="/images/icons/blocks.svg" title="Full Platform Access" tag="United States & Europe" tagPosition="inline" layout="horizontal" variant="flat">
       Onboard as a platform with complete access to APIs, hosted KYC/KYB, dashboard, and business integrations.
-      Send payments to {payoutCountryCount} countries on local banking rails, in addition to BTC and stablecoins.
+      Send payments to {payoutCountryCount} countries on local banking rails, and to most other countries over SWIFT, in addition to BTC and stablecoins.
     </FeatureCard>
     <FeatureCard icon="/images/icons/globe.svg" title="Local Payment Rails" tag={`${payoutCountryCount} Countries`} tagPosition="inline" layout="horizontal" variant="flat">
       Send payouts over local rails like SEPA, PIX, UPI, and more.
@@ -24,14 +24,27 @@ For typical delivery times, see [Payout timing](/payouts-and-b2b/payment-flow/se
 
 <CountryPaymentRails />
 
-<Note>
-`SWIFT` is the international-wire fallback, available in USD and EUR to nearly every
-destination — including the countries above, and many not listed here that have no local Grid
-rail. The table lists only local rails. Prefer the local rail where one exists: it is faster and
-cheaper. `SWIFT` cannot reach sanctioned or prohibited destinations. It does not cover Croatia and
-Slovenia, which `SEPA` serves fully. Contact your Lightspark account manager to confirm
-coverage for a specific corridor.
-</Note>
+**SWIFT to other countries**
+
+The table above lists only local rails. You can also pay out over `SWIFT` (international wire)
+in USD or EUR to most countries, including countries that are not in the table, such as Panama.
+To pay out over `SWIFT`, create a `SWIFT_ACCOUNT` external account. See the SWIFT tab in
+[External accounts](/payouts-and-b2b/depositing-funds/external-accounts).
+
+If a country has a local rail in the table, use it. A local rail is faster and costs less.
+
+`SWIFT` payouts are not available to these countries:
+
+- Afghanistan, Belarus, Burundi, Central African Republic, Cuba, Haiti, Iran, Iraq, Lebanon,
+  Libya, Mali, Myanmar, North Korea, Palestine, Russia, Somalia, South Sudan, Sudan, Syria,
+  Venezuela, Yemen
+- Albania, Bosnia and Herzegovina, Montenegro, North Macedonia, Serbia
+- Ukraine
+- Croatia and Slovenia. Use `SEPA` for these countries.
+
+For a typical delivery time, see [Payout timing](/payouts-and-b2b/payment-flow/send-payment#payout-timing).
+For the required fields and amount limits, see the USD and EUR `SWIFT` rows in
+[Required fields by corridor](/payouts-and-b2b/depositing-funds/required-fields).
 
 <Note>
 `Mobile Money` pays a wallet held against the beneficiary's phone number rather than a bank
