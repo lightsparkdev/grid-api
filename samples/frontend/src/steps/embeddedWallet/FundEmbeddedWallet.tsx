@@ -19,8 +19,8 @@ export default function FundEmbeddedWallet({ walletAccountId, onComplete, disabl
 
   useEffect(() => {
     setBody(JSON.stringify({
-      currencyCode: 'USDB',
-      currencyAmount: 100_000_000, // 100 USDB (6 decimals)
+      currencyCode: 'USDL',
+      currencyAmount: 100_000_000, // 100 USDL (6 decimals)
     }, null, 2))
   }, [walletAccountId])
 

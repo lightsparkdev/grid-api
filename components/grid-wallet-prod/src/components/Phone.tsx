@@ -43,7 +43,7 @@ export interface PhoneProps {
   addPasskey?: { added: boolean; onAdd: () => void };
   /** Real deposit details for the customer's fiat account (Add money). */
   depositInstructions?: DepositInstructions | null;
-  /** The wallet account's total balance in cents (USDB `totalBalance`). */
+  /** The wallet account's total balance in cents (USDL `totalBalance`). */
   totalCents?: number;
   /** One-shot toast raised by an arrival webhook (nonce bumps per delivery). */
   walletToast?: { nonce: number; text: string } | null;

@@ -55,7 +55,7 @@ export const cryptoAssets: CryptoAsset[] = [
     examplePerson: { fullName: 'Sam Chen', nationality: 'US' },
   },
   {
-    symbol: 'USDB',
+    symbol: 'USDL',
     name: 'Bitcoin USD',
     accountTypes: [
       { type: 'SPARK_WALLET', label: 'Wallet', network: 'Spark' },

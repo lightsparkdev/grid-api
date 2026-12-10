@@ -66,13 +66,13 @@ const CARD_HOLDER = PERSON.full;
 const BILLING = { line1: '2140 Ocean Park Blvd', line2: 'Apt 4', city: 'Santa Monica', state: 'CA', postalCode: '90405', country: 'US' };
 
 const USD = { code: 'USD', name: 'United States Dollar', symbol: '$', decimals: 2 };
-const USDB = { code: 'USDB', name: 'USDB', symbol: '$', decimals: 2 };
+const USDL = { code: 'USDL', name: 'USDL', symbol: '$', decimals: 2 };
 /** What a crypto send receives, with each asset's smallest unit (USDC and USDT in millionths, bitcoin in satoshis). */
 const SEND_CURRENCY: Record<SendAsset, { code: string; name: string; symbol: string; decimals: number }> = {
   USDC: { code: 'USDC', name: 'USD Coin', symbol: '', decimals: 6 },
   USDT: { code: 'USDT', name: 'Tether USD', symbol: '', decimals: 6 },
   BTC: { code: 'BTC', name: 'Bitcoin', symbol: '₿', decimals: 8 },
-  USDB,
+  USDL,
 };
 /** Dollars to satoshis at a demo price of $100,000 a bitcoin. */
 const SATS_PER_CENT = 10;
@@ -280,10 +280,10 @@ function intoWallet(args: {
     source: args.source,
     destination: { destinationType: 'ACCOUNT', accountId: args.wallet },
     sendingCurrency: args.sending,
-    receivingCurrency: USDB,
+    receivingCurrency: USDL,
     totalSendingAmount: args.sendingAmount,
     totalReceivingAmount: args.amount,
-    exchangeRate: exchangeRate(args.sendingAmount, 0, args.sending, args.amount, USDB),
+    exchangeRate: exchangeRate(args.sendingAmount, 0, args.sending, args.amount, USDL),
     feesIncluded: 0,
     ...(args.paymentInstructions && { paymentInstructions: args.paymentInstructions }),
     transactionId: args.transactionId,
@@ -480,8 +480,8 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
       customerId: CUSTOMER,
       platformCustomerId: PLATFORM_CUSTOMER,
       source: args.source,
-      destination: { destinationType: 'ACCOUNT', accountId: WALLET, currency: 'USDB' },
-      receivedAmount: { amount: args.amount, currency: USDB },
+      destination: { destinationType: 'ACCOUNT', accountId: WALLET, currency: 'USDL' },
+      receivedAmount: { amount: args.amount, currency: USDL },
       ...(args.quoteId && { quoteId: args.quoteId }),
       ...(args.description && { description: args.description }),
       createdAt: nowIso(),
@@ -499,10 +499,10 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
     customerId: CUSTOMER,
     platformCustomerId: PLATFORM_CUSTOMER,
     agentId: agent,
-    source: { sourceType: 'ACCOUNT', accountId: WALLET, currency: 'USDB' },
+    source: { sourceType: 'ACCOUNT', accountId: WALLET, currency: 'USDL' },
     destination: status === 'COMPLETED' ? q.txnDestination : { ...q.txnDestination, railDetails: undefined },
     quoteId: q.id,
-    sentAmount: { amount: q.body.totalSendingAmount, currency: USDB },
+    sentAmount: { amount: q.body.totalSendingAmount, currency: USDL },
     receivedAmount: { amount: q.body.totalReceivingAmount, currency: q.body.receivingCurrency },
     exchangeRate: q.body.exchangeRate,
     fees: q.body.feesIncluded,
@@ -568,11 +568,11 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
       expiresAt: toIso(Date.now() + 5 * 60_000),
       source: reqBody.source,
       destination,
-      sendingCurrency: USDB,
+      sendingCurrency: USDL,
       receivingCurrency: receiving.currency,
       totalSendingAmount: usd + fee,
       totalReceivingAmount: receiving.amount,
-      exchangeRate: exchangeRate(usd + fee, fee, USDB, receiving.amount, receiving.currency),
+      exchangeRate: exchangeRate(usd + fee, fee, USDL, receiving.amount, receiving.currency),
       feesIncluded: fee,
       platformFeesIncluded: 0,
       transactionId: nextId('Transaction'),
@@ -833,8 +833,8 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
       sourceNetwork: network,
       sourceCurrency: currency,
       destinationInternalAccountId: WALLET,
-      destinationCurrency: 'USDB',
-      ...(lightning && amount ? { estimatedReceiveAmount: { amount, currency: USDB } } : {}),
+      destinationCurrency: 'USDL',
+      ...(lightning && amount ? { estimatedReceiveAmount: { amount, currency: USDL } } : {}),
       targetType: lightning ? 'LIGHTNING_INVOICE' : 'CHAIN_ADDRESS',
       target,
       ...(lightning
@@ -1291,14 +1291,14 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
               : `${money(p.usd)} leaves the wallet; about ${local} reaches ${p.name} at ${p.bank}, after the fee. Nothing is created yet.`,
             resBody: {
               sourceAccountId: WALLET,
-              total: { amount: p.usd, currency: USDB },
-              estimatedFees: { amount: fee, currency: USDB },
-              walletBalanceAfter: { amount: balance - p.usd, currency: USDB },
+              total: { amount: p.usd, currency: USDL },
+              estimatedFees: { amount: fee, currency: USDL },
+              walletBalanceAfter: { amount: balance - p.usd, currency: USDL },
               rows: [
                 {
                   clientRowId: 'row-1',
-                  amount: { amount: p.usd, currency: USDB },
-                  estimatedFee: { amount: fee, currency: USDB },
+                  amount: { amount: p.usd, currency: USDL },
+                  estimatedFee: { amount: fee, currency: USDL },
                   estimatedReceiveAmount: { amount: p.amount, currency: fiat(p.currency) },
                   feeSetAtClaim: false,
                 },
@@ -1320,12 +1320,12 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
     customerId: CUSTOMER,
     platformCustomerId: PLATFORM_CUSTOMER,
     agentId: agent,
-    source: { sourceType: 'ACCOUNT', accountId: WALLET, currency: 'USDB' },
+    source: { sourceType: 'ACCOUNT', accountId: WALLET, currency: 'USDL' },
     destination: { destinationType: 'ACCOUNT', accountId: r.accountId, currency: r.payee.currency },
     paymentRail: paymentRail(r.payee.rail),
-    sentAmount: { amount: r.payee.usd, currency: USDB },
+    sentAmount: { amount: r.payee.usd, currency: USDL },
     receivedAmount: { amount: r.payee.amount, currency: fiat(r.payee.currency) },
-    exchangeRate: exchangeRate(r.payee.usd, r.fee, USDB, r.payee.amount, fiat(r.payee.currency)),
+    exchangeRate: exchangeRate(r.payee.usd, r.fee, USDL, r.payee.amount, fiat(r.payee.currency)),
     fees: r.fee,
     createdAt: nowIso(),
     updatedAt: nowIso(),
@@ -1340,7 +1340,7 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
     rowCounts: { total: 1, pending: status === 'PENDING_APPROVAL' ? 1 : 0, pendingClaim: 0, processing: status === 'PROCESSING' ? 1 : 0, completed: status === 'COMPLETED' ? 1 : 0, failed: 0, skipped: 0 },
     agentId: agent,
     agentActionId: action,
-    total: { amount: r.payee.usd, currency: USDB },
+    total: { amount: r.payee.usd, currency: USDL },
     rowCount: 1,
     createdAt: nowIso(),
     updatedAt: nowIso(),
@@ -1361,7 +1361,7 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
     ];
   };
 
-  const actionRun = (r: Run, id: string, status: string) => ({ id, status, sourceAccountId: WALLET, total: { amount: r.payee.usd, currency: USDB }, rowCount: 1, rows: [runRow(r)] });
+  const actionRun = (r: Run, id: string, status: string) => ({ id, status, sourceAccountId: WALLET, total: { amount: r.payee.usd, currency: USDL }, rowCount: 1, rows: [runRow(r)] });
 
   const payoutCreate = (): CallStep[] => {
     if (!run) return [];
@@ -1419,7 +1419,7 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
   const cryptoQuote = (p: CryptoPayee): CallStep[] => {
     const id = nextId('Quote');
     const currency = SEND_CURRENCY[p.asset];
-    const receiving = p.asset === 'BTC' ? p.usd * SATS_PER_CENT : p.asset === 'USDB' ? p.usd : p.usd * 10_000;
+    const receiving = p.asset === 'BTC' ? p.usd * SATS_PER_CENT : p.asset === 'USDL' ? p.usd : p.usd * 10_000;
     const account = nextId('ExternalAccount');
     const spark = p.network === 'SPARK';
     const chain = { destinationType: 'CHAIN_ADDRESS', network: p.network, currency: p.asset, address: p.address };
@@ -1434,11 +1434,11 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
       expiresAt: toIso(Date.now() + 5 * 60_000),
       source: reqBody.source,
       destination: { destinationType: 'ACCOUNT', accountId: account },
-      sendingCurrency: USDB,
+      sendingCurrency: USDL,
       receivingCurrency: currency,
       totalSendingAmount: total,
       totalReceivingAmount: receiving,
-      exchangeRate: exchangeRate(total, p.fee, USDB, receiving, currency),
+      exchangeRate: exchangeRate(total, p.fee, USDL, receiving, currency),
       feesIncluded: p.fee,
       platformFeesIncluded: 0,
       minimumReceivingAmount: p.network === 'LIGHTNING' || spark ? null : receiving,
@@ -1470,10 +1470,10 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
             path: '/agents/me/external-accounts',
             auth: 'agent',
             title: 'Save Spark address',
-            reqBody: { currency: 'USDB', accountInfo: { accountType: 'SPARK_WALLET', address: p.address } },
+            reqBody: { currency: 'USDL', accountInfo: { accountType: 'SPARK_WALLET', address: p.address } },
             status: '201 Created',
             note: 'A Spark address is paid as one of the customer’s saved accounts, so the agent saves it first.',
-            resBody: { id: account, customerId: CUSTOMER, currency: 'USDB', status: 'ACTIVE', accountInfo: { accountType: 'SPARK_WALLET', address: p.address } },
+            resBody: { id: account, customerId: CUSTOMER, currency: 'USDL', status: 'ACTIVE', accountInfo: { accountType: 'SPARK_WALLET', address: p.address } },
           },
         ]
       : [];
@@ -1498,8 +1498,8 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
               p.network === 'LIGHTNING'
                 ? `Pays the invoice's exact amount from the wallet; the ${money(p.fee)} fee is added to what's debited.`
                 : spark
-                  ? `USDB to the saved Spark address, account to account.`
-                  : `Grid records the address as an external account, screens it, and pays the chain itself at a locked rate: exactly ${sends} arrives, and the ${money(p.fee)} network fee is added to the USDB sent.`,
+                  ? `USDL to the saved Spark address, account to account.`
+                  : `Grid records the address as an external account, screens it, and pays the chain itself at a locked rate: exactly ${sends} arrives, and the ${money(p.fee)} network fee is added to the USDL sent.`,
             resBody: body,
           },
         ],
@@ -1512,7 +1512,7 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
       'quote_send',
       { to: `${to.name} (agent)`, amount: to.amount / 100, currency: 'USD' },
       { destinationType: 'ACCOUNT', accountId: MERCHANT_WALLET },
-      { currency: USDB, amount: to.amount },
+      { currency: USDL, amount: to.amount },
       to.amount,
       0,
       {
@@ -1534,9 +1534,9 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
           direction: 'CREDIT',
           customerId: MERCHANT_CUSTOMER,
           platformCustomerId: 'merchant_demo_014',
-          source: { sourceType: 'ACCOUNT', accountId: WALLET, currency: 'USDB' },
-          destination: { destinationType: 'ACCOUNT', accountId: MERCHANT_WALLET, currency: 'USDB' },
-          receivedAmount: { amount: to.amount, currency: USDB },
+          source: { sourceType: 'ACCOUNT', accountId: WALLET, currency: 'USDL' },
+          destination: { destinationType: 'ACCOUNT', accountId: MERCHANT_WALLET, currency: 'USDL' },
+          receivedAmount: { amount: to.amount, currency: USDL },
           quoteId: q.id,
           createdAt: nowIso(),
           updatedAt: nowIso(),
@@ -1948,8 +1948,8 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
                 customerId: CUSTOMER,
                 type: 'EMBEDDED_WALLET',
                 status: 'ACTIVE',
-                balance: { amount: balance, currency: USDB },
-                totalBalance: { amount: balance, currency: USDB },
+                balance: { amount: balance, currency: USDL },
+                totalBalance: { amount: balance, currency: USDL },
                 fundingPaymentInstructions: [],
                 createdAt,
                 updatedAt: nowIso(),
@@ -2240,8 +2240,8 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
                   customerId: CUSTOMER,
                   type: 'EMBEDDED_WALLET',
                   status: 'ACTIVE',
-                  balance: { amount: balance, currency: USDB },
-                  totalBalance: { amount: balance, currency: USDB },
+                  balance: { amount: balance, currency: USDL },
+                  totalBalance: { amount: balance, currency: USDL },
                   fundingPaymentInstructions: usdInstructions(),
                   createdAt,
                   updatedAt: nowIso(),
@@ -2317,13 +2317,13 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
     },
     agentId: agent,
     agentActionId: p.action,
-    total: { amount: p.total, currency: USDB },
+    total: { amount: p.total, currency: USDL },
     rowCount: p.rows.length,
     createdAt: nowIso(),
     updatedAt: nowIso(),
     ...(status === 'COMPLETED' && { finishedAt: nowIso() }),
   });
-  const payrollAction = (p: Payroll, status: string) => ({ id: p.id, status, sourceAccountId: WALLET, total: { amount: p.total, currency: USDB }, rowCount: p.rows.length, rows: payrollRows(p) });
+  const payrollAction = (p: Payroll, status: string) => ({ id: p.id, status, sourceAccountId: WALLET, total: { amount: p.total, currency: USDL }, rowCount: p.rows.length, rows: payrollRows(p) });
 
   const payrollPreview = (): CallStep[] => {
     const rows = biz.members.map((m) => ({ member: m, accountId: payeeAccount(m.name), clientRowId: `row-${m.first.toLowerCase()}` }));
@@ -2346,13 +2346,13 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
             note: `${money(total)} to ${rows.length} people, each to the bank account they're paid at. Nothing is created yet.`,
             resBody: {
               sourceAccountId: WALLET,
-              total: { amount: total, currency: USDB },
-              estimatedFees: { amount: fee, currency: USDB },
-              walletBalanceAfter: { amount: balance - total, currency: USDB },
+              total: { amount: total, currency: USDL },
+              estimatedFees: { amount: fee, currency: USDL },
+              walletBalanceAfter: { amount: balance - total, currency: USDL },
               rows: rows.map((r) => ({
                 clientRowId: r.clientRowId,
-                amount: { amount: r.member.pay, currency: USDB },
-                estimatedFee: { amount: fee, currency: USDB },
+                amount: { amount: r.member.pay, currency: USDL },
+                estimatedFee: { amount: fee, currency: USDL },
                 estimatedReceiveAmount: { amount: r.member.pay, currency: USD },
                 feeSetAtClaim: false,
               })),
@@ -2375,10 +2375,10 @@ export function createAgentSession(nameOf: () => string, opts: { business?: bool
         customerId: CUSTOMER,
         platformCustomerId: PLATFORM_CUSTOMER,
         agentId: agent,
-        source: { sourceType: 'ACCOUNT', accountId: WALLET, currency: 'USDB' },
+        source: { sourceType: 'ACCOUNT', accountId: WALLET, currency: 'USDL' },
         destination: { destinationType: 'ACCOUNT', accountId: r.accountId, currency: 'USD' },
         paymentRail: 'RTP',
-        sentAmount: { amount: r.member.pay, currency: USDB },
+        sentAmount: { amount: r.member.pay, currency: USDL },
         receivedAmount: { amount: r.member.pay, currency: USD },
         exchangeRate: 1,
         fees: 0,

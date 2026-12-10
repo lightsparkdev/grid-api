@@ -153,7 +153,7 @@ export async function fetchDepositInstructions(log: LogFn): Promise<DepositInstr
 }
 
 /**
- * The USDB embedded wallet's two figures. `balance` is spendable; `totalBalance`
+ * The USDL embedded wallet's two figures. `balance` is spendable; `totalBalance`
  * is the book total, which in sandbox runs ahead of it because
  * `POST /sandbox/internal-accounts/{id}/fund` mints book balance that can't be
  * moved. The wallet leads with spendable so it never promises money a transfer
@@ -213,7 +213,7 @@ function statusLabel(status: string): string | null {
 export function transactionToRow(t: RawTransaction): WalletListItemData {
   const credit = t.direction ? t.direction === 'CREDIT' : t.type === 'INCOMING';
   // Inbound: what landed. Outbound: what left the wallet (the destination leg
-  // can be another currency entirely — a USDB → MXN cash-out).
+  // can be another currency entirely — a USDL → MXN cash-out).
   const money = credit ? t.receivedAmount : t.sentAmount;
   const cents = money ? amountToCents(money.amount, money.currency.decimals) : 0;
   const settledAs = credit ? undefined : t.receivedAmount?.currency.code;

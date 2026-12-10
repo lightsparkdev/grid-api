@@ -1,10 +1,10 @@
 import type { SendNetwork } from './agentEvents';
 
 /* Sending crypto out of the balance, as Grid's agent quotes allow: USDC or USDT to an address on another chain
-   (`CHAIN_ADDRESS`, `AgentSendNetwork`), a Lightning invoice (`LIGHTNING_INVOICE`), or USDB to a Spark address
+   (`CHAIN_ADDRESS`, `AgentSendNetwork`), a Lightning invoice (`LIGHTNING_INVOICE`), or USDL to a Spark address
    (one of the customer's `SPARK_WALLET` accounts). Base takes USDC only and Tron USDT only. */
 
-export type SendAsset = 'USDC' | 'USDT' | 'BTC' | 'USDB';
+export type SendAsset = 'USDC' | 'USDT' | 'BTC' | 'USDL';
 
 /** What an address is, from its shape. On-chain Bitcoin is recognized so the agent can say it can't send there. */
 export type AddressKind = 'evm' | 'solana' | 'tron' | 'lightning' | 'spark' | 'bitcoin' | 'invalid';
@@ -13,7 +13,7 @@ export interface CryptoPayee {
   address: string;
   network: SendNetwork;
   asset: SendAsset;
-  /** What the recipient gets, USD cents (stablecoins and USDB are a dollar each; a Lightning invoice is priced in dollars here). */
+  /** What the recipient gets, USD cents (stablecoins and USDL are a dollar each; a Lightning invoice is priced in dollars here). */
   usd: number;
   /** The network fee Grid adds to what leaves the balance, USD cents. */
   fee: number;
@@ -51,7 +51,7 @@ export const SENDS_ON: Record<SendNetwork, SendAsset[]> = {
   ARBITRUM: ['USDC', 'USDT'],
   TRON: ['USDT'],
   LIGHTNING: ['BTC'],
-  SPARK: ['USDB'],
+  SPARK: ['USDL'],
 };
 
 /** Each network's fee in USD cents, made up but in proportion: Ethereum mainnet costs, the rest are near free. */

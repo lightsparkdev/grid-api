@@ -11,7 +11,7 @@ import {
 vi.mock('./gridClient', () => ({ gridFetch: vi.fn() }));
 
 const mockedFetch = vi.mocked(gridFetch);
-const usdb = (amount: number) => ({ amount, currency: { code: 'USDB', decimals: 6 } });
+const usdl = (amount: number) => ({ amount, currency: { code: 'USDL', decimals: 6 } });
 const mxn = (amount: number) => ({ amount, currency: { code: 'MXN', decimals: 2 } });
 
 describe('transactionToRow', () => {
@@ -22,7 +22,7 @@ describe('transactionToRow', () => {
       direction: 'CREDIT',
       status: 'COMPLETED',
       createdAt: '2026-07-24T17:17:28.405573Z',
-      receivedAmount: usdb(5_000_000),
+      receivedAmount: usdl(5_000_000),
     };
     const row = transactionToRow(t);
     expect(row.id).toBe('Transaction:1');
@@ -38,7 +38,7 @@ describe('transactionToRow', () => {
       direction: 'DEBIT',
       status: 'COMPLETED',
       createdAt: '2026-07-24T17:35:47.038270Z',
-      sentAmount: usdb(5_000_000),
+      sentAmount: usdl(5_000_000),
       receivedAmount: mxn(8389),
     };
     const row = transactionToRow(t);
@@ -52,7 +52,7 @@ describe('transactionToRow', () => {
       type: 'OUTGOING',
       direction: 'DEBIT',
       status: 'PROCESSING',
-      sentAmount: usdb(1_500_000),
+      sentAmount: usdl(1_500_000),
     };
     expect(transactionToRow(base).detail).toBe('Sent from balance · Processing');
     expect(transactionToRow({ ...base, status: 'FAILED' }).detail).toBe('Sent from balance · Failed');
@@ -64,7 +64,7 @@ describe('transactionToRow', () => {
       type: 'INCOMING',
       direction: 'CREDIT',
       status: 'COMPLETED',
-      receivedAmount: usdb(2_000_000),
+      receivedAmount: usdl(2_000_000),
       counterpartyInformation: { FULL_NAME: 'Pat Teehantri' },
     };
     expect(transactionToRow(t).title).toBe('Pat Teehantri');
@@ -75,7 +75,7 @@ describe('transactionToRow', () => {
       id: 'Transaction:5',
       type: 'INCOMING',
       status: 'COMPLETED',
-      receivedAmount: usdb(0),
+      receivedAmount: usdl(0),
     };
     expect(transactionToRow(t).amount).toBe('+$0.00');
   });
@@ -181,9 +181,9 @@ describe('fetchActivity', () => {
     mockedFetch.mockResolvedValue(
       envelope(200, {
         data: [
-          { id: 'Transaction:old', type: 'INCOMING', direction: 'CREDIT', status: 'COMPLETED', createdAt: '2026-07-24T10:00:00Z', receivedAmount: usdb(1_000_000) },
-          { id: 'Transaction:expired', type: 'OUTGOING', direction: 'DEBIT', status: 'EXPIRED', createdAt: '2026-07-24T12:00:00Z', sentAmount: usdb(2_000_000) },
-          { id: 'Transaction:new', type: 'OUTGOING', direction: 'DEBIT', status: 'COMPLETED', createdAt: '2026-07-24T18:00:00Z', sentAmount: usdb(3_000_000) },
+          { id: 'Transaction:old', type: 'INCOMING', direction: 'CREDIT', status: 'COMPLETED', createdAt: '2026-07-24T10:00:00Z', receivedAmount: usdl(1_000_000) },
+          { id: 'Transaction:expired', type: 'OUTGOING', direction: 'DEBIT', status: 'EXPIRED', createdAt: '2026-07-24T12:00:00Z', sentAmount: usdl(2_000_000) },
+          { id: 'Transaction:new', type: 'OUTGOING', direction: 'DEBIT', status: 'COMPLETED', createdAt: '2026-07-24T18:00:00Z', sentAmount: usdl(3_000_000) },
         ],
       }),
     );

@@ -244,9 +244,9 @@ These block accuracy of generated code and flow diagrams. Once answered, updates
    - Does it affect the actual API calls, or just the internal routing?
    - UX implication: should we block the flow on this, or default to something sensible?
 
-2. **USDB — external or internal only?**
-   - USDB is NOT in the `ExternalAccountType` enum in the OpenAPI spec.
-   - It appears in internal account funding instructions (`assetType: "USDB"` with `SPARK_WALLET`).
+2. **USDL — external or internal only?**
+   - USDL is NOT in the `ExternalAccountType` enum in the OpenAPI spec.
+   - It appears in internal account funding instructions (`assetType: "USDL"` with `SPARK_WALLET`).
    - Should we keep it in the picker as a full crypto asset, limit it to internal-only flows, or remove it?
 
 3. **Bank Transfer countries — what are the actual `ExternalAccountType` values?**

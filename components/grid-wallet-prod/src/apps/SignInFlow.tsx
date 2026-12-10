@@ -88,7 +88,7 @@ interface SignInFlowProps {
   activity?: WalletListItemData[];
   /** Real deposit details for the customer's fiat account (Add money → Bank). */
   depositInstructions?: DepositInstructions | null;
-  /** The wallet account's total balance in cents (USDB `totalBalance`). */
+  /** The wallet account's total balance in cents (USDL `totalBalance`). */
   totalCents?: number;
   /** One-shot toast raised by an arrival webhook (nonce bumps per delivery). */
   walletToast?: { nonce: number; text: string } | null;

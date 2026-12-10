@@ -7,7 +7,7 @@ import type { QuoteBody } from './gridTransfer';
 /**
  * Sandbox fund body for the PLATFORM's USD internal account. USD's smallest
  * unit is cents, so the app's "cents" map straight through — unlike the
- * embedded wallet's own USDB balance (6 decimals, see gridUnits.ts), there is
+ * embedded wallet's own USDL balance (6 decimals, see gridUnits.ts), there is
  * no conversion here.
  */
 export function platformFundAmountForCents(cents: number): { amount: number } {
@@ -21,7 +21,7 @@ let platformUsdAccountId: string | null = null;
 /**
  * Resolve (and cache) the platform's USD internal account id — the real
  * money source for "Add money"'s on-ramp leg. `POST /sandbox/.../fund` only
- * mints BOOK balance on the customer's own wallet (no on-chain USDB), so
+ * mints BOOK balance on the customer's own wallet (no on-chain USDL), so
  * outbound quotes from it fail with INSUFFICIENT_FUNDS; funding the platform
  * account and on-ramping from it into the customer's wallet is the only way
  * to land real, spendable balance in sandbox.
@@ -55,7 +55,7 @@ export async function sandboxFundPlatform(
 
 /**
  * Platform -> customer-wallet on-ramp quote: USD in (2 decimals, same cents
- * as the fund above), USDB out to the customer's embedded wallet. Executing
+ * as the fund above), USDL out to the customer's embedded wallet. Executing
  * this quote (see gridTransfer.executeQuoteUnsigned) needs no wallet
  * signature — the source is the platform account, not the customer's.
  */
@@ -66,7 +66,7 @@ export function onRampQuoteBodyFor(
 ): QuoteBody {
   return {
     source: { sourceType: 'ACCOUNT', accountId: platformAccountId },
-    destination: { destinationType: 'ACCOUNT', accountId: customerAccountId, currency: 'USDB' },
+    destination: { destinationType: 'ACCOUNT', accountId: customerAccountId, currency: 'USDL' },
     lockedCurrencySide: 'SENDING',
     lockedCurrencyAmount: cents,
   };

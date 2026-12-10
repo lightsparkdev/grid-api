@@ -8,7 +8,7 @@ interface BalanceHeroProps {
   /** Formatted USD, e.g. "$5,000.00" — the AVAILABLE (spendable) balance. */
   balance: string;
   /** The account's total balance, formatted; omitted when it matches available
-   *  (USDB reports both: `balance` vs `totalBalance` on the wallet account). */
+   *  (USDL reports both: `balance` vs `totalBalance` on the wallet account). */
   total?: string;
 }
 
@@ -60,7 +60,7 @@ export function BalanceHero({ balance, total }: BalanceHeroProps) {
         />
       </p>
       {/* The headline is what a transfer can actually move; the account's total
-          sits underneath, and is only worth a line when the two differ (USDB
+          sits underneath, and is only worth a line when the two differ (USDL
           reports a book total above spendable while funds are still settling). */}
       {total && <p className={styles.total}>{total} total balance</p>}
     </section>

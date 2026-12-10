@@ -42,7 +42,7 @@ describe('gridTransfer pure helpers', () => {
     const a = { kind: 'crypto', address: 'x', network: 'SPARK', accountType: 'SPARK_WALLET', currency: 'BTC' } as const;
     expect(destSignature(a)).toBe(destSignature({ ...a }));
   });
-  it('quoteBodyFor locks USDB sending in micro-units', () => {
+  it('quoteBodyFor locks USDL sending in micro-units', () => {
     const b = quoteBodyFor('InternalAccount:1', 'ExternalAccount:2', 200, 'USD');
     expect(b.lockedCurrencySide).toBe('SENDING');
     expect(b.lockedCurrencyAmount).toBe(2_000_000);

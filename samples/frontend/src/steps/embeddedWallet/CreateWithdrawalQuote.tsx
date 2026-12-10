@@ -38,7 +38,7 @@ export default function CreateWithdrawalQuote({
         accountId: externalAccountId ?? '<external-account-id>',
       },
       lockedCurrencySide: 'SENDING',
-      // USDB has 6 decimals — 10_000_000 minor units = 10 USDB.
+      // USDL has 6 decimals — 10_000_000 minor units = 10 USDL.
       lockedCurrencyAmount: 10_000_000,
       description: 'Withdrawal from Global Account',
     }, null, 2))

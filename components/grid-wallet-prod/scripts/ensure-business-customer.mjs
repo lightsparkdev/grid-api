@@ -132,7 +132,7 @@ function businessPayload(platformId) {
     customerType: 'BUSINESS',
     platformCustomerId: platformId,
     region: 'US',
-    currencies: ['USD', 'USDB'],
+    currencies: ['USD', 'USDL'],
     email: 'peng+grid-wallet-prod-biz@lightspark.com',
     phoneNumber: '+14155559876',
     businessInfo: {
