@@ -32,6 +32,15 @@ properties:
     example: AbCd1234EfGh5678
   form:
     $ref: ./CardForm.yaml
+  singleUse:
+    type: boolean
+    default: false
+    description: >-
+      Set to `true` to issue a single-use card: a card that closes after its
+      first approved authorization, so it can pay for one purchase. Later
+      purchase attempts are declined, and refunds to the card are still
+      accepted. Omit it or send `false` for a regular card.
+    example: false
   fundingSource:
     type: string
     description: >-
