@@ -8,7 +8,7 @@ import CountryPaymentRails, { payoutCountryCount, europeCountryCount, middleEast
     </FeatureCard>
     <FeatureCard icon="/images/icons/blocks.svg" title="Full Platform Access" tag="United States & Europe" tagPosition="inline" layout="horizontal" variant="flat">
       Onboard as a platform with complete access to APIs, hosted KYC/KYB, dashboard, and business integrations.
-      Send payments to {payoutCountryCount} countries on local banking rails, in addition to BTC and stablecoins.
+      Send payments to {payoutCountryCount} countries on local banking rails, and to most other countries over SWIFT, in addition to BTC and stablecoins.
     </FeatureCard>
     <FeatureCard icon="/images/icons/globe.svg" title="Local Payment Rails" tag={`${payoutCountryCount} Countries`} tagPosition="inline" layout="horizontal" variant="flat">
       Send payouts over local rails like SEPA, PIX, UPI, and more.
@@ -24,14 +24,18 @@ For typical delivery times, see [Payout timing](/payouts-and-b2b/payment-flow/se
 
 <CountryPaymentRails />
 
-<Note>
-`SWIFT` is the international-wire fallback, available in USD and EUR to nearly every
-destination — including the countries above, and many not listed here that have no local Grid
-rail. The table lists only local rails. Prefer the local rail where one exists: it is faster and
-cheaper. `SWIFT` cannot reach sanctioned or prohibited destinations. It does not cover Croatia and
-Slovenia, which `SEPA` serves fully. Contact your Lightspark account manager to confirm
-coverage for a specific corridor.
-</Note>
+**International wire (SWIFT)**
+
+Pay out in USD or EUR over `SWIFT` to bank accounts in all countries except those listed below.
+Use a [`SWIFT_ACCOUNT`](/payouts-and-b2b/depositing-funds/external-accounts) external account.
+Where a country has a local rail in the table, use the local rail: it is faster and costs less.
+
+<Accordion title="Countries SWIFT does not reach">
+Afghanistan, Albania, Belarus, Bosnia and Herzegovina, Burundi, Central African Republic,
+Croatia, Cuba, Haiti, Iran, Iraq, Lebanon, Libya, Mali, Montenegro, Myanmar, North Korea,
+North Macedonia, Palestine, Russia, Serbia, Slovenia, Somalia, South Sudan, Sudan, Syria,
+Ukraine, Venezuela, Yemen
+</Accordion>
 
 <Note>
 `Mobile Money` pays a wallet held against the beneficiary's phone number rather than a bank
