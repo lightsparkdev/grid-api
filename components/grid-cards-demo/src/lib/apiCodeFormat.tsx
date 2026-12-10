@@ -91,7 +91,7 @@ function quoteFundingCurrency(entry: ApiCall): string {
 
 function currencyResponse(code: string): Record<string, unknown> {
   const currencies: Record<string, Record<string, unknown>> = {
-    USDB: { code: 'USDB', name: 'USD Balance', symbol: '$', decimals: 6 },
+    USDL: { code: 'USDL', name: 'USDL', symbol: '$', decimals: 6 },
     USD: { code: 'USD', name: 'United States Dollar', symbol: '$', decimals: 2 },
     EUR: { code: 'EUR', name: 'Euro', symbol: '\u20ac', decimals: 2 },
     BTC: { code: 'BTC', name: 'Bitcoin', symbol: 'BTC', decimals: 8 },
@@ -127,13 +127,13 @@ function quoteCurrencyCodes(entry: ApiCall): { sending: string; receiving: strin
   if (sourceType === 'REALTIME_FUNDING') {
     return {
       sending: typeof objectField(source, 'currency') === 'string' ? (objectField(source, 'currency') as string) : 'USD',
-      receiving: 'USDB',
+      receiving: 'USDL',
     };
   }
 
   const destinationCurrency = objectField(destination, 'currency');
   return {
-    sending: 'USDB',
+    sending: 'USDL',
     receiving: typeof destinationCurrency === 'string' ? destinationCurrency : 'USD',
   };
 }
@@ -211,7 +211,7 @@ function transactionResponse(entry: ApiCall): Record<string, unknown> {
     source: {
       sourceType: 'ACCOUNT',
       accountId: 'InternalAccount:019e8f48-1135-438c-0000-8b9d28990463',
-      currency: 'USDB',
+      currency: 'USDL',
     },
     destination: {
       destinationType: 'ACCOUNT',
@@ -226,7 +226,7 @@ function transactionResponse(entry: ApiCall): Record<string, unknown> {
     quoteId: 'Quote:019e8f49-3c8f-5246-0000-4d75f9a6d1d1',
     sentAmount: {
       amount: 20000,
-      currency: currencyResponse('USDB'),
+      currency: currencyResponse('USDL'),
     },
     receivedAmount: {
       amount: 20000,

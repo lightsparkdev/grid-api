@@ -5,7 +5,7 @@ import {
   genTek, compressedPubHex, encryptOtpBundle, decryptSessionKey,
   base64urlToBytes, bytesToBase64url,
 } from './gridCrypto';
-import { amountToCents, USDB_DECIMALS } from './gridUnits';
+import { amountToCents, USDL_DECIMALS } from './gridUnits';
 
 export type LogFn = (env: GridEnvelope) => void;
 

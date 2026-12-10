@@ -194,7 +194,7 @@ export function transferQuoteCall(mode: TransferMode, cents: number, dest?: Tran
         lockedCurrencyAmount: cents,
       },
       status: '201 Created',
-      note: `Pay-in quote funded by ${fundingCurrency} payment instructions; credits the Global Account in USDB.`,
+      note: `Pay-in quote funded by ${fundingCurrency} payment instructions; credits the Global Account in USDL.`,
     };
   }
   if (mode === 'withdraw') {
@@ -210,7 +210,7 @@ export function transferQuoteCall(mode: TransferMode, cents: number, dest?: Tran
           lockedCurrencyAmount: cents,
         },
         status: '201 Created',
-        note: `Withdrawal to a crypto wallet (USDB → ${dest.currency}) with a payloadToSign.`,
+        note: `Withdrawal to a crypto wallet (USDL → ${dest.currency}) with a payloadToSign.`,
       };
     }
     return {
@@ -224,7 +224,7 @@ export function transferQuoteCall(mode: TransferMode, cents: number, dest?: Tran
         lockedCurrencyAmount: cents,
       },
       status: '201 Created',
-      note: 'Off-ramp quote (USDB → USD) with a payloadToSign.',
+      note: 'Off-ramp quote (USDL → USD) with a payloadToSign.',
     };
   }
   // Send: off-ramp to the recipient's bank, or USDC to their crypto wallet. No
@@ -296,7 +296,7 @@ export function addMoneySettlementCalls(cents: number, fundingCurrency = 'USD'):
   });
 }
 
-/** Add money — external real-time funding into the USDB Global Account. */
+/** Add money — external real-time funding into the USDL Global Account. */
 export function addMoneyCalls(cents: number): ApiCall[] {
   return [transferQuoteCall('add', cents), ...addMoneySettlementCalls(cents)];
 }
@@ -313,7 +313,7 @@ export function cardCalls(): ApiCall[] {
       method: 'POST',
       path: `/cards`,
       title: 'Create card',
-      reqBody: { accountId: ACCOUNT, type: 'VIRTUAL', currency: 'USDB' },
+      reqBody: { accountId: ACCOUNT, type: 'VIRTUAL', currency: 'USDL' },
       status: '201 Created',
       note: 'Virtual card issued — provisionable to Apple/Google Wallet.',
     },

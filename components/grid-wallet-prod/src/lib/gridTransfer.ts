@@ -4,7 +4,7 @@ import { gridFetch, type GridEnvelope } from './gridClient';
 import type { ExternalAccountInput } from '@/data/apiCalls';
 import type { LogFn } from './gridSession';
 import { stamp } from './gridCrypto';
-import { centsToAmount, USDB_DECIMALS } from './gridUnits';
+import { centsToAmount, USDL_DECIMALS } from './gridUnits';
 
 export type OutboundMode = 'withdraw' | 'send';
 
@@ -72,7 +72,7 @@ export interface QuoteBody {
  *
  * Two things the API enforces here, both verified against the sandbox:
  * - `lockedCurrencyAmount` is in the SENDING currency's minor units — USD cents,
- *   not the wallet's USDB micro-units (contrast `quoteBodyFor` below).
+ *   not the wallet's USDL micro-units (contrast `quoteBodyFor` below).
  * - The quote must NOT be executed. `POST /quotes/{id}/execute` returns
  *   INVALID_INPUT: "funds must be pushed to Lightspark from the source account
  *   (e.g. via wire transfer) rather than pulled via this endpoint". It stays
@@ -85,13 +85,13 @@ export function pullQuoteBodyFor(
 ): QuoteBody {
   return {
     source: { sourceType: 'ACCOUNT', accountId: externalAccountId, customerId: CUSTOMER },
-    destination: { destinationType: 'ACCOUNT', accountId: walletAccountId, currency: 'USDB' },
+    destination: { destinationType: 'ACCOUNT', accountId: walletAccountId, currency: 'USDL' },
     lockedCurrencySide: 'SENDING',
     lockedCurrencyAmount: cents,
   };
 }
 
-/** Outbound (embedded-wallet source) quote body. USDB source, external destination. */
+/** Outbound (embedded-wallet source) quote body. USDL source, external destination. */
 export function quoteBodyFor(
   accountId: string,
   externalAccountId: string,
@@ -102,7 +102,7 @@ export function quoteBodyFor(
     source: { sourceType: 'ACCOUNT', accountId },
     destination: { destinationType: 'ACCOUNT', accountId: externalAccountId, currency: destCurrency },
     lockedCurrencySide: 'SENDING',
-    lockedCurrencyAmount: centsToAmount(cents, USDB_DECIMALS),
+    lockedCurrencyAmount: centsToAmount(cents, USDL_DECIMALS),
   };
 }
 

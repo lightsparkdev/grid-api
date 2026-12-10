@@ -153,7 +153,7 @@ export function useWalletDemoLogic() {
   // Accounts Grid already holds for this customer — the saved-banks list starts
   // from these rather than from an empty session.
   const [storedBanks, setStoredBanks] = useState<SavedBank[]>([]);
-  // The USDB account's total balance — shown under the available headline, which
+  // The USDL account's total balance — shown under the available headline, which
   // stays on what a transfer could actually move.
   const [totalCents, setTotalCents] = useState(0);
   // Real deposit details for the customer's fiat account (Add money → Bank
@@ -800,7 +800,7 @@ export function useWalletDemoLogic() {
             //
             // `POST /sandbox/internal-accounts/{id}/fund` only mints BOOK
             // balance — a direct fund of the customer's own wallet leaves it
-            // with no on-chain USDB, so any later outbound quote fails with
+            // with no on-chain USDL, so any later outbound quote fails with
             // INSUFFICIENT_FUNDS. The real on-ramp (fund the platform's USD
             // account, then quote+execute platform -> customer wallet) is the
             // only way "Add money" lands real, spendable balance.

@@ -16,7 +16,7 @@ export interface FlowBuilderState {
   sourceFundingMode: SourceFundingMode;
   sourceRail: string | null;   // selected fiat rail e.g. 'RTP' — null for crypto
   destRail: string | null;     // selected fiat rail — sent as the quote's destination.paymentRail
-  settlementRail: string;      // asset Grid settles over between switches, e.g. 'BTC' | 'USDC' | 'USDB'
+  settlementRail: string;      // asset Grid settles over between switches, e.g. 'BTC' | 'USDC' | 'USDL'
   audience: 'human' | 'agent';
   pickerTarget: 'send' | 'receive' | null;
 }

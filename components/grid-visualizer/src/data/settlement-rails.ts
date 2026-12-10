@@ -12,7 +12,7 @@ export interface SettlementRail {
 
 // Rails Grid orchestrates over between switches. Backed by the API spec:
 // USDC on Solana is the documented inter-VASP settlement-leg example
-// (ReconciliationInstructions), and Spark legs carry USDB
+// (ReconciliationInstructions), and Spark legs carry USDL
 // (PaymentSparkWalletInfo.assetType).
 export const settlementRails: SettlementRail[] = [
   {
@@ -30,11 +30,11 @@ export const settlementRails: SettlementRail[] = [
     icon: '/crypto/usdc.svg',
   },
   {
-    asset: 'USDB',
+    asset: 'USDL',
     assetName: 'Bitcoin USD',
     network: 'Spark',
     networkLabel: 'Spark',
-    icon: '/crypto/usdb.svg',
+    icon: '/crypto/usdl.svg',
   },
 ];
 

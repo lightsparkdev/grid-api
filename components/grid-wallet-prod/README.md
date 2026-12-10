@@ -41,7 +41,7 @@ Two shapes, and the API only supports each one way:
 - **Pull** — "add an account", which quotes from the registered `ExternalAccount`. Grid rejects
   `POST /quotes/{id}/execute` for such a quote ("funds must be pushed to Lightspark from the source
   account"), so the quote is created and left pending until the payment lands. Amounts here are in
-  USD cents, not the wallet's USDB micro-units.
+  USD cents, not the wallet's USDL micro-units.
 - **Crypto** — USDC on Base / Solana / Ethereum: pick a network, enter an amount, and the screen
   shows the real Grid-provisioned deposit address for that chain.
 
@@ -87,7 +87,7 @@ docker run --rm -p 4001:4001 --env-file .env.local grid-wallet-prod
 - `POST /sandbox/send` stands in for a customer pushing funds to a pending quote. That's what the
   panel's "Simulate funding" button calls when a pull quote is waiting.
 - A direct sandbox fund of the wallet itself (`POST /sandbox/internal-accounts/{id}/fund`) only
-  mints **book** balance with no on-chain USDB, which is why the balance hero shows available with
+  mints **book** balance with no on-chain USDL, which is why the balance hero shows available with
   the account total beneath — the two diverge in sandbox. The instructions-screen stand-in funds the
   platform's USD account and on-ramps from it instead.
 - Any fee Grid's on-ramp charges comes straight out of the real quote (observed anywhere from $0 to

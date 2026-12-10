@@ -47,7 +47,7 @@ export interface CryptoRecipient {
   network: string;
   /** Brand logo for the recipient avatar / address tile. */
   logo: string;
-  /** Settlement currency (USDC/USDB/USDT/BTC) — drives the amount label + quote. */
+  /** Settlement currency (USDC/USDL/USDT/BTC) — drives the amount label + quote. */
   currency: string;
   /** ExternalAccount accountType for the linked-account call. */
   accountType: string;
@@ -342,7 +342,7 @@ export interface SendNetwork extends DepositChain {
   currency: string;
 }
 const SEND_NETWORK_META: Record<string, { accountType: string; currency: string }> = {
-  spark: { accountType: 'SPARK_WALLET', currency: 'USDB' },
+  spark: { accountType: 'SPARK_WALLET', currency: 'USDL' },
   ethereum: { accountType: 'ETHEREUM_WALLET', currency: 'USDC' },
   solana: { accountType: 'SOLANA_WALLET', currency: 'USDC' },
   base: { accountType: 'BASE_WALLET', currency: 'USDC' },

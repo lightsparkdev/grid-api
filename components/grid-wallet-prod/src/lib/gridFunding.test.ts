@@ -10,13 +10,13 @@ describe('platformFundAmountForCents', () => {
 });
 
 describe('onRampQuoteBodyFor', () => {
-  it('builds a platform -> customer-wallet USD->USDB quote locked on the sending (USD) side', () => {
+  it('builds a platform -> customer-wallet USD->USDL quote locked on the sending (USD) side', () => {
     expect(onRampQuoteBodyFor('InternalAccount:platform', 'InternalAccount:customer', 2000)).toEqual({
       source: { sourceType: 'ACCOUNT', accountId: 'InternalAccount:platform' },
       destination: {
         destinationType: 'ACCOUNT',
         accountId: 'InternalAccount:customer',
-        currency: 'USDB',
+        currency: 'USDL',
       },
       lockedCurrencySide: 'SENDING',
       lockedCurrencyAmount: 2000,

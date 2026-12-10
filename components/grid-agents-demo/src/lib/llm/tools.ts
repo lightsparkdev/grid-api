@@ -77,7 +77,7 @@ export interface Turn {
   content: Block[];
 }
 
-export const STABLE_ASSETS = ['USDC', 'USDT', 'USDB'] as const;
+export const STABLE_ASSETS = ['USDC', 'USDT', 'USDL'] as const;
 export const STABLE_NETWORKS = ['BASE', 'SOLANA', 'ETHEREUM', 'POLYGON', 'ARBITRUM', 'TRON', 'SPARK'] as const;
 export const OWN_BANK_HOMES = ['us', 'mx', 'br', 'other'] as const;
 
@@ -259,7 +259,7 @@ export const TOOL_DEFS: ToolDef[] = [
   }),
   tool(
     'send_stablecoins',
-    'Send stablecoins from the balance to a wallet: USDC or USDT on Base, Ethereum, Solana, Polygon, Arbitrum or Tron (Base takes USDC only, Tron USDT only), or USDB to a Spark address. Errors say what’s missing (which network, which coin) or why the address won’t work; the limit and a short balance it handles itself.',
+    'Send stablecoins from the balance to a wallet: USDC or USDT on Base, Ethereum, Solana, Polygon, Arbitrum or Tron (Base takes USDC only, Tron USDT only), or USDL to a Spark address. Errors say what’s missing (which network, which coin) or why the address won’t work; the limit and a short balance it handles itself.',
     {
       address: str('Exactly as they gave it, even if it looks incomplete.'),
       amount_usd: num('How much, USD.'),

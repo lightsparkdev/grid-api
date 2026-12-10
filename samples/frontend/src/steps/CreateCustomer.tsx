@@ -8,7 +8,7 @@ const DEFAULT_BODY = JSON.stringify({
   customerType: "INDIVIDUAL",
   fullName: "Jack Doe",
   // Must be a real, deliverable address (the API validates the domain's MX records).
-  // Required when the platform supports USDB embedded wallets.
+  // Required when the platform supports USDL embedded wallets.
   email: `jack.doe+${Math.random().toString(36).slice(2, 10)}@gmail.com`,
   birthDate: "1992-03-25",
   address: {

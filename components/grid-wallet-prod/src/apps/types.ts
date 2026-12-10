@@ -55,7 +55,7 @@ export interface SkinWalletScreenProps {
   switchedIn?: boolean;
   /** A virtual card finished issuing on the phone — log the issue call. */
   onCardIssued?: () => void;
-  /** The wallet account's total balance in cents (USDB `totalBalance`), shown
+  /** The wallet account's total balance in cents (USDL `totalBalance`), shown
    *  under the available headline when the two differ. */
   totalCents?: number;
   /** Credential state + the action that registers a passkey. Absent (or
