@@ -24,19 +24,6 @@ For typical delivery times, see [Payout timing](/payouts-and-b2b/payment-flow/se
 
 <CountryPaymentRails />
 
-**International wire (SWIFT)**
-
-Pay out in USD or EUR over `SWIFT` to bank accounts in all countries except those listed below.
-Use a [`SWIFT_ACCOUNT`](/payouts-and-b2b/depositing-funds/external-accounts) external account.
-Where a country has a local rail in the table, use the local rail: it is faster and costs less.
-
-<Accordion title="Countries SWIFT does not reach">
-Afghanistan, Albania, Belarus, Bosnia and Herzegovina, Burundi, Central African Republic,
-Croatia, Cuba, Haiti, Iran, Iraq, Lebanon, Libya, Mali, Montenegro, Myanmar, North Korea,
-North Macedonia, Palestine, Russia, Serbia, Slovenia, Somalia, South Sudan, Sudan, Syria,
-Ukraine, Venezuela, Yemen
-</Accordion>
-
 <Note>
 `Mobile Money` pays a wallet held against the beneficiary's phone number rather than a bank
 account. Create the external account with `phoneNumber` (and, in corridors served by more than
@@ -53,6 +40,19 @@ China has two rails serving different beneficiaries. `Mobile Money` pays an AliP
 WeChat Pay consumer wallet — use it to pay an individual. `Bank Transfer` is
 business-to-business only, so it cannot be used to pay an individual.
 </Note>
+
+**International wire (SWIFT)**
+
+Pay out in USD or EUR over `SWIFT` to bank accounts in all countries except those listed below.
+Use a [`SWIFT_ACCOUNT`](/payouts-and-b2b/depositing-funds/external-accounts) external account.
+Where a country has a local rail in the table, use the local rail: it is faster and costs less.
+
+<Accordion title="Countries SWIFT does not reach">
+Afghanistan, Albania, Belarus, Bosnia and Herzegovina, Burundi, Central African Republic,
+Croatia, Cuba, Haiti, Iran, Iraq, Lebanon, Libya, Mali, Montenegro, Myanmar, North Korea,
+North Macedonia, Palestine, Russia, Serbia, Slovenia, Somalia, South Sudan, Sudan, Syria,
+Ukraine, Venezuela, Yemen
+</Accordion>
 
 Regional Summary
 
