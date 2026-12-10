@@ -239,6 +239,7 @@ The Grid API will retry webhooks with the following policy based on the webhook 
 | `CARD.*` | Retry with exponential backoff up to 7 days with maximum interval of 30 mins | No retry on 409 (duplicate webhooks) |
 | `CARD_TRANSACTION.*` | Retry with exponential backoff up to 7 days with maximum interval of 30 mins | No retry on 409 (duplicate webhooks) |
 | `CARD_AUTHORIZATION.REQUEST` | No retries | Real-time decision request, sent only while `cardConfigs.realTimeAuthorization` is set |
+| `ACH_RETURN_RATE.*` | Retry with exponential backoff up to 7 days with maximum interval of 30 mins | No retry on 409 (duplicate webhooks) |
 
 <Note>
   Bank deposits (for example ACH, wire, RTP, FedNow, and SWIFT) are informational at every status, including `PENDING`: the funds have already moved between banks, so the approval flow doesn't apply. Reply `200`, and don't try to approve or reject them.
