@@ -55,8 +55,8 @@ post:
                 amount:
                   amount: 5000
                   currency:
-                    code: USDB
-                    name: USDB
+                    code: USDL
+                    name: USDL
                     symbol: $
                     decimals: 2
                 recipient:

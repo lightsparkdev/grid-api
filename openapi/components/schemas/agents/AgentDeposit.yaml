@@ -9,9 +9,9 @@ description: >-
   waiting for the customer's debit authorization; nothing has moved. It
   becomes `EXPIRED` at `expiresAt`, 30 minutes after creation. `PROCESSING`
   means the debit was submitted to the bank and the amount was credited to
-  the destination USDB account. `COMPLETED` means the debit settled. `FAILED`
+  the destination USDL account. `COMPLETED` means the debit settled. `FAILED`
   means Grid refused the debit at submission or the bank returned it (see
-  `achPull.returnCode`). A return after crediting does not remove the USDB
+  `achPull.returnCode`). A return after crediting does not remove the USDL
   credit, unlike platform ACH pulls, whose returns take the funds back.
 required:
   - id
@@ -53,7 +53,7 @@ properties:
   destinationCurrency:
     type: string
     description: Currency credited to the destination internal account.
-    example: USDB
+    example: USDL
   estimatedReceiveAmount:
     $ref: ../common/CurrencyAmount.yaml
     description: >-

@@ -59,7 +59,7 @@ allOf:
 
       Fund the quote by charging one of the customer's cards. The destination
       can be any account the customer can fund, including a crypto wallet or a
-      USDB internal account. For example, a `EUR` charge can settle as USDB,
+      USDL internal account. For example, a `EUR` charge can settle as USDL,
       with the conversion done as part of the same payment.
 
 

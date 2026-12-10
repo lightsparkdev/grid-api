@@ -11224,7 +11224,7 @@ paths:
           type: string
     post:
       summary: Authorize an agent deposit debit
-      description: 'Records the customer''s debit authorization for a `PENDING` `ACH_PULL` deposit and submits the debit. Call it only from an explicit action by the signed-in customer (or, for a business, an admin) on the platform''s own page, after showing `achPull.authorization.text` verbatim, which the platform can read with `GET /agents/{agentId}/deposits/{depositId}`. `textVersion` and `textSha256` must match the deposit''s text, or the request is refused with `400` and nothing is recorded. Grid checks again the external-account pull gate, the account''s validation, the limits and any pull block; a refusal records nothing and leaves the deposit `PENDING`. On success the authorization is recorded and used once by this debit: the deposit becomes `PROCESSING` and the amount is credited to the destination USDB account at once. A repeat of the same request after success returns the deposit unchanged. This endpoint uses platform credentials, not agent credentials.'
+      description: 'Records the customer''s debit authorization for a `PENDING` `ACH_PULL` deposit and submits the debit. Call it only from an explicit action by the signed-in customer (or, for a business, an admin) on the platform''s own page, after showing `achPull.authorization.text` verbatim, which the platform can read with `GET /agents/{agentId}/deposits/{depositId}`. `textVersion` and `textSha256` must match the deposit''s text, or the request is refused with `400` and nothing is recorded. Grid checks again the external-account pull gate, the account''s validation, the limits and any pull block; a refusal records nothing and leaves the deposit `PENDING`. On success the authorization is recorded and used once by this debit: the deposit becomes `PROCESSING` and the amount is credited to the destination USDL account at once. A repeat of the same request after success returns the deposit unchanged. This endpoint uses platform credentials, not agent credentials.'
       operationId: authorizeAgentDepositDebit
       tags:
         - Agent Management
@@ -12407,7 +12407,7 @@ paths:
       summary: Create a transfer quote
       description: |
         Generate a quote for a cross-currency transfer on behalf of the authenticated agent's customer. Accounts referenced in the request must belong to the agent's customer. Requires the CREATE_QUOTES permission in the agent's policy.
-        The destination is another embedded wallet, one of the customer's Spark addresses, or one of the customer's saved bank accounts (`ACCOUNT`; save a Spark address or bank account with `POST /agents/me/external-accounts`), an address on another chain (`CHAIN_ADDRESS`), or a BOLT11 Lightning invoice (`LIGHTNING_INVOICE`). Grid answers `DESTINATION_NOT_ALLOWED` for a Spark address that was refused, or is held for review, on any of the customer's records of it, under either prefix and including removed ones. A bank account must belong to the agent's customer on the agent's platform and be `ACTIVE`, which Grid sets when it screens the account; any other bank account is refused with `DESTINATION_NOT_ALLOWED`. A bank payout cannot be called back once it leaves, so executing one needs the customer's approval unless it is at or below a small amount Lightspark sets for the platform, whatever the agent's `defaultExecutionMode` and approval thresholds. Spending pools count it as a `BANK_PAYOUTS` payment. An `ACCOUNT` destination must not set `paymentRail`; a quote that does is refused with `400`. A `CHAIN_ADDRESS` quote sends `USDB`. Grid pays the chain itself at a locked rate, so the amount the recipient receives is fixed when the quote is created and equals the quote's `minimumReceivingAmount`. A `LIGHTNING_INVOICE` quote debits the source wallet and pays exactly the invoice's amount, which it locks on the receiving side in satoshis, through the platform's Lightning invoice quote (`POST /quotes`). A `CARD` source is not accepted here and is refused with `400`.
+        The destination is another embedded wallet, one of the customer's Spark addresses, or one of the customer's saved bank accounts (`ACCOUNT`; save a Spark address or bank account with `POST /agents/me/external-accounts`), an address on another chain (`CHAIN_ADDRESS`), or a BOLT11 Lightning invoice (`LIGHTNING_INVOICE`). Grid answers `DESTINATION_NOT_ALLOWED` for a Spark address that was refused, or is held for review, on any of the customer's records of it, under either prefix and including removed ones. A bank account must belong to the agent's customer on the agent's platform and be `ACTIVE`, which Grid sets when it screens the account; any other bank account is refused with `DESTINATION_NOT_ALLOWED`. A bank payout cannot be called back once it leaves, so executing one needs the customer's approval unless it is at or below a small amount Lightspark sets for the platform, whatever the agent's `defaultExecutionMode` and approval thresholds. Spending pools count it as a `BANK_PAYOUTS` payment. An `ACCOUNT` destination must not set `paymentRail`; a quote that does is refused with `400`. A `CHAIN_ADDRESS` quote sends `USDL`. Grid pays the chain itself at a locked rate, so the amount the recipient receives is fixed when the quote is created and equals the quote's `minimumReceivingAmount`. A `LIGHTNING_INVOICE` quote debits the source wallet and pays exactly the invoice's amount, which it locks on the receiving side in satoshis, through the platform's Lightning invoice quote (`POST /quotes`). A `CARD` source is not accepted here and is refused with `400`.
         If the agent's defaultExecutionMode is APPROVAL_REQUIRED, or the quote amount exceeds the agent's approvalThresholds or the approvalThreshold of the spending pool the agent belongs to, the resulting transaction will require explicit approval before funds move.
       operationId: agentCreateQuote
       tags:
@@ -19753,8 +19753,8 @@ webhooks:
                     amount:
                       amount: 5000
                       currency:
-                        code: USDB
-                        name: USDB
+                        code: USDL
+                        name: USDL
                         symbol: $
                         decimals: 2
                     recipient:
@@ -19823,7 +19823,7 @@ webhooks:
 
         An ACH deposit can be returned after `COMPLETED`, days after it settled. The return takes the funds back, so the payment moves to `FAILED` and `INCOMING_PAYMENT.FAILED` is sent with `source.railDetails.status` set to `RETURNED` and `returnedAt` set. If the return is dishonored and the funds come back, the payment moves to `COMPLETED` again and `INCOMING_PAYMENT.COMPLETED` is sent with `railDetails.status` set to `RETURN_DISHONORED` and `dishonoredAt` set. A contested dishonor sends `INCOMING_PAYMENT.FAILED` once more with `RETURN_CONTESTED`.
 
-        An agent `ACH_PULL` deposit (see `POST /agents/me/deposits`) credits the destination USDB account when the debit is submitted. If the bank later returns the debit, the payment's transaction follows the return rules above, but the USDB already credited is not taken back. The deposit reports `FAILED` with `achPull.returnCode`.
+        An agent `ACH_PULL` deposit (see `POST /agents/me/deposits`) credits the destination USDL account when the debit is submitted. If the bank later returns the debit, the payment's transaction follows the return rules above, but the USDL already credited is not taken back. The deposit reports `FAILED` with `achPull.returnCode`.
 
         Bank-rail incoming payments (e.g. SWIFT) are informational at every status, including PENDING: the funds have already moved interbank, so the approval mechanism and the 5-second response window do not apply.
       operationId: incomingPaymentWebhook
@@ -37690,7 +37690,7 @@ components:
           description: |-
             Not yet available: Grid refuses a `CARD` source with `400 INVALID_INPUT`.
 
-            Fund the quote by charging one of the customer's cards. The destination can be any account the customer can fund, including a crypto wallet or a USDB internal account. For example, a `EUR` charge can settle as USDB, with the conversion done as part of the same payment.
+            Fund the quote by charging one of the customer's cards. The destination can be any account the customer can fund, including a crypto wallet or a USDL internal account. For example, a `EUR` charge can settle as USDL, with the conversion done as part of the same payment.
 
             The card data never goes through quote creation or execute. Before executing, meet the quote's `requirements`: send the card's security code with `POST /quotes/{quoteId}/card-security-code`, and set any missing cardholder details on the card. Executing while a requirement is unmet is refused with `400 CARD_SECURITY_CODE_REQUIRED` or `400 CARDHOLDER_DETAILS_REQUIRED`. `immediatelyExecute: true` is not supported with a `CARD` source, because a quote's requirements are known only once it exists.
 
@@ -40173,7 +40173,7 @@ components:
           maxLength: 128
           description: Recipient address on `network`.
           example: '0x1234567890abcdef1234567890abcdef12345678'
-      description: An address on another chain, paid from an `EMBEDDED_WALLET` holding `USDB`. Grid records the address as an external account of the agent's customer, reusing the account when the customer already has one for the same network, currency and address, and screens it before quoting. The quote's `destination` names that account.
+      description: An address on another chain, paid from an `EMBEDDED_WALLET` holding `USDL`. Grid records the address as an external account of the agent's customer, reusing the account when the customer already has one for the same network, currency and address, and screens it before quoting. The quote's `destination` names that account.
     AgentLightningInvoiceDestination:
       title: Lightning Invoice
       type: object
@@ -41484,7 +41484,7 @@ components:
       description: Network from which an agent customer can fund a deposit. `TRON` deposits support `USDT` only, `OPTIMISM` and `AVALANCHE` deposits support `USDC` only, and `TEMPO` deposits support `USDC` and `OUSD`. `ACH_PULL` is an ACH debit from one of the customer's own US bank accounts (external accounts).
     AgentDepositCreateRequest:
       type: object
-      description: Request for a deposit into one of the agent customer's internal accounts. For `LIGHTNING`, set `sourceCurrency` to `USD` and provide `amount`; the user pays that exact USD amount and fees are deducted from the amount received. For chain networks, no amount is required and the returned standing deposit address does not expire. A chain request counts the first order the address receives from that network in that currency within 24 hours of the request; while that window is open with nothing paid, a second request for the same account, network and currency is refused. Where Grid funds a chain deposit through a quote instead, the address is the quote's and the deposit carries the quote's `expiresAt`; a payment after it is not converted (see `paidAfterExpiry`). For `ACH_PULL`, `sourceCurrency` must be `USD`, and `amount` in USD cents and `sourceExternalAccountId` are required. The source must be the agent customer's own `ACTIVE` USD external account with a Plaid ACH validation recorded through `POST /agents/{agentId}/external-accounts/{externalAccountId}/ach-validations`. The destination must be the customer's USDB `EMBEDDED_WALLET`. Creating an `ACH_PULL` deposit moves no money and records no authorization; it returns the authorization text the customer must accept. Requires the `RECEIVE_FUNDS` permission.
+      description: Request for a deposit into one of the agent customer's internal accounts. For `LIGHTNING`, set `sourceCurrency` to `USD` and provide `amount`; the user pays that exact USD amount and fees are deducted from the amount received. For chain networks, no amount is required and the returned standing deposit address does not expire. A chain request counts the first order the address receives from that network in that currency within 24 hours of the request; while that window is open with nothing paid, a second request for the same account, network and currency is refused. Where Grid funds a chain deposit through a quote instead, the address is the quote's and the deposit carries the quote's `expiresAt`; a payment after it is not converted (see `paidAfterExpiry`). For `ACH_PULL`, `sourceCurrency` must be `USD`, and `amount` in USD cents and `sourceExternalAccountId` are required. The source must be the agent customer's own `ACTIVE` USD external account with a Plaid ACH validation recorded through `POST /agents/{agentId}/external-accounts/{externalAccountId}/ach-validations`. The destination must be the customer's USDL `EMBEDDED_WALLET`. Creating an `ACH_PULL` deposit moves no money and records no authorization; it returns the authorization text the customer must accept. Requires the `RECEIVE_FUNDS` permission.
       required:
         - sourceNetwork
         - sourceCurrency
@@ -41499,7 +41499,7 @@ components:
           example: USD
         destinationInternalAccountId:
           type: string
-          description: Internal account that will receive the converted deposit. It must belong to the agent's associated customer and be allowed by the agent policy. For `ACH_PULL`, it must be the customer's USDB `EMBEDDED_WALLET`.
+          description: Internal account that will receive the converted deposit. It must belong to the agent's associated customer and be allowed by the agent policy. For `ACH_PULL`, it must be the customer's USDL `EMBEDDED_WALLET`.
           example: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
         sourceExternalAccountId:
           type: string
@@ -41615,7 +41615,7 @@ components:
           example: R01
     AgentDeposit:
       type: object
-      description: A deposit that converts funds from an external network into an internal account belonging to the agent's customer. For networks other than `ACH_PULL`, a deposit reported `FAILED` or `EXPIRED` can still become `COMPLETED` when the funds arrive late; the platform then receives the `INCOMING_PAYMENT` webhook for the deposit's transaction again, now `COMPLETED`. For `ACH_PULL`, `PENDING` means the deposit was created and is waiting for the customer's debit authorization; nothing has moved. It becomes `EXPIRED` at `expiresAt`, 30 minutes after creation. `PROCESSING` means the debit was submitted to the bank and the amount was credited to the destination USDB account. `COMPLETED` means the debit settled. `FAILED` means Grid refused the debit at submission or the bank returned it (see `achPull.returnCode`). A return after crediting does not remove the USDB credit, unlike platform ACH pulls, whose returns take the funds back.
+      description: A deposit that converts funds from an external network into an internal account belonging to the agent's customer. For networks other than `ACH_PULL`, a deposit reported `FAILED` or `EXPIRED` can still become `COMPLETED` when the funds arrive late; the platform then receives the `INCOMING_PAYMENT` webhook for the deposit's transaction again, now `COMPLETED`. For `ACH_PULL`, `PENDING` means the deposit was created and is waiting for the customer's debit authorization; nothing has moved. It becomes `EXPIRED` at `expiresAt`, 30 minutes after creation. `PROCESSING` means the debit was submitted to the bank and the amount was credited to the destination USDL account. `COMPLETED` means the debit settled. `FAILED` means Grid refused the debit at submission or the bank returned it (see `achPull.returnCode`). A return after crediting does not remove the USDL credit, unlike platform ACH pulls, whose returns take the funds back.
       required:
         - id
         - status
@@ -41654,7 +41654,7 @@ components:
         destinationCurrency:
           type: string
           description: Currency credited to the destination internal account.
-          example: USDB
+          example: USDL
         estimatedReceiveAmount:
           $ref: '#/components/schemas/CurrencyAmount'
           description: Estimated amount credited to the destination internal account after fees, denominated in the destination asset. Present for `LIGHTNING` deposits.
@@ -43255,7 +43255,7 @@ components:
       description: |-
         A transfer quote requested by an agent. The source is an `EMBEDDED_WALLET` internal account of the agent's customer. The destination is either an `ACCOUNT`: another `EMBEDDED_WALLET` on the platform, one of the customer's active `SPARK_WALLET` external accounts in the source's currency, or one of the customer's active saved bank accounts; an address on another chain (`CHAIN_ADDRESS`); or a BOLT11 Lightning invoice (`LIGHTNING_INVOICE`).
 
-        A `CHAIN_ADDRESS` quote sends `USDB`. With `lockedCurrencySide` `SENDING` it commits to the `USDB` amount; with `RECEIVING` it commits to exactly the amount the destination receives, in the smallest unit of the destination's `currency`, and the fees are added to the `USDB` sent. Grid pays the chain itself at a locked rate, so the amount the destination receives is fixed when the quote is created and returned as `minimumReceivingAmount`. When Grid cannot deliver a `RECEIVING` amount exactly, it refuses the quote with 400 `EXACT_AMOUNT_UNAVAILABLE`.
+        A `CHAIN_ADDRESS` quote sends `USDL`. With `lockedCurrencySide` `SENDING` it commits to the `USDL` amount; with `RECEIVING` it commits to exactly the amount the destination receives, in the smallest unit of the destination's `currency`, and the fees are added to the `USDL` sent. Grid pays the chain itself at a locked rate, so the amount the destination receives is fixed when the quote is created and returned as `minimumReceivingAmount`. When Grid cannot deliver a `RECEIVING` amount exactly, it refuses the quote with 400 `EXACT_AMOUNT_UNAVAILABLE`.
 
         A `LIGHTNING_INVOICE` quote debits the source wallet and pays exactly the invoice's amount. Its `lockedCurrencySide` must be `RECEIVING` and its `lockedCurrencyAmount` the invoice's amount in satoshis; the fees are added to the amount debited. It is the platform's own Lightning invoice quote (see `POST /quotes`), so the same invoice rules and the one-live-quote rule apply: another quote for an invoice is refused with 409 `INVOICE_ALREADY_USED` while an earlier one can still be executed, except a repeat of the same request with the same `Idempotency-Key`.
       required:
@@ -43764,7 +43764,7 @@ components:
             currency:
               type: string
               description: Code of the payments the rule splits, which is the currency of the Embedded Wallet its selectors name.
-              example: USDB
+              example: USDL
             amount:
               type: integer
               format: int64
@@ -43913,7 +43913,7 @@ components:
         currency:
           type: string
           description: Code of the payments the rule splits, which is the currency of the Embedded Wallet its selectors name.
-          example: USDB
+          example: USDL
         priority:
           type: integer
           format: int32

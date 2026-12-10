@@ -71,7 +71,7 @@
 
 ---
 
-## Task 1 — Deps, Vitest, and `gridUnits.ts` (USDB ↔ cents)
+## Task 1 — Deps, Vitest, and `gridUnits.ts` (USDL ↔ cents)
 
 **Files**
 - Modify: `components/grid-wallet-prod/package.json`
@@ -80,7 +80,7 @@
 - Test: `components/grid-wallet-prod/src/lib/gridUnits.test.ts`
 
 **Interfaces**
-- Produces: `amountToCents(amount: number, decimals: number): number`, `centsToAmount(cents: number, decimals: number): number`, `USDB_DECIMALS = 6`, `formatCents(cents: number): string`.
+- Produces: `amountToCents(amount: number, decimals: number): number`, `centsToAmount(cents: number, decimals: number): number`, `USDL_DECIMALS = 6`, `formatCents(cents: number): string`.
 - Consumes: nothing.
 
 **Steps**
@@ -118,22 +118,22 @@
   ```ts
   /**
    * Grid `CurrencyAmount.amount` is an integer in the currency's smallest unit
-   * (openapi/components/schemas/common/CurrencyAmount.yaml). USDB has 6 decimals
+   * (openapi/components/schemas/common/CurrencyAmount.yaml). USDL has 6 decimals
    * (openapi .../PaymentEmbeddedWalletInfo + currencyResponse in apiCodeFormat).
    * The wallet UI models money as integer "cents" (2 decimals). This layer maps
    * between a Grid amount at any decimals and the app's cents.
    */
 
-  export const USDB_DECIMALS = 6;
+  export const USDL_DECIMALS = 6;
 
-  /** Grid smallest-unit amount -> app cents (2 dp). e.g. 2_000_000 USDB micro -> 200. */
+  /** Grid smallest-unit amount -> app cents (2 dp). e.g. 2_000_000 USDL micro -> 200. */
   export function amountToCents(amount: number, decimals: number): number {
     if (!Number.isFinite(amount)) return 0;
     if (decimals <= 2) return Math.round(amount * Math.pow(10, 2 - decimals));
     return Math.round(amount / Math.pow(10, decimals - 2));
   }
 
-  /** App cents (2 dp) -> Grid smallest-unit amount at `decimals`. e.g. 200 -> 2_000_000 USDB micro. */
+  /** App cents (2 dp) -> Grid smallest-unit amount at `decimals`. e.g. 200 -> 2_000_000 USDL micro. */
   export function centsToAmount(cents: number, decimals: number): number {
     if (!Number.isFinite(cents)) return 0;
     if (decimals <= 2) return Math.round(cents / Math.pow(10, 2 - decimals));
@@ -151,13 +151,13 @@
 - [ ] Create `src/lib/gridUnits.test.ts` with real assertions:
   ```ts
   import { describe, it, expect } from 'vitest';
-  import { amountToCents, centsToAmount, formatCents, USDB_DECIMALS } from './gridUnits';
+  import { amountToCents, centsToAmount, formatCents, USDL_DECIMALS } from './gridUnits';
 
   describe('gridUnits', () => {
-    it('maps USDB (6dp) micro-units to cents', () => {
-      expect(amountToCents(2_000_000, USDB_DECIMALS)).toBe(200); // 2 USDB -> $2.00
-      expect(amountToCents(1_500_000, USDB_DECIMALS)).toBe(150);
-      expect(amountToCents(0, USDB_DECIMALS)).toBe(0);
+    it('maps USDL (6dp) micro-units to cents', () => {
+      expect(amountToCents(2_000_000, USDL_DECIMALS)).toBe(200); // 2 USDL -> $2.00
+      expect(amountToCents(1_500_000, USDL_DECIMALS)).toBe(150);
+      expect(amountToCents(0, USDL_DECIMALS)).toBe(0);
     });
     it('maps USD (2dp) amount straight through', () => {
       expect(amountToCents(20000, 2)).toBe(20000);
@@ -165,13 +165,13 @@
     it('maps BTC (8dp) down to cents', () => {
       expect(amountToCents(100_000_000, 8)).toBe(100); // 1.00000000 -> "$1.00" scale
     });
-    it('round-trips cents -> USDB -> cents', () => {
+    it('round-trips cents -> USDL -> cents', () => {
       for (const c of [0, 1, 200, 99, 123456]) {
-        expect(amountToCents(centsToAmount(c, USDB_DECIMALS), USDB_DECIMALS)).toBe(c);
+        expect(amountToCents(centsToAmount(c, USDL_DECIMALS), USDL_DECIMALS)).toBe(c);
       }
     });
-    it('centsToAmount produces USDB micro-units', () => {
-      expect(centsToAmount(200, USDB_DECIMALS)).toBe(2_000_000);
+    it('centsToAmount produces USDL micro-units', () => {
+      expect(centsToAmount(200, USDL_DECIMALS)).toBe(2_000_000);
     });
     it('formats cents', () => {
       expect(formatCents(200)).toBe('$2.00');
@@ -180,7 +180,7 @@
   });
   ```
 - [ ] **Verify:** `npm test` → all `gridUnits` tests pass. `npx tsc --noEmit` → no NEW errors (still 5). `npm run build` → succeeds.
-- [ ] **Commit:** `gt create -m "feat(grid-wallet-prod): add vitest + gridUnits (USDB<->cents)"` (include the trailing `Co-Authored-By` line). Stage only: `package.json`, `package-lock.json`, `vitest.config.ts`, `src/lib/gridUnits.ts`, `src/lib/gridUnits.test.ts`.
+- [ ] **Commit:** `gt create -m "feat(grid-wallet-prod): add vitest + gridUnits (USDL<->cents)"` (include the trailing `Co-Authored-By` line). Stage only: `package.json`, `package-lock.json`, `vitest.config.ts`, `src/lib/gridUnits.ts`, `src/lib/gridUnits.test.ts`.
 
 ---
 
@@ -828,7 +828,7 @@
   - `ensureSession(cb: AuthCallbacks): Promise<string>` — returns a valid session priv hex, silently re-authing once (returning path) if expired.
   - `getSession(): Session | null`, `clearSession(): void`.
   - Pure helper (exported for tests): `pickCredentials(data: { id: string; type: string }[]): { emailOtpId: string | null; passkeyId: string | null }`.
-- Consumes: `gridFetch`, `GridEnvelope` (Task 3); `genTek`, `compressedPubHex`, `encryptOtpBundle`, `decryptSessionKey`, `base64urlToBytes`, `bytesToBase64url` (Task 2); `amountToCents`, `USDB_DECIMALS` (Task 1).
+- Consumes: `gridFetch`, `GridEnvelope` (Task 3); `genTek`, `compressedPubHex`, `encryptOtpBundle`, `decryptSessionKey`, `base64urlToBytes`, `bytesToBase64url` (Task 2); `amountToCents`, `USDL_DECIMALS` (Task 1).
 
 **Grounding (flow order):** matches `mintlify/snippets/global-accounts/authentication.mdx` "Registration vs. verification" + the passkey sequence diagram, and the probed two-leg EMAIL_OTP verify. Field names from `AuthMethod.credentialId` (base64url), `PasskeyAuthChallenge.challenge` (lowercase hex, UTF-8 encode as WebAuthn challenge), `AuthCredentialChallengeRequest.clientPublicKey` (uncompressed hex 130), `PasskeyCredentialCreateRequestFields` (`type/nickname/challenge/attestation`), `PasskeyAssertion` (`credentialId/clientDataJson/authenticatorData/signature/userHandle`), `AuthSession.encryptedSessionSigningKey`.
 
@@ -843,7 +843,7 @@
     genTek, compressedPubHex, encryptOtpBundle, decryptSessionKey,
     base64urlToBytes, bytesToBase64url,
   } from './gridCrypto';
-  import { amountToCents, USDB_DECIMALS } from './gridUnits';
+  import { amountToCents, USDL_DECIMALS } from './gridUnits';
 
   export type LogFn = (env: GridEnvelope) => void;
 
@@ -1284,7 +1284,7 @@
   - `fetchBalanceCents(log: LogFn): Promise<number>` — `GET /customers/internal-accounts?customerId={customerId}&type=EMBEDDED_WALLET` → `amountToCents(balance.amount, balance.currency.decimals)`.
   - `fetchActivity(log: LogFn): Promise<Tx[]>` — `GET /transactions?customerId={customerId}&limit=20` → mapped `Tx[]`.
   - Pure: `transactionToTx(t: RawTransaction): Tx` and `type RawTransaction`.
-- Consumes: `gridFetch`, `GridEnvelope`, `amountToCents`/`USDB_DECIMALS`, `Tx` (from `@/data/flow`).
+- Consumes: `gridFetch`, `GridEnvelope`, `amountToCents`/`USDL_DECIMALS`, `Tx` (from `@/data/flow`).
 
 **Grounding:** `GET /transactions` list + `customerId` filter (openapi/paths/transactions/transactions.yaml); `Transaction.direction` = `CREDIT|DEBIT` (…/TransactionDirection.yaml), `Transaction.type` = `INCOMING|OUTGOING` (…/TransactionType.yaml), `Transaction.status` (…/TransactionStatus.yaml), `createdAt`; amount fields live on the `TransactionOneOf` variants (`sentAmount`/`receivedAmount`, each a `CurrencyAmount` — the same fields `apiCodeFormat.tsx` and `apiCalls.ts` already reference). `Tx` shape: `{ kind, name, sub, amount, positive? }` (src/data/flow.ts).
 
@@ -1359,13 +1359,13 @@
   import { describe, it, expect } from 'vitest';
   import { transactionToTx, type RawTransaction } from './gridReads';
 
-  const usdb = (amount: number) => ({ amount, currency: { code: 'USDB', decimals: 6 } });
+  const usdl = (amount: number) => ({ amount, currency: { code: 'USDL', decimals: 6 } });
 
   describe('transactionToTx', () => {
     it('maps an incoming CREDIT to a positive row', () => {
       const t: RawTransaction = {
         id: 'Transaction:1', type: 'INCOMING', direction: 'CREDIT', status: 'COMPLETED',
-        receivedAmount: usdb(2_000_000), counterpartyInformation: { name: 'Pat' },
+        receivedAmount: usdl(2_000_000), counterpartyInformation: { name: 'Pat' },
       };
       const row = transactionToTx(t);
       expect(row.positive).toBe(true);
@@ -1376,7 +1376,7 @@
     it('maps an outgoing DEBIT to a negative row', () => {
       const t: RawTransaction = {
         id: 'Transaction:2', type: 'OUTGOING', direction: 'DEBIT', status: 'PROCESSING',
-        sentAmount: usdb(1_500_000),
+        sentAmount: usdl(1_500_000),
       };
       const row = transactionToTx(t);
       expect(row.positive).toBe(false);
@@ -1384,7 +1384,7 @@
       expect(row.sub).toBe('PROCESSING');
     });
     it('falls back to type when direction is absent', () => {
-      const t: RawTransaction = { id: 'Transaction:3', type: 'INCOMING', status: 'COMPLETED', receivedAmount: usdb(0) };
+      const t: RawTransaction = { id: 'Transaction:3', type: 'INCOMING', status: 'COMPLETED', receivedAmount: usdl(0) };
       expect(transactionToTx(t).positive).toBe(true);
     });
   });
@@ -1431,11 +1431,11 @@
 
 **Interfaces**
 - Produces (`gridFunding.ts`):
-  - `sandboxFund(accountId: string, cents: number, log: LogFn): Promise<{ ok: boolean; status: number }>` — `POST /sandbox/internal-accounts/{accountId}/fund` with `{ amount: centsToAmount(cents, USDB_DECIMALS) }`.
+  - `sandboxFund(accountId: string, cents: number, log: LogFn): Promise<{ ok: boolean; status: number }>` — `POST /sandbox/internal-accounts/{accountId}/fund` with `{ amount: centsToAmount(cents, USDL_DECIMALS) }`.
   - Pure: `fundAmountForCents(cents: number): { amount: number }`.
-- Consumes: `gridFetch`, `centsToAmount`/`USDB_DECIMALS`, `getAccount` (Task 5).
+- Consumes: `gridFetch`, `centsToAmount`/`USDL_DECIMALS`, `getAccount` (Task 5).
 
-**Grounding:** `POST /sandbox/internal-accounts/{accountId}/fund` body `{ amount }` in smallest unit; returns `200 InternalAccount`; returns **403** on production keys (openapi/paths/sandbox/sandbox_internal_accounts_{accountId}_fund.yaml + …/SandboxFundRequest.yaml). Amount is USDB micro-units (6 dp).
+**Grounding:** `POST /sandbox/internal-accounts/{accountId}/fund` body `{ amount }` in smallest unit; returns `200 InternalAccount`; returns **403** on production keys (openapi/paths/sandbox/sandbox_internal_accounts_{accountId}_fund.yaml + …/SandboxFundRequest.yaml). Amount is USDL micro-units (6 dp).
 
 **Steps**
 
@@ -1445,11 +1445,11 @@
 
   import { gridFetch } from './gridClient';
   import type { LogFn } from './gridSession';
-  import { centsToAmount, USDB_DECIMALS } from './gridUnits';
+  import { centsToAmount, USDL_DECIMALS } from './gridUnits';
 
-  /** Sandbox fund body: cents -> USDB micro-units. */
+  /** Sandbox fund body: cents -> USDL micro-units. */
   export function fundAmountForCents(cents: number): { amount: number } {
-    return { amount: centsToAmount(cents, USDB_DECIMALS) };
+    return { amount: centsToAmount(cents, USDL_DECIMALS) };
   }
 
   export async function sandboxFund(
@@ -1470,7 +1470,7 @@
   import { fundAmountForCents } from './gridFunding';
 
   describe('fundAmountForCents', () => {
-    it('maps cents to USDB micro-units', () => {
+    it('maps cents to USDL micro-units', () => {
       expect(fundAmountForCents(200)).toEqual({ amount: 2_000_000 });
       expect(fundAmountForCents(5000)).toEqual({ amount: 50_000_000 });
       expect(fundAmountForCents(0)).toEqual({ amount: 0 });
@@ -1535,7 +1535,7 @@
   import type { ExternalAccountInput } from '@/data/apiCalls';
   import type { LogFn } from './gridSession';
   import { stamp } from './gridCrypto';
-  import { centsToAmount, USDB_DECIMALS } from './gridUnits';
+  import { centsToAmount, USDL_DECIMALS } from './gridUnits';
 
   export type OutboundMode = 'withdraw' | 'send';
 
@@ -1597,7 +1597,7 @@
     lockedCurrencyAmount: number;
   }
 
-  /** Outbound (embedded-wallet source) quote body. USDB source, external destination. */
+  /** Outbound (embedded-wallet source) quote body. USDL source, external destination. */
   export function quoteBodyFor(
     accountId: string,
     externalAccountId: string,
@@ -1608,7 +1608,7 @@
       source: { sourceType: 'ACCOUNT', accountId },
       destination: { destinationType: 'ACCOUNT', accountId: externalAccountId, currency: destCurrency },
       lockedCurrencySide: 'SENDING',
-      lockedCurrencyAmount: centsToAmount(cents, USDB_DECIMALS),
+      lockedCurrencyAmount: centsToAmount(cents, USDL_DECIMALS),
     };
   }
 
@@ -1708,7 +1708,7 @@
       const a = { kind: 'crypto', address: 'x', network: 'SPARK', accountType: 'SPARK_WALLET', currency: 'BTC' } as const;
       expect(destSignature(a)).toBe(destSignature({ ...a }));
     });
-    it('quoteBodyFor locks USDB sending in micro-units', () => {
+    it('quoteBodyFor locks USDL sending in micro-units', () => {
       const b = quoteBodyFor('InternalAccount:1', 'ExternalAccount:2', 200, 'USD');
       expect(b.lockedCurrencySide).toBe('SENDING');
       expect(b.lockedCurrencyAmount).toBe(2_000_000);
@@ -1782,7 +1782,7 @@
   }
   ```
   Import `ensureExternalAccount`, `createQuote`, `executeQuote`, `pollTransaction`, `quoteBodyFor`, `ensureSession`. Remove the optimistic `setWallet(balanceCents - cents)` for outbound modes — the real `refreshBalance` after settlement is the source of truth.
-- [ ] **Verify (browser, sandbox happy path):** first fund the wallet (Task 8) so there's a spendable USDB balance, then open Send (or Cash out) → pick/create a recipient (bank or crypto) → confirm amount → Face ID. The panel's group shows, truthfully: `POST /customers/external-accounts` (201, once per destination), `POST /quotes` (201 with `paymentInstructions[].accountOrWalletInfo.payloadToSign`), `POST /quotes/{id}/execute` with a `Grid-Wallet-Signature` header (200 → `PROCESSING`), then the `GET /transactions/{id}` poll advancing to **`COMPLETED`** within 60–180s. Assert: (a) each response body is visible on its Response tab; (b) after `COMPLETED`, `refreshBalance` shows the debit; (c) re-running does not double-create the external account (cache hit). **Verify (unit):** `npm test` → `gridTransfer` pure-helper tests pass. **Verify (error path is still truthful):** attempt a send that exceeds the balance → the execute response renders the real error (e.g. insufficient funds) and the phone recovers.
+- [ ] **Verify (browser, sandbox happy path):** first fund the wallet (Task 8) so there's a spendable USDL balance, then open Send (or Cash out) → pick/create a recipient (bank or crypto) → confirm amount → Face ID. The panel's group shows, truthfully: `POST /customers/external-accounts` (201, once per destination), `POST /quotes` (201 with `paymentInstructions[].accountOrWalletInfo.payloadToSign`), `POST /quotes/{id}/execute` with a `Grid-Wallet-Signature` header (200 → `PROCESSING`), then the `GET /transactions/{id}` poll advancing to **`COMPLETED`** within 60–180s. Assert: (a) each response body is visible on its Response tab; (b) after `COMPLETED`, `refreshBalance` shows the debit; (c) re-running does not double-create the external account (cache hit). **Verify (unit):** `npm test` → `gridTransfer` pure-helper tests pass. **Verify (error path is still truthful):** attempt a send that exceeds the balance → the execute response renders the real error (e.g. insufficient funds) and the phone recovers.
 - [ ] `npx tsc --noEmit` → no NEW errors. `npm run build` → succeeds. `npm test` → the full suite passes.
 - [ ] **Commit:** `git add src/lib/gridTransfer.ts src/lib/gridTransfer.test.ts src/hooks/useWalletDemoLogic.ts && gt modify --commit -m "feat(grid-wallet-prod): outbound quote/stamp/execute/poll to COMPLETED"` (+ `Co-Authored-By`).
 

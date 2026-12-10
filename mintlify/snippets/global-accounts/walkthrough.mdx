@@ -56,7 +56,7 @@ curl -X POST "$GRID_BASE_URL/customers" \
 
 ### 2. Find the Global Account
 
-List the customer's internal accounts and filter by both account type and currency. A customer can have separate USDL and USDB internal accounts.
+List the customer's internal accounts and filter by both account type and currency.
 
 ```bash
 curl -X GET "$GRID_BASE_URL/customers/internal-accounts?customerId=Customer:019542f5-b3e7-1d02-0000-000000000001&type=EMBEDDED_WALLET&currency=USDL" \
