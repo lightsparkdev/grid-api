@@ -1,4 +1,5 @@
 import { FeatureCard, FeatureCardGrid, FeatureCardList, FeatureCardContainer } from '/snippets/feature-card.mdx';
+import SwiftUnavailableCountries from '/snippets/swift-unavailable-countries.mdx';
 import CountryPaymentRails, { payoutCountryCount, europeCountryCount, middleEastAndAfricaCountryCount, asiaPacificCountryCount, americasCountryCount } from '/snippets/country-payment-rails.mdx';
 
 <FeatureCardContainer>
@@ -44,14 +45,9 @@ business-to-business only, so it cannot be used to pay an individual.
 **International wire (SWIFT)**
 
 Pay out in USD or EUR over `SWIFT` to bank accounts in all countries except those listed below.
-Use a [`SWIFT_ACCOUNT`](/payouts-and-b2b/depositing-funds/external-accounts) external account.
+See [SWIFT payouts](/payouts-and-b2b/payment-flow/swift-payouts) for how the flow works.
 
-<Accordion title="Countries SWIFT does not reach">
-Afghanistan, Albania, Belarus, Bosnia and Herzegovina, Burundi, Central African Republic,
-Croatia, Cuba, Haiti, Iran, Iraq, Lebanon, Libya, Mali, Montenegro, Myanmar, North Korea,
-North Macedonia, Palestine, Russia, Serbia, Slovenia, Somalia, South Sudan, Sudan, Syria,
-Ukraine, Venezuela, Yemen
-</Accordion>
+<SwiftUnavailableCountries />
 
 Regional Summary
 
