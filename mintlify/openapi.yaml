@@ -44888,7 +44888,7 @@ components:
         singleUse:
           type: boolean
           default: false
-          description: 'Set to `true` to issue a single-use card: a card that closes after its first approved authorization, so it can pay for one purchase. Later purchase attempts are declined, and refunds to the card are still accepted. Single-use cards are not available yet. Until they launch, this field has no effect and the card is issued as a regular card. Omit it or send `false` for a regular card.'
+          description: 'Set to `true` to issue a single-use card: a card that closes after its first approved authorization, so it can pay for one purchase. Later purchase attempts are declined, and refunds to the card are still accepted. Omit it or send `false` for a regular card.'
           example: false
         fundingSource:
           type: string
