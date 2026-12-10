@@ -6034,7 +6034,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Quote'
         '400':
-          description: 'Bad request - Invalid quote ID or quote cannot be confirmed. For a `CARD` source, `CARD_SECURITY_CODE_REQUIRED` or `CARDHOLDER_DETAILS_REQUIRED` when the quote still lists that requirement. The quote stays `PENDING`: meet the requirement and execute again with a new `Idempotency-Key`, because a repeated key returns this same response.'
+          description: 'Bad request - Invalid quote ID or quote cannot be confirmed. For a `CARD` source, `CARD_SECURITY_CODE_REQUIRED` when a security code must be submitted with `POST /quotes/{quoteId}/card-security-code`, or `CARDHOLDER_DETAILS_REQUIRED` / `MISSING_MANDATORY_USER_INFO` when cardholder or customer details are missing or refused (in which case `details.requirements` names each resource and field to update). The quote stays `PENDING`: meet every listed requirement and execute again with a new `Idempotency-Key`, because a repeated key returns this same response.'
           content:
             application/json:
               schema:
@@ -23098,6 +23098,50 @@ components:
         | `SPENDING_RULES_DISABLED` | 403 | Spending rules for agents are not enabled for the platform |
         | `SPENDING_RULE_PROPOSALS_PAUSED` | 403 | The agent's spending rule proposals are paused for a time. Try again later |
       example: AGENT_POLICY_DENIED
+    RequirementType:
+      type: string
+      enum:
+        - CARD_SECURITY_CODE
+        - CARDHOLDER_DETAILS
+        - CUSTOMER_DETAILS
+      description: |
+        What Grid needs, and the request that provides it. This list may grow: a
+        client that meets a value it does not recognize should report it, because
+        the requirement stays unmet.
+
+        | Type | `resourceId` | Request | `fields` |
+        |------|--------------|---------|----------|
+        | `CARD_SECURITY_CODE` | The quote | `POST /quotes/{quoteId}/card-security-code`. Clears once Grid accepts the code | `cvc` |
+        | `CARDHOLDER_DETAILS` | The external card | `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder` | The missing `ExternalCardCardholder` fields, such as `fullName`, `address.line1` or `birthDate` |
+        | `CUSTOMER_DETAILS` | The customer | `PATCH /customers/{customerId}` | The missing customer fields, such as `fullName`, `address.line1` or `address.state` |
+      example: CARDHOLDER_DETAILS
+    Requirement:
+      type: object
+      description: 'Something Grid needs before an action can go ahead: which resource to update and which of its fields to send.'
+      required:
+        - type
+        - resourceId
+        - fields
+      properties:
+        type:
+          $ref: '#/components/schemas/RequirementType'
+        resourceId:
+          type: string
+          maxLength: 64
+          description: 'The resource to update: an `ExternalCard:` id for `CARDHOLDER_DETAILS`, a `Customer:` id for `CUSTOMER_DETAILS`, or a `Quote:` id for `CARD_SECURITY_CODE`.'
+          example: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
+        fields:
+          type: array
+          maxItems: 20
+          description: Dot-notation paths of the fields to send, each naming a single leaf field of the request body that meets the requirement, for example `fullName` or `address.line1`.
+          items:
+            type: string
+            maxLength: 64
+          example:
+            - fullName
+            - address.line1
+            - address.postalCode
+            - address.country
     Error400:
       type: object
       required:
@@ -23111,7 +23155,7 @@ components:
             |------------|-------------|
             | INVALID_INPUT | Invalid input provided. When Grid knows the cause, `details.refusalReason` names it. When a card cannot be issued because the customer record lacks fields, it is `CARDHOLDER_INFO_MISSING` and `details.missingFields` lists them |
             | END_USER_TERMS_VERSION_NOT_FOUND | The submitted version is not supported for the agreement it was sent for |
-            | MISSING_MANDATORY_USER_INFO | Required customer information is missing |
+            | MISSING_MANDATORY_USER_INFO | Required customer information is missing. When returned while executing a card-funded quote, `details.requirements` names the `Customer:` resource and fields to update with `PATCH /customers/{customerId}` |
             | INVITATION_ALREADY_CLAIMED | Invitation has already been claimed |
             | INVITATIONS_NOT_CONFIGURED | Invitations are not configured |
             | INVALID_UMA_ADDRESS | UMA address format is invalid |
@@ -23153,7 +23197,7 @@ components:
             | CARD_TYPE_NOT_SUPPORTED | The card's type (for example credit or prepaid) cannot be charged, or cannot be determined |
             | CARD_COUNTRY_NOT_SUPPORTED | Cards from the card's issuing country are not supported, or the country cannot be determined |
             | CARD_SECURITY_CODE_REQUIRED | The quote lists a `CARD_SECURITY_CODE` requirement. Send the code with `POST /quotes/{quoteId}/card-security-code`, then execute again |
-            | CARDHOLDER_DETAILS_REQUIRED | The quote lists a `CARDHOLDER_DETAILS` requirement. Set the missing fields with `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder`, then execute again |
+            | CARDHOLDER_DETAILS_REQUIRED | The quote requires cardholder details before it can be executed. `details.requirements` names each unmet requirement (the `ExternalCard:` fields for `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder`, and any `Customer:` fields for `PATCH /customers/{customerId}` when both are missing), then execute again |
             | CARDHOLDER_KYC_NOT_APPROVED | The cardholder's KYC status is not `APPROVED`, so a card cannot be issued |
             | ACCOUNTHOLDER_AGREEMENT_NOT_ACCEPTED | The customer create request omits an accountholder agreement its accounts require |
             | CARDHOLDER_AGREEMENT_NOT_ACCEPTED | The customer has not accepted the cardholder agreement the platform requires before a card is issued |
@@ -23281,6 +23325,11 @@ components:
               items:
                 type: string
                 example: PHONE_NUMBER
+            requirements:
+              type: array
+              description: Unmet requirements that must be satisfied before the request can succeed. Present on `CARDHOLDER_DETAILS_REQUIRED`, and on `MISSING_MANDATORY_USER_INFO` when returned while executing a card-funded quote.
+              items:
+                $ref: '#/components/schemas/Requirement'
           additionalProperties: true
     Error501:
       type: object
@@ -25091,48 +25140,6 @@ components:
         | `ACTIVE` | The card can be used for the capability |
         | `REQUIREMENTS_DUE` | The capability's `requirements` must be met first |
       example: ACTIVE
-    RequirementType:
-      type: string
-      enum:
-        - CARD_SECURITY_CODE
-        - CARDHOLDER_DETAILS
-      description: |
-        What Grid needs, and the request that provides it. This list may grow: a
-        client that meets a value it does not recognize should report it, because
-        the requirement stays unmet.
-
-        | Type | `resourceId` | Request | `fields` |
-        |------|--------------|---------|----------|
-        | `CARD_SECURITY_CODE` | The quote | `POST /quotes/{quoteId}/card-security-code`. Clears once Grid accepts the code | `cvc` |
-        | `CARDHOLDER_DETAILS` | The external card | `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder` | The missing `ExternalCardCardholder` fields, such as `fullName`, `address.line1` or `birthDate` |
-      example: CARDHOLDER_DETAILS
-    Requirement:
-      type: object
-      description: 'Something Grid needs before an action can go ahead: which resource to update and which of its fields to send.'
-      required:
-        - type
-        - resourceId
-        - fields
-      properties:
-        type:
-          $ref: '#/components/schemas/RequirementType'
-        resourceId:
-          type: string
-          maxLength: 64
-          description: 'The resource to update: an `ExternalCard:` id for `CARDHOLDER_DETAILS`, a `Quote:` id for `CARD_SECURITY_CODE`.'
-          example: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
-        fields:
-          type: array
-          maxItems: 20
-          description: Dot-notation paths of the fields to send, each naming a single leaf field of the request body that meets the requirement, for example `fullName` or `address.line1`.
-          items:
-            type: string
-            maxLength: 64
-          example:
-            - fullName
-            - address.line1
-            - address.postalCode
-            - address.country
     ExternalCardCapability:
       type: object
       description: One use of an external card and what it still needs. The requirements cover any charge the capability can make on this card, so meeting them when the card is added avoids requirements on later quotes.
