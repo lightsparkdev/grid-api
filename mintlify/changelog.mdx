@@ -11,6 +11,14 @@ changes and roadmap, [contact our team](https://www.lightspark.com/contact).
 
 <Update label="December 2026">
 
+## `singleUse` on `POST /cards`
+
+`POST /cards` accepts an optional `singleUse` boolean. A single-use card closes after
+its first approved authorization, so it can pay for one purchase. The field is in the
+API ahead of the feature: it has no effect yet, and a card created with `singleUse:
+true` is a regular card for now. See
+[Issuing cards](/cards/card-management/issuing-cards#single-use-cards).
+
 ## Receiver lookup failures caused by the counterparty return `424`
 
 When the receiving counterparty causes a receiver lookup to fail, Grid now returns `424

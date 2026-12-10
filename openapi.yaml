@@ -44960,6 +44960,11 @@ components:
           example: AbCd1234EfGh5678
         form:
           $ref: '#/components/schemas/CardForm'
+        singleUse:
+          type: boolean
+          default: false
+          description: 'Set to `true` to issue a single-use card: a card that closes after its first approved authorization, so it can pay for one purchase. Later purchase attempts are declined, and refunds to the card are still accepted. Single-use cards are not available yet. Until they launch, this field has no effect and the card is issued as a regular card. Omit it or send `false` for a regular card.'
+          example: false
         fundingSource:
           type: string
           description: Internal account id, or the id of a crypto external account that carries `providerWallet`, that funds this card. The account must belong to the customer and be denominated in a card-eligible currency; otherwise the request is rejected with `INVALID_INPUT`. A provider wallet funds the card only while a delegated key on it is `ACTIVE`.
