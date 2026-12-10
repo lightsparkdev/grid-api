@@ -190,6 +190,7 @@
               "payouts-and-b2b/depositing-funds/ach-pull",
               "payouts-and-b2b/depositing-funds/open-banking",
               "payouts-and-b2b/payment-flow/send-payment",
+              "payouts-and-b2b/payment-flow/swift-payouts",
               "payouts-and-b2b/payment-flow/recipient-descriptors",
               "payouts-and-b2b/payment-flow/assessing-fees",
               "payouts-and-b2b/payment-flow/list-transactions",
