@@ -3,3 +3,4 @@ description: Type of asset
 enum:
   - USDC
   - USDT
+  - EURC

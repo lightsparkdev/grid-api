@@ -36,9 +36,10 @@ properties:
 
       For customers in a region where Strong Customer Authentication is
       required (the EU), rule-based accounts are available in `EUR`, `USDC`,
-      and `BTC`, and every sweep converts currency: an `EUR` account sweeps to
-      a crypto destination, and a `USDC` or `BTC` account sweeps to an `EUR`
-      destination. See the rule-based accounts guide for the supported
+      `EURC`, and `BTC`, and every sweep converts currency: an `EUR` account
+      sweeps to a crypto destination, and a `USDC`, `EURC` or `BTC` account
+      sweeps to an `EUR` destination. An `EURC` account is issued a deposit
+      address on `ETHEREUM` and `SOLANA` only. See the rule-based accounts guide for the supported
       combinations.
     example: USD
   onBehalfOfCustomerId:
