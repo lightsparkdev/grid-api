@@ -1,0 +1,18 @@
+type: object
+required:
+  - consentId
+  - expiresAt
+properties:
+  consentId:
+    type: string
+    description: >-
+      Opaque identifier of this consent. Send it with the cardholder's code
+      to fetch the card's encrypted details.
+    example: CardDetailsConsent:019542f5-b3e7-1d02-0000-000000000006
+  expiresAt:
+    type: string
+    format: date-time
+    description: >-
+      The cardholder's code must be sent with
+      `POST /cards/{id}/encrypted-details` before this time.
+    example: '2026-05-08T14:16:00Z'

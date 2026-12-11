@@ -1,0 +1,100 @@
+parameters:
+  - name: id
+    in: path
+    description: System-generated unique card identifier
+    required: true
+    schema:
+      type: string
+post:
+  summary: Get encrypted card details
+  description: >-
+    Confirms the consent with the cardholder's code and returns the card's
+    number and CVV encrypted to the RSA `publicKey` you send, plus its expiry.
+    Grid uses the cardholder's approval for this one request only. It does
+    not keep the approval, and it revokes it with the card issuer before
+    responding, whether or not the request succeeds. To show the details again, start a new
+    consent. Sandbox requires a consent too.
+
+
+    A wrong code can be retried with the same consent up to 5 times in all,
+    until it expires.
+
+
+    Generate the key pair in the cardholder's app and decrypt there. Grid
+    passes along only ciphertext and cannot read the card number. Your app
+    does read it, so it, and anything it sends the number to, is in scope for
+    PCI DSS on your side.
+
+
+    Every call is audit-logged with the requesting actor.
+  operationId: getCardEncryptedDetails
+  tags:
+    - Cards
+  security:
+    - BasicAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/cards/CardEncryptedDetailsRequest.yaml
+  responses:
+    '200':
+      description: The card's encrypted details.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/cards/CardEncryptedDetailsResponse.yaml
+    '400':
+      description: >-
+        `publicKey` is not a base64 DER SubjectPublicKeyInfo RSA key of at
+        least 2048 bits, the code is wrong, or `consentId` names no usable
+        consent for this card: it has expired, was already used, or has had 5
+        attempts. Start a new consent for the last three.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '403':
+      description: >-
+        Forbidden. The session has no attributable actor to audit the read
+        against.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '404':
+      description: Card not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: >-
+        Conflict. The card's `cardCapabilities.supportsEncryptedPanReveal` is
+        false. This capability is fixed for the card, so retrying will not
+        help.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml
+    '501':
+      description: >-
+        Not implemented in this environment. Cards are not enabled for every
+        Grid deployment.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error501.yaml

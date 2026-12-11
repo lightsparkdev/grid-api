@@ -1,0 +1,74 @@
+parameters:
+  - name: id
+    in: path
+    description: System-generated unique card identifier
+    required: true
+    schema:
+      type: string
+post:
+  summary: Start consent to read encrypted card details
+  description: >-
+    EU cards only: use when the card's
+    `cardCapabilities.supportsEncryptedPanReveal` is true. Sends a one-time
+    code to the cardholder's phone and returns a consent. Send the consent and
+    the code with `POST /cards/{id}/encrypted-details` to get the card's
+    details encrypted to a key only your app holds. See the "EU cards:
+    encrypted card details" guide.
+
+
+    Starting a new consent does not cancel an earlier one. You can start at
+    most 5 consents per cardholder per hour, across all their cards. Every
+    start is audit-logged with the requesting actor.
+  operationId: startCardEncryptedDetailsConsent
+  tags:
+    - Cards
+  security:
+    - BasicAuth: []
+  responses:
+    '201':
+      description: Code sent to the cardholder.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/cards/CardEncryptedDetailsConsentResponse.yaml
+    '429':
+      description: More than 5 consent starts for this card's cardholder in an hour. Retry after the `Retry-After` interval.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error429.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '404':
+      description: Card not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: >-
+        Conflict. The card's `cardCapabilities.supportsEncryptedPanReveal` is
+        false. This capability is fixed for the card, so retrying will not
+        help.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml
+    '501':
+      description: >-
+        Not implemented in this environment. Cards are not enabled for every
+        Grid deployment.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error501.yaml

@@ -4,6 +4,7 @@ required:
   - supportsVelocityLimits
   - supports3dSecurePassword
   - supportsPanReveal
+  - supportsEncryptedPanReveal
   - supportsDigitalWalletTokenization
 properties:
   supportsVelocityLimits:
@@ -27,6 +28,14 @@ properties:
       Whether cards in this program can be revealed through
       `POST /cards/{id}/reveal`.
     example: true
+  supportsEncryptedPanReveal:
+    type: boolean
+    description: >-
+      EU cards only. Whether your app can read this card's number and CVV,
+      encrypted to a key it holds, through `POST /cards/{id}/encrypted-details`
+      after the cardholder confirms a code. When true, `supportsPanReveal` is
+      false.
+    example: false
   supportsDigitalWalletTokenization:
     type: boolean
     description: >-
