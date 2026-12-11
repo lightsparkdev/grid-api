@@ -1,5 +1,8 @@
 type: string
-description: Type of asset
+description: >-
+  Type of asset. `EURC` is currently available only for customers based in
+  the EU.
 enum:
   - USDC
   - USDT
+  - EURC

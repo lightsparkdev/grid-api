@@ -177,8 +177,9 @@ For customers in a region where Strong Customer Authentication (SCA) is required
 
 | Currency | What payers send to | Supported destinations |
 |----------|---------------------|------------------------|
-| `EUR` | A dedicated IBAN | A crypto external account owned by the account holder (for example, a USDC wallet), or the account holder's own `USDC` or `BTC` internal account |
+| `EUR` | A dedicated IBAN | A crypto external account owned by the account holder (for example, a USDC wallet), or the account holder's own `USDC`, `EURC` or `BTC` internal account |
 | `USDC` | A dedicated deposit address | An `EUR` external bank account owned by the account holder, or their own `EUR` internal account |
+| `EURC` | A dedicated deposit address on `ETHEREUM` or `SOLANA` | An `EUR` external bank account owned by the account holder, or their own `EUR` internal account |
 | `BTC` | A dedicated deposit address | An `EUR` external bank account owned by the account holder, or their own `EUR` internal account |
 
 A same-currency destination isn't supported, and neither are `remittanceInformation` or `purposeOfPayment` on the sweep rule. A customer can hold up to 10 rule-based accounts.

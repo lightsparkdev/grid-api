@@ -26422,7 +26422,7 @@ components:
           description: |-
             Currency code the account is denominated in. Rule-based accounts are currently available in `USD`, `USDC`, `USDT`, and `OUSD`. A `USD` account is issued its own bank account number; a `USDC` or `USDT` account is issued its own deposit address on each network your platform supports, and an `OUSD` account one on `TEMPO`.
 
-            For customers in a region where Strong Customer Authentication is required (the EU), rule-based accounts are available in `EUR`, `USDC`, and `BTC`, and every sweep converts currency: an `EUR` account sweeps to a crypto destination, and a `USDC` or `BTC` account sweeps to an `EUR` destination. See the rule-based accounts guide for the supported combinations.
+            For customers in a region where Strong Customer Authentication is required (the EU), rule-based accounts are available in `EUR`, `USDC`, `EURC`, and `BTC`, and every sweep converts currency: an `EUR` account sweeps to a crypto destination, and a `USDC`, `EURC` or `BTC` account sweeps to an `EUR` destination. An `EURC` account is issued a deposit address on `ETHEREUM` and `SOLANA` only. See the rule-based accounts guide for the supported combinations.
           example: USD
         onBehalfOfCustomerId:
           type: string
@@ -26946,10 +26946,11 @@ components:
           example: 4Nd1m6Qkq7RfKuE5vQ9qP9Tn6H94Ueqb4xXHzsAbd8Wg
     StablecoinAssetType:
       type: string
-      description: Type of asset
+      description: Type of asset. `EURC` is currently available only for customers based in the EU.
       enum:
         - USDC
         - USDT
+        - EURC
     PaymentSolanaWalletInfo:
       title: Solana Wallet
       allOf:
