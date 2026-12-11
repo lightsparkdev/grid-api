@@ -15,7 +15,7 @@ A single internal account can hold one `EMAIL_OTP` credential, one `SMS_OTP` cre
 When a Global Account's wallet is created depends on your platform's `embeddedWalletConfig.walletProvisioning`, set with [`PATCH /config`](/api-reference/platform-configuration/update-platform-configuration). Grid reads it once, when the customer's first Global Account opens.
 
 - **`AT_CUSTOMER_CREATE`** (default): Grid creates the wallet when the customer's Global Account opens, with an `EMAIL_OTP` credential tied to the customer email on file. Use that credential to mint the first session. See <a href="#default-email-otp-credential">Default Email OTP credential</a>. A customer with no email on file when the account opens gets the `AT_FIRST_CREDENTIAL` behavior.
-- **`AT_FIRST_CREDENTIAL`**: the Global Account is created as `PENDING`, with no wallet and no credentials. The first credential you add with `POST /auth/credentials` creates the wallet, with that credential as its only one. It needs no signature and returns `201`. It can be `EMAIL_OTP`, `OAUTH`, `PASSKEY`, or `EVM_WALLET`. An `EMAIL_OTP` first credential uses the customer email on file. `SMS_OTP` cannot be first and returns `409 WALLET_NOT_PROVISIONED`.
+- **`AT_FIRST_CREDENTIAL`**: the Global Account is created as `PENDING`, with no wallet and no credentials. The first credential you add with `POST /auth/credentials` creates the wallet, with that credential as its only one. It needs no signature and returns `201`. It can be `EMAIL_OTP`, `OAUTH`, `PASSKEY`, `IMPORTED_PASSKEY`, or `EVM_WALLET`. An `EMAIL_OTP` first credential uses the customer email on file. `SMS_OTP` cannot be first and returns `409 WALLET_NOT_PROVISIONED`.
 
 While Grid is still creating a wallet, `POST /auth/credentials` returns `409 WALLET_NOT_PROVISIONED`. Retry once the account's `status` is `ACTIVE`. Activate the first credential the same way you would any new credential of its type, as described below. An `EVM_WALLET` first credential also proves control of the wallet first. See <a href="#as-the-accounts-first-credential">EVM wallet registration</a>.
 
@@ -419,6 +419,50 @@ sequenceDiagram
   G-->>IB: 200 AuthSession { id, expiresAt }
   IB-->>C: { sessionId, expiresAt }
 ```
+
+### Import a passkey
+
+Use an `IMPORTED_PASSKEY` request when the customer already has a passkey, one created for your own site or app and not through Grid, and you want it on their Grid wallet without a new `navigator.credentials.create()`. Send the passkey's id, its public key, and the relying-party id it was created for:
+
+```bash
+curl -X POST "$GRID_BASE_URL/auth/credentials" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "IMPORTED_PASSKEY",
+    "accountId": "InternalAccount:019542f5-b3e7-1d02-0000-000000000002",
+    "nickname": "iPhone Face-ID",
+    "credentialId": "KEbWNCc7NgaYnUyrNeFGX9_3Y-8oJ3KwzjnaiD1d1LVTxR7v3CaKfCz2Vy_g_MHSh7yJ8yL0Pxg6jo_o0hYiew",
+    "publicKey": "pQECAyYgASFYID5PQTZQQg6haZFQWFzqfAOyQ_ENsMH8xxQ4GRiNPsqrIlggU8IVUOV8qpgk_Jh-OTaLuZL52KdX1fTht07X4DiQPow",
+    "rpId": "example.com"
+  }'
+```
+
+- `credentialId` is the passkey's credential id, base64url-encoded, 1 to 384 bytes.
+- `publicKey` is the COSE key your site stored when the passkey was created, base64url-encoded. Grid accepts ES256 (-7) on P-256, or RS256 (-257) of at least 2048 bits.
+- `rpId` is the relying-party id the passkey was created for, for example your site's domain. It is a domain name only, with no scheme, port or path. Grid lower-cases it.
+
+Grid does not ask the passkey to sign anything at registration, so it relies on you to send the right key for the right customer. A wrong key or relying-party id is only discovered when the customer next signs in.
+
+Once registered, the credential is an ordinary `PASSKEY`: it is returned with that type, and signs in and is removed like any other. See <a href="#passkey-reauthentication">Passkey reauthentication</a>.
+
+What the call returns depends on whether the account already has a wallet, as for a new passkey:
+
+- **No wallet yet**, as under `AT_FIRST_CREDENTIAL` (see <a href="#when-the-wallet-is-created">When the wallet is created</a>): the call creates the wallet, with this passkey as its only credential, and returns `201` with a `PASSKEY` `AuthMethod`. No session signature is needed.
+- **Existing wallet**: the call returns `202` with `payloadToSign` and `requestId`. Stamp `payloadToSign` with the session signing key of an active session on an existing credential, then retry the same request, with the same body, adding `Grid-Wallet-Signature` and `Request-Id`. Grid returns `201` with the `AuthMethod`. This retry can return a <a href="#handling-a-still-processing-response">still-processing `200`</a>; re-send it until you get the `201`. An administrator's session cannot approve the add (`403 FORBIDDEN`).
+
+Grid does not stop the same passkey being imported on more than one wallet, but keep one wallet per passkey unless you have a reason to share it. Importing a passkey that is already a credential on the same account returns `400 PASSKEY_CREDENTIAL_ALREADY_EXISTS`.
+
+In sandbox, the signer compares a sign-in's origin with `https://<rpId>`, so a sign-in from a subdomain, a port or a native app is refused.
+
+#### Imported passkey errors
+
+| Status | Code | When |
+|---|---|---|
+| `400` | `PASSKEY_CREDENTIAL_ALREADY_EXISTS` | The passkey is already a credential on this account. |
+| `400` | `INVALID_INPUT` | `credentialId` is not base64url, is empty or is longer than 384 bytes, `publicKey` is not a COSE key Grid accepts, or `rpId` is not a domain name. |
+| `403` | `FORBIDDEN` | An administrator's session signed the approval. |
+| `409` | `WALLET_NOT_PROVISIONED` | Grid is still creating the account's wallet. |
 
 ## OAuth (OIDC)
 

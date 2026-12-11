@@ -8634,11 +8634,13 @@ paths:
 
         When a customer's embedded-wallet account opens under `AT_CUSTOMER_CREATE` (see `walletProvisioning`), Grid creates the wallet with an `EMAIL_OTP` credential tied to the customer email on the account. Use this endpoint to add another credential (`SMS_OTP`, `OAUTH`, or `PASSKEY`), or to add `EMAIL_OTP` / `SMS_OTP` back after it has been removed. The account holder may have one `EMAIL_OTP` and one `SMS_OTP` credential per internal account; multiple distinct `PASSKEY` credentials may be registered. Administrators' credentials, added with `POST /auth/admin-credentials`, are not counted.
 
-        On an account with no wallet and no wallet create under way, the first `EMAIL_OTP`, `OAUTH`, `PASSKEY` or `EVM_WALLET` credential needs no signature. It creates the wallet, with that credential as its only one, and returns `201`. While Grid is still creating the wallet, or for `SMS_OTP`, the call gets `409 WALLET_NOT_PROVISIONED`.
+        On an account with no wallet and no wallet create under way, the first `EMAIL_OTP`, `OAUTH`, `PASSKEY`, `IMPORTED_PASSKEY` or `EVM_WALLET` credential needs no signature. It creates the wallet, with that credential as its only one, and returns `201`. While Grid is still creating the wallet, or for `SMS_OTP`, the call gets `409 WALLET_NOT_PROVISIONED`.
 
         Once the account has a wallet, adding a credential requires a signature from an existing verified credential on the same account. An administrator's session cannot sign it: a credential added here carries no `adminReference`, so it would outlive the administrator's removal. Grid refuses an administrator's signature with `403 FORBIDDEN`; administrators add their own credentials with `POST /auth/admin-credentials`. Call this endpoint with the new credential's details to receive `202` with `payloadToSign` and `requestId`. Use the session API keypair of an existing verified credential (the session signing key the client holds for it) to build an API-key stamp over `payloadToSign`, then retry the same request with that full stamp as the `Grid-Wallet-Signature` header and the `requestId` echoed back as the `Request-Id` header. The signed retry returns `201` with the created `AuthMethod`. For OTP credentials, the one-time password is triggered on the signed retry, and the credential must then be activated via `POST /auth/credentials/{id}/verify`.
 
         An `EVM_WALLET` credential first proves that the user controls the wallet. The first call returns `202` with a `payloadToSign` message and a `requestId`. Grid writes the message: plain text that opens with the platform's embedded-wallet `appName` ("<appName> wants to link this wallet to your account.") and names the address, the account, a random nonce, and when it was issued and expires. The client constructs nothing. Have the wallet sign that message as given, then retry the same request with the signature as the `Grid-Wallet-Ownership-Signature` header and the `requestId` as `Request-Id`. If the account has no wallet yet, that retry creates it, with this wallet as its only credential, and returns `201`. Otherwise it returns a second `202`, whose `payloadToSign` an existing verified credential's session stamps as above, and that retry returns `201`. The same wallet may be a credential on more than one internal account.
+
+        An `IMPORTED_PASSKEY` credential registers a passkey the customer already has, one created for your own site or app and not through Grid. Send the passkey's id, its public key, and the relying-party id it was created for. Grid does not ask the passkey to sign anything at registration, so it relies on you to send the right key for the right customer: a wrong key or relying-party id is only discovered when the customer next signs in. Once registered, the credential is an ordinary `PASSKEY`: it is returned with that type, and signs in and is removed like any other. Registration follows the `PASSKEY` flow above: with no wallet it creates the wallet and returns `201`, and with a wallet the first call returns `202` and the signed retry, with the same body, returns `201`. Grid does not stop the same passkey being imported on more than one wallet, but keep one wallet per passkey unless you have a reason to share it.
       operationId: createAuthCredential
       tags:
         - Embedded Wallet Auth
@@ -8720,6 +8722,15 @@ paths:
                   type: EVM_WALLET
                   accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
                   address: '0x2c7536E3605D9C16a7a3D7b1898e529396a65c23'
+              importedPasskey:
+                summary: Import a passkey the customer already has
+                value:
+                  type: IMPORTED_PASSKEY
+                  accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+                  nickname: iPhone Face-ID
+                  credentialId: KEbWNCc7NgaYnUyrNeFGX9_3Y-8oJ3KwzjnaiD1d1LVTxR7v3CaKfCz2Vy_g_MHSh7yJ8yL0Pxg6jo_o0hYiew
+                  publicKey: pQECAyYgASFYID5PQTZQQg6haZFQWFzqfAOyQ_ENsMH8xxQ4GRiNPsqrIlggU8IVUOV8qpgk_Jh-OTaLuZL52KdX1fTht07X4DiQPow
+                  rpId: example.com
       responses:
         '200':
           description: 'An additional-credential setup leg''s underlying wallet-provider activity is still in flight — a `WalletOperationProcessing` body with `status: "PROCESSING"`. The client re-sends the byte-identical stamped retry (same `Request-Id`) until the credential is added; the backend also reconciles the activity to terminal on its own.'
@@ -8831,7 +8842,7 @@ paths:
                     requestId: Request:7c4a8d09-ca37-4e3e-9e0d-8c2b3e9a1f21
                     expiresAt: '2026-04-08T15:35:00Z'
         '400':
-          description: Bad request. Returned with `EMAIL_OTP_CREDENTIAL_ALREADY_EXISTS` when registering an email OTP credential while the account holder already has one (administrators' credentials are not counted), `SMS_OTP_CREDENTIAL_ALREADY_EXISTS` when registering an SMS OTP credential while one already exists, `PASSKEY_CREDENTIAL_ALREADY_EXISTS` when registering a passkey whose WebAuthn credentialId is already attached to the internal account, `WALLET_CREDENTIAL_ALREADY_EXISTS` when registering an EVM wallet already attached to the internal account, or `INVALID_INPUT` when an OAuth `oidcToken` is malformed or has an unsupported issuer, or when a passkey's key algorithm is not ES256 (-7) or RS256 (-257).
+          description: Bad request. Returned with `EMAIL_OTP_CREDENTIAL_ALREADY_EXISTS` when registering an email OTP credential while the account holder already has one (administrators' credentials are not counted), `SMS_OTP_CREDENTIAL_ALREADY_EXISTS` when registering an SMS OTP credential while one already exists, `PASSKEY_CREDENTIAL_ALREADY_EXISTS` when registering a passkey whose WebAuthn credentialId is already attached to the internal account, `WALLET_CREDENTIAL_ALREADY_EXISTS` when registering an EVM wallet already attached to the internal account, or `INVALID_INPUT` when an OAuth `oidcToken` is malformed or has an unsupported issuer, or when a passkey's key algorithm is not ES256 (-7) or RS256 (-257). For `IMPORTED_PASSKEY`, `INVALID_INPUT` is also returned when `credentialId` is not base64url, is empty or is longer than 384 bytes, when `publicKey` is not a COSE key Grid accepts, or when `rpId` is not a domain name.
           content:
             application/json:
               schema:
@@ -39639,6 +39650,45 @@ components:
       allOf:
         - $ref: '#/components/schemas/AuthCredentialCreateRequest'
         - $ref: '#/components/schemas/EvmWalletCredentialCreateRequestFields'
+    ImportedPasskeyCredentialCreateRequest:
+      title: Imported Passkey Credential Create Request
+      description: A passkey the customer already has, one created for your own site or app and not through Grid, registered by its id, its public key and the relying-party id it was created for. Grid does not ask the passkey to sign anything at registration. The credential this creates is a `PASSKEY`.
+      type: object
+      required:
+        - type
+        - accountId
+        - nickname
+        - credentialId
+        - publicKey
+        - rpId
+      properties:
+        type:
+          type: string
+          enum:
+            - IMPORTED_PASSKEY
+          description: Discriminator value identifying this as a passkey that already exists outside Grid.
+        accountId:
+          type: string
+          description: Identifier of the internal account that this credential will authenticate.
+          example: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+        nickname:
+          type: string
+          maxLength: 100
+          description: 'Human-readable identifier for the passkey (e.g. "iPhone Face-ID", "YubiKey 5C"). Leading and trailing whitespace is ignored. Must be 1-100 characters and may contain Unicode letters, numbers, spaces, and the following separators: period, underscore, hyphen, apostrophe, and parentheses. Shown back on AuthMethod responses and in credential listings.'
+          example: iPhone Face-ID
+        credentialId:
+          type: string
+          description: The passkey's credential id, base64url-encoded. Corresponds to `PublicKeyCredential.rawId`. 1 to 384 bytes.
+          example: KEbWNCc7NgaYnUyrNeFGX9_3Y-8oJ3KwzjnaiD1d1LVTxR7v3CaKfCz2Vy_g_MHSh7yJ8yL0Pxg6jo_o0hYiew
+        publicKey:
+          type: string
+          description: The passkey's public key, as the COSE key your site stored when the passkey was created, base64url-encoded. Grid accepts ES256 (COSE algorithm -7) on P-256, or RS256 (-257) of at least 2048 bits. Any other key is refused with `400 INVALID_INPUT` on `publicKey`.
+          example: pQECAyYgASFYID5PQTZQQg6haZFQWFzqfAOyQ_ENsMH8xxQ4GRiNPsqrIlggU8IVUOV8qpgk_Jh-OTaLuZL52KdX1fTht07X4DiQPow
+        rpId:
+          type: string
+          maxLength: 253
+          description: The relying-party id the passkey was created for, for example your site's domain. A domain name only, with no scheme, port or path. Grid lower-cases it. The sandbox signer compares a sign-in's origin with `https://<rpId>`, so in sandbox a sign-in from a subdomain, a port or a native app is refused.
+          example: example.com
     AuthCredentialCreateRequestOneOf:
       oneOf:
         - $ref: '#/components/schemas/EmailOtpCredentialCreateRequest'
@@ -39646,6 +39696,7 @@ components:
         - $ref: '#/components/schemas/OauthCredentialCreateRequest'
         - $ref: '#/components/schemas/PasskeyCredentialCreateRequest'
         - $ref: '#/components/schemas/EvmWalletCredentialCreateRequest'
+        - $ref: '#/components/schemas/ImportedPasskeyCredentialCreateRequest'
       discriminator:
         propertyName: type
         mapping:
@@ -39654,6 +39705,7 @@ components:
           OAUTH: '#/components/schemas/OauthCredentialCreateRequest'
           PASSKEY: '#/components/schemas/PasskeyCredentialCreateRequest'
           EVM_WALLET: '#/components/schemas/EvmWalletCredentialCreateRequest'
+          IMPORTED_PASSKEY: '#/components/schemas/ImportedPasskeyCredentialCreateRequest'
     AuthCredentialVerifyRequest:
       type: object
       required:
