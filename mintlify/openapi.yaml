@@ -37927,7 +37927,7 @@ components:
               allOf:
                 - $ref: '#/components/schemas/CryptoRefundDestination'
               description: Optional. Where the deposit is returned if the quote cannot complete. Applies only when `currency` is a stablecoin, and its `cryptoNetwork` must match the quote's `cryptoNetwork`. The address the deposit was sent from is safe only when it is the customer's own wallet. When omitted, a failed quote returns the deposit to the customer's internal account for that currency.
-          description: Fund the quote using a real-time funding source (RTP, SEPA Instant, Spark, Stables, etc.). This will require manual just-in-time funding using `paymentInstructions` in the response. Because quotes expire quickly, this option is only valid for instant payment methods. Do not try to fund a quote with a non-instant payment method (ACH, etc.).
+          description: Fund the quote using a real-time funding source (RTP, SEPA Instant, Spark, Stables, etc.). This will require manual just-in-time funding using `paymentInstructions` in the response. Because quotes expire quickly, this option is only valid for instant payment methods. Do not try to fund a quote with a non-instant payment method (ACH, etc.). A stablecoin deposit on any `cryptoNetwork` other than `SPARK` must be at least 0.50 of the stablecoin (500000 for USDC or USDT, which use 6 decimal places). A quote whose `totalSendingAmount` is smaller is refused with `400 INVALID_INPUT`.
     CardQuoteSource:
       title: Card
       allOf:
