@@ -94,6 +94,17 @@ Each balance change is one movement of the balance, so one transaction can produ
 `transactionId` is `null` for an adjustment with no transaction behind it. List it with a generic description, such as "Account adjustment".
 </Note>
 
+### Cards funded from an Embedded Wallet
+
+A card funded from a customer's USDL Embedded Wallet pays through the customer's USD internal account. When a purchase clears, Grid converts the wallet's USDL to USD in that account and pays the purchase from there. The wallet has no statement of its own, so the card's activity appears on the USD account's statement:
+
+- **Use the USD account's id.** Pass the customer's USD internal account (`type: INTERNAL_FIAT`) to [List balance changes](/api-reference/periodic-statements/list-balance-changes-for-a-period) and to [Send a receipt for a periodic statement](/api-reference/periodic-statements/send-a-receipt-for-a-periodic-statement). Both refuse the `EMBEDDED_WALLET` account's id with `400 INVALID_INPUT`.
+- **Expect a credit and matching debits for each card transaction.** The credit is the USD converted in from the wallet. The debits are the purchase and any fee on it. All of them carry the card transaction's `transactionId` and sum to zero, so the purchase leaves the USD balance where it was. A merchant refund is the same pair in reverse, and the refunded money goes back to the wallet.
+- **The pair can span two months.** The credit posts when the purchase clears and the debit when it settles. A purchase that clears at the end of a month can have its credit on that month's statement and its debit on the next.
+- **A statement is due for the month.** These lines are balance changes on the USD account, so a month with a wallet-funded card transaction needs a statement even when its lines net to zero. The month also waits for card settlement, the same as for a card funded from the USD account.
+
+The statement shows the wallet's money only when it passes through the USD account, as for card spending or a quote from the USD account into the wallet. To list the wallet's own activity, call [List transactions](/api-reference/transactions/list-transactions) once with `receiverAccountIdentifier` set to the wallet's id, for money into it, and once with `senderAccountIdentifier` set to the wallet's id, for money out of it. To list a card's purchases and refunds, call it with `cardId`.
+
 ## Example: build a monthly statement
 
 Once the month has settled, read the account holder and account, list the month's balance changes, look up each line's transaction, render the statement, deliver it, and send Grid the receipt.
