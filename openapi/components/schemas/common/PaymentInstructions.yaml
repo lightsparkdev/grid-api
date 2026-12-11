@@ -21,6 +21,8 @@ properties:
     oneOf:
     - $ref: ../common/PaymentUsdAccountInfo.yaml
     - $ref: ../common/PaymentEurAccountInfo.yaml
+    - $ref: ../common/PaymentGbpAccountInfo.yaml
+    - $ref: ../common/PaymentSgdAccountInfo.yaml
     - $ref: ../common/PaymentSwiftAccountInfo.yaml
     - $ref: ../common/PaymentMxnAccountInfo.yaml
     - $ref: ../common/PaymentBrlAccountInfo.yaml
@@ -45,6 +47,8 @@ properties:
       mapping:
         USD_ACCOUNT: ../common/PaymentUsdAccountInfo.yaml
         EUR_ACCOUNT: ../common/PaymentEurAccountInfo.yaml
+        GBP_ACCOUNT: ../common/PaymentGbpAccountInfo.yaml
+        SGD_ACCOUNT: ../common/PaymentSgdAccountInfo.yaml
         SWIFT_ACCOUNT: ../common/PaymentSwiftAccountInfo.yaml
         MXN_ACCOUNT: ../common/PaymentMxnAccountInfo.yaml
         BRL_ACCOUNT: ../common/PaymentBrlAccountInfo.yaml
