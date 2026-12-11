@@ -1,0 +1,40 @@
+title: Beneficial Owner Share Create Request
+type: object
+required:
+  - customerId
+  - roles
+  - ownershipPercentage
+  - shareToken
+properties:
+  customerId:
+    type: string
+    description: The ID of the business customer this beneficial owner is associated with
+    example: Customer:019542f5-b3e7-1d02-0000-000000000001
+  roles:
+    type: array
+    minItems: 1
+    items:
+      $ref: ./BeneficialOwnerRole.yaml
+    description: Roles of this person within the business
+    example:
+      - UBO
+      - DIRECTOR
+  title:
+    type: string
+    maxLength: 128
+    description: Job title of this person within the business, such as Chief Executive Officer. Sent to the banking partner for a control person.
+    example: Chief Executive Officer
+  ownershipPercentage:
+    type: integer
+    description: Percentage of ownership in the business (0-100). Relevant when role includes UBO.
+    minimum: 0
+    maximum: 100
+    example: 51
+  personalInfo:
+    $ref: ./BeneficialOwnerPersonalInfo.yaml
+    description: >-
+      Personal details that take priority over the shared data. Every field is
+      optional. A field missing from both this object and the shared data is
+      reported on the business customer's verification.
+  shareToken:
+    $ref: ./KycShareToken.yaml
