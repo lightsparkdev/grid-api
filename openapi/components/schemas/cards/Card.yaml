@@ -32,6 +32,22 @@ properties:
     $ref: ./CardBrand.yaml
   form:
     $ref: ./CardForm.yaml
+  isSingleUse:
+    type: boolean
+    description: >-
+      Whether the card is a single-use card: one that closes after its first
+      approved authorization. Fixed at issuance.
+    example: false
+  spendLimit:
+    type: integer
+    format: int64
+    minimum: 1
+    description: >-
+      The most a single-use card can be charged in its one purchase, in the
+      smallest unit of `currency`, when one was set with `POST /cards`. Absent
+      when the card was issued without one, and on every card that is not
+      single-use.
+    example: 4999
   pinStatus:
     $ref: ./CardPinStatus.yaml
   pinUnblockAvailableAt:

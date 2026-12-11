@@ -11,11 +11,16 @@ changes and roadmap, [contact our team](https://www.lightspark.com/contact).
 
 <Update label="December 2026">
 
-## `singleUse` on `POST /cards`
+## Single-use cards and a chosen expiration date on `POST /cards`
 
-`POST /cards` accepts an optional `singleUse` boolean. A single-use card closes after
-its first approved authorization, so it can pay for one purchase. See
+`POST /cards` accepts an optional `isSingleUse` boolean. A single-use card closes after
+its first approved authorization, so it can pay for one purchase, and an optional
+`spendLimit` caps what that purchase can cost. `Card` reports both. `isSingleUse` replaces
+the `singleUse` field. See
 [Issuing cards](/cards/card-management/issuing-cards#single-use-cards).
+
+`POST /cards` also accepts `expMonth` and `expYear` to choose the expiration date of any
+card, in place of the issuer's default.
 
 ## Receiver lookup failures caused by the counterparty return `424`
 

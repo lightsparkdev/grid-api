@@ -42038,6 +42038,16 @@ components:
           $ref: '#/components/schemas/CardBrand'
         form:
           $ref: '#/components/schemas/CardForm'
+        isSingleUse:
+          type: boolean
+          description: 'Whether the card is a single-use card: one that closes after its first approved authorization. Fixed at issuance.'
+          example: false
+        spendLimit:
+          type: integer
+          format: int64
+          minimum: 1
+          description: The most a single-use card can be charged in its one purchase, in the smallest unit of `currency`, when one was set with `POST /cards`. Absent when the card was issued without one, and on every card that is not single-use.
+          example: 4999
         pinStatus:
           $ref: '#/components/schemas/CardPinStatus'
         pinUnblockAvailableAt:
@@ -45015,11 +45025,27 @@ components:
           example: AbCd1234EfGh5678
         form:
           $ref: '#/components/schemas/CardForm'
-        singleUse:
+        isSingleUse:
           type: boolean
           default: false
-          description: 'Set to `true` to issue a single-use card: a card that closes after its first approved authorization, so it can pay for one purchase. Later purchase attempts are declined, and refunds to the card are still accepted. Omit it or send `false` for a regular card.'
+          description: 'Set to `true` to issue a single-use card: a card that closes after its first approved authorization, so it can pay for one purchase. Later purchase attempts are declined, and refunds to the card are still accepted. Omit it or send `false` for a regular card. `true` is rejected with `INVALID_INPUT` on a card program that does not support single-use cards and together with `agentId`.'
           example: false
+        spendLimit:
+          type: integer
+          format: int64
+          minimum: 1
+          description: 'The most a single-use card can be charged in its one purchase, in the smallest unit of the card''s currency (USD cents for a USD card). The card issuer declines an authorization above it, and a declined authorization does not use the card up. Omit it to issue the card with no limit of its own; the funding source''s balance and the platform''s and card''s other controls still apply. Allowed only with `isSingleUse: true`; rejected with `INVALID_INPUT` otherwise.'
+          example: 4999
+        expMonth:
+          type: integer
+          minimum: 1
+          maximum: 12
+          description: Expiration month (1–12) to issue the card with. The card can be used through the end of this month in UTC and is declined after it. Send it together with `expYear`; omit both to let the card issuer choose the expiration date. The month must not be in the past and can be at most five years away. Rejected with `INVALID_INPUT` on a card program that does not support choosing the expiration date.
+          example: 12
+        expYear:
+          type: integer
+          description: Expiration year (four digits) to issue the card with. Send it together with `expMonth`.
+          example: 2027
         fundingSource:
           type: string
           description: Internal account id, or the id of a crypto external account that carries `providerWallet`, that funds this card. The account must belong to the customer and be denominated in a card-eligible currency; otherwise the request is rejected with `INVALID_INPUT`. A provider wallet funds the card only while a delegated key on it is `ACTIVE`.
