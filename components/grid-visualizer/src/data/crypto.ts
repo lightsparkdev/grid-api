@@ -55,6 +55,15 @@ export const cryptoAssets: CryptoAsset[] = [
     examplePerson: { fullName: 'Sam Chen', nationality: 'US' },
   },
   {
+    symbol: 'EURC',
+    name: 'Euro Coin',
+    accountTypes: [
+      { type: 'ETHEREUM_WALLET', label: 'Wallet', network: 'Ethereum' },
+      { type: 'SOLANA_WALLET', label: 'Wallet', network: 'Solana' },
+    ],
+    examplePerson: { fullName: 'Anna Müller', nationality: 'DE' },
+  },
+  {
     symbol: 'USDL',
     name: 'Bitcoin USD',
     accountTypes: [
