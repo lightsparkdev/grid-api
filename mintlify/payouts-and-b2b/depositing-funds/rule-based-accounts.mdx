@@ -87,6 +87,27 @@ If you're a regulated financial institution collecting payments for your custome
       }'
     ```
   </Tab>
+  <Tab title="USDC to USDL">
+    Sweep every incoming USDC deposit into the customer's USDL Embedded Wallet. Each deposit is converted to USDL on Spark at the prevailing rate. See [Sweep into USDL](#sweep-into-usdl):
+
+    ```bash
+    curl -X POST 'https://api.lightspark.com/grid/2025-10-13/internal-accounts' \
+      -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+      -H 'Content-Type: application/json' \
+      -H 'Idempotency-Key: 3b241101-e2bb-4255-8caf-4136c566a962' \
+      -d '{
+        "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
+        "type": "RULE_BASED",
+        "currency": "USDC",
+        "label": "payer-northwind-usdl",
+        "sweepRule": {
+          "destination": {
+            "accountId": "InternalAccount:b34dcbd6-dced-4ec4-b756-3c3a9ea3d456"
+          }
+        }
+      }'
+    ```
+  </Tab>
 </Tabs>
 
 The response is the new internal account. Share its `fundingPaymentInstructions` with the payer: a bank account number for USD, one wallet address per network for USDC and USDT, or a Tempo address for OUSD. If the account's `status` is `PENDING`, wait for `ACTIVE` before sharing them.
@@ -146,6 +167,15 @@ When you read the account, `sweepRule.minimumAmount` and `sweepRule.maximumAmoun
 
 After you create the account, `PATCH /internal-accounts/{id}` updates `sweepRule.platformFeeOverride` and `sweepRule.refundDestinations`. A change applies to sweeps that start after it.
 
+### Sweep into USDL
+
+A `USDC` or `USDT` account can sweep into the account holder's USDL Embedded Wallet (`EMBEDDED_WALLET`). Each deposit is converted to USDL and credited to the wallet on Spark.
+
+- The destination must be the account holder's own USDL wallet. Grid rejects another customer's wallet.
+- A `USDT` account that sweeps into USDL takes no deposits on Plasma, so it has no Plasma address.
+- An `OUSD` account can't sweep into USDL.
+- Sweeping into USDL is enabled per platform. If `POST /internal-accounts` returns `400` with `Rule-based USDC accounts cannot sweep to USDL`, ask your Lightspark contact to enable it.
+
 ### Refund destinations
 
 By default, a deposit whose sweep can't complete moves to the account holder's internal account in the same currency. For a `USDC`, `USDT` or `OUSD` account, set `refundDestinations` to return it on-chain instead. An `OUSD` account takes deposits on `TEMPO` only, so its refund destination is a `TEMPO` address. Each entry names a `cryptoNetwork` and an `address` on that network. A deposit is returned in full, in the currency it arrived in, to the address for the network it arrived on. A deposit on a network with no entry still moves to the internal account.
@@ -162,7 +192,7 @@ Each sweep is priced like any other quote on the same corridor and rail. Lightsp
 
 A sweep that can't be completed fails with one of these reasons. The deposit is returned to the refund destination for its network if one is set, and otherwise moves to the account holder's own internal account in the same currency:
 
-- `SWEEP_AMOUNT_OUT_OF_RANGE`: The amount is below `minimumAmount` or above `maximumAmount`.
+- `SWEEP_AMOUNT_OUT_OF_RANGE`: The amount is below `minimumAmount` or above `maximumAmount`. A `USDC`, `USDT` or `OUSD` deposit under 0.50 also fails with this reason.
 - `SWEEP_QUOTE_FAILED`: Grid couldn't price the sweep.
 
 A sweep that was priced and then failed on the way to settlement reports `QUOTE_EXECUTION_FAILED`, the same as any other payment. Include it alongside the `SWEEP_*` reasons when you monitor for failed sweeps.
