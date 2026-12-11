@@ -96,7 +96,7 @@ Each balance change is one movement of the balance, so one transaction can produ
 
 ### Cards funded from an Embedded Wallet
 
-A card funded from a customer's Embedded Wallet, which holds USDL (or USDB for cards issued before USDL), pays through the customer's USD internal account. When a purchase clears, Grid converts the wallet's stablecoin to USD in that account and pays the purchase from there. The wallet has no statement of its own, so the card's activity appears on the USD account's statement:
+A card funded from a customer's USDL Embedded Wallet pays through the customer's USD internal account. When a purchase clears, Grid converts the wallet's USDL to USD in that account and pays the purchase from there. The wallet has no statement of its own, so the card's activity appears on the USD account's statement:
 
 - **Use the USD account's id.** Pass the customer's USD internal account (`type: INTERNAL_FIAT`) to [List balance changes](/api-reference/periodic-statements/list-balance-changes-for-a-period) and to [Send a receipt for a periodic statement](/api-reference/periodic-statements/send-a-receipt-for-a-periodic-statement). Both refuse the `EMBEDDED_WALLET` account's id with `400 INVALID_INPUT`.
 - **Expect a credit and matching debits for each card transaction.** The credit is the USD converted in from the wallet. The debits are the purchase and any fee on it. All of them carry the card transaction's `transactionId` and sum to zero, so the purchase leaves the USD balance where it was. A merchant refund is the same pair in reverse, and the refunded money goes back to the wallet.
