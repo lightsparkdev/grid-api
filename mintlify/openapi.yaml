@@ -4954,7 +4954,9 @@ paths:
 
         When the beneficial owners' ownership adds up to less than 100%, ask the
         business to confirm that its beneficial owners are complete, and send its
-        answer as `beneficialOwnersComplete` with this request.
+        answer as `beneficialOwnersComplete` with this request. A business that
+        was approved before you collected this answer can still send it: the
+        request records the confirmation without a new review.
 
         **Required documents**
         - Company formation and existence documents (certificate of incorporation,
@@ -36443,7 +36445,7 @@ components:
           example: Customer:019542f5-b3e7-1d02-0000-000000000001
         beneficialOwnersComplete:
           type: boolean
-          description: 'Whether the business confirms that no individual other than the listed beneficial owners owns 25% or more of the business, directly or indirectly. Ask the business in your own onboarding, for example "I confirm no other individual owns 25% or more of the business". The wording need not match, but the answer must come from the business. Send `true` once the business confirms. The confirmation covers the beneficial owners at the time of submission. If you change them, send `true` again when you resubmit. Sending `false` or leaving the field out records no confirmation. Only for a `BUSINESS` customer: `true` for an `INDIVIDUAL` customer is rejected with `400 INVALID_INPUT`.'
+          description: 'Whether the business confirms that no individual other than the listed beneficial owners owns 25% or more of the business, directly or indirectly. Ask the business in your own onboarding, for example "I confirm no other individual owns 25% or more of the business". The wording need not match, but the answer must come from the business. Send `true` once the business confirms. The confirmation covers the beneficial owners at the time of submission. If you change them, send `true` again when you resubmit. Sending `false` or leaving the field out records no confirmation. For a business that is already `APPROVED`, `true` records the confirmation against its current beneficial owners and returns its verification unchanged. The business is not reviewed again. Only for a `BUSINESS` customer: `true` for an `INDIVIDUAL` customer is rejected with `400 INVALID_INPUT`.'
           example: true
     ExternalAccountReference:
       type: object

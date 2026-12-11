@@ -37,7 +37,9 @@ post:
 
     When the beneficial owners' ownership adds up to less than 100%, ask the
     business to confirm that its beneficial owners are complete, and send its
-    answer as `beneficialOwnersComplete` with this request.
+    answer as `beneficialOwnersComplete` with this request. A business that
+    was approved before you collected this answer can still send it: the
+    request records the confirmation without a new review.
 
     **Required documents**
     - Company formation and existence documents (certificate of incorporation,
