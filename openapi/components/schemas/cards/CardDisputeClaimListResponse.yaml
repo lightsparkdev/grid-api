@@ -1,0 +1,12 @@
+type: object
+required:
+  - data
+description: >-
+  The current dispute claims on one card transaction, newest first. The list
+  is not paginated.
+properties:
+  data:
+    type: array
+    description: The transaction's claims.
+    items:
+      $ref: ./CardDisputeClaim.yaml

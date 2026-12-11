@@ -1,0 +1,28 @@
+title: Card Dispute Claim Create Request
+type: object
+required:
+  - disputeType
+  - reason
+  - cardholderStatement
+  - firstReportedAt
+properties:
+  disputeType:
+    $ref: ./CardDisputeType.yaml
+  reason:
+    $ref: ./CardDisputeClaimReason.yaml
+  cardholderStatement:
+    type: string
+    minLength: 1
+    maxLength: 2000
+    description: >-
+      What the cardholder told you, in their words. It is filed with the claim
+      as the cardholder's statement.
+    example: I do not recognise this merchant and did not make this purchase.
+  firstReportedAt:
+    type: string
+    format: date-time
+    description: >-
+      When the cardholder first reported the problem to you. Regulatory
+      deadlines for the dispute run from this time, so send the earliest
+      report, not the time of this request. It cannot be in the future.
+    example: '2026-10-29T15:00:00Z'

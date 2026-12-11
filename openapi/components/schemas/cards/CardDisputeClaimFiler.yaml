@@ -1,0 +1,9 @@
+type: string
+enum:
+  - PLATFORM
+  - LIGHTSPARK
+description: >-
+  `PLATFORM` for a claim you opened through this API. `LIGHTSPARK` for one
+  Lightspark support opened for your cardholder; you can read it, but only
+  Lightspark can answer, submit or withdraw it.
+example: PLATFORM

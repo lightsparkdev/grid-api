@@ -6779,6 +6779,433 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+  /transactions/{transactionId}/dispute-claims:
+    parameters:
+      - name: transactionId
+        in: path
+        description: The id of the card transaction.
+        required: true
+        schema:
+          type: string
+        example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+    post:
+      summary: Open a dispute claim on a card transaction
+      description: |
+        Open a claim for a cardholder who disputes a settled card transaction.
+        The claim then asks the questions the card network needs answered: read
+        them from `questions`, put them to the cardholder, and send the answers
+        with `POST .../answers`. Grid never answers for the cardholder. Submit the
+        claim once `readyToSubmit` is true.
+
+        A transaction has at most one open claim. If one is open, this returns it
+        with `200` when it is yours and refuses with `409` when Lightspark support
+        opened it. A charge that cannot be disputed is refused with `409` and a
+        code that says why. Filing is enabled per platform; contact Lightspark to
+        enable it.
+
+        Only cards issued in the US can be disputed through this API. Disputes on
+        EU cards go to Lightspark support.
+
+        In sandbox, the claim is filed with the card service's test environment.
+        Its questions, answers and submission work as in production, but nothing
+        reaches a card network, so a submitted sandbox claim is not decided.
+      operationId: createCardDisputeClaim
+      x-hidden: true
+      tags:
+        - Cards
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: |
+            A unique identifier for the request, up to 255 characters. A retry carrying the same key returns the claim the first request opened. A retry sent while the first is still running gets `409` with `OPERATION_IN_PROGRESS`; send it again shortly. Reusing a key for a different claim request gets `409` with `CONFLICT`. Once the claim a key opened is withdrawn and a new claim replaces it, a retry under that key gets `409` with `CARD_DISPUTE_CLAIM_SUBMITTED`.
+          required: true
+          schema:
+            type: string
+            maxLength: 255
+            example: 550e8400-e29b-41d4-a716-446655440000
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardDisputeClaimCreateRequest'
+      responses:
+        '200':
+          description: The transaction's open claim, which this request did not create.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDisputeClaim'
+        '201':
+          description: The claim was opened.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDisputeClaim'
+        '400':
+          description: The request is invalid, for example a `reason` the `disputeType` does not allow or a `firstReportedAt` in the future.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: The API token cannot file disputes, or filing is not enabled for the platform.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Transaction not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: 'Nothing was filed. `code` says why: `NOT_SETTLED`, `REFUNDED`, `PAST_NETWORK_WINDOW`, `CARD_SERVICE_UNSUPPORTED`, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED`, `OPERATION_IN_PROGRESS`, `CONFLICT`, or `CARD_DISPUTE_CLAIM_SUBMITTED` for a retry whose claim was withdrawn and replaced.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+    get:
+      summary: List the dispute claims on a card transaction
+      description: Returns the current dispute claims on a card transaction, newest first, including claims Lightspark support opened for the cardholder. A claim that was withdrawn and then replaced by a new claim is no longer listed, and reading it by id returns `404`.
+      operationId: listCardDisputeClaims
+      x-hidden: true
+      tags:
+        - Cards
+      security:
+        - BasicAuth: []
+      responses:
+        '200':
+          description: The transaction's claims.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDisputeClaimListResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '404':
+          description: Transaction not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /transactions/{transactionId}/dispute-claims/{claimId}:
+    parameters:
+      - name: transactionId
+        in: path
+        description: The id of the card transaction.
+        required: true
+        schema:
+          type: string
+        example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+      - name: claimId
+        in: path
+        description: The id of the dispute claim.
+        required: true
+        schema:
+          type: string
+        example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+    get:
+      summary: Get a dispute claim
+      description: Returns the claim with the questions on its current path. A claim the card service is still setting up is `OPENING`; poll until it is not.
+      operationId: getCardDisputeClaim
+      x-hidden: true
+      tags:
+        - Cards
+      security:
+        - BasicAuth: []
+      responses:
+        '200':
+          description: The claim.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDisputeClaim'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '404':
+          description: Transaction or claim not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /transactions/{transactionId}/dispute-claims/{claimId}/answers:
+    parameters:
+      - name: transactionId
+        in: path
+        description: The id of the card transaction.
+        required: true
+        schema:
+          type: string
+        example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+      - name: claimId
+        in: path
+        description: The id of the dispute claim.
+        required: true
+        schema:
+          type: string
+        example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+    post:
+      summary: Answer a dispute claim's questions
+      description: |
+        Record the cardholder's answers. Answers are applied in question order,
+        and each can change which questions follow, so the response carries the
+        claim's new path. Once nothing required is unanswered, Grid sends the
+        answers to the card service. The claim becomes `READY_TO_SUBMIT` when the
+        card service needs nothing more, or `NEEDS_REVIEW` when it lists
+        `requirements` such as a document.
+      operationId: answerCardDisputeClaim
+      x-hidden: true
+      tags:
+        - Cards
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: |
+            A unique identifier for the request, up to 255 characters. A retry of answers that were applied is not applied again, so it cannot undo answers sent after it; it returns the claim as it is now. A retry while the first request is still running gets `409` with `OPERATION_IN_PROGRESS`, and a retry after a failed request applies the answers. Reusing a key for different answers gets `409` with `CONFLICT`.
+          required: false
+          schema:
+            type: string
+            maxLength: 255
+            example: 550e8400-e29b-41d4-a716-446655440000
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardDisputeClaimAnswersRequest'
+      responses:
+        '200':
+          description: The claim with the answers applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDisputeClaim'
+        '400':
+          description: The request is invalid, for example an answer the question does not accept.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: The API token cannot file disputes, or filing is not enabled for the platform.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Transaction or claim not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: '`CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, `CARD_DISPUTE_CLAIM_SUBMITTED` for one already submitted or withdrawn, or `OPERATION_IN_PROGRESS` while another change to the claim is running.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /transactions/{transactionId}/dispute-claims/{claimId}/submit:
+    parameters:
+      - name: transactionId
+        in: path
+        description: The id of the card transaction.
+        required: true
+        schema:
+          type: string
+        example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+      - name: claimId
+        in: path
+        description: The id of the dispute claim.
+        required: true
+        schema:
+          type: string
+        example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+    post:
+      summary: Submit a dispute claim
+      description: |
+        File the claim with the card network. Submitting a claim that is already
+        submitted returns it unchanged and files nothing again. The issuer opens
+        a `CardDispute` afterwards; follow it through the claim's `disputeIds`.
+      operationId: submitCardDisputeClaim
+      x-hidden: true
+      tags:
+        - Cards
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: |
+            A unique identifier for the request, up to 255 characters. A retry carrying the same key returns the first request's result.
+          required: false
+          schema:
+            type: string
+            maxLength: 255
+            example: 550e8400-e29b-41d4-a716-446655440000
+      responses:
+        '200':
+          description: The submitted claim.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDisputeClaim'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: The API token cannot file disputes, or filing is not enabled for the platform.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Transaction or claim not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: '`CARD_DISPUTE_CLAIM_NOT_READY` while questions or requirements are outstanding, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, `CARD_DISPUTE_CLAIM_SUBMITTED` for a withdrawn claim, an eligibility code (`REFUNDED`, `PAST_NETWORK_WINDOW`) when the charge changed since the claim opened, or `OPERATION_IN_PROGRESS`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /transactions/{transactionId}/dispute-claims/{claimId}/withdraw:
+    parameters:
+      - name: transactionId
+        in: path
+        description: The id of the card transaction.
+        required: true
+        schema:
+          type: string
+        example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+      - name: claimId
+        in: path
+        description: The id of the dispute claim.
+        required: true
+        schema:
+          type: string
+        example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+    post:
+      summary: Withdraw a dispute claim
+      description: |
+        Withdraw a claim that has not been submitted, for example when the
+        cardholder resolves the charge with the merchant. A new claim can then be
+        opened on the transaction. Withdrawing a claim that is already withdrawn
+        returns it unchanged. A submitted claim cannot be withdrawn here; contact
+        Lightspark support.
+      operationId: withdrawCardDisputeClaim
+      x-hidden: true
+      tags:
+        - Cards
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: |
+            A unique identifier for the request, up to 255 characters. A retry carrying the same key returns the first request's result.
+          required: false
+          schema:
+            type: string
+            maxLength: 255
+            example: 550e8400-e29b-41d4-a716-446655440000
+      responses:
+        '200':
+          description: The withdrawn claim.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDisputeClaim'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: The API token cannot file disputes, or filing is not enabled for the platform.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Transaction or claim not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: '`CARD_DISPUTE_CLAIM_SUBMITTED` for a claim already submitted, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, or `OPERATION_IN_PROGRESS`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
   /crypto/estimate-withdrawal-fee:
     post:
       summary: Estimate crypto withdrawal fee
@@ -24837,7 +25264,7 @@ components:
             | DUPLICATE_EXTERNAL_ACCOUNT | The `platformAccountId` is already used, or, without one, the wallet is already registered. When the conflicting account belongs to your platform, `details.externalAccountId` and `details.platformAccountId` identify it; otherwise `details` is omitted |
             | DUPLICATE_PAY_REQUEST | A pay request with this idempotency key already exists |
             | DUPLICATE_PLATFORM_TRANSACTION_ID | The `platformTransactionId` is already used by another transaction |
-            | OPERATION_IN_PROGRESS | A conflicting Embedded Wallet operation is still in progress |
+            | OPERATION_IN_PROGRESS | A conflicting operation is still in progress, such as an Embedded Wallet operation or another change to the same dispute claim. Retry shortly |
             | SMS_OTP_PHONE_NUMBER_ALREADY_EXISTS | The phone number is already associated with an SMS_OTP credential |
             | STABLECOIN_SYMBOL_ALREADY_EXISTS | A stablecoin with this symbol is already registered |
             | STABLECOIN_TOKEN_IDENTIFIER_ALREADY_EXISTS | A stablecoin with this token identifier is already registered |
@@ -24847,6 +25274,13 @@ components:
             | DEPOSIT_NOT_PENDING | The deposit is not waiting for authorization (already authorized, expired or failed) |
             | SPENDING_RULE_DRAFT_STALE | The spending rule draft can no longer be confirmed or submitted. `details.staleReason`, a string, says why, as one of these upper-case values: `NOT_PROPOSED` (it was refused, confirmed or withdrawn), `EXPIRED`, `RULE_CHANGED` (the `ruleHash` sent is not the draft's, or the draft's stored rule no longer hashes to it), `IN_FORCE_CHANGED` (the agent's rule was replaced or removed since the draft was proposed) or `VALIDITY_ENDED` (the rule's `validUntil` has passed). Propose the rule again, and show the new restatement |
             | SPENDING_RULE_PROPOSAL_LIMIT_REACHED | Ten spending rule drafts that could still be confirmed already await confirmation for the agent: proposed, unexpired, and proposed while its current rule was in force. Confirm one, or wait for some to expire, then propose again |
+            | NOT_SETTLED | The card transaction has not settled, so there is nothing to dispute yet. Retry once it settles |
+            | REFUNDED | The merchant has already refunded the card transaction in full |
+            | PAST_NETWORK_WINDOW | The card transaction is past the card network's window for disputes. Contact Lightspark support if the cardholder has grounds for a late claim |
+            | CARD_SERVICE_UNSUPPORTED | Disputes on this card cannot be filed through the API. Contact Lightspark support to file one |
+            | CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED | Lightspark support opened the transaction's dispute claim, so only Lightspark can change it |
+            | CARD_DISPUTE_CLAIM_NOT_READY | The dispute claim still has unanswered questions or outstanding requirements |
+            | CARD_DISPUTE_CLAIM_SUBMITTED | The dispute claim was already submitted or withdrawn, so it can no longer be changed |
           enum:
             - TRANSACTION_NOT_PENDING_PLATFORM_APPROVAL
             - TRANSACTION_NOT_CANCELLABLE
@@ -24881,6 +25315,13 @@ components:
             - DEPOSIT_NOT_PENDING
             - SPENDING_RULE_DRAFT_STALE
             - SPENDING_RULE_PROPOSAL_LIMIT_REACHED
+            - NOT_SETTLED
+            - REFUNDED
+            - PAST_NETWORK_WINDOW
+            - CARD_SERVICE_UNSUPPORTED
+            - CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED
+            - CARD_DISPUTE_CLAIM_NOT_READY
+            - CARD_DISPUTE_CLAIM_SUBMITTED
         reason:
           type: string
           description: Error message
@@ -38568,6 +39009,296 @@ components:
           description: The transaction's disputes.
           items:
             $ref: '#/components/schemas/CardDispute'
+    CardDisputeClaimStatus:
+      type: string
+      enum:
+        - OPENING
+        - NEEDS_ANSWERS
+        - READY_TO_SUBMIT
+        - SUBMITTED
+        - WITHDRAWN
+        - NEEDS_REVIEW
+      description: |
+        Where the claim is.
+
+        | Status | Meaning |
+        |--------|---------|
+        | `OPENING` | The card service is still setting the claim up. Poll the claim. |
+        | `NEEDS_ANSWERS` | Required questions are unanswered. Answer them with `POST .../answers`. |
+        | `READY_TO_SUBMIT` | Every question is answered and the card service has the answers. Submit the claim. |
+        | `SUBMITTED` | The claim was filed with the card network. Follow it through `disputeIds`. |
+        | `WITHDRAWN` | The claim was withdrawn before it was submitted. A new claim can be opened on the transaction. |
+        | `NEEDS_REVIEW` | Lightspark must look at the claim before it can go further. Contact Lightspark support. |
+      example: NEEDS_ANSWERS
+    CardDisputeClaimFiler:
+      type: string
+      enum:
+        - PLATFORM
+        - LIGHTSPARK
+      description: '`PLATFORM` for a claim you opened through this API. `LIGHTSPARK` for one Lightspark support opened for your cardholder; you can read it, but only Lightspark can answer, submit or withdraw it.'
+      example: PLATFORM
+    CardDisputeType:
+      type: string
+      enum:
+        - UNAUTHORIZED
+        - MERCHANT
+        - ATM
+      description: |
+        What the cardholder says went wrong.
+
+        | Type | Meaning |
+        |------|---------|
+        | `UNAUTHORIZED` | The cardholder did not make or allow the charge. |
+        | `MERCHANT` | The cardholder made the charge, but the merchant did not deliver what was paid for. |
+        | `ATM` | An ATM withdrawal did not dispense the cash charged. |
+      example: UNAUTHORIZED
+    CardDisputeClaimReason:
+      type: string
+      enum:
+        - CARD_NOT_PRESENT
+        - CARD_LOST
+        - CARD_STOLEN
+        - CARD_NEVER_RECEIVED
+        - COUNTERFEIT
+        - ACCOUNT_TAKEOVER
+        - PRODUCT_NOT_RECEIVED
+        - NOT_AS_DESCRIBED
+        - CREDIT_NOT_PROCESSED
+        - CANCELLED_RECURRING
+        - PAID_BY_OTHER_MEANS
+        - DUPLICATE_CHARGE
+        - INCORRECT_AMOUNT
+        - ATM_CASH_NOT_DISPENSED
+        - ATM_DEPOSIT_WRONG_AMOUNT
+      description: |
+        The card network reason the claim is filed under. The reason chooses the
+        questions the claim asks, and each `disputeType` allows only these reasons:
+
+        | `disputeType` | Allowed reasons |
+        |---------------|-----------------|
+        | `UNAUTHORIZED` | `CARD_NOT_PRESENT`, `CARD_LOST`, `CARD_STOLEN`, `CARD_NEVER_RECEIVED`, `COUNTERFEIT`, `ACCOUNT_TAKEOVER` |
+        | `MERCHANT` | `PRODUCT_NOT_RECEIVED`, `NOT_AS_DESCRIBED`, `CREDIT_NOT_PROCESSED`, `CANCELLED_RECURRING`, `PAID_BY_OTHER_MEANS`, `DUPLICATE_CHARGE`, `INCORRECT_AMOUNT` |
+        | `ATM` | `ATM_CASH_NOT_DISPENSED`, `ATM_DEPOSIT_WRONG_AMOUNT` |
+      example: CARD_NOT_PRESENT
+    CardDisputeClaimQuestionKind:
+      type: string
+      enum:
+        - QUESTION
+        - NOTICE
+      description: '`QUESTION` takes an answer. `NOTICE` is text to show the cardholder and takes no answer.'
+      example: QUESTION
+    CardDisputeClaimAnswerType:
+      type: string
+      enum:
+        - SELECT
+        - MULTI_SELECT
+        - TEXT
+        - NUMBER
+        - DATETIME
+        - TRANSACTION
+      description: The kind of answer a question takes.
+      example: SELECT
+    CardDisputeClaimQuestionOption:
+      title: Card Dispute Claim Question Option
+      type: object
+      required:
+        - value
+        - label
+      properties:
+        value:
+          type: string
+          description: What to send as the answer.
+          example: 'No'
+        label:
+          type: string
+          description: What to show the cardholder.
+          example: 'No'
+    CardDisputeClaimQuestion:
+      title: Card Dispute Claim Question
+      type: object
+      required:
+        - kind
+        - text
+      description: A question to put to the cardholder, or a notice to show them, in the order they come.
+      properties:
+        kind:
+          $ref: '#/components/schemas/CardDisputeClaimQuestionKind'
+        id:
+          type: string
+          description: The key to answer the question under. Absent on a notice.
+          example: EverDoneBusiness
+        text:
+          type: string
+          description: The question or notice, as the cardholder should read it.
+          example: Has the cardholder ever done business with this merchant?
+        answerType:
+          $ref: '#/components/schemas/CardDisputeClaimAnswerType'
+        required:
+          type: boolean
+          description: Whether an answer is required before the claim can be submitted.
+          example: true
+        options:
+          type: array
+          description: The answers to choose from, for `SELECT` and `MULTI_SELECT`.
+          items:
+            $ref: '#/components/schemas/CardDisputeClaimQuestionOption'
+        answer:
+          type: string
+          description: The answer given so far, in the form it was sent.
+          example: 'No'
+    CardDisputeClaimRequirement:
+      title: Card Dispute Claim Requirement
+      type: object
+      required:
+        - kind
+        - description
+      description: Something the card service still needs before the claim can be submitted, beyond the answers. Lightspark collects documents; contact Lightspark support with the claim `id`.
+      properties:
+        kind:
+          type: string
+          description: The card service's name for what it needs.
+          example: DOCUMENT
+        description:
+          type: string
+          description: What is needed, in words.
+          example: A copy of the cardholder's correspondence with the merchant.
+    CardDisputeClaimWarning:
+      type: string
+      enum:
+        - UNDER_AUTO_CREDIT
+      description: |
+        A fact about the charge that does not stop the claim.
+
+        | Warning | Meaning |
+        |---------|---------|
+        | `UNDER_AUTO_CREDIT` | The charge is small enough that the issuer credits it without investigating. The platform carries the loss. |
+      example: UNDER_AUTO_CREDIT
+    CardDisputeClaim:
+      title: Card Dispute Claim
+      type: object
+      required:
+        - id
+        - cardTransactionId
+        - status
+        - filedBy
+        - questions
+        - readyToSubmit
+        - disputeIds
+        - createdAt
+        - updatedAt
+      description: A cardholder's dispute claim on a settled card transaction. The claim asks the questions the card network needs answered; once it is submitted, the card issuer opens a `CardDispute` for each disputed charge.
+      properties:
+        id:
+          type: string
+          description: System-generated unique claim identifier.
+          readOnly: true
+          example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+        cardTransactionId:
+          type: string
+          description: The id of the disputed card transaction.
+          example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+        status:
+          $ref: '#/components/schemas/CardDisputeClaimStatus'
+        filedBy:
+          $ref: '#/components/schemas/CardDisputeClaimFiler'
+        disputeType:
+          $ref: '#/components/schemas/CardDisputeType'
+        reason:
+          $ref: '#/components/schemas/CardDisputeClaimReason'
+        questions:
+          type: array
+          description: The questions and notices on the claim's current path, in order. The path depends on the reason and on earlier answers.
+          items:
+            $ref: '#/components/schemas/CardDisputeClaimQuestion'
+        readyToSubmit:
+          type: boolean
+          description: Whether `POST .../submit` would file the claim now.
+          example: false
+        requirements:
+          type: array
+          description: What the card service still needs besides the answers.
+          items:
+            $ref: '#/components/schemas/CardDisputeClaimRequirement'
+        warnings:
+          type: array
+          description: Facts about the charge that do not stop the claim.
+          items:
+            $ref: '#/components/schemas/CardDisputeClaimWarning'
+        disputeIds:
+          type: array
+          description: The `CardDispute`s the issuer opened from this claim. Empty until the issuer opens one, which can be days after submission. Read each with `GET /card-disputes/{disputeId}`.
+          items:
+            type: string
+            example: CardDispute:019542f5-b3e7-1d02-0000-000000000200
+        submittedAt:
+          type: string
+          format: date-time
+          description: When the claim was submitted.
+          example: '2026-10-30T10:00:00Z'
+        createdAt:
+          type: string
+          format: date-time
+          description: When the claim was opened.
+          example: '2026-10-29T15:05:00Z'
+        updatedAt:
+          type: string
+          format: date-time
+          description: When the claim last changed.
+          example: '2026-10-29T15:10:00Z'
+    CardDisputeClaimListResponse:
+      type: object
+      required:
+        - data
+      description: The current dispute claims on one card transaction, newest first. The list is not paginated.
+      properties:
+        data:
+          type: array
+          description: The transaction's claims.
+          items:
+            $ref: '#/components/schemas/CardDisputeClaim'
+    CardDisputeClaimCreateRequest:
+      title: Card Dispute Claim Create Request
+      type: object
+      required:
+        - disputeType
+        - reason
+        - cardholderStatement
+        - firstReportedAt
+      properties:
+        disputeType:
+          $ref: '#/components/schemas/CardDisputeType'
+        reason:
+          $ref: '#/components/schemas/CardDisputeClaimReason'
+        cardholderStatement:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: What the cardholder told you, in their words. It is filed with the claim as the cardholder's statement.
+          example: I do not recognise this merchant and did not make this purchase.
+        firstReportedAt:
+          type: string
+          format: date-time
+          description: When the cardholder first reported the problem to you. Regulatory deadlines for the dispute run from this time, so send the earliest report, not the time of this request. It cannot be in the future.
+          example: '2026-10-29T15:00:00Z'
+    CardDisputeClaimAnswersRequest:
+      title: Card Dispute Claim Answers Request
+      type: object
+      required:
+        - answers
+      properties:
+        answers:
+          type: object
+          description: Answers keyed by question `id`. Send the `value` of an option for a `SELECT`, comma-separated option values for a `MULTI_SELECT`, an ISO 8601 date-time for a `DATETIME`, digits with an optional decimal point for a `NUMBER` (such as `82.50`, with no thousands separators), and the cardholder's own words for a `TEXT`. A `TRANSACTION` question cannot be answered through the API yet and is refused with `400`; leave it unanswered. When one is required, the claim's status is `NEEDS_REVIEW` and Lightspark support completes it. An empty string clears an earlier answer. Answers to questions no longer on the claim's path are ignored. Each answer can change which questions follow, so read `questions` from the response after every call.
+          additionalProperties:
+            type: string
+          example:
+            EverDoneBusiness: 'No'
+            CardPossessionInd: 'Yes'
+            DisputedAmount: '82.50'
+        timezone:
+          type: string
+          description: The IANA time zone the cardholder gave dates in. Defaults to `UTC`.
+          example: America/New_York
     EstimateCryptoWithdrawalFeeRequest:
       type: object
       required:

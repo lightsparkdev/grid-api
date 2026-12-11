@@ -1,0 +1,20 @@
+type: string
+enum:
+  - OPENING
+  - NEEDS_ANSWERS
+  - READY_TO_SUBMIT
+  - SUBMITTED
+  - WITHDRAWN
+  - NEEDS_REVIEW
+description: |
+  Where the claim is.
+
+  | Status | Meaning |
+  |--------|---------|
+  | `OPENING` | The card service is still setting the claim up. Poll the claim. |
+  | `NEEDS_ANSWERS` | Required questions are unanswered. Answer them with `POST .../answers`. |
+  | `READY_TO_SUBMIT` | Every question is answered and the card service has the answers. Submit the claim. |
+  | `SUBMITTED` | The claim was filed with the card network. Follow it through `disputeIds`. |
+  | `WITHDRAWN` | The claim was withdrawn before it was submitted. A new claim can be opened on the transaction. |
+  | `NEEDS_REVIEW` | Lightspark must look at the claim before it can go further. Contact Lightspark support. |
+example: NEEDS_ANSWERS

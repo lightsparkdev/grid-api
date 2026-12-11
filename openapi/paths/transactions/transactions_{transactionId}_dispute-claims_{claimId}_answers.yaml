@@ -1,0 +1,99 @@
+parameters:
+  - name: transactionId
+    in: path
+    description: The id of the card transaction.
+    required: true
+    schema:
+      type: string
+    example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+  - name: claimId
+    in: path
+    description: The id of the dispute claim.
+    required: true
+    schema:
+      type: string
+    example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+post:
+  summary: Answer a dispute claim's questions
+  description: |
+    Record the cardholder's answers. Answers are applied in question order,
+    and each can change which questions follow, so the response carries the
+    claim's new path. Once nothing required is unanswered, Grid sends the
+    answers to the card service. The claim becomes `READY_TO_SUBMIT` when the
+    card service needs nothing more, or `NEEDS_REVIEW` when it lists
+    `requirements` such as a document.
+  operationId: answerCardDisputeClaim
+  x-hidden: true
+  tags:
+    - Cards
+  security:
+    - BasicAuth: []
+  parameters:
+    - name: Idempotency-Key
+      in: header
+      description: >
+        A unique identifier for the request, up to 255 characters. A retry
+        of answers that were applied is not applied again, so it cannot undo
+        answers sent after it; it returns the claim as it is now. A retry
+        while the first request is still running gets `409` with
+        `OPERATION_IN_PROGRESS`, and a retry after a failed request applies
+        the answers. Reusing a key for different answers gets `409` with
+        `CONFLICT`.
+      required: false
+      schema:
+        type: string
+        maxLength: 255
+        example: 550e8400-e29b-41d4-a716-446655440000
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/cards/CardDisputeClaimAnswersRequest.yaml
+  responses:
+    '200':
+      description: The claim with the answers applied.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/cards/CardDisputeClaim.yaml
+    '400':
+      description: The request is invalid, for example an answer the question does not accept.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: The API token cannot file disputes, or filing is not enabled for the platform.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Transaction or claim not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: >-
+        `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark
+        support opened, `CARD_DISPUTE_CLAIM_SUBMITTED` for one already
+        submitted or withdrawn, or `OPERATION_IN_PROGRESS` while another
+        change to the claim is running.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml

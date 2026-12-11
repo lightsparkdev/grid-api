@@ -1,0 +1,8 @@
+type: string
+enum:
+  - QUESTION
+  - NOTICE
+description: >-
+  `QUESTION` takes an answer. `NOTICE` is text to show the cardholder and takes
+  no answer.
+example: QUESTION

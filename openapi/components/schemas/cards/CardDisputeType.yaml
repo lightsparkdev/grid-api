@@ -1,0 +1,14 @@
+type: string
+enum:
+  - UNAUTHORIZED
+  - MERCHANT
+  - ATM
+description: |
+  What the cardholder says went wrong.
+
+  | Type | Meaning |
+  |------|---------|
+  | `UNAUTHORIZED` | The cardholder did not make or allow the charge. |
+  | `MERCHANT` | The cardholder made the charge, but the merchant did not deliver what was paid for. |
+  | `ATM` | An ATM withdrawal did not dispense the cash charged. |
+example: UNAUTHORIZED

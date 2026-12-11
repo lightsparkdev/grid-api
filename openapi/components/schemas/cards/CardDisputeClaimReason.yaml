@@ -1,0 +1,27 @@
+type: string
+enum:
+  - CARD_NOT_PRESENT
+  - CARD_LOST
+  - CARD_STOLEN
+  - CARD_NEVER_RECEIVED
+  - COUNTERFEIT
+  - ACCOUNT_TAKEOVER
+  - PRODUCT_NOT_RECEIVED
+  - NOT_AS_DESCRIBED
+  - CREDIT_NOT_PROCESSED
+  - CANCELLED_RECURRING
+  - PAID_BY_OTHER_MEANS
+  - DUPLICATE_CHARGE
+  - INCORRECT_AMOUNT
+  - ATM_CASH_NOT_DISPENSED
+  - ATM_DEPOSIT_WRONG_AMOUNT
+description: |
+  The card network reason the claim is filed under. The reason chooses the
+  questions the claim asks, and each `disputeType` allows only these reasons:
+
+  | `disputeType` | Allowed reasons |
+  |---------------|-----------------|
+  | `UNAUTHORIZED` | `CARD_NOT_PRESENT`, `CARD_LOST`, `CARD_STOLEN`, `CARD_NEVER_RECEIVED`, `COUNTERFEIT`, `ACCOUNT_TAKEOVER` |
+  | `MERCHANT` | `PRODUCT_NOT_RECEIVED`, `NOT_AS_DESCRIBED`, `CREDIT_NOT_PROCESSED`, `CANCELLED_RECURRING`, `PAID_BY_OTHER_MEANS`, `DUPLICATE_CHARGE`, `INCORRECT_AMOUNT` |
+  | `ATM` | `ATM_CASH_NOT_DISPENSED`, `ATM_DEPOSIT_WRONG_AMOUNT` |
+example: CARD_NOT_PRESENT
