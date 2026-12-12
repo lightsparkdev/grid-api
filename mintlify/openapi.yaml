@@ -27267,6 +27267,99 @@ components:
               type: string
               description: Unique reference code that must be included with the payment to properly credit it
               example: UMA-Q12345-REF
+    GbpAccountInfoBase:
+      type: object
+      required:
+        - accountType
+        - sortCode
+        - accountNumber
+      properties:
+        accountType:
+          type: string
+          enum:
+            - GBP_ACCOUNT
+        sortCode:
+          type: string
+          description: The UK sort code
+          example: '123456'
+          minLength: 6
+          maxLength: 6
+          pattern: ^[0-9]{6}$
+        accountNumber:
+          type: string
+          description: UK bank account number (8 digits)
+          minLength: 8
+          maxLength: 8
+          example: '12345678'
+          pattern: ^[0-9]{8}$
+      example:
+        accountType: GBP_ACCOUNT
+        sortCode: '123456'
+        accountNumber: '12345678'
+    GbpAccountInfo:
+      allOf:
+        - $ref: '#/components/schemas/GbpAccountInfoBase'
+        - type: object
+          required:
+            - paymentRails
+          properties:
+            paymentRails:
+              type: array
+              items:
+                type: string
+                enum:
+                  - FASTER_PAYMENTS
+                  - BANK_TRANSFER
+    SgdAccountInfoBase:
+      type: object
+      required:
+        - accountType
+        - accountNumber
+        - swiftCode
+      properties:
+        accountType:
+          type: string
+          enum:
+            - SGD_ACCOUNT
+        bankName:
+          type: string
+          description: Name of the beneficiary's bank. When omitted, resolved from swiftCode via the payout partner bank directory at account creation. Not checked against `GET /discoveries`.
+          minLength: 1
+          maxLength: 255
+          example: DBS Bank Ltd
+        accountNumber:
+          type: string
+          description: Bank account number
+          minLength: 1
+          maxLength: 34
+          example: '0123456789'
+        swiftCode:
+          type: string
+          description: The SWIFT/BIC code of the bank
+          example: DBSSSGSG
+          minLength: 8
+          maxLength: 11
+          pattern: ^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$
+      example:
+        accountType: SGD_ACCOUNT
+        bankName: DBS Bank Ltd
+        accountNumber: '0123456789'
+        swiftCode: DBSSSGSG
+    SgdAccountInfo:
+      allOf:
+        - $ref: '#/components/schemas/SgdAccountInfoBase'
+        - type: object
+          required:
+            - paymentRails
+          properties:
+            paymentRails:
+              type: array
+              items:
+                type: string
+                enum:
+                  - PAYNOW
+                  - FAST
+                  - BANK_TRANSFER
     SwiftAccountInfoBase:
       type: object
       description: 'At least one of accountNumber or iban is always present: IBAN-only corridors (e.g. BR, GB) use iban, other corridors use accountNumber, and both appear when the bank exposes both identifiers for the same account.'
@@ -27814,7 +27907,7 @@ components:
           description: Indicates whether the account is a platform account or a customer account.
           example: true
         accountOrWalletInfo:
-          description: Where to send the funds. Quotes can carry any of these types. Internal accounts return only `USD_ACCOUNT`, `EUR_ACCOUNT`, `SWIFT_ACCOUNT`, and the network wallet types; MXN, BRL, COP, ARS, Lightning, and Bitcoin L1 instructions appear only on real-time funded quotes.
+          description: Where to send the funds. Quotes can carry any of these types. Internal accounts return bank account types, such as `USD_ACCOUNT`, `EUR_ACCOUNT`, and `SWIFT_ACCOUNT`, and the network wallet types. MXN, BRL, COP, ARS, Lightning, and Bitcoin L1 instructions appear only on real-time funded quotes.
           oneOf:
             - $ref: '#/components/schemas/PaymentUsdAccountInfo'
             - $ref: '#/components/schemas/PaymentEurAccountInfo'
@@ -27980,7 +28073,7 @@ components:
           description: The total balance, including pending and held funds
         fundingPaymentInstructions:
           type: array
-          description: Payment instructions for funding the account. Empty while funding is withheld. Only bank (`USD_ACCOUNT`, `EUR_ACCOUNT`, `SWIFT_ACCOUNT`) and network wallet types appear here.
+          description: Payment instructions for funding the account. Empty while funding is withheld. Bank account types, such as `USD_ACCOUNT`, `EUR_ACCOUNT`, and `SWIFT_ACCOUNT`, and network wallet types appear here.
           items:
             $ref: '#/components/schemas/PaymentInstructions'
         onBehalfOfCustomerId:
@@ -29417,49 +29510,6 @@ components:
                 mapping:
                   INDIVIDUAL: '#/components/schemas/EurBeneficiary'
                   BUSINESS: '#/components/schemas/EurBusinessBeneficiary'
-    GbpAccountInfoBase:
-      type: object
-      required:
-        - accountType
-        - sortCode
-        - accountNumber
-      properties:
-        accountType:
-          type: string
-          enum:
-            - GBP_ACCOUNT
-        sortCode:
-          type: string
-          description: The UK sort code
-          example: '123456'
-          minLength: 6
-          maxLength: 6
-          pattern: ^[0-9]{6}$
-        accountNumber:
-          type: string
-          description: UK bank account number (8 digits)
-          minLength: 8
-          maxLength: 8
-          example: '12345678'
-          pattern: ^[0-9]{8}$
-      example:
-        accountType: GBP_ACCOUNT
-        sortCode: '123456'
-        accountNumber: '12345678'
-    GbpAccountInfo:
-      allOf:
-        - $ref: '#/components/schemas/GbpAccountInfoBase'
-        - type: object
-          required:
-            - paymentRails
-          properties:
-            paymentRails:
-              type: array
-              items:
-                type: string
-                enum:
-                  - FASTER_PAYMENTS
-                  - BANK_TRANSFER
     GbpBeneficiary:
       title: Individual Beneficiary
       type: object
@@ -31389,56 +31439,6 @@ components:
                 mapping:
                   INDIVIDUAL: '#/components/schemas/RwfBeneficiary'
                   BUSINESS: '#/components/schemas/RwfBusinessBeneficiary'
-    SgdAccountInfoBase:
-      type: object
-      required:
-        - accountType
-        - accountNumber
-        - swiftCode
-      properties:
-        accountType:
-          type: string
-          enum:
-            - SGD_ACCOUNT
-        bankName:
-          type: string
-          description: Name of the beneficiary's bank. When omitted, resolved from swiftCode via the payout partner bank directory at account creation. Not checked against `GET /discoveries`.
-          minLength: 1
-          maxLength: 255
-          example: DBS Bank Ltd
-        accountNumber:
-          type: string
-          description: Bank account number
-          minLength: 1
-          maxLength: 34
-          example: '0123456789'
-        swiftCode:
-          type: string
-          description: The SWIFT/BIC code of the bank
-          example: DBSSSGSG
-          minLength: 8
-          maxLength: 11
-          pattern: ^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$
-      example:
-        accountType: SGD_ACCOUNT
-        bankName: DBS Bank Ltd
-        accountNumber: '0123456789'
-        swiftCode: DBSSSGSG
-    SgdAccountInfo:
-      allOf:
-        - $ref: '#/components/schemas/SgdAccountInfoBase'
-        - type: object
-          required:
-            - paymentRails
-          properties:
-            paymentRails:
-              type: array
-              items:
-                type: string
-                enum:
-                  - PAYNOW
-                  - FAST
-                  - BANK_TRANSFER
     SgdBeneficiary:
       title: Individual Beneficiary
       type: object

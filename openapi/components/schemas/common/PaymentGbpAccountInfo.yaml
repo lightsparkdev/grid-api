@@ -1,0 +1,24 @@
+title: GBP Account
+x-docs-hidden: true
+allOf:
+- $ref: ./BasePaymentAccountInfo.yaml
+- $ref: ./GbpAccountInfo.yaml
+- type: object
+  required:
+  - accountHolderName
+  properties:
+    accountHolderName:
+      type: string
+      description: >-
+        The name of the account holder. UK banks check the payee name a payer
+        enters against it, so payers should copy it exactly.
+      example: Jane Doe
+      minLength: 1
+      maxLength: 255
+    reference:
+      type: string
+      description: >-
+        Reference code to include with the payment when present. Payments are
+        attributed by the destination account number, so this account type
+        typically requires no reference.
+      example: UMA-Q12345-REF

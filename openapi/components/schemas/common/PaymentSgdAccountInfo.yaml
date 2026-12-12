@@ -1,0 +1,25 @@
+title: SGD Account
+x-docs-hidden: true
+allOf:
+- $ref: ./BasePaymentAccountInfo.yaml
+- $ref: ./SgdAccountInfo.yaml
+- type: object
+  required:
+  - accountHolderName
+  properties:
+    accountHolderName:
+      type: string
+      description: >-
+        The name of the account holder. Payers should copy it exactly, since
+        the receiving bank can reject a transfer whose beneficiary name does
+        not match.
+      example: Jane Doe
+      minLength: 1
+      maxLength: 255
+    reference:
+      type: string
+      description: >-
+        Reference code to include with the payment when present. Payments are
+        attributed by the destination account number, so this account type
+        typically requires no reference.
+      example: UMA-Q12345-REF
