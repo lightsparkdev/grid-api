@@ -19,6 +19,8 @@ Collected for:
 
 Beneficial owners are always individuals. If the business is owned through one or more holding companies, trace ownership through every layer to the individuals. Register each individual whose combined direct and indirect ownership is 25% or more, and upload ownership documents (for example, `SHAREHOLDER_REGISTER`) for the business and for each holding company, showing the percentages at every layer.
 
+When the beneficial owners' ownership adds up to less than 100%, ask the business to confirm that no other individual owns 25% or more. Send this confirmation as `beneficialOwnersComplete: true` on `POST /verifications`. The wording need not match exactly, but the answer must come from the business. The confirmation covers the beneficial owners at the time of submission — if you change them, send `true` again when you resubmit.
+
 For every such individual, provide:
 
 - Full name
