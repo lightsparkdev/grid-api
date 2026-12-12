@@ -27907,7 +27907,7 @@ components:
           description: Indicates whether the account is a platform account or a customer account.
           example: true
         accountOrWalletInfo:
-          description: Where to send the funds. Quotes can carry any of these types. Internal accounts return only `USD_ACCOUNT`, `EUR_ACCOUNT`, `SWIFT_ACCOUNT`, and the network wallet types; MXN, BRL, COP, ARS, Lightning, and Bitcoin L1 instructions appear only on real-time funded quotes.
+          description: Where to send the funds. Quotes can carry any of these types. Internal accounts return bank account types, such as `USD_ACCOUNT`, `EUR_ACCOUNT`, and `SWIFT_ACCOUNT`, and the network wallet types. MXN, BRL, COP, ARS, Lightning, and Bitcoin L1 instructions appear only on real-time funded quotes.
           oneOf:
             - $ref: '#/components/schemas/PaymentUsdAccountInfo'
             - $ref: '#/components/schemas/PaymentEurAccountInfo'
@@ -28073,7 +28073,7 @@ components:
           description: The total balance, including pending and held funds
         fundingPaymentInstructions:
           type: array
-          description: Payment instructions for funding the account. Empty while funding is withheld. Only bank (`USD_ACCOUNT`, `EUR_ACCOUNT`, `SWIFT_ACCOUNT`) and network wallet types appear here.
+          description: Payment instructions for funding the account. Empty while funding is withheld. Bank account types, such as `USD_ACCOUNT`, `EUR_ACCOUNT`, and `SWIFT_ACCOUNT`, and network wallet types appear here.
           items:
             $ref: '#/components/schemas/PaymentInstructions'
         onBehalfOfCustomerId:

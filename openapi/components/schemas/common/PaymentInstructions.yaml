@@ -15,9 +15,10 @@ properties:
   accountOrWalletInfo:
     description: >-
       Where to send the funds. Quotes can carry any of these types. Internal
-      accounts return only `USD_ACCOUNT`, `EUR_ACCOUNT`, `SWIFT_ACCOUNT`, and
-      the network wallet types; MXN, BRL, COP, ARS, Lightning, and Bitcoin L1
-      instructions appear only on real-time funded quotes.
+      accounts return bank account types, such as `USD_ACCOUNT`, `EUR_ACCOUNT`,
+      and `SWIFT_ACCOUNT`, and the network wallet types. MXN, BRL, COP, ARS,
+      Lightning, and Bitcoin L1 instructions appear only on real-time funded
+      quotes.
     oneOf:
     - $ref: ../common/PaymentUsdAccountInfo.yaml
     - $ref: ../common/PaymentEurAccountInfo.yaml
