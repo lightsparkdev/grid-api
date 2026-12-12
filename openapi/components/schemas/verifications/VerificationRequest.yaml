@@ -17,6 +17,9 @@ properties:
       Send `true` once the business confirms. The confirmation covers the
       beneficial owners at the time of submission. If you change them, send
       `true` again when you resubmit. Sending `false` or leaving the field out
-      records no confirmation. Only for a `BUSINESS` customer: `true` for an
-      `INDIVIDUAL` customer is rejected with `400 INVALID_INPUT`.
+      records no confirmation. For a business that is already `APPROVED`,
+      `true` records the confirmation against its current beneficial owners
+      and returns its verification unchanged. The business is not reviewed
+      again. Only for a `BUSINESS` customer: `true` for an `INDIVIDUAL`
+      customer is rejected with `400 INVALID_INPUT`.
     example: true
