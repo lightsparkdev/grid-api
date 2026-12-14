@@ -11,6 +11,104 @@ changes and roadmap, [contact our team](https://www.lightspark.com/contact).
 
 <Update label="December 2026">
 
+## See why a verification came back
+
+`Verification` now has `reviewerComments`, returned by `GET /verifications`, by `POST
+/verifications`, and in verification webhooks. Each entry has a `resourceId` (the customer
+or one of its beneficial owners) and a `comment` written to show the customer. The list is
+empty until a reviewer comments, and Grid clears it when you submit the customer again.
+Show the comments next to `errors` when a verification is in `RESOLVE_ERRORS`.
+
+## Businesses confirm their beneficial owners are complete
+
+`POST /verifications` takes an optional `beneficialOwnersComplete` boolean. Send `true`
+once the business confirms that no individual other than the listed beneficial owners owns
+25% or more of it. The confirmation covers the beneficial owners at submission, so send
+`true` again when you resubmit after changing them. A business that is already `APPROVED`
+can send `true` too: Grid records the confirmation and returns its verification unchanged,
+without a new review. `true` for an `INDIVIDUAL` customer returns `400 INVALID_INPUT`.
+
+## Sender identity comes from the customer record
+
+Grid fills a quote sender's identity fields, such as `FULL_NAME`, `BIRTH_DATE`, and
+`POSTAL_ADDRESS`, from the customer record. Unless your platform is a regulated financial
+institution, a quote that sets one of them in `senderCustomerInfo` now returns `400
+INVALID_INPUT`, with each rejected field listed in `details`. To change them, update the
+customer. Keep sending other payer data the receiver lookup asks for in
+`senderCustomerInfo`. For the full list of identity fields, see `senderCustomerInfo` on
+[`POST /quotes`](/api-reference/cross-currency-transfers/create-a-transfer-quote).
+
+## Fees on card transactions, and your own markup
+
+`CardTransaction` has a `fees` list, one entry per fee type and collector. A
+`DEBIT_CARD_FOREIGN_TRANSACTION` fee applies when the merchant's country differs from the
+country the card was issued in. Each entry has a `collector`: `GRID` for Grid's fee, or
+`PLATFORM` for your markup. Fee entries appear once the transaction clears. See
+[card reconciliation](/cards/transactions/reconciliation#fees).
+
+To charge a markup on that fee, add a `DEBIT_CARD_FOREIGN_TRANSACTION` entry to
+`feeConfigs` with `PATCH /config`, with `sourceCurrency: USD` and `variableFeeBps`. Grid
+pays the markup to your platform's USD internal account when the purchase settles, and
+every foreign return refunds it to the cardholder. See
+[card foreign transaction fee markup](/payouts-and-b2b/payment-flow/assessing-fees#card-foreign-transaction-fee-markup).
+
+## Refund crypto deposits to an address you choose
+
+A rule-based `USDC`, `USDT`, or `OUSD` account takes `sweepRule.refundDestinations`, one
+`cryptoNetwork` and `address` per network. A deposit whose sweep can't complete goes back
+in full to the address for the network it arrived on, instead of to the customer's
+internal account. Set the list when you create the account, and replace it with `PATCH
+/internal-accounts/{id}`. See
+[refund destinations](/payouts-and-b2b/depositing-funds/rule-based-accounts#refund-destinations).
+
+A quote funded by a stablecoin deposit (`REALTIME_FUNDING`) takes an optional
+`refundDestination` too, used if the quote can't complete. Its `cryptoNetwork` must match
+the quote's.
+
+## The sending address on incoming crypto transfers
+
+`railDetails` for an on-chain transfer (and the deprecated `OnChainTransaction`) has
+`sourceAddress`, the blockchain address that sent the funds. Grid sets it on incoming
+transfers when the sending address is known.
+
+## EURC for EU customers
+
+`EURC`, a euro stablecoin, is now a `StablecoinAssetType` for Ethereum and Solana wallets.
+EU customers can hold it, convert it to and from `EUR` and `USDC`, and send or receive it
+on `ETHEREUM` and `SOLANA`. EU rule-based accounts accept `EURC` deposits on those
+networks and sweep them to `EUR`. See
+[EURC](/platform-overview/core-concepts/currencies-and-rails#eurc).
+
+## Show an EU card's number and CVV in your app
+
+EU cards can't use `POST /cards/{id}/reveal`. Instead, call
+`POST /cards/{id}/encrypted-details/consent` to text the cardholder a code, then send the
+`consentId`, the code, and your app's RSA `publicKey` to
+`POST /cards/{id}/encrypted-details`. Grid returns the card number and CVV encrypted to
+that key, for your app to decrypt on the cardholder's device. Check
+`cardCapabilities.supportsEncryptedPanReveal` first. See
+[encrypted card details](/cards/eu-cards/encrypted-card-details).
+
+## Import a passkey the customer already has
+
+`POST /auth/credentials` accepts an `IMPORTED_PASSKEY` request. It adds a passkey the
+customer created for your own site or app to their embedded wallet, from its
+`credentialId`, `publicKey`, and `rpId`, without a new passkey ceremony. See
+[Import a passkey](/global-accounts/authentication#import-a-passkey).
+
+## Documented input length limits
+
+The spec now states length limits Grid already enforces, so they appear in the API
+reference and SDKs. Examples: `platformCustomerId` up to 255 characters, a passkey
+`nickname` up to 100, and customer, beneficial owner, and beneficiary address lines up to
+100. A value over the limit returns `400 INVALID_INPUT`.
+
+## SWIFT payouts guide
+
+A new [SWIFT payouts](/payouts-and-b2b/payment-flow/swift-payouts) page covers sending
+`USD` and `EUR` over SWIFT to countries without a local rail: setting up a
+`SWIFT_ACCOUNT`, quoting, tracking the wire, and the countries SWIFT can't reach.
+
 ## Single-use cards and a chosen expiration date on `POST /cards`
 
 `POST /cards` accepts an optional `isSingleUse` boolean. A single-use card closes after
