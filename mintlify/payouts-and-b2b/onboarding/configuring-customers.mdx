@@ -31,7 +31,7 @@ When creating or updating customers, the `customerType` field must be specified 
 
 The path depends on whether your platform is a regulated financial institution:
 
-- **Regulated platforms:** you verify customers with your own compliance processes and create them directly with `POST /customers`. The API uses the information you send for compliance screening. You can also hold your customers' money in your own account and pay out on their behalf. See [Regulated platforms](#regulated-platforms) and [FBO mode](#fbo-mode).
+- **Regulated platforms:** Full onboarding and KYC/KYB of your customers will not be required by Grid. For institutions doing on-behalf-of-payouts, you will still need to create individual and business customers directly via `POST /customers`, which will then be auto-approved. The ultimate sender information you supply here is used for screening/monitoring and utilized as the sender information for payouts. See [Regulated platforms](#regulated-platforms) and [FBO mode](#fbo-mode).
 - **Unregulated platforms:** the API runs KYC or KYB on every customer, including customers you've already verified with your own provider. To avoid asking customers for the same information twice, send the data and documents you already hold through [direct API onboarding](#direct-api-onboarding). A customer must reach `APPROVED` before they can move money, whatever your own provider decided.
 
 ## What to Collect
