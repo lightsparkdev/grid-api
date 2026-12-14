@@ -201,6 +201,7 @@ Each internal account includes `fundingPaymentInstructions` that tell your custo
 
     ```json
     {
+      "instructionsNotes": "Accepts USD and EUR wires. Payments are attributed automatically by the destination account; no reference code is required.",
       "accountOrWalletInfo": {
         "accountType": "SWIFT_ACCOUNT",
         "accountHolderName": "Acme Exports LLC",
@@ -212,6 +213,11 @@ Each internal account includes `fundingPaymentInstructions` that tell your custo
       }
     }
     ```
+
+    Grid accepts international wires in USD and EUR. An account's
+    `instructionsNotes` names the currencies that account accepts, so ask
+    payers to send only those. Every deposit is credited in the account's own
+    currency. A EUR wire is converted at the rate in effect when it settles.
 
     Remitting banks match the beneficiary name against `accountHolderName`, so
     payers should copy it exactly. SWIFT deposits are credited by account

@@ -11,6 +11,14 @@ changes and roadmap, [contact our team](https://www.lightspark.com/contact).
 
 <Update label="December 2026">
 
+## International wire deposits in EUR
+
+Internal accounts that receive international wires can now accept EUR wires as well as
+USD. The `instructionsNotes` beside an account's `SWIFT_ACCOUNT` details names the
+currencies that account accepts. A EUR wire is converted when it settles, and the deposit
+is credited in the account's own currency. See
+[Internal accounts](/payouts-and-b2b/depositing-funds/internal-accounts).
+
 ## Single-use cards and a chosen expiration date on `POST /cards`
 
 `POST /cards` accepts an optional `isSingleUse` boolean. A single-use card closes after
