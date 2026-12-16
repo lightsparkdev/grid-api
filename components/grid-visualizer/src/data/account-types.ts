@@ -8,6 +8,7 @@ export interface AccountTypeSpec {
   accountType: string;
   fields: AccountFieldSpec[];
   beneficiaryRequired: boolean;
+  beneficiaryFields?: Record<string, unknown>;
 }
 
 export const accountTypeSpecs: Record<string, AccountTypeSpec> = {
@@ -456,6 +457,7 @@ export const accountTypeSpecs: Record<string, AccountTypeSpec> = {
       { name: 'bankName', example: 'Kookmin Bank', description: 'From GET /discoveries' },
     ],
     beneficiaryRequired: true,
+    beneficiaryFields: { phoneNumber: '+821012345678' },
   },
   AUD_ACCOUNT: {
     accountType: 'AUD_ACCOUNT',
@@ -464,6 +466,9 @@ export const accountTypeSpecs: Record<string, AccountTypeSpec> = {
       { name: 'accountNumber', example: '12345678', description: '5-10 digits' },
     ],
     beneficiaryRequired: true,
+    beneficiaryFields: {
+      address: { line1: '1 Martin Place', city: 'Sydney', state: 'NSW', postalCode: '2000', country: 'AU' },
+    },
   },
   ARS_ACCOUNT: {
     accountType: 'ARS_ACCOUNT',
@@ -472,6 +477,12 @@ export const accountTypeSpecs: Record<string, AccountTypeSpec> = {
       { name: 'bankAccountType', example: 'CHECKING', description: 'CHECKING or SAVINGS' },
     ],
     beneficiaryRequired: true,
+    beneficiaryFields: {
+      phoneNumber: '+5491123456789',
+      documentType: 'CUIL',
+      documentNumber: '20-30123456-3',
+      address: { line1: 'Av. Corrientes 1234', city: 'Buenos Aires', postalCode: 'C1043', country: 'AR' },
+    },
   },
   CZK_ACCOUNT: {
     accountType: 'CZK_ACCOUNT',
