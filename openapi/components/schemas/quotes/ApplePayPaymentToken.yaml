@@ -1,0 +1,18 @@
+title: Apple Pay
+type: object
+description: >-
+  The Apple Pay payment token for this quote. A wallet token is short-lived
+  and can be used once, so send it promptly after the customer authorizes the
+  payment in the sheet.
+required:
+  - walletType
+  - paymentData
+properties:
+  walletType:
+    type: string
+    enum:
+      - APPLE_PAY
+    description: Discriminator value identifying an Apple Pay token.
+    example: APPLE_PAY
+  paymentData:
+    $ref: ./ApplePayPaymentData.yaml

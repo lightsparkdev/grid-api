@@ -1,0 +1,78 @@
+title: Apple Pay
+type: object
+description: >-
+  Values for the Apple Pay payment request. Each field has the name of the
+  matching `ApplePayPaymentRequest` field, so copy them across unchanged.
+  Only debit cards on `supportedNetworks` are accepted: credit and prepaid
+  cards are refused.
+required:
+  - walletType
+  - supportedNetworks
+  - merchantCapabilities
+  - requiredBillingContactFields
+  - countryCode
+  - currencyCode
+properties:
+  walletType:
+    type: string
+    enum:
+      - APPLE_PAY
+    description: Discriminator value identifying an Apple Pay configuration.
+    example: APPLE_PAY
+  supportedNetworks:
+    type: array
+    maxItems: 20
+    description: >-
+      The payment networks the sheet may offer, as Apple Pay network names.
+    items:
+      type: string
+      maxLength: 32
+    example:
+      - visa
+      - masterCard
+  merchantCapabilities:
+    type: array
+    maxItems: 10
+    description: >-
+      The capabilities the payment request declares. `supportsDebit` without
+      `supportsCredit` limits the sheet to debit cards.
+    items:
+      type: string
+      maxLength: 32
+    example:
+      - supports3DS
+      - supportsDebit
+  requiredBillingContactFields:
+    type: array
+    maxItems: 10
+    description: >-
+      The billing contact fields the sheet must collect. Send what the
+      customer enters as `cardholder` on execute.
+    items:
+      type: string
+      maxLength: 32
+    example:
+      - name
+      - postalAddress
+  countryCode:
+    type: string
+    minLength: 2
+    maxLength: 2
+    description: The merchant's country, as an ISO 3166-1 alpha-2 code.
+    example: US
+  currencyCode:
+    type: string
+    minLength: 3
+    maxLength: 3
+    description: >-
+      The currency of the charge, as an ISO 4217 code. Matches the quote
+      source's `currency`.
+    example: EUR
+  applicationData:
+    type: string
+    format: byte
+    maxLength: 1024
+    description: >-
+      Base64 value that binds the sheet to this quote. When present, pass it
+      unchanged as the payment request's `applicationData`.
+    example: eyJxdW90ZUlkIjoiUXVvdGU6MDE5NTQyZjUifQ==

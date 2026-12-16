@@ -1,0 +1,39 @@
+type: object
+description: >-
+  The `header` of the Apple Pay `paymentData`, passed unchanged. An `EC_v1`
+  token must carry `ephemeralPublicKey` and an `RSA_v1` token must carry
+  `wrappedKey`; a token without the key its `version` needs is refused with
+  `400 INVALID_INPUT`.
+required:
+  - publicKeyHash
+  - transactionId
+properties:
+  ephemeralPublicKey:
+    type: string
+    maxLength: 1024
+    description: The ephemeral public key, base64-encoded. Present for `EC_v1`.
+    example: MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEMwliotf2ICjiMwREdqyHSilqZzuV2fZey86nBIDlTY8sNMJv9CPpL5/DKg4bIEMe6qaj67mz4LWdr7Er0Ld5qA==
+  wrappedKey:
+    type: string
+    maxLength: 1024
+    description: The wrapped symmetric key, base64-encoded. Present for `RSA_v1`.
+    example: aGVsbG8gd29ybGQ=
+  publicKeyHash:
+    type: string
+    maxLength: 128
+    description: >-
+      Hash of the public key of the certificate used to encrypt the payment
+      data, base64-encoded.
+    example: LbsUwAT6w1JV9tFXocU813TCHks+LSuFF0R/eBkrWnQ=
+  transactionId:
+    type: string
+    maxLength: 128
+    description: The transaction identifier generated on the device, hex-encoded.
+    example: 2686f5297f123ec7fd9d31074d43d201953ca75f098890375f13aed2737d92f2
+  applicationData:
+    type: string
+    maxLength: 128
+    description: >-
+      Hash of the payment request's `applicationData`, hex-encoded. Present
+      when the request set `applicationData`.
+    example: 9a5c8c2d0f4c1fd3e4e3b7a8a2f3c6d1b0e9f8a7c6d5e4f3a2b1c0d9e8f7a6b5

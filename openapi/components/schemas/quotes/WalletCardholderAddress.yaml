@@ -1,0 +1,42 @@
+type: object
+description: The cardholder's billing address, from the sheet's billing contact.
+required:
+  - line1
+  - city
+  - country
+properties:
+  line1:
+    type: string
+    minLength: 1
+    maxLength: 255
+    description: Street address line 1.
+    example: 12 Grafton Street
+  line2:
+    type: string
+    maxLength: 255
+    description: Street address line 2.
+    example: Apt 4B
+  city:
+    type: string
+    minLength: 1
+    maxLength: 128
+    description: City or locality.
+    example: Dublin
+  state:
+    type: string
+    maxLength: 128
+    description: >-
+      State, province or region. Required for `US` and `CA` addresses.
+    example: Dublin
+  postalCode:
+    type: string
+    maxLength: 32
+    description: >-
+      Postal or ZIP code. Required where the country uses postal codes.
+    example: D02 VK65
+  country:
+    type: string
+    minLength: 2
+    maxLength: 2
+    description: Country code (ISO 3166-1 alpha-2).
+    example: IE

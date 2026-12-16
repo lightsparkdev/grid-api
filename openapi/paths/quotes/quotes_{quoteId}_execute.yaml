@@ -14,6 +14,22 @@ post:
     session private key of a verified authentication credential on the source
     Embedded Wallet.
 
+    When the quote's `source` is `APPLE_PAY` or `GOOGLE_PAY`, the body must
+    include `walletToken`, the payment token from the wallet sheet the
+    platform presented using the quote's `walletConfig`, and `cardholder`, the
+    billing name and address collected in that sheet. Present the sheet once
+    the quote's `requirements` list is empty, and call this endpoint promptly
+    after the customer authorizes the payment: a wallet token is short-lived
+    and can be used once. If `cardholder` is missing details, the call is
+    refused with `400 CARDHOLDER_DETAILS_REQUIRED` and a
+    `WALLET_CARDHOLDER_DETAILS` requirement naming the missing members. The
+    quote stays `PENDING`. The wallet token sent on the refused call cannot be
+    reused, so present the sheet again and execute with the new token, the
+    corrected `cardholder`, and a new `Idempotency-Key`. An execute sent with
+    a different wallet token or cardholder while an earlier execute of the
+    same quote is still in progress is refused with
+    `409 OPERATION_IN_PROGRESS`.
+
     Requires a token with the `TRANSACT` permission; `VIEW` alone is not
     sufficient to release a transfer. On an `EMBEDDED_WALLET` source this is in
     addition to the `Grid-Wallet-Signature` header: the signature proves the
@@ -86,7 +102,7 @@ post:
         code lapses, re-send it via `POST /quotes/{quoteId}/authorize/resend`.
 
 
-        - **Card issuer check:** for a `CARD` source, the card issuer may ask
+        - **Card issuer check:** for a `CARD` or `GOOGLE_PAY` source, the card issuer may ask
         the customer to authenticate the charge. The quote is returned with
         status `PENDING_AUTHORIZATION` and a `cardAuthentication`; open its
         `url` in the customer's browser. The quote then moves to `PROCESSING`,
@@ -105,7 +121,14 @@ post:
         `details.requirements` names each resource and field to update). The
         quote stays `PENDING`: meet every listed requirement and execute again
         with a new `Idempotency-Key`, because a repeated key returns this same
-        response.
+        response. For an `APPLE_PAY` or `GOOGLE_PAY` source,
+        `CARDHOLDER_DETAILS_REQUIRED` carries a `WALLET_CARDHOLDER_DETAILS`
+        requirement naming the missing `cardholder` members: present the wallet
+        sheet again, because the token already sent cannot be reused, and
+        execute with the new token and the corrected `cardholder`.
+        `INVALID_INPUT` when `walletToken` or `cardholder` is missing on a
+        wallet quote, sent on any other quote, or when `walletToken.walletType`
+        does not match the quote's `source.sourceType`.
       content:
         application/json:
           schema:
@@ -133,7 +156,12 @@ post:
           schema:
             $ref: ../../components/schemas/errors/Error404.yaml
     '409':
-      description: Conflict - Quote already confirmed, expired, or in invalid state
+      description: >-
+        Conflict - Quote already confirmed, expired, or in invalid state.
+        Returned with `OPERATION_IN_PROGRESS` when an `APPLE_PAY` or
+        `GOOGLE_PAY` quote is executed with a different wallet token or
+        cardholder while an earlier execute of the same quote is still in
+        progress.
       content:
         application/json:
           schema:

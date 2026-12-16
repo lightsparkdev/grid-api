@@ -166,9 +166,18 @@ properties:
     $ref: ./CardAuthentication.yaml
     description: >-
       Present only while `status` is `PENDING_AUTHORIZATION` and the source is
-      `CARD`: the card issuer's authentication check for the customer to
-      complete before the card is charged. Never present together with
-      `scaChallenge`.
+      `CARD` or `GOOGLE_PAY`: the card issuer's authentication check for the
+      customer to complete before the card is charged. Never present on an
+      `APPLE_PAY` quote, and never present together with `scaChallenge`.
+  walletConfig:
+    $ref: ./WalletConfigOneOf.yaml
+    description: >-
+      Present only when the source is `APPLE_PAY` or `GOOGLE_PAY`: the values
+      to put in the native wallet sheet's payment request. Only debit cards on
+      the listed networks are accepted: credit and prepaid cards are refused.
+      Present the sheet once `requirements` is empty, then send the wallet
+      token and the cardholder details from the sheet with
+      `POST /quotes/{quoteId}/execute`.
   requirements:
     type: array
     maxItems: 20

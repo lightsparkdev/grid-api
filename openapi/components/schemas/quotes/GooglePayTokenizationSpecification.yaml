@@ -1,0 +1,27 @@
+type: object
+description: >-
+  The `tokenizationSpecification` of the Google Pay `CARD` payment method,
+  which says how Google Pay encrypts the card for Grid. Pass it through exactly
+  as returned. Do not hard-code it: its values can differ from one quote to
+  the next.
+required:
+  - type
+  - parameters
+properties:
+  type:
+    type: string
+    maxLength: 32
+    description: The tokenization type.
+    example: PAYMENT_GATEWAY
+  parameters:
+    type: object
+    maxProperties: 20
+    description: >-
+      The tokenization parameters, as string names and values. The names
+      depend on `type`; copy every entry unchanged.
+    additionalProperties:
+      type: string
+      maxLength: 256
+    example:
+      gateway: example
+      gatewayMerchantId: exampleGatewayMerchantId

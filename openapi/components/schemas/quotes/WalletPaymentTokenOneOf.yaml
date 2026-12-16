@@ -1,0 +1,12 @@
+oneOf:
+  - $ref: ./ApplePayPaymentToken.yaml
+  - $ref: ./GooglePayPaymentToken.yaml
+discriminator:
+  propertyName: walletType
+  mapping:
+    APPLE_PAY: ./ApplePayPaymentToken.yaml
+    GOOGLE_PAY: ./GooglePayPaymentToken.yaml
+description: >-
+  The payment token the wallet sheet returned when the customer authorized the
+  payment. `walletType` must match the quote's `source.sourceType`, or the
+  request is refused with `400 INVALID_INPUT`.

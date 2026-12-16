@@ -1,0 +1,78 @@
+title: Google Pay
+type: object
+description: >-
+  Values for the Google Pay payment request's `CARD` payment method. Each
+  field has the name of the matching field of Google Pay's `PaymentMethod` or
+  `CardParameters` request object, so copy the values across unchanged. The
+  one field that sits elsewhere is `billingAddressFormat`, which goes in
+  `CardParameters.billingAddressParameters.format`. Only debit cards on
+  `allowedCardNetworks` are accepted: credit and prepaid cards are refused.
+required:
+  - walletType
+  - allowedCardNetworks
+  - allowedAuthMethods
+  - allowCreditCards
+  - allowPrepaidCards
+  - billingAddressRequired
+  - billingAddressFormat
+  - tokenizationSpecification
+properties:
+  walletType:
+    type: string
+    enum:
+      - GOOGLE_PAY
+    description: Discriminator value identifying a Google Pay configuration.
+    example: GOOGLE_PAY
+  allowedCardNetworks:
+    type: array
+    maxItems: 20
+    description: >-
+      The card networks the sheet may offer, as Google Pay network names
+      (`CardParameters.allowedCardNetworks`).
+    items:
+      type: string
+      maxLength: 32
+    example:
+      - VISA
+      - MASTERCARD
+  allowedAuthMethods:
+    type: array
+    maxItems: 10
+    description: >-
+      The card authentication methods the sheet may return
+      (`CardParameters.allowedAuthMethods`).
+    items:
+      type: string
+      maxLength: 32
+    example:
+      - PAN_ONLY
+      - CRYPTOGRAM_3DS
+  allowCreditCards:
+    type: boolean
+    description: >-
+      Whether the sheet may offer credit cards
+      (`CardParameters.allowCreditCards`). Always `false`.
+    example: false
+  allowPrepaidCards:
+    type: boolean
+    description: >-
+      Whether the sheet may offer prepaid cards
+      (`CardParameters.allowPrepaidCards`). Always `false`.
+    example: false
+  billingAddressRequired:
+    type: boolean
+    description: >-
+      Whether the sheet must collect a billing address
+      (`CardParameters.billingAddressRequired`). Always `true`. Send what the
+      customer enters as `cardholder` on execute.
+    example: true
+  billingAddressFormat:
+    type: string
+    maxLength: 16
+    description: >-
+      The billing address format the sheet collects
+      (`CardParameters.billingAddressParameters.format`). `FULL` collects the
+      full address along with the name.
+    example: FULL
+  tokenizationSpecification:
+    $ref: ./GooglePayTokenizationSpecification.yaml

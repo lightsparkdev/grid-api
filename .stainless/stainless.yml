@@ -1039,6 +1039,8 @@ openapi:
           - "$.components.schemas.AccountQuoteSource.allOf[0]"
           - "$.components.schemas.RealtimeFundingQuoteSource.allOf[0]"
           - "$.components.schemas.CardQuoteSource.allOf[0]"
+          - "$.components.schemas.ApplePayQuoteSource.allOf[0]"
+          - "$.components.schemas.GooglePayQuoteSource.allOf[0]"
         keys: [ "$ref" ]
 
     # ── Remove $ref to BaseDestination from destination variants ──
@@ -1063,6 +1065,8 @@ openapi:
           - "$.components.schemas.UmaAddressTransactionSource.allOf[0]"
           - "$.components.schemas.RealtimeFundingTransactionSource.allOf[0]"
           - "$.components.schemas.CardTransactionSource.allOf[0]"
+          - "$.components.schemas.ApplePayTransactionSource.allOf[0]"
+          - "$.components.schemas.GooglePayTransactionSource.allOf[0]"
         keys: [ "$ref" ]
 
     # ── Remove $ref to BaseTransactionDestination from transaction destination variants ──

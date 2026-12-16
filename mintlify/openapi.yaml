@@ -5876,7 +5876,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Quote'
         '400':
-          description: 'Bad request. Returned with `DOCUMENTS_REQUIRED` when the destination requires supporting documents for the `purposeOfPayment` and `documentIds` does not supply all of them. `details.missingRequirements` lists the requirement ID of each missing document. Returned with `INVALID_INPUT` for missing or invalid parameters. These include `documentIds` without an `Idempotency-Key` header, `documentIds` sent to a destination that does not require documents, a document whose `documentType` fills no remaining requirement for the `purposeOfPayment`, and a `purposeOfPayment` the destination does not accept. For a `CARD` source they also include `immediatelyExecute: true`, a card that is not one of the customer''s `ACTIVE` external cards, a currency other than `EUR`, and a `returnUrl` that is not on the platform''s allow-list. Returned with `CARD_COUNTRY_NOT_SUPPORTED` when the card''s issuing country cannot fund quotes.'
+          description: 'Bad request. Returned with `DOCUMENTS_REQUIRED` when the destination requires supporting documents for the `purposeOfPayment` and `documentIds` does not supply all of them. `details.missingRequirements` lists the requirement ID of each missing document. Returned with `INVALID_INPUT` for missing or invalid parameters. These include `documentIds` without an `Idempotency-Key` header, `documentIds` sent to a destination that does not require documents, a document whose `documentType` fills no remaining requirement for the `purposeOfPayment`, and a `purposeOfPayment` the destination does not accept. For a `CARD` source they also include `immediatelyExecute: true`, a card that is not one of the customer''s `ACTIVE` external cards, a currency other than `EUR`, and a `returnUrl` that is not on the platform''s allow-list. Returned with `CARD_COUNTRY_NOT_SUPPORTED` when the card''s issuing country cannot fund quotes. For an `APPLE_PAY` or `GOOGLE_PAY` source they include `immediatelyExecute: true` and a currency other than `EUR`, and for a `GOOGLE_PAY` source a `returnUrl` that is not on the platform''s allow-list.'
           content:
             application/json:
               schema:
@@ -5979,6 +5979,22 @@ paths:
         session private key of a verified authentication credential on the source
         Embedded Wallet.
 
+        When the quote's `source` is `APPLE_PAY` or `GOOGLE_PAY`, the body must
+        include `walletToken`, the payment token from the wallet sheet the
+        platform presented using the quote's `walletConfig`, and `cardholder`, the
+        billing name and address collected in that sheet. Present the sheet once
+        the quote's `requirements` list is empty, and call this endpoint promptly
+        after the customer authorizes the payment: a wallet token is short-lived
+        and can be used once. If `cardholder` is missing details, the call is
+        refused with `400 CARDHOLDER_DETAILS_REQUIRED` and a
+        `WALLET_CARDHOLDER_DETAILS` requirement naming the missing members. The
+        quote stays `PENDING`. The wallet token sent on the refused call cannot be
+        reused, so present the sheet again and execute with the new token, the
+        corrected `cardholder`, and a new `Idempotency-Key`. An execute sent with
+        a different wallet token or cardholder while an earlier execute of the
+        same quote is still in progress is refused with
+        `409 OPERATION_IN_PROGRESS`.
+
         Requires a token with the `TRANSACT` permission; `VIEW` alone is not
         sufficient to release a transfer. On an `EMBEDDED_WALLET` source this is in
         addition to the `Grid-Wallet-Signature` header: the signature proves the
@@ -6030,13 +6046,13 @@ paths:
 
             - **SCA required:** the transfer is **not** initiated yet. The quote is returned with status `PENDING_AUTHORIZATION` and an `scaChallenge`; release the transfer by authorizing the quote you already hold — `POST /quotes/{quoteId}/authorize` (re-calling `execute` returns 409). A pre-funded send is a single challenge, so one authorization releases it. The challenge (and its SMS code / passkey assertion) only comes into existence once this call initiates the transfer, so the proof is always supplied on the follow-up authorize, never inline on this call. If an SMS code lapses, re-send it via `POST /quotes/{quoteId}/authorize/resend`.
 
-            - **Card issuer check:** for a `CARD` source, the card issuer may ask the customer to authenticate the charge. The quote is returned with status `PENDING_AUTHORIZATION` and a `cardAuthentication`; open its `url` in the customer's browser. The quote then moves to `PROCESSING`, or to `FAILED` with a `failureReason`.
+            - **Card issuer check:** for a `CARD` or `GOOGLE_PAY` source, the card issuer may ask the customer to authenticate the charge. The quote is returned with status `PENDING_AUTHORIZATION` and a `cardAuthentication`; open its `url` in the customer's browser. The quote then moves to `PROCESSING`, or to `FAILED` with a `failureReason`.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Quote'
         '400':
-          description: 'Bad request - Invalid quote ID or quote cannot be confirmed. For a `CARD` source, `CARD_SECURITY_CODE_REQUIRED` when a security code must be submitted with `POST /quotes/{quoteId}/card-security-code`, or `CARDHOLDER_DETAILS_REQUIRED` / `MISSING_MANDATORY_USER_INFO` when cardholder or customer details are missing or refused (in which case `details.requirements` names each resource and field to update). The quote stays `PENDING`: meet every listed requirement and execute again with a new `Idempotency-Key`, because a repeated key returns this same response.'
+          description: 'Bad request - Invalid quote ID or quote cannot be confirmed. For a `CARD` source, `CARD_SECURITY_CODE_REQUIRED` when a security code must be submitted with `POST /quotes/{quoteId}/card-security-code`, or `CARDHOLDER_DETAILS_REQUIRED` / `MISSING_MANDATORY_USER_INFO` when cardholder or customer details are missing or refused (in which case `details.requirements` names each resource and field to update). The quote stays `PENDING`: meet every listed requirement and execute again with a new `Idempotency-Key`, because a repeated key returns this same response. For an `APPLE_PAY` or `GOOGLE_PAY` source, `CARDHOLDER_DETAILS_REQUIRED` carries a `WALLET_CARDHOLDER_DETAILS` requirement naming the missing `cardholder` members: present the wallet sheet again, because the token already sent cannot be reused, and execute with the new token and the corrected `cardholder`. `INVALID_INPUT` when `walletToken` or `cardholder` is missing on a wallet quote, sent on any other quote, or when `walletToken.walletType` does not match the quote''s `source.sourceType`.'
           content:
             application/json:
               schema:
@@ -6060,7 +6076,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error404'
         '409':
-          description: Conflict - Quote already confirmed, expired, or in invalid state
+          description: Conflict - Quote already confirmed, expired, or in invalid state. Returned with `OPERATION_IN_PROGRESS` when an `APPLE_PAY` or `GOOGLE_PAY` quote is executed with a different wallet token or cardholder while an earlier execute of the same quote is still in progress.
           content:
             application/json:
               schema:
@@ -6178,7 +6194,7 @@ paths:
         with `immediatelyExecute`, returned in `PENDING_AUTHORIZATION` with an
         `scaChallenge`. A customer who needs SCA can't fund a quote in realtime.
 
-        A card-funded quote in `PENDING_AUTHORIZATION` carries a
+        A `CARD` or `GOOGLE_PAY` quote in `PENDING_AUTHORIZATION` carries a
         `cardAuthentication` and no `scaChallenge`. It is not authorized here: the
         customer completes the check at `cardAuthentication.url`, and this endpoint
         returns `409` for it.
@@ -12847,7 +12863,7 @@ paths:
       summary: Create a transfer quote
       description: |
         Generate a quote for a cross-currency transfer on behalf of the authenticated agent's customer. Accounts referenced in the request must belong to the agent's customer. Requires the CREATE_QUOTES permission in the agent's policy.
-        The destination is another embedded wallet, one of the customer's Spark addresses, or one of the customer's saved bank accounts (`ACCOUNT`; save a Spark address or bank account with `POST /agents/me/external-accounts`), an address on another chain (`CHAIN_ADDRESS`), or a BOLT11 Lightning invoice (`LIGHTNING_INVOICE`). Grid answers `DESTINATION_NOT_ALLOWED` for a Spark address that was refused, or is held for review, on any of the customer's records of it, under either prefix and including removed ones. A bank account must belong to the agent's customer on the agent's platform and be `ACTIVE`, which Grid sets when it screens the account; any other bank account is refused with `DESTINATION_NOT_ALLOWED`. A bank payout cannot be called back once it leaves, so executing one needs the customer's approval unless it is at or below a small amount Lightspark sets for the platform, whatever the agent's `defaultExecutionMode` and approval thresholds. Spending pools count it as a `BANK_PAYOUTS` payment. An `ACCOUNT` destination must not set `paymentRail`; a quote that does is refused with `400`. A `CHAIN_ADDRESS` quote sends `USDL`. Grid pays the chain itself at a locked rate, so the amount the recipient receives is fixed when the quote is created and equals the quote's `minimumReceivingAmount`. A `LIGHTNING_INVOICE` quote debits the source wallet and pays exactly the invoice's amount, which it locks on the receiving side in satoshis, through the platform's Lightning invoice quote (`POST /quotes`). A `CARD` source is not accepted here and is refused with `400`.
+        The destination is another embedded wallet, one of the customer's Spark addresses, or one of the customer's saved bank accounts (`ACCOUNT`; save a Spark address or bank account with `POST /agents/me/external-accounts`), an address on another chain (`CHAIN_ADDRESS`), or a BOLT11 Lightning invoice (`LIGHTNING_INVOICE`). Grid answers `DESTINATION_NOT_ALLOWED` for a Spark address that was refused, or is held for review, on any of the customer's records of it, under either prefix and including removed ones. A bank account must belong to the agent's customer on the agent's platform and be `ACTIVE`, which Grid sets when it screens the account; any other bank account is refused with `DESTINATION_NOT_ALLOWED`. A bank payout cannot be called back once it leaves, so executing one needs the customer's approval unless it is at or below a small amount Lightspark sets for the platform, whatever the agent's `defaultExecutionMode` and approval thresholds. Spending pools count it as a `BANK_PAYOUTS` payment. An `ACCOUNT` destination must not set `paymentRail`; a quote that does is refused with `400`. A `CHAIN_ADDRESS` quote sends `USDL`. Grid pays the chain itself at a locked rate, so the amount the recipient receives is fixed when the quote is created and equals the quote's `minimumReceivingAmount`. A `LIGHTNING_INVOICE` quote debits the source wallet and pays exactly the invoice's amount, which it locks on the receiving side in satoshis, through the platform's Lightning invoice quote (`POST /quotes`). A `CARD`, `APPLE_PAY` or `GOOGLE_PAY` source is not accepted here and is refused with `400`.
         If the agent's defaultExecutionMode is APPROVAL_REQUIRED, or the quote amount exceeds the agent's approvalThresholds or the approvalThreshold of the spending pool the agent belongs to, the resulting transaction will require explicit approval before funds move.
       operationId: agentCreateQuote
       tags:
@@ -23684,6 +23700,7 @@ components:
         - CARD_SECURITY_CODE
         - CARDHOLDER_DETAILS
         - CUSTOMER_DETAILS
+        - WALLET_CARDHOLDER_DETAILS
       description: |
         What Grid needs, and the request that provides it. This list may grow: a
         client that meets a value it does not recognize should report it, because
@@ -23694,6 +23711,7 @@ components:
         | `CARD_SECURITY_CODE` | The quote | `POST /quotes/{quoteId}/card-security-code`. Clears once Grid accepts the code | `cvc` |
         | `CARDHOLDER_DETAILS` | The external card | `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder` | The missing `ExternalCardCardholder` fields, such as `fullName`, `address.line1` or `birthDate` |
         | `CUSTOMER_DETAILS` | The customer | `PATCH /customers/{customerId}` | The missing customer fields, such as `fullName`, `address.line1` or `address.state` |
+        | `WALLET_CARDHOLDER_DETAILS` | The quote | `POST /quotes/{quoteId}/execute` with a corrected `cardholder` and a new `walletToken` from the wallet sheet. Returned only in the `details.requirements` of a `400 CARDHOLDER_DETAILS_REQUIRED` from execute, never in a quote's `requirements` | The missing members of the execute request, such as `cardholder.address.state` or `cardholder.birthDate` |
       example: CARDHOLDER_DETAILS
     Requirement:
       type: object
@@ -23708,7 +23726,7 @@ components:
         resourceId:
           type: string
           maxLength: 64
-          description: 'The resource to update: an `ExternalCard:` id for `CARDHOLDER_DETAILS`, a `Customer:` id for `CUSTOMER_DETAILS`, or a `Quote:` id for `CARD_SECURITY_CODE`.'
+          description: 'The resource to update: an `ExternalCard:` id for `CARDHOLDER_DETAILS`, a `Customer:` id for `CUSTOMER_DETAILS`, or a `Quote:` id for `CARD_SECURITY_CODE` and `WALLET_CARDHOLDER_DETAILS`.'
           example: ExternalCard:019542f5-b3e7-1d02-0000-000000000077
         fields:
           type: array
@@ -23777,7 +23795,7 @@ components:
             | CARD_TYPE_NOT_SUPPORTED | The card's type (for example credit or prepaid) cannot be charged, or cannot be determined |
             | CARD_COUNTRY_NOT_SUPPORTED | Cards from the card's issuing country are not supported, or the country cannot be determined |
             | CARD_SECURITY_CODE_REQUIRED | The quote lists a `CARD_SECURITY_CODE` requirement. Send the code with `POST /quotes/{quoteId}/card-security-code`, then execute again |
-            | CARDHOLDER_DETAILS_REQUIRED | The quote requires cardholder details before it can be executed. `details.requirements` names each unmet requirement (the `ExternalCard:` fields for `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder`, and any `Customer:` fields for `PATCH /customers/{customerId}` when both are missing), then execute again |
+            | CARDHOLDER_DETAILS_REQUIRED | The quote requires cardholder details before it can be executed. `details.requirements` names each unmet requirement (the `ExternalCard:` fields for `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder`, and any `Customer:` fields for `PATCH /customers/{customerId}` when both are missing), then execute again. For an `APPLE_PAY` or `GOOGLE_PAY` quote, a `WALLET_CARDHOLDER_DETAILS` requirement names the missing members of the execute request's `cardholder`, such as `cardholder.address.state` or `cardholder.birthDate`: present the wallet sheet again and execute with the corrected `cardholder` and the new wallet token |
             | CARDHOLDER_KYC_NOT_APPROVED | The cardholder's KYC status is not `APPROVED`, so a card cannot be issued |
             | ACCOUNTHOLDER_AGREEMENT_NOT_ACCEPTED | The customer create request omits an accountholder agreement its accounts require |
             | CARDHOLDER_AGREEMENT_NOT_ACCEPTED | The customer has not accepted the cardholder agreement the platform requires before a card is issued |
@@ -23907,7 +23925,7 @@ components:
                 example: PHONE_NUMBER
             requirements:
               type: array
-              description: Unmet requirements that must be satisfied before the request can succeed. Present on `CARDHOLDER_DETAILS_REQUIRED`, and on `MISSING_MANDATORY_USER_INFO` when returned while executing a card-funded quote.
+              description: Unmet requirements that must be satisfied before the request can succeed. Present on `CARDHOLDER_DETAILS_REQUIRED`, and on `MISSING_MANDATORY_USER_INFO` when returned while executing a card-funded quote. For an `APPLE_PAY` or `GOOGLE_PAY` quote, a `WALLET_CARDHOLDER_DETAILS` requirement names the missing `cardholder` members of the execute request.
               items:
                 $ref: '#/components/schemas/Requirement'
           additionalProperties: true
@@ -25266,7 +25284,7 @@ components:
             | DUPLICATE_EXTERNAL_ACCOUNT | The `platformAccountId` is already used, or, without one, the wallet is already registered. When the conflicting account belongs to your platform, `details.externalAccountId` and `details.platformAccountId` identify it; otherwise `details` is omitted |
             | DUPLICATE_PAY_REQUEST | A pay request with this idempotency key already exists |
             | DUPLICATE_PLATFORM_TRANSACTION_ID | The `platformTransactionId` is already used by another transaction |
-            | OPERATION_IN_PROGRESS | A conflicting operation is still in progress, such as an Embedded Wallet operation or another change to the same dispute claim. Retry shortly |
+            | OPERATION_IN_PROGRESS | A conflicting operation is still in progress, such as an Embedded Wallet operation, another change to the same dispute claim, or an earlier execute of the same Apple Pay or Google Pay quote with a different wallet token or cardholder. Retry shortly |
             | SMS_OTP_PHONE_NUMBER_ALREADY_EXISTS | The phone number is already associated with an SMS_OTP credential |
             | STABLECOIN_SYMBOL_ALREADY_EXISTS | A stablecoin with this symbol is already registered |
             | STABLECOIN_TOKEN_IDENTIFIER_ALREADY_EXISTS | A stablecoin with this token identifier is already registered |
@@ -37201,6 +37219,8 @@ components:
         - UMA_ADDRESS
         - REALTIME_FUNDING
         - CARD
+        - APPLE_PAY
+        - GOOGLE_PAY
       description: Type of transaction source
       example: ACCOUNT
     BaseTransactionSource:
@@ -37361,12 +37381,97 @@ components:
               description: Currency code charged to the card.
               example: EUR
           description: Transaction was funded by charging one of the customer's external cards. Not yet available.
+    WalletCardBrand:
+      type: string
+      enum:
+        - VISA
+        - MASTERCARD
+      description: The card network of the card charged through Apple Pay or Google Pay.
+      example: VISA
+    ApplePayTransactionSource:
+      title: Apple Pay
+      allOf:
+        - $ref: '#/components/schemas/BaseTransactionSource'
+        - type: object
+          required:
+            - sourceType
+            - customerId
+            - lastFour
+            - brand
+          properties:
+            sourceType:
+              type: string
+              enum:
+                - APPLE_PAY
+            customerId:
+              type: string
+              description: The customer who paid with Apple Pay.
+              example: Customer:019542f5-b3e7-1d02-0000-000000000010
+            lastFour:
+              type:
+                - string
+                - 'null'
+              pattern: ^[0-9]{4}$
+              minLength: 4
+              maxLength: 4
+              description: Last four digits of the card number the wallet reported, or null when it reported none. This may be the last four digits of the card number the wallet holds for the device, which can differ from the digits printed on the physical card.
+              example: '0005'
+            brand:
+              anyOf:
+                - $ref: '#/components/schemas/WalletCardBrand'
+                - type: 'null'
+              description: The card network of the card charged, or null when unknown.
+            currency:
+              type: string
+              description: Currency code charged to the card.
+              example: EUR
+          description: Transaction was funded by a one-time charge to a card the customer picked in Apple Pay. Not yet available.
+    GooglePayTransactionSource:
+      title: Google Pay
+      allOf:
+        - $ref: '#/components/schemas/BaseTransactionSource'
+        - type: object
+          required:
+            - sourceType
+            - customerId
+            - lastFour
+            - brand
+          properties:
+            sourceType:
+              type: string
+              enum:
+                - GOOGLE_PAY
+            customerId:
+              type: string
+              description: The customer who paid with Google Pay.
+              example: Customer:019542f5-b3e7-1d02-0000-000000000010
+            lastFour:
+              type:
+                - string
+                - 'null'
+              pattern: ^[0-9]{4}$
+              minLength: 4
+              maxLength: 4
+              description: Last four digits of the card number the wallet reported, or null when it reported none. This may be the last four digits of the card number the wallet holds for the device, which can differ from the digits printed on the physical card.
+              example: '0005'
+            brand:
+              anyOf:
+                - $ref: '#/components/schemas/WalletCardBrand'
+                - type: 'null'
+              description: The card network of the card charged, or null when unknown.
+            currency:
+              type: string
+              description: Currency code charged to the card.
+              example: EUR
+          description: Transaction was funded by a one-time charge to a card the customer picked in Google Pay. Not yet available.
     TransactionSourceOneOf:
       oneOf:
         - $ref: '#/components/schemas/AccountTransactionSource'
         - $ref: '#/components/schemas/UmaAddressTransactionSource'
         - $ref: '#/components/schemas/RealtimeFundingTransactionSource'
         - $ref: '#/components/schemas/CardTransactionSource'
+        - $ref: '#/components/schemas/ApplePayTransactionSource'
+        - $ref: '#/components/schemas/GooglePayTransactionSource'
       discriminator:
         propertyName: sourceType
         mapping:
@@ -37374,6 +37479,8 @@ components:
           UMA_ADDRESS: '#/components/schemas/UmaAddressTransactionSource'
           REALTIME_FUNDING: '#/components/schemas/RealtimeFundingTransactionSource'
           CARD: '#/components/schemas/CardTransactionSource'
+          APPLE_PAY: '#/components/schemas/ApplePayTransactionSource'
+          GOOGLE_PAY: '#/components/schemas/GooglePayTransactionSource'
     ReconciliationInstructions:
       type: object
       minProperties: 1
@@ -38313,7 +38420,7 @@ components:
         - COMPLETED
         - FAILED
         - EXPIRED
-      description: 'Current status of the quote. `PENDING_AUTHORIZATION` means the quote is waiting on the customer, in one of two cases. A customer in a region where Strong Customer Authentication is required (e.g. EU) must authorize the quote''s `scaChallenge`. A card-funded quote whose card issuer asks for an authentication check carries a `cardAuthentication` for the customer to complete. A quote carries one of the two at a time, never both: handle whichever is present. A `FAILED` quote may carry a `failureReason`.'
+      description: 'Current status of the quote. `PENDING_AUTHORIZATION` means the quote is waiting on the customer, in one of two cases. A customer in a region where Strong Customer Authentication is required (e.g. EU) must authorize the quote''s `scaChallenge`. A `CARD` or `GOOGLE_PAY` quote whose card issuer asks for an authentication check carries a `cardAuthentication` for the customer to complete. An `APPLE_PAY` quote never waits on a card issuer check. A quote carries one of the two at a time, never both: handle whichever is present. A `FAILED` quote may carry a `failureReason`.'
       example: PENDING
     QuoteSourceType:
       type: string
@@ -38321,7 +38428,9 @@ components:
         - ACCOUNT
         - REALTIME_FUNDING
         - CARD
-      description: Type of quote funding source. `CARD` is not yet available.
+        - APPLE_PAY
+        - GOOGLE_PAY
+      description: Type of quote funding source. `CARD`, `APPLE_PAY` and `GOOGLE_PAY` are not yet available.
       example: ACCOUNT
     BaseQuoteSource:
       type: object
@@ -38424,17 +38533,89 @@ components:
             The card data never goes through quote creation or execute. Before executing, meet the quote's `requirements`: send the card's security code with `POST /quotes/{quoteId}/card-security-code`, and set any missing cardholder details on the card. Executing while a requirement is unmet is refused with `400 CARD_SECURITY_CODE_REQUIRED` or `400 CARDHOLDER_DETAILS_REQUIRED`. `immediatelyExecute: true` is not supported with a `CARD` source, because a quote's requirements are known only once it exists.
 
             The card issuer may ask the customer to authenticate the charge: the quote then has status `PENDING_AUTHORIZATION` and carries a `cardAuthentication`. A declined charge fails the quote with a `failureReason`. Once the card is charged, the payment is `PROCESSING` until it is delivered.
+    ApplePayQuoteSource:
+      title: Apple Pay
+      allOf:
+        - $ref: '#/components/schemas/BaseQuoteSource'
+        - type: object
+          required:
+            - sourceType
+            - customerId
+            - currency
+          properties:
+            sourceType:
+              type: string
+              enum:
+                - APPLE_PAY
+            customerId:
+              type: string
+              description: The customer on whose behalf the quote is created, who pays with a card from their Apple Pay wallet.
+              example: Customer:019542f5-b3e7-1d02-0000-000000000010
+            currency:
+              type: string
+              description: Currency code charged to the card. Cards are charged in `EUR`; any other currency is refused with `400 INVALID_INPUT`.
+              example: EUR
+          description: |-
+            Not yet available: Grid refuses an `APPLE_PAY` source with `400 INVALID_INPUT`.
+
+            Fund the quote with a one-time charge to a card the customer picks in Apple Pay. Your app or website presents the Apple Pay sheet itself; Grid never shows a wallet interface. The destination can be any account the customer can fund, as with a `CARD` source.
+
+            The quote carries a `walletConfig` with the values to put in the Apple Pay payment request. Once the quote's `requirements` list is empty, present the sheet, collecting the billing name and full billing address. Then call `POST /quotes/{quoteId}/execute` with the resulting `walletToken` and the `cardholder` details from the sheet. `immediatelyExecute: true` is not supported with an `APPLE_PAY` source, because the wallet token is sent on execute.
+
+            Apple Pay authenticates the customer on the device, so an `APPLE_PAY` quote never enters `PENDING_AUTHORIZATION` for a card issuer check and never carries a `cardAuthentication`. A declined charge fails the quote with a `failureReason`. Once the card is charged, the payment is `PROCESSING` until it is delivered.
+    GooglePayQuoteSource:
+      title: Google Pay
+      allOf:
+        - $ref: '#/components/schemas/BaseQuoteSource'
+        - type: object
+          required:
+            - sourceType
+            - customerId
+            - currency
+            - returnUrl
+          properties:
+            sourceType:
+              type: string
+              enum:
+                - GOOGLE_PAY
+            customerId:
+              type: string
+              description: The customer on whose behalf the quote is created, who pays with a card from their Google Pay wallet.
+              example: Customer:019542f5-b3e7-1d02-0000-000000000010
+            currency:
+              type: string
+              description: Currency code charged to the card. Cards are charged in `EUR`; any other currency is refused with `400 INVALID_INPUT`.
+              example: EUR
+            returnUrl:
+              type: string
+              format: uri
+              pattern: ^https://
+              maxLength: 1024
+              description: 'The `https` page the customer''s browser returns to after the card issuer''s authentication check (see `cardAuthentication` on the quote). A card saved to the customer''s Google account, as opposed to one provisioned on their device, may need that check, and the card is known only once the customer picks it in the sheet, so every `GOOGLE_PAY` quote names a return page. The URL must match an entry on the platform''s return URL allow-list. Any other URL is refused with `400 INVALID_INPUT`. To add entries to the allow-list, contact Grid support with the return pages to register before creating wallet quotes. Grid adds a `quoteId` query parameter naming this quote and keeps any query parameters already present, so one page can serve every quote. Reaching this page does not mean the charge succeeded: read the outcome from `GET /quotes/{quoteId}` or the payment webhooks. Ignore any other query parameters added on the way back.'
+              example: https://app.example.com/add-funds/return
+          description: |-
+            Not yet available: Grid refuses a `GOOGLE_PAY` source with `400 INVALID_INPUT`.
+
+            Fund the quote with a one-time charge to a card the customer picks in Google Pay. Your app or website presents the Google Pay sheet itself; Grid never shows a wallet interface. The destination can be any account the customer can fund, as with a `CARD` source.
+
+            The quote carries a `walletConfig` with the values to put in the Google Pay payment request. Once the quote's `requirements` list is empty, present the sheet, collecting the billing name and full billing address. Then call `POST /quotes/{quoteId}/execute` with the resulting `walletToken` and the `cardholder` details from the sheet. `immediatelyExecute: true` is not supported with a `GOOGLE_PAY` source, because the wallet token is sent on execute.
+
+            The card issuer may ask the customer to authenticate the charge: the quote then has status `PENDING_AUTHORIZATION` and carries a `cardAuthentication`. A declined charge fails the quote with a `failureReason`. Once the card is charged, the payment is `PROCESSING` until it is delivered.
     QuoteSourceOneOf:
       oneOf:
         - $ref: '#/components/schemas/AccountQuoteSource'
         - $ref: '#/components/schemas/RealtimeFundingQuoteSource'
         - $ref: '#/components/schemas/CardQuoteSource'
+        - $ref: '#/components/schemas/ApplePayQuoteSource'
+        - $ref: '#/components/schemas/GooglePayQuoteSource'
       discriminator:
         propertyName: sourceType
         mapping:
           ACCOUNT: '#/components/schemas/AccountQuoteSource'
           REALTIME_FUNDING: '#/components/schemas/RealtimeFundingQuoteSource'
           CARD: '#/components/schemas/CardQuoteSource'
+          APPLE_PAY: '#/components/schemas/ApplePayQuoteSource'
+          GOOGLE_PAY: '#/components/schemas/GooglePayQuoteSource'
     DestinationType:
       type: string
       enum:
@@ -38506,7 +38687,7 @@ components:
           UMA_ADDRESS: '#/components/schemas/UmaAddressDestination'
     CardAuthentication:
       type: object
-      description: An authentication check the card issuer requires before charging the card, such as 3-D Secure. Open `url` in the customer's browser. When the customer finishes, the browser returns to the quote's `returnUrl`, and the quote moves on to `PROCESSING`, or to `FAILED` with a `failureReason`.
+      description: An authentication check the card issuer requires before charging the card, such as 3-D Secure. Applies to `CARD` and `GOOGLE_PAY` quotes, never to `APPLE_PAY` quotes. Open `url` in the customer's browser. When the customer finishes, the browser returns to the quote's `returnUrl`, and the quote moves on to `PROCESSING`, or to `FAILED` with a `failureReason`.
       required:
         - url
         - expiresAt
@@ -38522,6 +38703,163 @@ components:
           format: date-time
           description: When the check expires. A check not completed by then fails the quote with `AUTHENTICATION_FAILED`.
           example: '2025-10-03T12:10:00Z'
+    ApplePayWalletConfig:
+      title: Apple Pay
+      type: object
+      description: 'Values for the Apple Pay payment request. Each field has the name of the matching `ApplePayPaymentRequest` field, so copy them across unchanged. Only debit cards on `supportedNetworks` are accepted: credit and prepaid cards are refused.'
+      required:
+        - walletType
+        - supportedNetworks
+        - merchantCapabilities
+        - requiredBillingContactFields
+        - countryCode
+        - currencyCode
+      properties:
+        walletType:
+          type: string
+          enum:
+            - APPLE_PAY
+          description: Discriminator value identifying an Apple Pay configuration.
+          example: APPLE_PAY
+        supportedNetworks:
+          type: array
+          maxItems: 20
+          description: The payment networks the sheet may offer, as Apple Pay network names.
+          items:
+            type: string
+            maxLength: 32
+          example:
+            - visa
+            - masterCard
+        merchantCapabilities:
+          type: array
+          maxItems: 10
+          description: The capabilities the payment request declares. `supportsDebit` without `supportsCredit` limits the sheet to debit cards.
+          items:
+            type: string
+            maxLength: 32
+          example:
+            - supports3DS
+            - supportsDebit
+        requiredBillingContactFields:
+          type: array
+          maxItems: 10
+          description: The billing contact fields the sheet must collect. Send what the customer enters as `cardholder` on execute.
+          items:
+            type: string
+            maxLength: 32
+          example:
+            - name
+            - postalAddress
+        countryCode:
+          type: string
+          minLength: 2
+          maxLength: 2
+          description: The merchant's country, as an ISO 3166-1 alpha-2 code.
+          example: US
+        currencyCode:
+          type: string
+          minLength: 3
+          maxLength: 3
+          description: The currency of the charge, as an ISO 4217 code. Matches the quote source's `currency`.
+          example: EUR
+        applicationData:
+          type: string
+          format: byte
+          maxLength: 1024
+          description: Base64 value that binds the sheet to this quote. When present, pass it unchanged as the payment request's `applicationData`.
+          example: eyJxdW90ZUlkIjoiUXVvdGU6MDE5NTQyZjUifQ==
+    GooglePayTokenizationSpecification:
+      type: object
+      description: 'The `tokenizationSpecification` of the Google Pay `CARD` payment method, which says how Google Pay encrypts the card for Grid. Pass it through exactly as returned. Do not hard-code it: its values can differ from one quote to the next.'
+      required:
+        - type
+        - parameters
+      properties:
+        type:
+          type: string
+          maxLength: 32
+          description: The tokenization type.
+          example: PAYMENT_GATEWAY
+        parameters:
+          type: object
+          maxProperties: 20
+          description: The tokenization parameters, as string names and values. The names depend on `type`; copy every entry unchanged.
+          additionalProperties:
+            type: string
+            maxLength: 256
+          example:
+            gateway: example
+            gatewayMerchantId: exampleGatewayMerchantId
+    GooglePayWalletConfig:
+      title: Google Pay
+      type: object
+      description: 'Values for the Google Pay payment request''s `CARD` payment method. Each field has the name of the matching field of Google Pay''s `PaymentMethod` or `CardParameters` request object, so copy the values across unchanged. The one field that sits elsewhere is `billingAddressFormat`, which goes in `CardParameters.billingAddressParameters.format`. Only debit cards on `allowedCardNetworks` are accepted: credit and prepaid cards are refused.'
+      required:
+        - walletType
+        - allowedCardNetworks
+        - allowedAuthMethods
+        - allowCreditCards
+        - allowPrepaidCards
+        - billingAddressRequired
+        - billingAddressFormat
+        - tokenizationSpecification
+      properties:
+        walletType:
+          type: string
+          enum:
+            - GOOGLE_PAY
+          description: Discriminator value identifying a Google Pay configuration.
+          example: GOOGLE_PAY
+        allowedCardNetworks:
+          type: array
+          maxItems: 20
+          description: The card networks the sheet may offer, as Google Pay network names (`CardParameters.allowedCardNetworks`).
+          items:
+            type: string
+            maxLength: 32
+          example:
+            - VISA
+            - MASTERCARD
+        allowedAuthMethods:
+          type: array
+          maxItems: 10
+          description: The card authentication methods the sheet may return (`CardParameters.allowedAuthMethods`).
+          items:
+            type: string
+            maxLength: 32
+          example:
+            - PAN_ONLY
+            - CRYPTOGRAM_3DS
+        allowCreditCards:
+          type: boolean
+          description: Whether the sheet may offer credit cards (`CardParameters.allowCreditCards`). Always `false`.
+          example: false
+        allowPrepaidCards:
+          type: boolean
+          description: Whether the sheet may offer prepaid cards (`CardParameters.allowPrepaidCards`). Always `false`.
+          example: false
+        billingAddressRequired:
+          type: boolean
+          description: Whether the sheet must collect a billing address (`CardParameters.billingAddressRequired`). Always `true`. Send what the customer enters as `cardholder` on execute.
+          example: true
+        billingAddressFormat:
+          type: string
+          maxLength: 16
+          description: The billing address format the sheet collects (`CardParameters.billingAddressParameters.format`). `FULL` collects the full address along with the name.
+          example: FULL
+        tokenizationSpecification:
+          $ref: '#/components/schemas/GooglePayTokenizationSpecification'
+    WalletConfigOneOf:
+      oneOf:
+        - $ref: '#/components/schemas/ApplePayWalletConfig'
+        - $ref: '#/components/schemas/GooglePayWalletConfig'
+      discriminator:
+        propertyName: walletType
+        mapping:
+          APPLE_PAY: '#/components/schemas/ApplePayWalletConfig'
+          GOOGLE_PAY: '#/components/schemas/GooglePayWalletConfig'
+      description: 'The values to put in the native wallet sheet''s payment request for an `APPLE_PAY` or `GOOGLE_PAY` quote. `walletType` matches the quote''s `source.sourceType`. Only debit cards on the listed networks are accepted: credit and prepaid cards are refused.'
     QuoteFailureReason:
       type: string
       enum:
@@ -38538,7 +38876,9 @@ components:
 
         A failed quote cannot be executed again. Where the last column says yes, a
         new quote can charge the same card. Otherwise ask the customer for another
-        card.
+        card. For an `APPLE_PAY` or `GOOGLE_PAY` quote, the card is the one the
+        customer picked in the wallet sheet, and trying again means a new quote and
+        a new wallet token.
 
         | Reason | Description | Try the same card again |
         |--------|-------------|-------------------------|
@@ -38665,7 +39005,10 @@ components:
           description: 'Present only while `status` is `PENDING_AUTHORIZATION` for a customer in an SCA-regulated region: the Strong Customer Authentication challenge to satisfy before this quote can be executed. Omitted for customers outside SCA-regulated regions (non-EU), and never present together with `cardAuthentication`.'
         cardAuthentication:
           $ref: '#/components/schemas/CardAuthentication'
-          description: 'Present only while `status` is `PENDING_AUTHORIZATION` and the source is `CARD`: the card issuer''s authentication check for the customer to complete before the card is charged. Never present together with `scaChallenge`.'
+          description: 'Present only while `status` is `PENDING_AUTHORIZATION` and the source is `CARD` or `GOOGLE_PAY`: the card issuer''s authentication check for the customer to complete before the card is charged. Never present on an `APPLE_PAY` quote, and never present together with `scaChallenge`.'
+        walletConfig:
+          $ref: '#/components/schemas/WalletConfigOneOf'
+          description: 'Present only when the source is `APPLE_PAY` or `GOOGLE_PAY`: the values to put in the native wallet sheet''s payment request. Only debit cards on the listed networks are accepted: credit and prepaid cards are refused. Present the sheet once `requirements` is empty, then send the wallet token and the cardholder details from the sheet with `POST /quotes/{quoteId}/execute`.'
         requirements:
           type: array
           maxItems: 20
@@ -38730,7 +39073,7 @@ components:
             Whether to immediately execute the quote after creation. If true, the quote will be executed and the transaction will be created at the current exchange rate. It should only be used if you don't want to lock and view rate details before executing the quote. If you are executing a pre-existing quote, use the `/quotes/{quoteId}/execute` endpoint instead. This is false by default.
             This can only be used for quotes with a `source` which is either an internal account, or has direct pull functionality (e.g. ACH pull with an external account).
             Not supported when the `source` is an internal account of type `EMBEDDED_WALLET`: those transfers require a `Grid-Wallet-Signature` over the `payloadToSign` returned in the quote response, which is not available in a combined create-and-execute call. Create the quote first with `immediatelyExecute: false` and then call `POST /quotes/{quoteId}/execute` with the `Grid-Wallet-Signature` stamp header.
-            Not supported when the `source` is `CARD`: the quote's `requirements`, such as the card's security code, are known only once the quote exists. The request is refused with `400 INVALID_INPUT`.
+            Not supported when the `source` is `CARD`: the quote's `requirements`, such as the card's security code, are known only once the quote exists. Not supported when the `source` is `APPLE_PAY` or `GOOGLE_PAY` either: the wallet token is sent with `POST /quotes/{quoteId}/execute`. The request is refused with `400 INVALID_INPUT`.
           example: false
         description:
           type: string
@@ -38833,13 +39176,185 @@ components:
           type: object
           description: Additional error details
           additionalProperties: true
+    ApplePayPaymentDataHeader:
+      type: object
+      description: The `header` of the Apple Pay `paymentData`, passed unchanged. An `EC_v1` token must carry `ephemeralPublicKey` and an `RSA_v1` token must carry `wrappedKey`; a token without the key its `version` needs is refused with `400 INVALID_INPUT`.
+      required:
+        - publicKeyHash
+        - transactionId
+      properties:
+        ephemeralPublicKey:
+          type: string
+          maxLength: 1024
+          description: The ephemeral public key, base64-encoded. Present for `EC_v1`.
+          example: MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEMwliotf2ICjiMwREdqyHSilqZzuV2fZey86nBIDlTY8sNMJv9CPpL5/DKg4bIEMe6qaj67mz4LWdr7Er0Ld5qA==
+        wrappedKey:
+          type: string
+          maxLength: 1024
+          description: The wrapped symmetric key, base64-encoded. Present for `RSA_v1`.
+          example: aGVsbG8gd29ybGQ=
+        publicKeyHash:
+          type: string
+          maxLength: 128
+          description: Hash of the public key of the certificate used to encrypt the payment data, base64-encoded.
+          example: LbsUwAT6w1JV9tFXocU813TCHks+LSuFF0R/eBkrWnQ=
+        transactionId:
+          type: string
+          maxLength: 128
+          description: The transaction identifier generated on the device, hex-encoded.
+          example: 2686f5297f123ec7fd9d31074d43d201953ca75f098890375f13aed2737d92f2
+        applicationData:
+          type: string
+          maxLength: 128
+          description: Hash of the payment request's `applicationData`, hex-encoded. Present when the request set `applicationData`.
+          example: 9a5c8c2d0f4c1fd3e4e3b7a8a2f3c6d1b0e9f8a7c6d5e4f3a2b1c0d9e8f7a6b5
+    ApplePayPaymentData:
+      type: object
+      description: The `paymentData` member of the Apple Pay payment token (`ApplePayPayment` `token.paymentData` on the web, `PKPaymentToken.paymentData` in an app), passed unchanged. It is the encrypted card data; do not decrypt or alter it.
+      required:
+        - version
+        - data
+        - signature
+        - header
+      properties:
+        version:
+          type: string
+          enum:
+            - EC_v1
+            - RSA_v1
+          description: The version of the Apple Pay payment token format.
+          example: EC_v1
+        data:
+          type: string
+          maxLength: 16384
+          description: The encrypted payment data, base64-encoded.
+          example: 4OZho15e9Yp5K0EtKergKzeRpPAjnKHwmSNnagxhjwhKQ5d29sfTXjdbh1CtTJ4DYjsD6kfulNUnYmBTsruphBz7RRVI1WI8P0LrmfTnImjcq1mi
+        signature:
+          type: string
+          maxLength: 16384
+          description: The signature of the payment and header data, base64-encoded.
+          example: MIAGCSqGSIb3DQEHAqCAMIACAQExDzANBglghkgBZQMEAgEFADCABgkqhkiG9w0BBwEAAKCAMIID4jCCA4igAwIBAgIIJEPyqAad9XcwCgYIKoZIzj0EAwIwejEuMCwGA1UEAwwlQXBwbGUg
+        header:
+          $ref: '#/components/schemas/ApplePayPaymentDataHeader'
+    ApplePayPaymentToken:
+      title: Apple Pay
+      type: object
+      description: The Apple Pay payment token for this quote. A wallet token is short-lived and can be used once, so send it promptly after the customer authorizes the payment in the sheet.
+      required:
+        - walletType
+        - paymentData
+      properties:
+        walletType:
+          type: string
+          enum:
+            - APPLE_PAY
+          description: Discriminator value identifying an Apple Pay token.
+          example: APPLE_PAY
+        paymentData:
+          $ref: '#/components/schemas/ApplePayPaymentData'
+    GooglePayPaymentToken:
+      title: Google Pay
+      type: object
+      description: The Google Pay payment token for this quote. A wallet token is short-lived and can be used once, so send it promptly after the customer authorizes the payment in the sheet.
+      required:
+        - walletType
+        - token
+      properties:
+        walletType:
+          type: string
+          enum:
+            - GOOGLE_PAY
+          description: Discriminator value identifying a Google Pay token.
+          example: GOOGLE_PAY
+        token:
+          type: string
+          maxLength: 16384
+          description: 'The `paymentMethodData.tokenizationData.token` value Google Pay returned, exactly as returned. It is itself a JSON document in a string: send the string unmodified, without parsing and re-serializing it.'
+          example: '{"signature":"MEQCIH6Q4OwQ0jAceFEkGF0JID6sJNXxOEi4r+mA7biRxqBQAiAondqoUpU/bdsrAOpZIsrHQS9nwiiNwOrr24RyPeHA0Q==","protocolVersion":"ECv2","signedMessage":"{\"encryptedMessage\":\"ZW5jcnlwdGVkTWVzc2FnZQ==\",\"ephemeralPublicKey\":\"ZXBoZW1lcmFsUHVibGljS2V5\",\"tag\":\"c2lnbmF0dXJl\"}"}'
+    WalletPaymentTokenOneOf:
+      oneOf:
+        - $ref: '#/components/schemas/ApplePayPaymentToken'
+        - $ref: '#/components/schemas/GooglePayPaymentToken'
+      discriminator:
+        propertyName: walletType
+        mapping:
+          APPLE_PAY: '#/components/schemas/ApplePayPaymentToken'
+          GOOGLE_PAY: '#/components/schemas/GooglePayPaymentToken'
+      description: The payment token the wallet sheet returned when the customer authorized the payment. `walletType` must match the quote's `source.sourceType`, or the request is refused with `400 INVALID_INPUT`.
+    WalletCardholderAddress:
+      type: object
+      description: The cardholder's billing address, from the sheet's billing contact.
+      required:
+        - line1
+        - city
+        - country
+      properties:
+        line1:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Street address line 1.
+          example: 12 Grafton Street
+        line2:
+          type: string
+          maxLength: 255
+          description: Street address line 2.
+          example: Apt 4B
+        city:
+          type: string
+          minLength: 1
+          maxLength: 128
+          description: City or locality.
+          example: Dublin
+        state:
+          type: string
+          maxLength: 128
+          description: State, province or region. Required for `US` and `CA` addresses.
+          example: Dublin
+        postalCode:
+          type: string
+          maxLength: 32
+          description: Postal or ZIP code. Required where the country uses postal codes.
+          example: D02 VK65
+        country:
+          type: string
+          minLength: 2
+          maxLength: 2
+          description: Country code (ISO 3166-1 alpha-2).
+          example: IE
+    WalletCardholder:
+      type: object
+      description: 'The cardholder''s details as collected in the wallet sheet: the billing name and billing address the customer entered or confirmed there.'
+      required:
+        - fullName
+        - address
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: The cardholder's full name, from the sheet's billing contact.
+          example: Jana Novak
+        address:
+          $ref: '#/components/schemas/WalletCardholderAddress'
+        birthDate:
+          type: string
+          format: date
+          description: 'The cardholder''s date of birth. The wallet sheet does not collect it: send it when a `WALLET_CARDHOLDER_DETAILS` requirement lists `cardholder.birthDate`.'
+          example: '1990-04-12'
     ExecuteQuoteRequest:
       type: object
-      description: Optional body for executing a quote. Only needed to request a specific Strong Customer Authentication factor (`scaFactor`) for the challenge this call issues; omit the body entirely otherwise.
+      description: Optional body for executing a quote. Send `walletToken` and `cardholder` to execute an `APPLE_PAY` or `GOOGLE_PAY` quote; both are required for those quotes, and sending either on any other quote is refused with `400 INVALID_INPUT`. Send `scaFactor` to request a specific Strong Customer Authentication factor for the challenge this call issues. Omit the body entirely when none of these apply.
       properties:
         scaFactor:
           $ref: '#/components/schemas/ScaFactor'
           description: Optional preferred factor for the Strong Customer Authentication challenge this call issues. Only relevant for customers in a region where SCA is required (e.g. EU); ignored otherwise. Valid values for a per-transaction challenge are `SMS_OTP` (default) and `PASSKEY` — `TOTP` cannot carry the required dynamic linking and is rejected here. Omit to default to `SMS_OTP`.
+        walletToken:
+          $ref: '#/components/schemas/WalletPaymentTokenOneOf'
+          description: 'The payment token from the Apple Pay or Google Pay sheet. Required when the quote''s source is `APPLE_PAY` or `GOOGLE_PAY`; refused with `400 INVALID_INPUT` on any other quote. `walletType` must match the quote''s `source.sourceType`. A wallet token is short-lived and can be used once: send it promptly after the customer authorizes the payment, and never reuse a token sent on an earlier execute.'
+        cardholder:
+          $ref: '#/components/schemas/WalletCardholder'
+          description: The cardholder's details as collected in the wallet sheet. Required when the quote's source is `APPLE_PAY` or `GOOGLE_PAY`; refused with `400 INVALID_INPUT` on any other quote. Missing details are refused with `400 CARDHOLDER_DETAILS_REQUIRED`.
     QuoteCardSecurityCodeRequest:
       type: object
       description: 'The card''s security code for one quote. Send it to the card encryption relay: `cvc` is the plain code, and the relay encrypts it before the request reaches Grid. Grid refuses a code sent to the main server with `400 INVALID_INPUT` and never stores or logs it.'
