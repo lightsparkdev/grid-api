@@ -19,7 +19,7 @@ post:
     with `200` when it is yours and refuses with `409` when Lightspark support
     opened it. A charge that cannot be disputed is refused with `409` and a
     code that says why. Filing is enabled per platform; contact Lightspark to
-    enable it.
+    enable it. Sandbox platforms can always file.
 
     Only cards issued in the US can be disputed through this API. Disputes on
     EU cards go to Lightspark support.
@@ -28,7 +28,6 @@ post:
     Its questions, answers and submission work as in production, but nothing
     reaches a card network, so a submitted sandbox claim is not decided.
   operationId: createCardDisputeClaim
-  x-hidden: true
   tags:
     - Cards
   security:
@@ -70,8 +69,9 @@ post:
             $ref: ../../components/schemas/cards/CardDisputeClaim.yaml
     '400':
       description: >-
-        The request is invalid, for example a `reason` the `disputeType` does
-        not allow or a `firstReportedAt` in the future.
+        The request is invalid, for example a malformed transaction id, a
+        `reason` the `disputeType` does not allow, or a `firstReportedAt` in
+        the future.
       content:
         application/json:
           schema:
@@ -101,8 +101,9 @@ post:
         Nothing was filed. `code` says why: `NOT_SETTLED`, `REFUNDED`,
         `PAST_NETWORK_WINDOW`, `CARD_SERVICE_UNSUPPORTED`,
         `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED`, `OPERATION_IN_PROGRESS`,
-        `CONFLICT`, or `CARD_DISPUTE_CLAIM_SUBMITTED` for a retry whose claim
-        was withdrawn and replaced.
+        `CONFLICT` for an `Idempotency-Key` reused with a different body, or
+        `CARD_DISPUTE_CLAIM_SUBMITTED` for a retry whose claim was withdrawn
+        and replaced.
       content:
         application/json:
           schema:
@@ -113,6 +114,14 @@ post:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error500.yaml
+    '503':
+      description: >-
+        `SERVICE_UNAVAILABLE`: the card service could not be reached and
+        nothing changed. Retry the request.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error503.yaml
 get:
   summary: List the dispute claims on a card transaction
   description: >-
@@ -121,7 +130,6 @@ get:
     that was withdrawn and then replaced by a new claim is no longer listed,
     and reading it by id returns `404`.
   operationId: listCardDisputeClaims
-  x-hidden: true
   tags:
     - Cards
   security:
@@ -133,6 +141,12 @@ get:
         application/json:
           schema:
             $ref: ../../components/schemas/cards/CardDisputeClaimListResponse.yaml
+    '400':
+      description: The transaction id is malformed.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
     '401':
       description: Unauthorized
       content:
@@ -151,3 +165,11 @@ get:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error500.yaml
+    '503':
+      description: >-
+        `SERVICE_UNAVAILABLE`: the card service could not be reached and
+        nothing changed. Retry the request.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error503.yaml

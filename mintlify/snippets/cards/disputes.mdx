@@ -1,0 +1,168 @@
+When a cardholder disputes a card transaction, you can file the claim through
+the API. Grid hands it to the card network and tracks the dispute the card
+issuer opens from it.
+
+<Note>
+Filing is turned on per platform. Contact Lightspark to enable it. Sandbox
+platforms can file without it.
+
+Only cards issued in the US can be disputed through the API. For disputes on
+EU cards, contact Lightspark support.
+</Note>
+
+## How a claim works
+
+1. You open a claim on a settled card transaction with what the cardholder
+   told you.
+2. The claim asks the questions the card network needs answered. You put
+   them to the cardholder and send their answers. Grid never answers for the
+   cardholder.
+3. When `readyToSubmit` is `true`, you submit the claim.
+4. The card issuer opens a `CardDispute` for the charge. You follow it until
+   it closes.
+
+Filing or changing a claim needs an API token with the `MANAGE` permission.
+A token with only `VIEW` can read claims, and gets `403` when it tries to
+file or change one.
+
+## Open a claim
+
+```bash
+curl -X POST "$GRID_BASE_URL/transactions/Transaction:019542f5-b3e7-1d02-0000-000000000100/dispute-claims" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 550e8400-e29b-41d4-a716-446655440000" \
+  -d '{
+    "disputeType": "UNAUTHORIZED",
+    "reason": "CARD_NOT_PRESENT",
+    "cardholderStatement": "I do not recognise this merchant and did not make this purchase.",
+    "firstReportedAt": "2026-10-29T15:00:00Z"
+  }'
+```
+
+- `reason` chooses which questions the claim asks, and each `disputeType`
+  allows only some reasons. The
+  [API reference](/api-reference/cards/open-a-dispute-claim-on-a-card-transaction)
+  lists them.
+- `firstReportedAt` is when the cardholder first told you about the problem.
+  Regulatory deadlines run from this time, so send the earliest report.
+- `Idempotency-Key` is required. A retry with the same key and body returns
+  the same claim.
+
+The response is `201` with the new claim. If the transaction already has an
+open claim you filed, the response is `200` with that claim. A transaction
+has at most one open claim.
+
+A new claim is `OPENING` while the card service sets it up. Read it with
+`GET .../dispute-claims/{claimId}` until it is not.
+
+## Answer the questions
+
+Each claim lists its questions in `questions`, in the order to ask them.
+Answer them by question `id`:
+
+```bash
+curl -X POST "$GRID_BASE_URL/transactions/Transaction:019542f5-b3e7-1d02-0000-000000000100/dispute-claims/CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300/answers" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 7d3c1f8e-2a40-4b6e-9f0a-1c2d3e4f5a6b" \
+  -d '{
+    "answers": {
+      "EverDoneBusiness": "No",
+      "CardPossessionInd": "Yes"
+    },
+    "timezone": "America/New_York"
+  }'
+```
+
+An answer can change which questions follow, so read `questions` from every
+response before asking the next one. You can send answers one at a time or
+several at once.
+
+| `answerType` | Send |
+|--------------|------|
+| `SELECT` | The `value` of one option |
+| `MULTI_SELECT` | Option values, comma-separated |
+| `DATETIME` | An ISO 8601 date-time, read in `timezone` |
+| `NUMBER` | Digits with an optional decimal point, such as `82.50` |
+| `TEXT` | The cardholder's own words |
+| `TRANSACTION` | Nothing. Leave it unanswered. Lightspark support completes the claim |
+
+A `NOTICE` in `questions` is text to show the cardholder. It takes no answer.
+
+## Submit
+
+When `readyToSubmit` is `true`, file the claim:
+
+```bash
+curl -X POST "$GRID_BASE_URL/transactions/Transaction:019542f5-b3e7-1d02-0000-000000000100/dispute-claims/CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300/submit" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
+```
+
+The claim's `status` becomes `SUBMITTED`. Submitting again returns the
+submitted claim and files nothing more.
+
+The card issuer then opens a `CardDispute`. This can take days. Its id
+appears in the claim's `disputeIds`. Follow the dispute as described in
+[Reconciliation](/cards/transactions/reconciliation#disputes).
+
+## Claim status
+
+| `status` | What to do |
+|----------|------------|
+| `OPENING` | Wait, then read the claim again |
+| `NEEDS_ANSWERS` | Ask the cardholder the open questions and send the answers |
+| `READY_TO_SUBMIT` | Submit the claim |
+| `SUBMITTED` | Follow the dispute through `disputeIds` |
+| `WITHDRAWN` | Nothing. You can open a new claim on the transaction |
+| `NEEDS_REVIEW` | Contact Lightspark support with the claim `id` |
+
+A claim is `NEEDS_REVIEW` when the card service wants something you can't
+send through the API, such as a document listed in `requirements`, or an
+answer to a `TRANSACTION` question.
+
+## Withdraw a claim
+
+Before it's submitted, you can withdraw a claim. For example, the cardholder
+may settle the charge with the merchant.
+
+```bash
+curl -X POST "$GRID_BASE_URL/transactions/Transaction:019542f5-b3e7-1d02-0000-000000000100/dispute-claims/CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300/withdraw" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
+```
+
+You can then open a new claim on the transaction, with a different reason if
+needed. The new claim has a new `id`, and the old one returns `404`. A
+submitted claim can't be withdrawn through the API. Contact Lightspark
+support.
+
+## Claims Lightspark support opened
+
+If the cardholder contacted Lightspark support, the claim may already exist.
+`GET .../dispute-claims` lists it with `filedBy: LIGHTSPARK`. You can read
+it, but changing it returns `409 CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED`.
+
+## Errors
+
+| Status | `code` | What to do |
+|--------|--------|------------|
+| `403` | `FORBIDDEN` | Use a token with `MANAGE`, or ask Lightspark to enable filing |
+| `409` | `NOT_SETTLED` | Wait until the charge settles, then open the claim |
+| `409` | `REFUNDED` | Nothing. The merchant refunded the charge in full |
+| `409` | `PAST_NETWORK_WINDOW` | Contact Lightspark support if the cardholder has grounds for a late claim |
+| `409` | `CARD_SERVICE_UNSUPPORTED` | Contact Lightspark support to file the dispute. Retrying won't help |
+| `409` | `CARD_DISPUTE_CLAIM_NOT_READY` | Answer the open questions, then submit |
+| `409` | `CARD_DISPUTE_CLAIM_SUBMITTED` | Nothing. The claim is submitted or withdrawn |
+| `409` | `OPERATION_IN_PROGRESS` | Another change to the claim is running. Retry shortly |
+| `409` | `CONFLICT` | The `Idempotency-Key` was used for a different request, or the card service refused the change. Read the claim before trying again |
+| `503` | `SERVICE_UNAVAILABLE` | Nothing changed. Retry the same request |
+
+Retrying after a `503` never files a claim twice. Grid checks whether the
+first request reached the card service before it sends another.
+
+## Test in sandbox
+
+On a sandbox platform, claims go to the card service's test environment. The
+questions, answers and submission work as in production. Nothing reaches a
+card network, so a submitted sandbox claim is never decided and no
+`CardDispute` is opened from it.

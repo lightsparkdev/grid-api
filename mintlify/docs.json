@@ -385,6 +385,7 @@
             "group": "Transactions",
             "pages": [
               "cards/transactions/reconciliation",
+              "cards/transactions/disputes",
               "cards/transactions/real-time-authorization"
             ]
           },
