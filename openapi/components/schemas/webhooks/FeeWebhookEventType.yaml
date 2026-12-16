@@ -1,0 +1,6 @@
+type: string
+enum:
+  - FEE.COMPLETED
+  - FEE.FAILED
+  - FEE.REFUND_COMPLETED
+  - FEE.REFUND_FAILED

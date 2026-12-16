@@ -61,7 +61,10 @@ properties:
     type: array
     items:
       $ref: ../transactions/TransactionType.yaml
-    description: List of transaction types that are enabled for this currency.
+    description: >-
+      List of transaction types that are enabled for this currency. Only
+      `OUTGOING` and `INCOMING` apply here. Other types are ignored on update
+      and never returned.
     example:
       - OUTGOING
       - INCOMING

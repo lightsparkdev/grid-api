@@ -104,7 +104,10 @@ patch:
     '400':
       description: >-
         Bad request. Includes `INVALID_INPUT` when `cardConfigs.pinTargetOrigin`
-        is supplied but is neither null nor a canonical HTTPS origin.
+        is supplied but is neither null nor a canonical HTTPS origin, and when
+        `feeConfigs` contains a `CUSTOMER_FEE` entry, with the reason
+        "Customer fees are registered by Lightspark and can't be changed
+        through PATCH /config."
       content:
         application/json:
           schema:

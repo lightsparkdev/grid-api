@@ -1,0 +1,43 @@
+title: Customer Fee Config
+type: object
+properties:
+  feeType:
+    type: string
+    enum:
+      - CUSTOMER_FEE
+    description: The fee type this config sets.
+    example: CUSTOMER_FEE
+  code:
+    type: string
+    pattern: ^[a-z0-9_]{1,64}$
+    description: >-
+      Your name for the fee, passed as `feeCode` to `POST /fees`. Lowercase
+      letters, digits and underscores, up to 64 characters. Unique within your
+      platform for each `customerType`, and never changes once registered.
+    example: monthly_maintenance
+  name:
+    type: string
+    description: >-
+      A readable name for the fee. It is the fee transaction's `description`
+      when `POST /fees` sends none.
+    example: Monthly account fee
+  customerType:
+    $ref: ../customers/CustomerType.yaml
+    description: The type of customer this fee can be charged to.
+  fixedFee:
+    $ref: ./FixedFee.yaml
+    description: >-
+      The amount charged each time you charge this fee. Always in `USD`.
+required:
+  - feeType
+  - code
+  - name
+  - customerType
+  - fixedFee
+description: >-
+  A fee you charge your customer outside any payment, such as a monthly account
+  fee. Registered by Lightspark, and listed here so you can read it. Charge it
+  with `POST /fees`. The whole amount is paid to your platform's USD internal
+  account (`feeAccountId`). A new price replaces the entry and applies to fees
+  charged from then on. `PATCH /config` refuses any `CUSTOMER_FEE` entry with
+  `400 INVALID_INPUT`.

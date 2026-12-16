@@ -34,4 +34,7 @@ description: |
   | `INVOICE_FUNDS_OWN_DEPOSIT` | 400 | The Lightning invoice funds a deposit of the sender's own. Quote a transfer between the customer's accounts instead |
   | `SPENDING_RULES_DISABLED` | 403 | Spending rules for agents are not enabled for the platform |
   | `SPENDING_RULE_PROPOSALS_PAUSED` | 403 | The agent's spending rule proposals are paused for a time. Try again later |
+  | `CUSTOMER_FEES_DISABLED` | 403 | Customer fees are not enabled for the platform |
+  | `FEE_NOT_COMPLETED` | 409 | The fee is not `COMPLETED`, so there is nothing to refund |
+  | `FEE_ALREADY_REFUNDED` | 409 | The fee already has a refund. A fee is refunded once |
 example: AGENT_POLICY_DENIED

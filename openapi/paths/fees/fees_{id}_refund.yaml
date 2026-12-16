@@ -1,0 +1,129 @@
+parameters:
+  - name: id
+    in: path
+    description: The `id` of the fee's transaction
+    required: true
+    schema:
+      type: string
+    example: Transaction:019542f5-b3e7-1d02-0000-000000000030
+post:
+  summary: Refund a customer fee
+  description: |
+    Refund a completed fee in full. Grid moves the fee's amount from your
+    platform's internal account back to the customer's account. The response
+    is the fee with `refund.status` `PENDING`, and `FEE.REFUND_COMPLETED` or
+    `FEE.REFUND_FAILED` reports the result. The fee itself stays `COMPLETED`.
+
+    A fee is refunded once, for its whole amount. The refund belongs to the
+    fee's own transaction, so a statement that subtracts a refunded
+    transaction's `fees` nets the fee out.
+
+    Grid refuses the refund before moving any money when the fee is not
+    `COMPLETED`, when it already has a refund, when your platform's account
+    balance is below the fee, or when the customer's account is not `ACTIVE`.
+  operationId: refundFee
+  tags:
+    - Customer Fees
+  security:
+    - BasicAuth: []
+  parameters:
+    - name: Idempotency-Key
+      in: header
+      required: true
+      description: >-
+        A unique identifier for this refund, up to 255 characters. A retry with
+        the same key and body returns the fee as it is now; the same key with
+        a different body is rejected with `409 CONFLICT`.
+      schema:
+        type: string
+        maxLength: 255
+        example: 9b2d6e1a-3c4f-4a8b-b7e5-2f1d0c9a8b7e
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/fees/FeeRefundRequest.yaml
+        example:
+          reason: GOODWILL
+  responses:
+    '200':
+      description: The fee, with its refund
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/fees/FeeTransaction.yaml
+          example:
+            id: Transaction:019542f5-b3e7-1d02-0000-000000000030
+            type: FEE
+            status: COMPLETED
+            direction: DEBIT
+            customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
+            platformCustomerId: 18d3e5f7b4a9c2
+            platformTransactionId: txn_9f84e0c2a72c4fa
+            feeCode: monthly_maintenance
+            sentAmount:
+              amount: 395
+              currency:
+                code: USD
+                name: United States Dollar
+                symbol: $
+                decimals: 2
+            fees: 395
+            source:
+              sourceType: ACCOUNT
+              accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+            destination:
+              destinationType: ACCOUNT
+              accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000010
+            description: Monthly account fee, November 2026
+            refund:
+              reference: 019542f5-b3e7-1d02-0000-000000000031
+              initiatedAt: '2026-11-03T16:20:00Z'
+              status: PENDING
+              reason: GOODWILL
+            createdAt: '2026-11-01T09:00:00Z'
+            settledAt: '2026-11-01T09:00:05Z'
+            updatedAt: '2026-11-03T16:20:00Z'
+    '400':
+      description: >-
+        Bad request. Returned with `INVALID_INPUT` when the body is invalid or
+        the `Idempotency-Key` header is missing. Returned with
+        `INSUFFICIENT_FUNDS` when your platform's account balance is below the
+        fee. Nothing is refunded.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '404':
+      description: >-
+        Not found. Returned with `TRANSACTION_NOT_FOUND` when your platform has
+        no fee with this `id`. Returned with `ACCOUNT_NOT_FOUND` when the
+        customer's account is not `ACTIVE`.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: >-
+        Conflict. Returned with `CONFLICT` and `details.refusalReason`
+        `FEE_NOT_COMPLETED` when the fee is not `COMPLETED`, and
+        `FEE_ALREADY_REFUNDED` when it already has a refund. Returned with
+        `CONFLICT` when the `Idempotency-Key` was already used with a
+        different body.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml

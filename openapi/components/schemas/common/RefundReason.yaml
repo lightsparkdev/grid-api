@@ -3,5 +3,9 @@ enum:
   - TRANSACTION_FAILED
   - USER_CANCELLATION
   - TIMEOUT
-description: Reason for the refund
+  - GOODWILL
+  - PLATFORM_ERROR
+description: >-
+  Reason for the refund. `GOODWILL` and `PLATFORM_ERROR` appear only on a fee
+  refunded with `POST /fees/{id}/refund`, and are the `reason` sent there.
 example: TRANSACTION_FAILED

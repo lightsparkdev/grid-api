@@ -1,0 +1,41 @@
+type: object
+required:
+  - customerId
+  - feeCode
+properties:
+  customerId:
+    type: string
+    description: The customer to charge.
+    example: Customer:019542f5-b3e7-1d02-0000-000000000001
+  feeCode:
+    type: string
+    pattern: ^[a-z0-9_]{1,64}$
+    description: >-
+      The `code` of one of your `CUSTOMER_FEE` entries in `feeConfigs` on
+      `GET /config`, registered for this customer's `customerType`. The amount
+      charged is the registered `fixedFee`.
+    example: monthly_maintenance
+  accountId:
+    type: string
+    description: >-
+      The customer's USD internal account to charge. Defaults to the
+      customer's USD `INTERNAL_FIAT` account.
+    example: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+  platformTransactionId:
+    type: string
+    minLength: 1
+    maxLength: 255
+    description: >-
+      Your platform's ID for the resulting transaction. Must not match the
+      `platformTransactionId` of another fee or of a payment you sent,
+      including a failed one. Separate from the `Idempotency-Key`, which only
+      makes retries safe.
+    example: txn_9f84e0c2a72c4fa
+  description:
+    type: string
+    minLength: 1
+    maxLength: 140
+    description: >-
+      Shown on the transaction, its webhooks and the customer's statement.
+      Defaults to the registered fee's `name`.
+    example: Monthly account fee, November 2026

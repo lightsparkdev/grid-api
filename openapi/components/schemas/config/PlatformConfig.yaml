@@ -55,9 +55,18 @@ properties:
     items:
       $ref: ./FeeConfigOneOf.yaml
     description: |
-      Platform-collected fees that should be added on top of
-      Grid-collected fees. Contains every currently-active fee config
-      for the platform.
+      Every currently-active fee config for the platform. The
+      `CROSS_CURRENCY_TRANSACTION`, `RAIL` and `DEBIT_CARD_FOREIGN_TRANSACTION`
+      configs are platform-collected fees added on top of Grid-collected fees.
+      `CUSTOMER_FEE` entries are the fees registered by Lightspark for you to
+      charge your customers with `POST /fees`.
+  feeAccountId:
+    type: string
+    description: |
+      The internal account every customer fee is paid into: your platform's
+      USD internal account. Read-only: `PATCH /config` does not accept it.
+      Absent when your platform has no USD internal account.
+    example: InternalAccount:019542f5-b3e7-1d02-0000-000000000010
   createdAt:
     type: string
     format: date-time

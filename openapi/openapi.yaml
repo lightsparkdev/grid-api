@@ -42,7 +42,7 @@ tags:
     description: |
       Build, deliver, and evidence a Regulation E periodic statement for a customer's internal account. A statement period is a calendar month in US Central time (`America/Chicago`).
 
-      A statement is issued for each customer's own USD internal account and covers their whole balance. Money received through a rule-based account appears on its owner's statement; rule-based, bulk settlement and platform-owned accounts have no statement of their own.
+      A statement is issued for each customer's own USD internal account and covers their whole balance. Money received through a rule-based account appears on its owner's statement; rule-based, bulk settlement and platform-owned accounts have no statement of their own. Your platform's own USD internal account still has a balance-changes feed, so you can list the money that lands in it, such as the customer fees you charge with `POST /fees`.
 
       **1. The statement — `GET /internal-accounts/{id}/balance-changes?startDate=&endDate=`**
 
@@ -85,6 +85,11 @@ tags:
       incoming payments among recipients as soon as the payments complete
   - name: Transactions
     description: Endpoints for retrieving transaction information
+  - name: Customer Fees
+    description: >-
+      Endpoints for charging your customers the fees registered for your
+      platform, outside any payment, and for refunding them. A fee is a `FEE`
+      transaction, read and listed through the transaction endpoints.
   - name: Webhooks
     description: Webhook endpoints and configuration for receiving notifications
   - name: Invitations
@@ -438,6 +443,10 @@ paths:
     $ref: paths/transactions/transactions_{transactionId}_dispute-claims_{claimId}_submit.yaml
   /transactions/{transactionId}/dispute-claims/{claimId}/withdraw:
     $ref: paths/transactions/transactions_{transactionId}_dispute-claims_{claimId}_withdraw.yaml
+  /fees:
+    $ref: paths/fees/fees.yaml
+  /fees/{id}/refund:
+    $ref: paths/fees/fees_{id}_refund.yaml
   /crypto/estimate-withdrawal-fee:
     $ref: paths/crypto/crypto_estimate-withdrawal-fee.yaml
   /webhooks/test:
@@ -784,6 +793,8 @@ webhooks:
     $ref: webhooks/settlement-rule.yaml
   ach-return-rate:
     $ref: webhooks/ach-return-rate.yaml
+  fee:
+    $ref: webhooks/fee.yaml
 security:
   - BasicAuth: []
   - AgentAuth: []
