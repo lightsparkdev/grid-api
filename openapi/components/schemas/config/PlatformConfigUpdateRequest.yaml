@@ -48,3 +48,5 @@ properties:
       to 0 for an existing config deactivates it; a debit card foreign
       transaction fee config has no fixed fee, so a `variableFeeBps` of 0
       deactivates it. Omit this field to leave fee configs unchanged.
+      Customer fees are registered by Lightspark, so a `CUSTOMER_FEE` entry
+      is refused with `400 INVALID_INPUT`.

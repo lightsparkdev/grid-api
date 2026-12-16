@@ -3,4 +3,5 @@ enum:
   - INCOMING
   - OUTGOING
   - CARD
+  - FEE
 description: Type of transaction

@@ -385,6 +385,15 @@ resources:
       reject: post /transactions/{transactionId}/reject
       cancel: post /transactions/{transactionId}/cancel
 
+  fees:
+    models:
+      fee_transaction: '#/components/schemas/FeeTransaction'
+      fee_create_request: '#/components/schemas/FeeCreateRequest'
+      fee_refund_request: '#/components/schemas/FeeRefundRequest'
+    methods:
+      create: post /fees
+      refund: post /fees/{id}/refund
+
   invitations:
     models:
       currency_amount: '#/components/schemas/CurrencyAmount'

@@ -1,0 +1,62 @@
+title: Fee Transaction
+description: >-
+  A fee you charged a customer with `POST /fees`. It takes the registered
+  amount from the customer's internal account (`source`, `direction: DEBIT`)
+  and pays it into your platform's internal account (`destination`). Lists
+  under the customer's `customerId`. Delivered whole as the `data` payload of
+  every `FEE.*` webhook, and returned as the `FEE` variant of `Transaction`
+  from `GET /transactions`.
+allOf:
+  - $ref: ../transactions/Transaction.yaml
+  - type: object
+    required:
+      - type
+      - source
+      - sentAmount
+      - fees
+      - feeCode
+    properties:
+      status:
+        $ref: ./FeeTransactionStatus.yaml
+      type:
+        type: string
+        enum:
+          - FEE
+        description: Discriminator identifying this transaction as a fee in the `Transaction` list.
+      source:
+        $ref: ../transactions/TransactionSourceOneOf.yaml
+        description: The customer's internal account the fee was charged to.
+      sentAmount:
+        $ref: ../common/CurrencyAmount.yaml
+        description: >-
+          The fee's amount, taken from its registration when the fee was
+          charged. Always in USD.
+      fees:
+        type: integer
+        format: int64
+        description: >-
+          Equal to `sentAmount.amount`, in the smallest unit of its currency
+          (eg. cents). The whole transaction is a fee, so a statement that
+          totals `fees` counts it. All of it is paid to your platform.
+        minimum: 0
+        example: 395
+      feeCode:
+        type: string
+        description: The `code` of the registered customer fee that was charged.
+        example: monthly_maintenance
+      description:
+        type: string
+        maxLength: 140
+        description: >-
+          The `description` sent to `POST /fees`, or the registered fee's
+          `name` when none was sent. Shown on the customer's statement.
+        example: Monthly account fee, November 2026
+      failureReason:
+        $ref: ./FeeTransactionFailureReason.yaml
+        description: If the fee failed, why.
+      refund:
+        $ref: ../common/Refund.yaml
+        description: >-
+          Present once you refund the fee with `POST /fees/{id}/refund`. Absent
+          on a fee that was never refunded, including a `FAILED` fee whose
+          money was returned automatically.

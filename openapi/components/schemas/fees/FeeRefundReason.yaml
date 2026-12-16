@@ -1,0 +1,12 @@
+type: string
+enum:
+  - GOODWILL
+  - PLATFORM_ERROR
+description: |
+  Why you are refunding the fee. Recorded as the fee's `refund.reason`.
+
+  | Reason | Description |
+  |--------|-------------|
+  | `GOODWILL` | The fee was charged correctly, and you are returning it as a courtesy |
+  | `PLATFORM_ERROR` | The fee was charged in error |
+example: GOODWILL

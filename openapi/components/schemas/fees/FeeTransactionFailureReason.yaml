@@ -1,0 +1,16 @@
+type: string
+enum:
+  - INSUFFICIENT_FUNDS
+  - ACCOUNT_NOT_ACTIVE
+  - TRANSFER_REJECTED
+description: |
+  Why a fee failed. Present only when `status` is `FAILED`. To charge the fee
+  again, call `POST /fees` with a new `Idempotency-Key` and, if you set one, a
+  new `platformTransactionId`.
+
+  | Reason | Description |
+  |--------|-------------|
+  | `INSUFFICIENT_FUNDS` | The customer's account no longer had enough money when Grid moved the fee. `POST /fees` checks the balance first, so this happens only when another debit posts in between |
+  | `ACCOUNT_NOT_ACTIVE` | The customer's account stopped being `ACTIVE` before the fee moved |
+  | `TRANSFER_REJECTED` | A bank rejected a transfer of the fee. Any money taken from the customer's account is returned to it, and your platform is not paid |
+example: INSUFFICIENT_FUNDS

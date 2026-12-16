@@ -1,0 +1,10 @@
+allOf:
+  - $ref: ./BaseWebhook.yaml
+  - type: object
+    required:
+      - data
+    properties:
+      data:
+        $ref: ../fees/FeeTransaction.yaml
+      type:
+        $ref: ./FeeWebhookEventType.yaml

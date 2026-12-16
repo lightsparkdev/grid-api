@@ -99,8 +99,10 @@ get:
         timezone, or is in the future, when `startDate` is not before
         `endDate`, when
         `cursor` was not issued by this endpoint for the same account and
-        window, or when the account has no
-        statement of its own.
+        window, or when Grid does not list balance changes for the account,
+        such as a rule-based or bulk settlement account. Your platform's own
+        USD internal account is listed, though it has no statement of its
+        own.
       content:
         application/json:
           schema:

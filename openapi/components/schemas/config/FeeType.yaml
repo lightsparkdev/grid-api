@@ -3,6 +3,7 @@ enum:
   - CROSS_CURRENCY_TRANSACTION
   - RAIL
   - DEBIT_CARD_FOREIGN_TRANSACTION
+  - CUSTOMER_FEE
 description: |
   The kind of activity this fee applies to.
 
@@ -12,4 +13,6 @@ description: |
   - `DEBIT_CARD_FOREIGN_TRANSACTION` — a markup on the foreign transaction fee
     charged on a card purchase whose merchant is outside the country the card
     was issued in
+  - `CUSTOMER_FEE` — a fixed fee you charge a customer outside any payment, with
+    `POST /fees`. Registered by Lightspark; `PATCH /config` does not accept it
 example: CROSS_CURRENCY_TRANSACTION

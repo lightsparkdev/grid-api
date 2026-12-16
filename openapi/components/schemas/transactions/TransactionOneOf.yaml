@@ -2,9 +2,11 @@ oneOf:
   - $ref: ./IncomingTransaction.yaml
   - $ref: ./OutgoingTransaction.yaml
   - $ref: ../cards/CardTransaction.yaml
+  - $ref: ../fees/FeeTransaction.yaml
 discriminator:
   propertyName: type
   mapping:
     INCOMING: ./IncomingTransaction.yaml
     OUTGOING: ./OutgoingTransaction.yaml
     CARD: ../cards/CardTransaction.yaml
+    FEE: ../fees/FeeTransaction.yaml

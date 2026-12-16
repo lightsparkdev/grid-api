@@ -1,0 +1,157 @@
+post:
+  summary: Charge a customer fee
+  description: |
+    Charge one of your registered customer fees to one customer. Grid moves
+    the fee's registered amount from the customer's USD internal account to
+    your platform's USD internal account (`feeAccountId` on `GET /config`), and
+    returns a new `FEE` transaction.
+
+    **Registered fees:** `feeCode` must be the `code` of a `CUSTOMER_FEE` entry
+    in `feeConfigs` on `GET /config`, registered for the customer's
+    `customerType`. Customer fees are registered by Lightspark. The amount
+    always comes from the registration, never from the request. Customer fees
+    are in USD only.
+
+    **Balance:** a fee never overdraws an account. When the account's balance
+    is below the fee, the call is refused with `400 INSUFFICIENT_FUNDS` and
+    nothing is created, so you can try again later. If another debit posts
+    after this check, the fee fails with `failureReason: INSUFFICIENT_FUNDS`.
+
+    **Lifecycle:** the fee starts `PROCESSING` and ends `COMPLETED` or
+    `FAILED`, reported by `FEE.COMPLETED` or `FEE.FAILED`. Read a fee with
+    `GET /transactions/{transactionId}` and list fees with
+    `GET /transactions?type=FEE`. Refund one with `POST /fees/{id}/refund`.
+
+    **Retries:** Grid keeps each fee's `Idempotency-Key` for good. Build the
+    key from what makes the charge unique, such as the fee code, the customer
+    and the month it bills, so a rerun of your billing job cannot charge
+    twice. To charge again after a `FAILED` fee, use a new key and, if you set
+    one, a new `platformTransactionId`.
+
+    In sandbox, a fee settles at once, and a `description` ending in `002` or
+    `003` makes it fail. See Sandbox Testing in the API reference.
+  operationId: createFee
+  tags:
+    - Customer Fees
+  security:
+    - BasicAuth: []
+  parameters:
+    - name: Idempotency-Key
+      in: header
+      required: true
+      description: >-
+        A unique identifier for this fee, up to 255 characters. A retry with
+        the same key and body returns the fee the first request created; the
+        same key with a different body is rejected with `409 CONFLICT`. Grid
+        keeps the key for good.
+      schema:
+        type: string
+        maxLength: 255
+        example: monthly_maintenance-18d3e5f7b4a9c2-2026-11
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/fees/FeeCreateRequest.yaml
+        example:
+          customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
+          feeCode: monthly_maintenance
+          platformTransactionId: txn_9f84e0c2a72c4fa
+          description: Monthly account fee, November 2026
+  responses:
+    '200':
+      description: The fee this Idempotency-Key already created, as it is now
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/fees/FeeTransaction.yaml
+    '201':
+      description: >-
+        Fee created. It starts `PROCESSING`. In sandbox it can already be
+        `COMPLETED` or `FAILED` in this response.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/fees/FeeTransaction.yaml
+          example:
+            id: Transaction:019542f5-b3e7-1d02-0000-000000000030
+            type: FEE
+            status: PROCESSING
+            direction: DEBIT
+            customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
+            platformCustomerId: 18d3e5f7b4a9c2
+            platformTransactionId: txn_9f84e0c2a72c4fa
+            feeCode: monthly_maintenance
+            sentAmount:
+              amount: 395
+              currency:
+                code: USD
+                name: United States Dollar
+                symbol: $
+                decimals: 2
+            fees: 395
+            source:
+              sourceType: ACCOUNT
+              accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+            destination:
+              destinationType: ACCOUNT
+              accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000010
+            description: Monthly account fee, November 2026
+            createdAt: '2026-11-01T09:00:00Z'
+            updatedAt: '2026-11-01T09:00:00Z'
+    '400':
+      description: >-
+        Bad request. Returned with `INVALID_INPUT` when the body is invalid,
+        when the `Idempotency-Key` header is missing, when `feeCode` is not a
+        customer fee registered for your platform, the customer's
+        `customerType` and the account's currency, or when the account does
+        not belong to the customer. Returned with `INSUFFICIENT_FUNDS` when
+        the account's balance is below the fee. Nothing is created.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: >-
+        Forbidden. Returned with `SANCTION_BLOCKED` when sanctions screening
+        blocks the customer, as for a payment. Returned with `FORBIDDEN` and
+        `details.refusalReason` `CUSTOMER_FEES_DISABLED` when customer fees
+        are not enabled for your platform.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: >-
+        Not found. Returned with `CUSTOMER_NOT_FOUND` when the customer does
+        not exist on your platform. Returned with `ACCOUNT_NOT_FOUND` when the account does not exist, when it is not
+        `ACTIVE` (for example `FROZEN` or `CLOSED`), or when `accountId` is
+        omitted and the customer has no USD internal account.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: >-
+        Conflict. Returned with `CONFLICT` when the `Idempotency-Key` was
+        already used with a different body. Returned with
+        `DUPLICATE_PLATFORM_TRANSACTION_ID` when another fee, or a payment you
+        sent, already has this `platformTransactionId`, including a failed
+        one.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml

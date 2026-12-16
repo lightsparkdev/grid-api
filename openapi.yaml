@@ -35,7 +35,7 @@ tags:
     description: |
       Build, deliver, and evidence a Regulation E periodic statement for a customer's internal account. A statement period is a calendar month in US Central time (`America/Chicago`).
 
-      A statement is issued for each customer's own USD internal account and covers their whole balance. Money received through a rule-based account appears on its owner's statement; rule-based, bulk settlement and platform-owned accounts have no statement of their own.
+      A statement is issued for each customer's own USD internal account and covers their whole balance. Money received through a rule-based account appears on its owner's statement; rule-based, bulk settlement and platform-owned accounts have no statement of their own. Your platform's own USD internal account still has a balance-changes feed, so you can list the money that lands in it, such as the customer fees you charge with `POST /fees`.
 
       **1. The statement — `GET /internal-accounts/{id}/balance-changes?startDate=&endDate=`**
 
@@ -68,6 +68,8 @@ tags:
     description: Endpoints for standing instructions that split a customer's matching incoming payments among recipients as soon as the payments complete
   - name: Transactions
     description: Endpoints for retrieving transaction information
+  - name: Customer Fees
+    description: Endpoints for charging your customers the fees registered for your platform, outside any payment, and for refunding them. A fee is a `FEE` transaction, read and listed through the transaction endpoints.
   - name: Webhooks
     description: Webhook endpoints and configuration for receiving notifications
   - name: Invitations
@@ -291,7 +293,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/PlatformConfig'
         '400':
-          description: Bad request. Includes `INVALID_INPUT` when `cardConfigs.pinTargetOrigin` is supplied but is neither null nor a canonical HTTPS origin.
+          description: Bad request. Includes `INVALID_INPUT` when `cardConfigs.pinTargetOrigin` is supplied but is neither null nor a canonical HTTPS origin, and when `feeConfigs` contains a `CUSTOMER_FEE` entry, with the reason "Customer fees are registered by Lightspark and can't be changed through PATCH /config."
           content:
             application/json:
               schema:
@@ -6317,12 +6319,15 @@ paths:
       description: |
         Retrieve a paginated list of transactions with optional filtering.
         The transactions can be filtered by customer ID, platform customer ID, platform
-        transaction ID, UMA address, date range, status, and transaction type.
+        transaction ID, UMA address, date range, status, transaction type, and fee code.
 
         Card transactions are included and identified by `type: CARD`. In Sandbox this is how
         you discover a `CardTransaction` id after simulating an authorization — list the
         transactions, take the card transaction's `id`, and pass it as the `cardTransactionId`
         to the clearing and return simulate endpoints.
+
+        Fees charged with `POST /fees` are included and identified by `type: FEE`. Each lists
+        under the charged customer's `customerId`.
       operationId: listTransactions
       tags:
         - Transactions
@@ -6390,6 +6395,13 @@ paths:
           schema:
             type: string
             example: Card:019542f5-b3e7-1d02-0000-000000000010
+        - name: feeCode
+          in: query
+          description: Filter to fees charged with this registered fee `code`. Only fees match, so this implies `type=FEE`.
+          required: false
+          schema:
+            type: string
+            example: monthly_maintenance
         - name: reference
           in: query
           description: Filter by reference
@@ -7198,6 +7210,254 @@ paths:
                 $ref: '#/components/schemas/Error404'
         '409':
           description: '`CARD_DISPUTE_CLAIM_SUBMITTED` for a claim already submitted, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, or `OPERATION_IN_PROGRESS`.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /fees:
+    post:
+      summary: Charge a customer fee
+      description: |
+        Charge one of your registered customer fees to one customer. Grid moves
+        the fee's registered amount from the customer's USD internal account to
+        your platform's USD internal account (`feeAccountId` on `GET /config`), and
+        returns a new `FEE` transaction.
+
+        **Registered fees:** `feeCode` must be the `code` of a `CUSTOMER_FEE` entry
+        in `feeConfigs` on `GET /config`, registered for the customer's
+        `customerType`. Customer fees are registered by Lightspark. The amount
+        always comes from the registration, never from the request. Customer fees
+        are in USD only.
+
+        **Balance:** a fee never overdraws an account. When the account's balance
+        is below the fee, the call is refused with `400 INSUFFICIENT_FUNDS` and
+        nothing is created, so you can try again later. If another debit posts
+        after this check, the fee fails with `failureReason: INSUFFICIENT_FUNDS`.
+
+        **Lifecycle:** the fee starts `PROCESSING` and ends `COMPLETED` or
+        `FAILED`, reported by `FEE.COMPLETED` or `FEE.FAILED`. Read a fee with
+        `GET /transactions/{transactionId}` and list fees with
+        `GET /transactions?type=FEE`. Refund one with `POST /fees/{id}/refund`.
+
+        **Retries:** Grid keeps each fee's `Idempotency-Key` for good. Build the
+        key from what makes the charge unique, such as the fee code, the customer
+        and the month it bills, so a rerun of your billing job cannot charge
+        twice. To charge again after a `FAILED` fee, use a new key and, if you set
+        one, a new `platformTransactionId`.
+
+        In sandbox, a fee settles at once, and a `description` ending in `002` or
+        `003` makes it fail. See Sandbox Testing in the API reference.
+      operationId: createFee
+      tags:
+        - Customer Fees
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: A unique identifier for this fee, up to 255 characters. A retry with the same key and body returns the fee the first request created; the same key with a different body is rejected with `409 CONFLICT`. Grid keeps the key for good.
+          schema:
+            type: string
+            maxLength: 255
+            example: monthly_maintenance-18d3e5f7b4a9c2-2026-11
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeCreateRequest'
+            example:
+              customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
+              feeCode: monthly_maintenance
+              platformTransactionId: txn_9f84e0c2a72c4fa
+              description: Monthly account fee, November 2026
+      responses:
+        '200':
+          description: The fee this Idempotency-Key already created, as it is now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeTransaction'
+        '201':
+          description: Fee created. It starts `PROCESSING`. In sandbox it can already be `COMPLETED` or `FAILED` in this response.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeTransaction'
+              example:
+                id: Transaction:019542f5-b3e7-1d02-0000-000000000030
+                type: FEE
+                status: PROCESSING
+                direction: DEBIT
+                customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
+                platformCustomerId: 18d3e5f7b4a9c2
+                platformTransactionId: txn_9f84e0c2a72c4fa
+                feeCode: monthly_maintenance
+                sentAmount:
+                  amount: 395
+                  currency:
+                    code: USD
+                    name: United States Dollar
+                    symbol: $
+                    decimals: 2
+                fees: 395
+                source:
+                  sourceType: ACCOUNT
+                  accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+                destination:
+                  destinationType: ACCOUNT
+                  accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000010
+                description: Monthly account fee, November 2026
+                createdAt: '2026-11-01T09:00:00Z'
+                updatedAt: '2026-11-01T09:00:00Z'
+        '400':
+          description: Bad request. Returned with `INVALID_INPUT` when the body is invalid, when the `Idempotency-Key` header is missing, when `feeCode` is not a customer fee registered for your platform, the customer's `customerType` and the account's currency, or when the account does not belong to the customer. Returned with `INSUFFICIENT_FUNDS` when the account's balance is below the fee. Nothing is created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: Forbidden. Returned with `SANCTION_BLOCKED` when sanctions screening blocks the customer, as for a payment. Returned with `FORBIDDEN` and `details.refusalReason` `CUSTOMER_FEES_DISABLED` when customer fees are not enabled for your platform.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Not found. Returned with `CUSTOMER_NOT_FOUND` when the customer does not exist on your platform. Returned with `ACCOUNT_NOT_FOUND` when the account does not exist, when it is not `ACTIVE` (for example `FROZEN` or `CLOSED`), or when `accountId` is omitted and the customer has no USD internal account.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: Conflict. Returned with `CONFLICT` when the `Idempotency-Key` was already used with a different body. Returned with `DUPLICATE_PLATFORM_TRANSACTION_ID` when another fee, or a payment you sent, already has this `platformTransactionId`, including a failed one.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /fees/{id}/refund:
+    parameters:
+      - name: id
+        in: path
+        description: The `id` of the fee's transaction
+        required: true
+        schema:
+          type: string
+        example: Transaction:019542f5-b3e7-1d02-0000-000000000030
+    post:
+      summary: Refund a customer fee
+      description: |
+        Refund a completed fee in full. Grid moves the fee's amount from your
+        platform's internal account back to the customer's account. The response
+        is the fee with `refund.status` `PENDING`, and `FEE.REFUND_COMPLETED` or
+        `FEE.REFUND_FAILED` reports the result. The fee itself stays `COMPLETED`.
+
+        A fee is refunded once, for its whole amount. The refund belongs to the
+        fee's own transaction, so a statement that subtracts a refunded
+        transaction's `fees` nets the fee out.
+
+        Grid refuses the refund before moving any money when the fee is not
+        `COMPLETED`, when it already has a refund, when your platform's account
+        balance is below the fee, or when the customer's account is not `ACTIVE`.
+      operationId: refundFee
+      tags:
+        - Customer Fees
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: A unique identifier for this refund, up to 255 characters. A retry with the same key and body returns the fee as it is now; the same key with a different body is rejected with `409 CONFLICT`.
+          schema:
+            type: string
+            maxLength: 255
+            example: 9b2d6e1a-3c4f-4a8b-b7e5-2f1d0c9a8b7e
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeRefundRequest'
+            example:
+              reason: GOODWILL
+      responses:
+        '200':
+          description: The fee, with its refund
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeeTransaction'
+              example:
+                id: Transaction:019542f5-b3e7-1d02-0000-000000000030
+                type: FEE
+                status: COMPLETED
+                direction: DEBIT
+                customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
+                platformCustomerId: 18d3e5f7b4a9c2
+                platformTransactionId: txn_9f84e0c2a72c4fa
+                feeCode: monthly_maintenance
+                sentAmount:
+                  amount: 395
+                  currency:
+                    code: USD
+                    name: United States Dollar
+                    symbol: $
+                    decimals: 2
+                fees: 395
+                source:
+                  sourceType: ACCOUNT
+                  accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+                destination:
+                  destinationType: ACCOUNT
+                  accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000010
+                description: Monthly account fee, November 2026
+                refund:
+                  reference: 019542f5-b3e7-1d02-0000-000000000031
+                  initiatedAt: '2026-11-03T16:20:00Z'
+                  status: PENDING
+                  reason: GOODWILL
+                createdAt: '2026-11-01T09:00:00Z'
+                settledAt: '2026-11-01T09:00:05Z'
+                updatedAt: '2026-11-03T16:20:00Z'
+        '400':
+          description: Bad request. Returned with `INVALID_INPUT` when the body is invalid or the `Idempotency-Key` header is missing. Returned with `INSUFFICIENT_FUNDS` when your platform's account balance is below the fee. Nothing is refunded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '404':
+          description: Not found. Returned with `TRANSACTION_NOT_FOUND` when your platform has no fee with this `id`. Returned with `ACCOUNT_NOT_FOUND` when the customer's account is not `ACTIVE`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: Conflict. Returned with `CONFLICT` and `details.refusalReason` `FEE_NOT_COMPLETED` when the fee is not `COMPLETED`, and `FEE_ALREADY_REFUNDED` when it already has a refund. Returned with `CONFLICT` when the `Idempotency-Key` was already used with a different body.
           content:
             application/json:
               schema:
@@ -8802,7 +9062,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/BalanceChangeListResponse'
         '400':
-          description: Bad request. Returned when `startDate` or `endDate` is missing, has no timezone, or is in the future, when `startDate` is not before `endDate`, when `cursor` was not issued by this endpoint for the same account and window, or when the account has no statement of its own.
+          description: Bad request. Returned when `startDate` or `endDate` is missing, has no timezone, or is in the future, when `startDate` is not before `endDate`, when `cursor` was not issued by this endpoint for the same account and window, or when Grid does not list balance changes for the account, such as a rule-based or bulk settlement account. Your platform's own USD internal account is listed, though it has no statement of its own.
           content:
             application/json:
               schema:
@@ -22858,6 +23118,165 @@ webhooks:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error409'
+  fee:
+    post:
+      summary: Customer fee
+      description: |
+        Fired when a fee charged with `POST /fees` ends, and when its refund ends:
+        `FEE.COMPLETED` or `FEE.FAILED`, then, after `POST /fees/{id}/refund`,
+        `FEE.REFUND_COMPLETED` or `FEE.REFUND_FAILED`. The payload carries the
+        full fee transaction. Sent only to platforms that charge customer fees.
+        `INTERNAL_ACCOUNT.BALANCE_UPDATED` also fires for the customer's account
+        and your platform's account when the money moves.
+
+        This endpoint should be implemented by clients of the Grid API.
+
+        ### Authentication
+        The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
+        To verify the signature:
+        1. Get the Grid public key provided to you during integration
+        2. Decode the base64 signature from the header
+        3. Create a SHA-256 hash of the request body
+        4. Verify the signature using the public key and the hash
+
+        If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
+      operationId: feeWebhook
+      tags:
+        - Webhooks
+      security:
+        - WebhookSignature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeWebhook'
+            examples:
+              completed:
+                summary: Fee collected
+                value:
+                  id: Webhook:019542f5-b3e7-1d02-0000-000000000050
+                  type: FEE.COMPLETED
+                  timestamp: '2026-11-01T09:00:05Z'
+                  data:
+                    id: Transaction:019542f5-b3e7-1d02-0000-000000000030
+                    type: FEE
+                    status: COMPLETED
+                    direction: DEBIT
+                    customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
+                    platformCustomerId: 18d3e5f7b4a9c2
+                    platformTransactionId: txn_9f84e0c2a72c4fa
+                    feeCode: monthly_maintenance
+                    sentAmount:
+                      amount: 395
+                      currency:
+                        code: USD
+                        name: United States Dollar
+                        symbol: $
+                        decimals: 2
+                    fees: 395
+                    source:
+                      sourceType: ACCOUNT
+                      accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+                    destination:
+                      destinationType: ACCOUNT
+                      accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000010
+                    description: Monthly account fee, November 2026
+                    createdAt: '2026-11-01T09:00:00Z'
+                    settledAt: '2026-11-01T09:00:05Z'
+                    updatedAt: '2026-11-01T09:00:05Z'
+              failed:
+                summary: Fee failed for insufficient funds
+                value:
+                  id: Webhook:019542f5-b3e7-1d02-0000-000000000051
+                  type: FEE.FAILED
+                  timestamp: '2026-11-01T09:00:05Z'
+                  data:
+                    id: Transaction:019542f5-b3e7-1d02-0000-000000000032
+                    type: FEE
+                    status: FAILED
+                    failureReason: INSUFFICIENT_FUNDS
+                    direction: DEBIT
+                    customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
+                    platformCustomerId: 18d3e5f7b4a9c2
+                    feeCode: monthly_maintenance
+                    sentAmount:
+                      amount: 395
+                      currency:
+                        code: USD
+                        name: United States Dollar
+                        symbol: $
+                        decimals: 2
+                    fees: 395
+                    source:
+                      sourceType: ACCOUNT
+                      accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+                    destination:
+                      destinationType: ACCOUNT
+                      accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000010
+                    description: Monthly account fee
+                    createdAt: '2026-11-01T09:00:00Z'
+                    updatedAt: '2026-11-01T09:00:05Z'
+              refundCompleted:
+                summary: Fee refunded
+                value:
+                  id: Webhook:019542f5-b3e7-1d02-0000-000000000052
+                  type: FEE.REFUND_COMPLETED
+                  timestamp: '2026-11-03T16:20:04Z'
+                  data:
+                    id: Transaction:019542f5-b3e7-1d02-0000-000000000030
+                    type: FEE
+                    status: COMPLETED
+                    direction: DEBIT
+                    customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
+                    platformCustomerId: 18d3e5f7b4a9c2
+                    platformTransactionId: txn_9f84e0c2a72c4fa
+                    feeCode: monthly_maintenance
+                    sentAmount:
+                      amount: 395
+                      currency:
+                        code: USD
+                        name: United States Dollar
+                        symbol: $
+                        decimals: 2
+                    fees: 395
+                    source:
+                      sourceType: ACCOUNT
+                      accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+                    destination:
+                      destinationType: ACCOUNT
+                      accountId: InternalAccount:019542f5-b3e7-1d02-0000-000000000010
+                    description: Monthly account fee, November 2026
+                    refund:
+                      reference: 019542f5-b3e7-1d02-0000-000000000031
+                      initiatedAt: '2026-11-03T16:20:00Z'
+                      settledAt: '2026-11-03T16:20:04Z'
+                      status: COMPLETED
+                      reason: GOODWILL
+                    createdAt: '2026-11-01T09:00:00Z'
+                    settledAt: '2026-11-01T09:00:05Z'
+                    updatedAt: '2026-11-03T16:20:04Z'
+      responses:
+        '200':
+          description: Webhook received successfully
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized - Signature validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '409':
+          description: Conflict - Webhook has already been processed (duplicate id)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
 components:
   securitySchemes:
     BasicAuth:
@@ -22925,6 +23344,7 @@ components:
         - INCOMING
         - OUTGOING
         - CARD
+        - FEE
       description: Type of transaction
     PlatformCurrencyConfig:
       type: object
@@ -22979,7 +23399,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TransactionType'
-          description: List of transaction types that are enabled for this currency.
+          description: List of transaction types that are enabled for this currency. Only `OUTGOING` and `INCOMING` apply here. Other types are ignored on update and never returned.
           example:
             - OUTGOING
             - INCOMING
@@ -23246,6 +23666,7 @@ components:
         - CROSS_CURRENCY_TRANSACTION
         - RAIL
         - DEBIT_CARD_FOREIGN_TRANSACTION
+        - CUSTOMER_FEE
       description: |
         The kind of activity this fee applies to.
 
@@ -23255,6 +23676,8 @@ components:
         - `DEBIT_CARD_FOREIGN_TRANSACTION` — a markup on the foreign transaction fee
           charged on a card purchase whose merchant is outside the country the card
           was issued in
+        - `CUSTOMER_FEE` — a fixed fee you charge a customer outside any payment, with
+          `POST /fees`. Registered by Lightspark; `PATCH /config` does not accept it
       example: CROSS_CURRENCY_TRANSACTION
     FixedFee:
       type: object
@@ -23403,17 +23826,58 @@ components:
         - sourceCurrency
         - variableFeeBps
       description: Your markup on the foreign transaction fee charged on a card purchase whose merchant is outside the country the card was issued in. It is charged to the cardholder on top of Grid's foreign transaction fee, or on top of the card network's cross-border fees on a platform set up to pass them through. It is priced on the cleared amount and paid to your platform's USD internal account when the purchase settles. Every foreign return refunds it to the cardholder. Grid fronts that refund and bills it to you in arrears on your monthly Grid invoice. There is at most one per source currency, and it has no fixed fee. Your platform must hold a USD platform internal account at Lead Bank to set one.
+    CustomerType:
+      type: string
+      enum:
+        - INDIVIDUAL
+        - BUSINESS
+      description: Whether the customer is an individual or a business entity
+      example: INDIVIDUAL
+    CustomerFeeConfig:
+      title: Customer Fee Config
+      type: object
+      properties:
+        feeType:
+          type: string
+          enum:
+            - CUSTOMER_FEE
+          description: The fee type this config sets.
+          example: CUSTOMER_FEE
+        code:
+          type: string
+          pattern: ^[a-z0-9_]{1,64}$
+          description: Your name for the fee, passed as `feeCode` to `POST /fees`. Lowercase letters, digits and underscores, up to 64 characters. Unique within your platform for each `customerType`, and never changes once registered.
+          example: monthly_maintenance
+        name:
+          type: string
+          description: A readable name for the fee. It is the fee transaction's `description` when `POST /fees` sends none.
+          example: Monthly account fee
+        customerType:
+          $ref: '#/components/schemas/CustomerType'
+          description: The type of customer this fee can be charged to.
+        fixedFee:
+          $ref: '#/components/schemas/FixedFee'
+          description: The amount charged each time you charge this fee. Always in `USD`.
+      required:
+        - feeType
+        - code
+        - name
+        - customerType
+        - fixedFee
+      description: A fee you charge your customer outside any payment, such as a monthly account fee. Registered by Lightspark, and listed here so you can read it. Charge it with `POST /fees`. The whole amount is paid to your platform's USD internal account (`feeAccountId`). A new price replaces the entry and applies to fees charged from then on. `PATCH /config` refuses any `CUSTOMER_FEE` entry with `400 INVALID_INPUT`.
     FeeConfigOneOf:
       oneOf:
         - $ref: '#/components/schemas/CrossCurrencyTransactionFeeConfig'
         - $ref: '#/components/schemas/RailFeeConfig'
         - $ref: '#/components/schemas/DebitCardForeignTransactionFeeConfig'
+        - $ref: '#/components/schemas/CustomerFeeConfig'
       discriminator:
         propertyName: feeType
         mapping:
           CROSS_CURRENCY_TRANSACTION: '#/components/schemas/CrossCurrencyTransactionFeeConfig'
           RAIL: '#/components/schemas/RailFeeConfig'
           DEBIT_CARD_FOREIGN_TRANSACTION: '#/components/schemas/DebitCardForeignTransactionFeeConfig'
+          CUSTOMER_FEE: '#/components/schemas/CustomerFeeConfig'
     PlatformConfig:
       type: object
       properties:
@@ -23472,9 +23936,18 @@ components:
           items:
             $ref: '#/components/schemas/FeeConfigOneOf'
           description: |
-            Platform-collected fees that should be added on top of
-            Grid-collected fees. Contains every currently-active fee config
-            for the platform.
+            Every currently-active fee config for the platform. The
+            `CROSS_CURRENCY_TRANSACTION`, `RAIL` and `DEBIT_CARD_FOREIGN_TRANSACTION`
+            configs are platform-collected fees added on top of Grid-collected fees.
+            `CUSTOMER_FEE` entries are the fees registered by Lightspark for you to
+            charge your customers with `POST /fees`.
+        feeAccountId:
+          type: string
+          description: |
+            The internal account every customer fee is paid into: your platform's
+            USD internal account. Read-only: `PATCH /config` does not accept it.
+            Absent when your platform has no USD internal account.
+          example: InternalAccount:019542f5-b3e7-1d02-0000-000000000010
         createdAt:
           type: string
           format: date-time
@@ -23586,6 +24059,8 @@ components:
             to 0 for an existing config deactivates it; a debit card foreign
             transaction fee config has no fixed fee, so a `variableFeeBps` of 0
             deactivates it. Omit this field to leave fee configs unchanged.
+            Customer fees are registered by Lightspark, so a `CUSTOMER_FEE` entry
+            is refused with `400 INVALID_INPUT`.
     FieldConstraint:
       type: object
       description: Machine-readable validator hint accompanying a 400 `INVALID_INPUT` error. Consumers use it to drive form UI (input types, dropdowns, masking, length limits) and to pre-validate the field client-side before re-submitting. Fields are additive.
@@ -23677,6 +24152,9 @@ components:
         | `INVOICE_FUNDS_OWN_DEPOSIT` | 400 | The Lightning invoice funds a deposit of the sender's own. Quote a transfer between the customer's accounts instead |
         | `SPENDING_RULES_DISABLED` | 403 | Spending rules for agents are not enabled for the platform |
         | `SPENDING_RULE_PROPOSALS_PAUSED` | 403 | The agent's spending rule proposals are paused for a time. Try again later |
+        | `CUSTOMER_FEES_DISABLED` | 403 | Customer fees are not enabled for the platform |
+        | `FEE_NOT_COMPLETED` | 409 | The fee is not `COMPLETED`, so there is nothing to refund |
+        | `FEE_ALREADY_REFUNDED` | 409 | The fee already has a refund. A fee is refunded once |
       example: AGENT_POLICY_DENIED
     RequirementType:
       type: string
@@ -24085,13 +24563,6 @@ components:
               currency:
                 type: string
                 description: ISO 4217 currency code.
-    CustomerType:
-      type: string
-      enum:
-        - INDIVIDUAL
-        - BUSINESS
-      description: Whether the customer is an individual or a business entity
-      example: INDIVIDUAL
     AgreementAcceptanceMethod:
       type: string
       description: Method the customer used to affirmatively accept an agreement.
@@ -25261,7 +25732,7 @@ components:
             | CARD_LIMIT_REACHED | The platform has reached the maximum number of live cards it may hold, or the cardholder already holds a card and the platform is limited to one per cardholder. Closing a card frees its slot; contact Lightspark to raise the limit |
             | STABLECOIN_GRID_ENABLEMENT_NOT_REQUESTABLE | Grid enablement can only be requested while the stablecoin is `NOT_ENABLED` (a repeat request while already `PENDING_APPROVAL` succeeds). `ENABLING`, `ENABLED` and `DISABLED` are driven by Lightspark and cannot be requested |
             | NOT_YET_AVAILABLE | The request is valid, but its result is not available yet because the data it depends on could still change. Retry later. `reason` says what is outstanding. For balance changes, card settlement for a window boundary has not closed |
-            | CONFLICT | Generic resource-state conflict. Returned, for example, when `platformCustomerId` on a customer create call collides with an existing active customer on the same platform. When the cardholder already holds the one card the platform allows, `details.refusalReason` is `CARDHOLDER_HOLDS_CARD` |
+            | CONFLICT | Generic resource-state conflict. Returned, for example, when `platformCustomerId` on a customer create call collides with an existing active customer on the same platform. When the cardholder already holds the one card the platform allows, `details.refusalReason` is `CARDHOLDER_HOLDS_CARD`. When a fee cannot be refunded in its current state, `details.refusalReason` is `FEE_NOT_COMPLETED` or `FEE_ALREADY_REFUNDED` |
             | DOCUMENT_ALREADY_EXISTS | The holder already has an identity document of this type and side; replace it with PUT |
             | DUPLICATE_EXTERNAL_ACCOUNT | The `platformAccountId` is already used, or, without one, the wallet is already registered. When the conflicting account belongs to your platform, `details.externalAccountId` and `details.platformAccountId` identify it; otherwise `details` is omitted |
             | DUPLICATE_PAY_REQUEST | A pay request with this idempotency key already exists |
@@ -37071,7 +37542,9 @@ components:
         - TRANSACTION_FAILED
         - USER_CANCELLATION
         - TIMEOUT
-      description: Reason for the refund
+        - GOODWILL
+        - PLATFORM_ERROR
+      description: Reason for the refund. `GOODWILL` and `PLATFORM_ERROR` appear only on a fee refunded with `POST /fees/{id}/refund`, and are the `reason` sent there.
       example: TRANSACTION_FAILED
     Refund:
       type: object
@@ -38042,17 +38515,98 @@ components:
           format: date-time
           description: Last update timestamp.
           example: '2026-05-08T15:42:11Z'
+    FeeTransactionStatus:
+      type: string
+      enum:
+        - PROCESSING
+        - COMPLETED
+        - FAILED
+      description: |
+        Status of a fee transaction.
+
+        | Status | Description |
+        |--------|-------------|
+        | `PROCESSING` | Grid is moving the fee from the customer's account to your platform's account |
+        | `COMPLETED` | The fee is in your platform's account. Terminal. A refund does not change it; the refund shows on `refund` |
+        | `FAILED` | The fee was not collected, and `failureReason` says why. Nothing is owed. Money already taken from the customer's account is returned to it. Terminal |
+      example: COMPLETED
+    FeeTransactionFailureReason:
+      type: string
+      enum:
+        - INSUFFICIENT_FUNDS
+        - ACCOUNT_NOT_ACTIVE
+        - TRANSFER_REJECTED
+      description: |
+        Why a fee failed. Present only when `status` is `FAILED`. To charge the fee
+        again, call `POST /fees` with a new `Idempotency-Key` and, if you set one, a
+        new `platformTransactionId`.
+
+        | Reason | Description |
+        |--------|-------------|
+        | `INSUFFICIENT_FUNDS` | The customer's account no longer had enough money when Grid moved the fee. `POST /fees` checks the balance first, so this happens only when another debit posts in between |
+        | `ACCOUNT_NOT_ACTIVE` | The customer's account stopped being `ACTIVE` before the fee moved |
+        | `TRANSFER_REJECTED` | A bank rejected a transfer of the fee. Any money taken from the customer's account is returned to it, and your platform is not paid |
+      example: INSUFFICIENT_FUNDS
+    FeeTransaction:
+      title: Fee Transaction
+      description: 'A fee you charged a customer with `POST /fees`. It takes the registered amount from the customer''s internal account (`source`, `direction: DEBIT`) and pays it into your platform''s internal account (`destination`). Lists under the customer''s `customerId`. Delivered whole as the `data` payload of every `FEE.*` webhook, and returned as the `FEE` variant of `Transaction` from `GET /transactions`.'
+      allOf:
+        - $ref: '#/components/schemas/Transaction'
+        - type: object
+          required:
+            - type
+            - source
+            - sentAmount
+            - fees
+            - feeCode
+          properties:
+            status:
+              $ref: '#/components/schemas/FeeTransactionStatus'
+            type:
+              type: string
+              enum:
+                - FEE
+              description: Discriminator identifying this transaction as a fee in the `Transaction` list.
+            source:
+              $ref: '#/components/schemas/TransactionSourceOneOf'
+              description: The customer's internal account the fee was charged to.
+            sentAmount:
+              $ref: '#/components/schemas/CurrencyAmount'
+              description: The fee's amount, taken from its registration when the fee was charged. Always in USD.
+            fees:
+              type: integer
+              format: int64
+              description: Equal to `sentAmount.amount`, in the smallest unit of its currency (eg. cents). The whole transaction is a fee, so a statement that totals `fees` counts it. All of it is paid to your platform.
+              minimum: 0
+              example: 395
+            feeCode:
+              type: string
+              description: The `code` of the registered customer fee that was charged.
+              example: monthly_maintenance
+            description:
+              type: string
+              maxLength: 140
+              description: The `description` sent to `POST /fees`, or the registered fee's `name` when none was sent. Shown on the customer's statement.
+              example: Monthly account fee, November 2026
+            failureReason:
+              $ref: '#/components/schemas/FeeTransactionFailureReason'
+              description: If the fee failed, why.
+            refund:
+              $ref: '#/components/schemas/Refund'
+              description: Present once you refund the fee with `POST /fees/{id}/refund`. Absent on a fee that was never refunded, including a `FAILED` fee whose money was returned automatically.
     TransactionOneOf:
       oneOf:
         - $ref: '#/components/schemas/IncomingTransaction'
         - $ref: '#/components/schemas/OutgoingTransaction'
         - $ref: '#/components/schemas/CardTransaction'
+        - $ref: '#/components/schemas/FeeTransaction'
       discriminator:
         propertyName: type
         mapping:
           INCOMING: '#/components/schemas/IncomingTransaction'
           OUTGOING: '#/components/schemas/OutgoingTransaction'
           CARD: '#/components/schemas/CardTransaction'
+          FEE: '#/components/schemas/FeeTransaction'
     ExternalAccountDestinationReference:
       type: object
       required:
@@ -39376,6 +39930,57 @@ components:
           type: string
           description: The IANA time zone the cardholder gave dates in. Defaults to `UTC`.
           example: America/New_York
+    FeeCreateRequest:
+      type: object
+      required:
+        - customerId
+        - feeCode
+      properties:
+        customerId:
+          type: string
+          description: The customer to charge.
+          example: Customer:019542f5-b3e7-1d02-0000-000000000001
+        feeCode:
+          type: string
+          pattern: ^[a-z0-9_]{1,64}$
+          description: The `code` of one of your `CUSTOMER_FEE` entries in `feeConfigs` on `GET /config`, registered for this customer's `customerType`. The amount charged is the registered `fixedFee`.
+          example: monthly_maintenance
+        accountId:
+          type: string
+          description: The customer's USD internal account to charge. Defaults to the customer's USD `INTERNAL_FIAT` account.
+          example: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
+        platformTransactionId:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Your platform's ID for the resulting transaction. Must not match the `platformTransactionId` of another fee or of a payment you sent, including a failed one. Separate from the `Idempotency-Key`, which only makes retries safe.
+          example: txn_9f84e0c2a72c4fa
+        description:
+          type: string
+          minLength: 1
+          maxLength: 140
+          description: Shown on the transaction, its webhooks and the customer's statement. Defaults to the registered fee's `name`.
+          example: Monthly account fee, November 2026
+    FeeRefundReason:
+      type: string
+      enum:
+        - GOODWILL
+        - PLATFORM_ERROR
+      description: |
+        Why you are refunding the fee. Recorded as the fee's `refund.reason`.
+
+        | Reason | Description |
+        |--------|-------------|
+        | `GOODWILL` | The fee was charged correctly, and you are returning it as a courtesy |
+        | `PLATFORM_ERROR` | The fee was charged in error |
+      example: GOODWILL
+    FeeRefundRequest:
+      type: object
+      required:
+        - reason
+      properties:
+        reason:
+          $ref: '#/components/schemas/FeeRefundReason'
     EstimateCryptoWithdrawalFeeRequest:
       type: object
       required:
@@ -48061,6 +48666,10 @@ components:
         - ACH_RETURN_RATE.WARNING
         - ACH_RETURN_RATE.BREACH
         - ACH_RETURN_RATE.NORMAL
+        - FEE.COMPLETED
+        - FEE.FAILED
+        - FEE.REFUND_COMPLETED
+        - FEE.REFUND_FAILED
         - TEST
       description: Type of webhook event in OBJECT.EVENT dot-notation. The part before the dot identifies the resource, the part after identifies the event. This lets consumers route purely on type without inspecting data.status. `CARD_AUTHORIZATION.REQUEST` is a synchronous decision request that Grid sends only while `cardConfigs.realTimeAuthorization` is set.
     BaseWebhook:
@@ -48725,6 +49334,24 @@ components:
               $ref: '#/components/schemas/AchReturnRateWebhookData'
             type:
               $ref: '#/components/schemas/AchReturnRateWebhookEventType'
+    FeeWebhookEventType:
+      type: string
+      enum:
+        - FEE.COMPLETED
+        - FEE.FAILED
+        - FEE.REFUND_COMPLETED
+        - FEE.REFUND_FAILED
+    FeeWebhook:
+      allOf:
+        - $ref: '#/components/schemas/BaseWebhook'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/FeeTransaction'
+            type:
+              $ref: '#/components/schemas/FeeWebhookEventType'
   requestBodies:
     DocumentUploadRequestBody:
       required: true

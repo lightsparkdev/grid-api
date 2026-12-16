@@ -1,0 +1,14 @@
+type: string
+enum:
+  - PROCESSING
+  - COMPLETED
+  - FAILED
+description: |
+  Status of a fee transaction.
+
+  | Status | Description |
+  |--------|-------------|
+  | `PROCESSING` | Grid is moving the fee from the customer's account to your platform's account |
+  | `COMPLETED` | The fee is in your platform's account. Terminal. A refund does not change it; the refund shows on `refund` |
+  | `FAILED` | The fee was not collected, and `failureReason` says why. Nothing is owed. Money already taken from the customer's account is returned to it. Terminal |
+example: COMPLETED

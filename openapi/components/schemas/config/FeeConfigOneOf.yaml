@@ -2,9 +2,11 @@ oneOf:
   - $ref: ./CrossCurrencyTransactionFeeConfig.yaml
   - $ref: ./RailFeeConfig.yaml
   - $ref: ./DebitCardForeignTransactionFeeConfig.yaml
+  - $ref: ./CustomerFeeConfig.yaml
 discriminator:
   propertyName: feeType
   mapping:
     CROSS_CURRENCY_TRANSACTION: ./CrossCurrencyTransactionFeeConfig.yaml
     RAIL: ./RailFeeConfig.yaml
     DEBIT_CARD_FOREIGN_TRANSACTION: ./DebitCardForeignTransactionFeeConfig.yaml
+    CUSTOMER_FEE: ./CustomerFeeConfig.yaml

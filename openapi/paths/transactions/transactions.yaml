@@ -3,12 +3,15 @@ get:
   description: |
     Retrieve a paginated list of transactions with optional filtering.
     The transactions can be filtered by customer ID, platform customer ID, platform
-    transaction ID, UMA address, date range, status, and transaction type.
+    transaction ID, UMA address, date range, status, transaction type, and fee code.
 
     Card transactions are included and identified by `type: CARD`. In Sandbox this is how
     you discover a `CardTransaction` id after simulating an authorization — list the
     transactions, take the card transaction's `id`, and pass it as the `cardTransactionId`
     to the clearing and return simulate endpoints.
+
+    Fees charged with `POST /fees` are included and identified by `type: FEE`. Each lists
+    under the charged customer's `customerId`.
   operationId: listTransactions
   tags:
     - Transactions
@@ -88,6 +91,15 @@ get:
       schema:
         type: string
         example: Card:019542f5-b3e7-1d02-0000-000000000010
+    - name: feeCode
+      in: query
+      description: >-
+        Filter to fees charged with this registered fee `code`. Only fees
+        match, so this implies `type=FEE`.
+      required: false
+      schema:
+        type: string
+        example: monthly_maintenance
     - name: reference
       in: query
       description: Filter by reference
