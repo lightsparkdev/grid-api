@@ -4782,8 +4782,11 @@ paths:
     put:
       summary: Replace a document
       description: |
-        Replace an existing document with a new file and/or updated metadata.
+        Replace an existing document with a new file, or update its
+        `documentNumber` or `issuingAuthority` without sending the file again.
         The request must use multipart/form-data.
+
+        **Replace the file**
 
         Use this when a stored document was rejected during review, which arrives
         as an entry in the verification's `errors` array rather than as an error
@@ -4797,7 +4800,7 @@ paths:
         document, so there is nothing to replace. Retry those with
         `POST /documents`.
 
-        The request follows the same per-type field rules as
+        A request with a `file` follows the same per-type field rules as
         `POST /documents`, except that `documentHolder` isn't sent. Grid
         overwrites every metadata field with the values in this request, so
         resend `documentNumber`, `issuingAuthority`, and `side` even if they
@@ -4820,6 +4823,15 @@ paths:
         - be a photo or scan of the physical document, not a screen capture, and
           not retouched in an image editor
         - be unexpired
+
+        **Update text fields only**
+
+        Omit `file` and send `issuingAuthority`, `documentNumber`, or both. Any
+        field you leave out keeps its stored value. You can add or change
+        `issuingAuthority`, and add a `documentNumber` if none is stored.
+        Changing a stored `documentNumber`, `documentType`, `country`, or `side`
+        requires a new `file` and otherwise returns `400 INVALID_INPUT`. The
+        stored file and any verification errors stay as they are.
       operationId: replaceDocument
       tags:
         - Documents
@@ -4836,7 +4848,7 @@ paths:
         $ref: '#/components/requestBodies/DocumentReplaceRequestBody'
       responses:
         '200':
-          description: Document replaced successfully
+          description: Document replaced or updated successfully
           content:
             application/json:
               schema:
@@ -36290,8 +36302,58 @@ components:
           additionalProperties: true
     DocumentReplaceRequest:
       title: Document Replace Request
-      allOf:
-        - $ref: '#/components/schemas/BaseDocumentRequest'
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: |
+            The replacement file. Omit it to update only `documentNumber` or
+            `issuingAuthority`. Grid accepts three formats, matched on the
+            `Content-Type` of the multipart part rather than the file extension:
+            `application/pdf`, `image/jpeg`, and `image/png`. Any other type,
+            including `image/heic`, `image/webp`, and `image/tiff`, returns
+            `400 INVALID_INPUT`. The file must be 10 MB or smaller.
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+          description: |
+            Type of the document. Required when you send a `file`. Without one, a
+            value that differs from the stored type returns `400 INVALID_INPUT`.
+        side:
+          $ref: '#/components/schemas/DocumentSide'
+          description: |
+            Which side of the document this image shows. When you send a `file`,
+            required if `documentType` is `DRIVERS_LICENSE`, `NATIONAL_ID`, or
+            `RESIDENCE_PERMIT`. A `PASSPORT`, or a `DRIVERS_LICENSE` issued in
+            Brazil (`country` is `BR`), is a single image: sending `side` with a
+            new file for either returns `400 INVALID_INPUT`. Without a `file`, a
+            value that differs from the stored side returns `400 INVALID_INPUT`.
+        country:
+          type: string
+          description: |
+            Country that issued the document (ISO 3166-1 alpha-2). Required when
+            you send a `file`. Without one, a value that differs from the stored
+            country returns `400 INVALID_INPUT`.
+          example: US
+        documentNumber:
+          type: string
+          maxLength: 100
+          description: |
+            Identification number printed on the document, such as a passport
+            number. Required when you send a `file` and `documentType` is
+            `PASSPORT`, `DRIVERS_LICENSE`, `NATIONAL_ID`, or `RESIDENCE_PERMIT`.
+            Without a `file`, you can add a missing number, but changing a stored
+            one returns `400 INVALID_INPUT`.
+          example: A12345678
+        issuingAuthority:
+          type: string
+          maxLength: 255
+          description: |
+            Name of the government agency or organization that issued the
+            document. Required when you send a `file` and `documentType` is
+            `PASSPORT`, `DRIVERS_LICENSE`, `NATIONAL_ID`, or `RESIDENCE_PERMIT`.
+            You can add or change it without a `file`.
+          example: U.S. Department of State
     VerificationStatus:
       type: string
       enum:
