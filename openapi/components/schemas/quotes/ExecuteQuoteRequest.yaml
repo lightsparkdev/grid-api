@@ -22,8 +22,11 @@ properties:
       the quote's source is `APPLE_PAY` or `GOOGLE_PAY`; refused with
       `400 INVALID_INPUT` on any other quote. `walletType` must match the
       quote's `source.sourceType`. A wallet token is short-lived and can be
-      used once: send it promptly after the customer authorizes the payment,
-      and never reuse a token sent on an earlier execute.
+      used once: send it promptly after the customer authorizes the payment.
+      To retry a call that timed out or whose response was lost, send the
+      same body with the same `Idempotency-Key`. After a call that was
+      refused, the token cannot be sent again: present the sheet for a new
+      one.
   cardholder:
     $ref: ./WalletCardholder.yaml
     description: >-

@@ -5990,7 +5990,9 @@ paths:
         `WALLET_CARDHOLDER_DETAILS` requirement naming the missing members. The
         quote stays `PENDING`. The wallet token sent on the refused call cannot be
         reused, so present the sheet again and execute with the new token, the
-        corrected `cardholder`, and a new `Idempotency-Key`. An execute sent with
+        corrected `cardholder`, and a new `Idempotency-Key`. To retry a call that
+        timed out or whose response was lost, send the same body with the same
+        `Idempotency-Key` and no new sheet. An execute sent with
         a different wallet token or cardholder while an earlier execute of the
         same quote is still in progress is refused with
         `409 OPERATION_IN_PROGRESS`.
@@ -39351,7 +39353,7 @@ components:
           description: Optional preferred factor for the Strong Customer Authentication challenge this call issues. Only relevant for customers in a region where SCA is required (e.g. EU); ignored otherwise. Valid values for a per-transaction challenge are `SMS_OTP` (default) and `PASSKEY` — `TOTP` cannot carry the required dynamic linking and is rejected here. Omit to default to `SMS_OTP`.
         walletToken:
           $ref: '#/components/schemas/WalletPaymentTokenOneOf'
-          description: 'The payment token from the Apple Pay or Google Pay sheet. Required when the quote''s source is `APPLE_PAY` or `GOOGLE_PAY`; refused with `400 INVALID_INPUT` on any other quote. `walletType` must match the quote''s `source.sourceType`. A wallet token is short-lived and can be used once: send it promptly after the customer authorizes the payment, and never reuse a token sent on an earlier execute.'
+          description: 'The payment token from the Apple Pay or Google Pay sheet. Required when the quote''s source is `APPLE_PAY` or `GOOGLE_PAY`; refused with `400 INVALID_INPUT` on any other quote. `walletType` must match the quote''s `source.sourceType`. A wallet token is short-lived and can be used once: send it promptly after the customer authorizes the payment. To retry a call that timed out or whose response was lost, send the same body with the same `Idempotency-Key`. After a call that was refused, the token cannot be sent again: present the sheet for a new one.'
         cardholder:
           $ref: '#/components/schemas/WalletCardholder'
           description: The cardholder's details as collected in the wallet sheet. Required when the quote's source is `APPLE_PAY` or `GOOGLE_PAY`; refused with `400 INVALID_INPUT` on any other quote. Missing details are refused with `400 CARDHOLDER_DETAILS_REQUIRED`.
