@@ -32,7 +32,6 @@ post:
     `POST .../submit`. Until then, an answer can be changed by sending it
     again.
   operationId: answerCardDisputeClaimInformationRequest
-  x-hidden: true
   tags:
     - Cards
   security:

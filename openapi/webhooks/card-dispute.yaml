@@ -48,7 +48,6 @@ post:
     If the signature verification succeeds, the webhook is authentic. If not, it
     should be rejected.
   operationId: cardDisputeWebhook
-  x-hidden: true
   tags:
     - Webhooks
   security:

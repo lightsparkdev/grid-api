@@ -39,7 +39,6 @@ post:
     Nothing reaches Lightspark until you send the response with
     `POST .../submit`.
   operationId: uploadCardDisputeClaimInformationRequestDocument
-  x-hidden: true
   tags:
     - Cards
   security:
