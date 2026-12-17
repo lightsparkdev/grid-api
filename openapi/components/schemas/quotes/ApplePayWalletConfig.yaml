@@ -30,7 +30,7 @@ properties:
     minItems: 1
     maxItems: 20
     description: >-
-      The payment networks the sheet may offer, as Apple Pay network names.
+      The payment networks Apple Pay may offer, as Apple Pay network names.
     items:
       type: string
       maxLength: 32
@@ -43,7 +43,7 @@ properties:
     maxItems: 10
     description: >-
       The capabilities the payment request declares. `supportsDebit` without
-      `supportsCredit` limits the sheet to debit cards.
+      `supportsCredit` limits Apple Pay to debit cards.
     items:
       type: string
       maxLength: 32
@@ -55,7 +55,7 @@ properties:
     minItems: 1
     maxItems: 10
     description: >-
-      The billing contact fields the sheet must collect. Send what the
+      The billing contact fields Apple Pay must collect. Send what the
       customer enters as `walletPayment.cardholder` on execute.
     items:
       type: string
@@ -92,9 +92,10 @@ properties:
     format: byte
     maxLength: 1024
     description: >-
-      Base64 value that binds the sheet to this quote. When present, pass it
-      as the payment request's `applicationData` (as this base64 string for
-      Apple Pay JS, or decoded to raw bytes for PassKit `PKPaymentRequest`).
-      When Grid sets `applicationData` on the quote, a token with a missing or
-      mismatched `header.applicationData` hash is refused.
+      Base64 value that binds the Apple Pay payment request to this quote.
+      When present, pass it as the payment request's `applicationData` (as
+      this base64 string for Apple Pay JS, or decoded to raw bytes for PassKit
+      `PKPaymentRequest`). When Grid sets `applicationData` on the quote, a
+      token with a missing or mismatched `header.applicationData` hash is
+      refused.
     example: eyJxdW90ZUlkIjoiUXVvdGU6MDE5NTQyZjUifQ==

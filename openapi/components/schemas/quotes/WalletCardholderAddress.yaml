@@ -1,5 +1,5 @@
 type: object
-description: The cardholder's billing address, from the sheet's billing contact.
+description: The cardholder's billing address, from the Apple Pay or Google Pay billing contact.
 required:
   - line1
   - city

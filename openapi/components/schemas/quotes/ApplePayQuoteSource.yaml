@@ -29,16 +29,17 @@ allOf:
 
 
       Fund the quote with a one-time charge to a card the customer picks in
-      Apple Pay. Your app or website presents the Apple Pay sheet itself; Grid
-      never shows a wallet interface. The destination can be any account the
+      Apple Pay. Your app or website presents Apple Pay itself; Grid never
+      shows a wallet interface. The destination can be any account the
       customer can fund, as with a `CARD` source.
 
 
       The quote carries a `walletConfig` with the values to put in the Apple
       Pay payment request. Once the quote's `requirements` list is empty,
-      present the sheet, collecting the billing name and full billing
-      address. Then call `POST /quotes/{quoteId}/execute` with `walletPayment`
-      carrying the resulting `token` and `cardholder` details from the sheet.
+      request Apple Pay authorization from the customer, collecting the
+      billing name and full billing address. Then call
+      `POST /quotes/{quoteId}/execute` with `walletPayment` carrying the
+      resulting `token` and `cardholder` details.
       `immediatelyExecute: true` is not supported with an `APPLE_PAY` source,
       because the wallet token is sent on execute.
 

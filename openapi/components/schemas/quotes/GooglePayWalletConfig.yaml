@@ -35,7 +35,7 @@ properties:
     minItems: 1
     maxItems: 20
     description: >-
-      The card networks the sheet may offer, as Google Pay network names
+      The card networks Google Pay may offer, as Google Pay network names
       (`CardParameters.allowedCardNetworks`).
     items:
       type: string
@@ -48,7 +48,7 @@ properties:
     minItems: 1
     maxItems: 10
     description: >-
-      The card authentication methods the sheet may return
+      The card authentication methods Google Pay may return
       (`CardParameters.allowedAuthMethods`).
     items:
       type: string
@@ -59,19 +59,19 @@ properties:
   allowCreditCards:
     type: boolean
     description: >-
-      Whether the sheet may offer credit cards
+      Whether Google Pay may offer credit cards
       (`CardParameters.allowCreditCards`). Always `false`.
     example: false
   allowPrepaidCards:
     type: boolean
     description: >-
-      Whether the sheet may offer prepaid cards
+      Whether Google Pay may offer prepaid cards
       (`CardParameters.allowPrepaidCards`). Always `false`.
     example: false
   billingAddressRequired:
     type: boolean
     description: >-
-      Whether the sheet must collect a billing address
+      Whether Google Pay must collect a billing address
       (`CardParameters.billingAddressRequired`). Always `true`. Send what the
       customer enters as `walletPayment.cardholder` on execute.
     example: true
@@ -79,7 +79,7 @@ properties:
     type: string
     maxLength: 16
     description: >-
-      The billing address format the sheet collects
+      The billing address format Google Pay collects
       (`CardParameters.billingAddressParameters.format`). `FULL` collects the
       full address along with the name.
     example: FULL

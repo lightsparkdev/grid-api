@@ -1,7 +1,8 @@
 type: object
 description: >-
-  The cardholder's details as collected in the wallet sheet: the billing name
-  and billing address the customer entered or confirmed there.
+  The cardholder's details collected through Apple Pay or Google Pay: the
+  billing name and billing address the customer entered or confirmed during
+  payment authorization.
 required:
   - fullName
   - address
@@ -10,7 +11,7 @@ properties:
     type: string
     minLength: 1
     maxLength: 255
-    description: The cardholder's full name, from the sheet's billing contact.
+    description: The cardholder's full name, from the Apple Pay or Google Pay billing contact.
     example: Jana Novak
   address:
     $ref: ./WalletCardholderAddress.yaml
@@ -18,7 +19,7 @@ properties:
     type: string
     format: date
     description: >-
-      The cardholder's date of birth. The wallet sheet does not collect it:
-      send it when a `WALLET_PAYMENT_DETAILS` requirement lists
+      The cardholder's date of birth. Apple Pay and Google Pay do not collect
+      it: send it when a `WALLET_PAYMENT_DETAILS` requirement lists
       `walletPayment.cardholder.birthDate`.
     example: '1990-04-12'

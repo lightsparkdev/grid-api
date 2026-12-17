@@ -34,7 +34,7 @@ allOf:
           issuer's authentication check (see `cardAuthentication` on the quote).
           A card saved to the customer's Google account, as opposed to one
           provisioned on their device, may need that check, and the card is
-          known only once the customer picks it in the sheet, so every
+          known only once the customer picks it in Google Pay, so every
           `GOOGLE_PAY` quote names a return page. The URL must match an entry
           on the platform's return URL allow-list. Any other URL is refused
           with `400 INVALID_INPUT`. To add entries to the allow-list, contact
@@ -51,16 +51,17 @@ allOf:
 
 
       Fund the quote with a one-time charge to a card the customer picks in
-      Google Pay. Your app or website presents the Google Pay sheet itself;
-      Grid never shows a wallet interface. The destination can be any account
-      the customer can fund, as with a `CARD` source.
+      Google Pay. Your app or website presents Google Pay itself; Grid never
+      shows a wallet interface. The destination can be any account the
+      customer can fund, as with a `CARD` source.
 
 
       The quote carries a `walletConfig` with the values to put in the Google
       Pay payment request. Once the quote's `requirements` list is empty,
-      present the sheet, collecting the billing name and full billing
-      address. Then call `POST /quotes/{quoteId}/execute` with `walletPayment`
-      carrying the resulting `token` and `cardholder` details from the sheet.
+      request Google Pay authorization from the customer, collecting the
+      billing name and full billing address. Then call
+      `POST /quotes/{quoteId}/execute` with `walletPayment` carrying the
+      resulting `token` and `cardholder` details.
       `immediatelyExecute: true` is not supported with a `GOOGLE_PAY` source,
       because the wallet token is sent on execute.
 

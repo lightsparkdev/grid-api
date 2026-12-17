@@ -3,7 +3,7 @@ type: object
 description: >-
   The Apple Pay payment token for this quote. A wallet token is short-lived
   and can be used once, so send it promptly after the customer authorizes the
-  payment in the sheet.
+  payment in Apple Pay.
 required:
   - walletType
   - paymentData

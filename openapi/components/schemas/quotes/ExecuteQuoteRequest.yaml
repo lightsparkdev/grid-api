@@ -17,6 +17,6 @@ properties:
   walletPayment:
     $ref: ./WalletPayment.yaml
     description: >-
-      The payment token and cardholder details from the Apple Pay or Google Pay
-      sheet. Required when the quote's source is `APPLE_PAY` or `GOOGLE_PAY`;
+      The payment token and cardholder details returned by Apple Pay or Google
+      Pay. Required when the quote's source is `APPLE_PAY` or `GOOGLE_PAY`;
       refused with `400 INVALID_INPUT` on any other quote.
