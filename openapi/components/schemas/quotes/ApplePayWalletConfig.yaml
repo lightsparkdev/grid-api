@@ -2,16 +2,14 @@ title: Apple Pay
 type: object
 description: >-
   Grid-supplied values for the Apple Pay payment request. Excluding
-  `walletType` (the Grid discriminator), each field matches the corresponding
-  `ApplePayPaymentRequest` or `PKPaymentRequest` field; copy them unchanged.
-  Your integration supplies the merchant identifier, the web merchant
-  validation session (`onvalidatemerchant`), and the payment `total` (`label`
-  plus `amount`, formatted from the quote's fee-inclusive `totalSendingAmount`
-  as a decimal string in major units of `sendingCurrency`, for example
-  `"100.00"` for `10000` EUR cents). Your Apple Merchant ID must use a Payment
-  Processing certificate provisioned from Grid's CSR during onboarding so Grid
-  can decrypt `paymentData`. Only debit cards on `supportedNetworks` are
-  accepted: credit and prepaid cards are refused.
+  `walletType` (the Grid discriminator), copy each field into the matching
+  `ApplePayPaymentRequest` or `PKPaymentRequest` field unchanged, and set
+  `total.amount` to `amount` alongside your own `total.label`. Your
+  integration supplies `total.label`, the merchant identifier, and the web
+  merchant validation session (`onvalidatemerchant`). Your Apple Merchant ID
+  must use a Payment Processing certificate provisioned from Grid's CSR during
+  onboarding so Grid can decrypt `paymentData`. Only debit cards on
+  `supportedNetworks` are accepted: credit and prepaid cards are refused.
 required:
   - walletType
   - supportedNetworks
@@ -19,6 +17,7 @@ required:
   - requiredBillingContactFields
   - countryCode
   - currencyCode
+  - amount
 properties:
   walletType:
     type: string
@@ -78,6 +77,16 @@ properties:
       The currency of the charge, as an ISO 4217 code. Matches the quote
       source's `currency`.
     example: EUR
+  amount:
+    type: string
+    pattern: '^[0-9]+(\.[0-9]+)?$'
+    maxLength: 32
+    description: >-
+      The fee-inclusive charge amount for `total.amount`, formatted as a
+      decimal string in major units of `currencyCode` (matching the quote's
+      `totalSendingAmount`). Pass it unchanged; a token whose authorized
+      amount does not match the quote is refused.
+    example: '100.00'
   applicationData:
     type: string
     format: byte

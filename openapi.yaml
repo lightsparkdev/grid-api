@@ -5983,8 +5983,7 @@ paths:
 
         When the quote's `source` is `APPLE_PAY` or `GOOGLE_PAY`, the body must
         include `walletPayment`, carrying `token` (the payment token from the
-        wallet sheet the platform presented using the quote's `walletConfig` and
-        `totalSendingAmount` formatted in major units of `sendingCurrency`) and
+        wallet sheet the platform presented using the quote's `walletConfig`) and
         `cardholder` (the billing name and address collected in that sheet).
         Present the sheet once the quote's `requirements` list is empty, and call
         this endpoint promptly after the customer authorizes the payment: a wallet
@@ -38775,7 +38774,7 @@ components:
     ApplePayWalletConfig:
       title: Apple Pay
       type: object
-      description: 'Grid-supplied values for the Apple Pay payment request. Excluding `walletType` (the Grid discriminator), each field matches the corresponding `ApplePayPaymentRequest` or `PKPaymentRequest` field; copy them unchanged. Your integration supplies the merchant identifier, the web merchant validation session (`onvalidatemerchant`), and the payment `total` (`label` plus `amount`, formatted from the quote''s fee-inclusive `totalSendingAmount` as a decimal string in major units of `sendingCurrency`, for example `"100.00"` for `10000` EUR cents). Your Apple Merchant ID must use a Payment Processing certificate provisioned from Grid''s CSR during onboarding so Grid can decrypt `paymentData`. Only debit cards on `supportedNetworks` are accepted: credit and prepaid cards are refused.'
+      description: 'Grid-supplied values for the Apple Pay payment request. Excluding `walletType` (the Grid discriminator), copy each field into the matching `ApplePayPaymentRequest` or `PKPaymentRequest` field unchanged, and set `total.amount` to `amount` alongside your own `total.label`. Your integration supplies `total.label`, the merchant identifier, and the web merchant validation session (`onvalidatemerchant`). Your Apple Merchant ID must use a Payment Processing certificate provisioned from Grid''s CSR during onboarding so Grid can decrypt `paymentData`. Only debit cards on `supportedNetworks` are accepted: credit and prepaid cards are refused.'
       required:
         - walletType
         - supportedNetworks
@@ -38783,6 +38782,7 @@ components:
         - requiredBillingContactFields
         - countryCode
         - currencyCode
+        - amount
       properties:
         walletType:
           type: string
@@ -38835,6 +38835,12 @@ components:
           maxLength: 3
           description: The currency of the charge, as an ISO 4217 code. Matches the quote source's `currency`.
           example: EUR
+        amount:
+          type: string
+          pattern: ^[0-9]+(\.[0-9]+)?$
+          maxLength: 32
+          description: The fee-inclusive charge amount for `total.amount`, formatted as a decimal string in major units of `currencyCode` (matching the quote's `totalSendingAmount`). Pass it unchanged; a token whose authorized amount does not match the quote is refused.
+          example: '100.00'
         applicationData:
           type: string
           format: byte
@@ -38866,7 +38872,7 @@ components:
     GooglePayWalletConfig:
       title: Google Pay
       type: object
-      description: 'Grid-supplied values for the Google Pay payment request. Excluding `walletType` (the Grid discriminator), copy the `CARD` payment method fields into `PaymentMethod` and `CardParameters` (`billingAddressFormat` goes in `CardParameters.billingAddressParameters.format`), and copy `countryCode` and `currencyCode` into `TransactionInfo`. Your integration supplies the top-level request wrapper (`apiVersion`, `apiVersionMinor`, `allowedPaymentMethods[].type: "CARD"`, `merchantInfo`), and sets `TransactionInfo.totalPriceStatus` to `"FINAL"` and `TransactionInfo.totalPrice` to the quote''s fee-inclusive `totalSendingAmount` formatted as a decimal string in major units of `sendingCurrency` (for example, `"100.00"` for `10000` EUR cents). Only debit cards on `allowedCardNetworks` are accepted: credit and prepaid cards are refused.'
+      description: 'Grid-supplied values for the Google Pay payment request. Excluding `walletType` (the Grid discriminator), copy the `CARD` payment method fields into `PaymentMethod` and `CardParameters` (`billingAddressFormat` goes in `CardParameters.billingAddressParameters.format`), and copy `countryCode`, `currencyCode`, `totalPrice`, and `totalPriceStatus` into `TransactionInfo`. Your integration supplies the top-level request wrapper (`apiVersion`, `apiVersionMinor`, `allowedPaymentMethods[].type: "CARD"`, and `merchantInfo`). Only debit cards on `allowedCardNetworks` are accepted: credit and prepaid cards are refused.'
       required:
         - walletType
         - allowedCardNetworks
@@ -38877,6 +38883,8 @@ components:
         - billingAddressFormat
         - countryCode
         - currencyCode
+        - totalPrice
+        - totalPriceStatus
         - tokenizationSpecification
       properties:
         walletType:
@@ -38936,6 +38944,17 @@ components:
           maxLength: 3
           description: The currency of the charge for `TransactionInfo.currencyCode`, as an ISO 4217 code. Matches the quote source's `currency`.
           example: EUR
+        totalPrice:
+          type: string
+          pattern: ^[0-9]+(\.[0-9]+)?$
+          maxLength: 32
+          description: The fee-inclusive charge amount for `TransactionInfo.totalPrice`, formatted as a decimal string in major units of `currencyCode` (matching the quote's `totalSendingAmount`). Pass it unchanged.
+          example: '100.00'
+        totalPriceStatus:
+          type: string
+          maxLength: 16
+          description: The price status for `TransactionInfo.totalPriceStatus`. Always `FINAL`.
+          example: FINAL
         tokenizationSpecification:
           $ref: '#/components/schemas/GooglePayTokenizationSpecification'
     WalletConfigOneOf:
@@ -39104,7 +39123,7 @@ components:
           description: 'Present only while `status` is `PENDING_AUTHORIZATION` and the source is `CARD` or `GOOGLE_PAY`: the card issuer''s authentication check for the customer to complete before the card is charged. Never present on an `APPLE_PAY` quote, and never present together with `scaChallenge`.'
         walletConfig:
           $ref: '#/components/schemas/WalletConfigOneOf'
-          description: 'Present only when the source is `APPLE_PAY` or `GOOGLE_PAY`: the Grid-supplied values to put in the native wallet sheet''s payment request. Set the sheet total to `totalSendingAmount` formatted as a decimal string in major units of `sendingCurrency` (for example, `"100.00"` for `10000` EUR cents). Only debit cards on the listed networks are accepted: credit and prepaid cards are refused. Present the sheet once `requirements` is empty, then send `walletPayment` with the token and cardholder details from the sheet to `POST /quotes/{quoteId}/execute`.'
+          description: 'Present only when the source is `APPLE_PAY` or `GOOGLE_PAY`: the Grid-supplied values to put in the native wallet payment request, including the pre-formatted charge amount matching `totalSendingAmount`. Only debit cards on the listed networks are accepted: credit and prepaid cards are refused. Present the sheet once `requirements` is empty, then send `walletPayment` with the token and cardholder details from the sheet to `POST /quotes/{quoteId}/execute`.'
         requirements:
           type: array
           maxItems: 20

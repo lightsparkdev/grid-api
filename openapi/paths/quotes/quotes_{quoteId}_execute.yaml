@@ -18,8 +18,7 @@ post:
 
     When the quote's `source` is `APPLE_PAY` or `GOOGLE_PAY`, the body must
     include `walletPayment`, carrying `token` (the payment token from the
-    wallet sheet the platform presented using the quote's `walletConfig` and
-    `totalSendingAmount` formatted in major units of `sendingCurrency`) and
+    wallet sheet the platform presented using the quote's `walletConfig`) and
     `cardholder` (the billing name and address collected in that sheet).
     Present the sheet once the quote's `requirements` list is empty, and call
     this endpoint promptly after the customer authorizes the payment: a wallet

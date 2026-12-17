@@ -4,16 +4,12 @@ description: >-
   Grid-supplied values for the Google Pay payment request. Excluding
   `walletType` (the Grid discriminator), copy the `CARD` payment method fields
   into `PaymentMethod` and `CardParameters` (`billingAddressFormat` goes in
-  `CardParameters.billingAddressParameters.format`), and copy `countryCode`
-  and `currencyCode` into `TransactionInfo`. Your integration supplies the
-  top-level request wrapper (`apiVersion`, `apiVersionMinor`,
-  `allowedPaymentMethods[].type: "CARD"`, `merchantInfo`), and sets
-  `TransactionInfo.totalPriceStatus` to `"FINAL"` and
-  `TransactionInfo.totalPrice` to the quote's fee-inclusive
-  `totalSendingAmount` formatted as a decimal string in major units of
-  `sendingCurrency` (for example, `"100.00"` for `10000` EUR cents). Only
-  debit cards on `allowedCardNetworks` are accepted: credit and prepaid cards
-  are refused.
+  `CardParameters.billingAddressParameters.format`), and copy `countryCode`,
+  `currencyCode`, `totalPrice`, and `totalPriceStatus` into `TransactionInfo`.
+  Your integration supplies the top-level request wrapper (`apiVersion`,
+  `apiVersionMinor`, `allowedPaymentMethods[].type: "CARD"`, and
+  `merchantInfo`). Only debit cards on `allowedCardNetworks` are accepted:
+  credit and prepaid cards are refused.
 required:
   - walletType
   - allowedCardNetworks
@@ -24,6 +20,8 @@ required:
   - billingAddressFormat
   - countryCode
   - currencyCode
+  - totalPrice
+  - totalPriceStatus
   - tokenizationSpecification
 properties:
   walletType:
@@ -101,5 +99,20 @@ properties:
       The currency of the charge for `TransactionInfo.currencyCode`, as an
       ISO 4217 code. Matches the quote source's `currency`.
     example: EUR
+  totalPrice:
+    type: string
+    pattern: '^[0-9]+(\.[0-9]+)?$'
+    maxLength: 32
+    description: >-
+      The fee-inclusive charge amount for `TransactionInfo.totalPrice`,
+      formatted as a decimal string in major units of `currencyCode` (matching
+      the quote's `totalSendingAmount`). Pass it unchanged.
+    example: '100.00'
+  totalPriceStatus:
+    type: string
+    maxLength: 16
+    description: >-
+      The price status for `TransactionInfo.totalPriceStatus`. Always `FINAL`.
+    example: FINAL
   tokenizationSpecification:
     $ref: ./GooglePayTokenizationSpecification.yaml

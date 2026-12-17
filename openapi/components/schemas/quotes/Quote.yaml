@@ -173,14 +173,12 @@ properties:
     $ref: ./WalletConfigOneOf.yaml
     description: >-
       Present only when the source is `APPLE_PAY` or `GOOGLE_PAY`: the
-      Grid-supplied values to put in the native wallet sheet's payment
-      request. Set the sheet total to `totalSendingAmount` formatted as a
-      decimal string in major units of `sendingCurrency` (for example,
-      `"100.00"` for `10000` EUR cents). Only debit cards on the listed
-      networks are accepted: credit and prepaid cards are refused. Present the
-      sheet once `requirements` is empty, then send `walletPayment` with the
-      token and cardholder details from the sheet to
-      `POST /quotes/{quoteId}/execute`.
+      Grid-supplied values to put in the native wallet payment request,
+      including the pre-formatted charge amount matching `totalSendingAmount`.
+      Only debit cards on the listed networks are accepted: credit and prepaid
+      cards are refused. Present the sheet once `requirements` is empty, then
+      send `walletPayment` with the token and cardholder details from the
+      sheet to `POST /quotes/{quoteId}/execute`.
   requirements:
     type: array
     maxItems: 20
