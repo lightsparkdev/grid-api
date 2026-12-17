@@ -776,6 +776,8 @@ webhooks:
     $ref: webhooks/card-transaction.yaml
   card-authorization-request:
     $ref: webhooks/card-authorization-request.yaml
+  card-dispute:
+    $ref: webhooks/card-dispute.yaml
   wallet-operation:
     $ref: webhooks/wallet-operation.yaml
   payout-run:
