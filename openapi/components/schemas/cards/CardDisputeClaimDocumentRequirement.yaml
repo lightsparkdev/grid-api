@@ -1,0 +1,32 @@
+title: Card Dispute Claim Document Requirement
+type: object
+required:
+  - id
+  - description
+  - required
+  - documents
+description: >-
+  A document an information request asks for. Upload each file with
+  `POST .../information-requests/{informationRequestId}/documents`.
+properties:
+  id:
+    type: string
+    description: The key to upload the document under.
+    example: MerchantCorrespondence
+  description:
+    type: string
+    description: What is needed, in words.
+    example: A copy of the cardholder's correspondence with the merchant.
+  required:
+    type: boolean
+    description: >-
+      Whether at least one document is required before the response can be
+      submitted.
+    example: true
+  documents:
+    type: array
+    description: >-
+      The files uploaded for this requirement so far. A requirement can hold
+      several.
+    items:
+      $ref: ./CardDisputeClaimDocument.yaml

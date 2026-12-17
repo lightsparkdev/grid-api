@@ -1,0 +1,117 @@
+parameters:
+  - name: transactionId
+    in: path
+    description: The id of the card transaction.
+    required: true
+    schema:
+      type: string
+    example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+  - name: claimId
+    in: path
+    description: The id of the dispute claim.
+    required: true
+    schema:
+      type: string
+    example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+  - name: informationRequestId
+    in: path
+    description: The id of the information request.
+    required: true
+    schema:
+      type: string
+    example: CardDisputeClaimInformationRequest:019542f5-b3e7-1d02-0000-000000000400
+post:
+  summary: Upload a document for an information request
+  description: |
+    Upload a file for one of the document requirements of an information
+    request on a submitted dispute claim. The request must use
+    multipart/form-data with the file in the `file` field and the
+    requirement's `id` in `requirementId`.
+
+    Upload each file as its own document. A requirement can hold several
+    documents, for example one photo per page.
+
+    Supported file types: `application/pdf`, `image/jpeg`, and `image/png`.
+    Grid matches on the `Content-Type` of the multipart part, not the file
+    extension. Any other type, and any file over 10 MB, returns
+    `400 INVALID_INPUT`.
+
+    Nothing reaches Lightspark until you send the response with
+    `POST .../submit`.
+  operationId: uploadCardDisputeClaimInformationRequestDocument
+  x-hidden: true
+  tags:
+    - Cards
+  security:
+    - BasicAuth: []
+  parameters:
+    - name: Idempotency-Key
+      in: header
+      description: >
+        A unique identifier for the request, up to 255 characters. A retry
+        carrying the same key returns the document the first request stored
+        and stores nothing more. A retry sent while the first is still
+        running gets `409` with `OPERATION_IN_PROGRESS`. Reusing a key for a
+        different upload gets `409` with `CONFLICT`.
+      required: false
+      schema:
+        type: string
+        maxLength: 255
+        example: 550e8400-e29b-41d4-a716-446655440000
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          $ref: ../../components/schemas/cards/CardDisputeClaimDocumentUploadRequest.yaml
+  responses:
+    '201':
+      description: The document was stored.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/cards/CardDisputeClaimDocument.yaml
+    '400':
+      description: >-
+        The request is invalid, for example a malformed id, a file type or
+        size Grid does not accept, or a `requirementId` that is not one of the
+        request's document requirements.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: The API token cannot file disputes, or filing is not enabled for the platform.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Transaction, claim or information request not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: >-
+        `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark
+        support opened, `CARD_DISPUTE_INFORMATION_REQUEST_CLOSED` for a
+        request already submitted or closed, `OPERATION_IN_PROGRESS` while
+        another change to the request is running, or `CONFLICT` for an
+        `Idempotency-Key` reused with a different upload.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml

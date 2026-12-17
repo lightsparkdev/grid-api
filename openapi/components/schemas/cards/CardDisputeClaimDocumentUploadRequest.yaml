@@ -1,0 +1,20 @@
+title: Card Dispute Claim Document Upload Request
+type: object
+required:
+  - file
+  - requirementId
+properties:
+  file:
+    type: string
+    format: binary
+    description: |
+      The document file. Grid accepts three formats, matched on the
+      `Content-Type` of the multipart part rather than the file extension:
+      `application/pdf`, `image/jpeg`, and `image/png`. Any other type returns
+      `400 INVALID_INPUT`. The file must be 10 MB or smaller.
+  requirementId:
+    type: string
+    description: >-
+      The `id` of the document requirement the file is for, from the
+      information request's `documentRequirements`.
+    example: MerchantCorrespondence

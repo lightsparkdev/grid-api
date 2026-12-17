@@ -1,0 +1,83 @@
+title: Card Dispute Claim Information Request
+type: object
+required:
+  - id
+  - claimId
+  - cardTransactionId
+  - status
+  - message
+  - questions
+  - documentRequirements
+  - readyToSubmit
+  - createdAt
+  - updatedAt
+description: >-
+  A request from Lightspark for more information on a submitted dispute claim.
+  It lists questions to put to the cardholder and documents to collect. Answer
+  the questions, upload the documents, then submit the response.
+properties:
+  id:
+    type: string
+    description: System-generated unique information request identifier.
+    readOnly: true
+    example: CardDisputeClaimInformationRequest:019542f5-b3e7-1d02-0000-000000000400
+  claimId:
+    type: string
+    description: The id of the dispute claim the request is on.
+    example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+  cardTransactionId:
+    type: string
+    description: The id of the disputed card transaction.
+    example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+  status:
+    $ref: ./CardDisputeClaimInformationRequestStatus.yaml
+  message:
+    type: string
+    description: What Lightspark needs, in words to show the cardholder.
+    example: >-
+      The merchant says the order was delivered. Tell us what happened and
+      send any messages you exchanged with the merchant.
+  questions:
+    type: array
+    description: >-
+      The questions to put to the cardholder, in order. Answer them with
+      `POST .../answers`. Empty when the request asks only for documents.
+    items:
+      $ref: ./CardDisputeClaimQuestion.yaml
+  documentRequirements:
+    type: array
+    description: >-
+      The documents to collect from the cardholder. Empty when the request
+      asks only questions.
+    items:
+      $ref: ./CardDisputeClaimDocumentRequirement.yaml
+  readyToSubmit:
+    type: boolean
+    description: >-
+      Whether `POST .../submit` would send the response now. It is `true` when
+      every required question has an answer and every required document
+      requirement has a document. Always `false` once the request is
+      submitted or closed.
+    example: false
+  dueAt:
+    type: string
+    format: date-time
+    description: >-
+      When Lightspark needs the response by. Absent when the request has no
+      deadline.
+    example: '2026-11-19T15:00:00Z'
+  submittedAt:
+    type: string
+    format: date-time
+    description: When the response was submitted.
+    example: '2026-11-12T16:30:00Z'
+  createdAt:
+    type: string
+    format: date-time
+    description: When Lightspark made the request.
+    example: '2026-11-12T15:00:00Z'
+  updatedAt:
+    type: string
+    format: date-time
+    description: When the request last changed.
+    example: '2026-11-12T16:20:00Z'
