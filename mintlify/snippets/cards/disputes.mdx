@@ -48,7 +48,6 @@ sequenceDiagram
   G->>N: Files the claim
   G-->>P: 200 claim { status: SUBMITTED }
 
-  Note over G,N: Can take days
   N->>G: Opens a dispute
   P->>G: GET .../dispute-claims/{claimId}
   G-->>P: 200 claim { disputeIds }
