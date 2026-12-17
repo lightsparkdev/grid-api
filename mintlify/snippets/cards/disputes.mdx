@@ -167,22 +167,6 @@ what each field means, see
 
 ## Claim status
 
-The diagram shows the usual path of a claim.
-
-```mermaid
-stateDiagram-v2
-    [*] --> OPENING : You open a claim
-    state "Before submission" as open {
-        OPENING --> NEEDS_ANSWERS : Questions are ready
-        NEEDS_ANSWERS --> READY_TO_SUBMIT : Nothing more is needed
-        NEEDS_ANSWERS --> NEEDS_REVIEW : Needs something the API can't send
-    }
-    READY_TO_SUBMIT --> SUBMITTED : You submit
-    open --> WITHDRAWN : You withdraw
-    SUBMITTED --> [*]
-    WITHDRAWN --> [*]
-```
-
 | `status` | What to do |
 |----------|------------|
 | `OPENING` | Wait, then read the claim again |
