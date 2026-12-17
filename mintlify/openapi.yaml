@@ -7311,7 +7311,6 @@ paths:
         `POST .../submit`. Until then, an answer can be changed by sending it
         again.
       operationId: answerCardDisputeClaimInformationRequest
-      x-hidden: true
       tags:
         - Cards
       security:
@@ -7417,7 +7416,6 @@ paths:
         Nothing reaches Lightspark until you send the response with
         `POST .../submit`.
       operationId: uploadCardDisputeClaimInformationRequestDocument
-      x-hidden: true
       tags:
         - Cards
       security:
@@ -7516,7 +7514,6 @@ paths:
         answer, or a required document requirement has no document, the submit is
         refused with `409` and nothing is sent.
       operationId: submitCardDisputeClaimInformationRequest
-      x-hidden: true
       tags:
         - Cards
       security:
@@ -22830,7 +22827,6 @@ webhooks:
 
         If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
       operationId: cardDisputeWebhook
-      x-hidden: true
       tags:
         - Webhooks
       security:
@@ -22997,7 +22993,6 @@ webhooks:
 
         If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
       operationId: cardDisputeClaimWebhook
-      x-hidden: true
       tags:
         - Webhooks
       security:
@@ -39729,7 +39724,7 @@ components:
         | `OPENING` | The card service is still setting the claim up. Poll the claim. |
         | `NEEDS_ANSWERS` | Required questions are unanswered. Answer them with `POST .../answers`. |
         | `READY_TO_SUBMIT` | Every question is answered and the card service has the answers. Submit the claim. |
-        | `SUBMITTED` | The claim was filed with the card network. Follow it through `disputeIds`. |
+        | `SUBMITTED` | The claim was filed with the card network. Follow it through `disputeIds`, and respond to any `OPEN` request in `informationRequests`. |
         | `WITHDRAWN` | The claim was withdrawn before it was submitted. A new claim can be opened on the transaction. |
         | `NEEDS_REVIEW` | Lightspark must look at the claim before it can go further. Contact Lightspark support. |
       example: NEEDS_ANSWERS
@@ -39838,7 +39833,7 @@ components:
           $ref: '#/components/schemas/CardDisputeClaimAnswerType'
         required:
           type: boolean
-          description: Whether an answer is required before the claim can be submitted.
+          description: Whether an answer is required before the claim, or the information request the question is on, can be submitted.
           example: true
         options:
           type: array
@@ -39876,170 +39871,6 @@ components:
         |---------|---------|
         | `UNDER_AUTO_CREDIT` | The charge is small enough that the issuer credits it without investigating. The platform carries the loss. |
       example: UNDER_AUTO_CREDIT
-    CardDisputeClaim:
-      title: Card Dispute Claim
-      type: object
-      required:
-        - id
-        - cardTransactionId
-        - status
-        - filedBy
-        - questions
-        - readyToSubmit
-        - disputeIds
-        - createdAt
-        - updatedAt
-      description: A cardholder's dispute claim on a settled card transaction. The claim asks the questions the card network needs answered; once it is submitted, the card issuer opens a `CardDispute` for each disputed charge.
-      properties:
-        id:
-          type: string
-          description: System-generated unique claim identifier.
-          readOnly: true
-          example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
-        cardTransactionId:
-          type: string
-          description: The id of the disputed card transaction.
-          example: Transaction:019542f5-b3e7-1d02-0000-000000000100
-        status:
-          $ref: '#/components/schemas/CardDisputeClaimStatus'
-        filedBy:
-          $ref: '#/components/schemas/CardDisputeClaimFiler'
-        disputeType:
-          $ref: '#/components/schemas/CardDisputeType'
-        reason:
-          $ref: '#/components/schemas/CardDisputeClaimReason'
-        questions:
-          type: array
-          description: The questions and notices on the claim's current path, in order. The path depends on the reason and on earlier answers.
-          items:
-            $ref: '#/components/schemas/CardDisputeClaimQuestion'
-        readyToSubmit:
-          type: boolean
-          description: Whether `POST .../submit` would file the claim now. Always `false` once the claim is submitted or withdrawn.
-          example: false
-        requirements:
-          type: array
-          description: What the card service still needs besides the answers.
-          items:
-            $ref: '#/components/schemas/CardDisputeClaimRequirement'
-        warnings:
-          type: array
-          description: Facts about the charge that do not stop the claim.
-          items:
-            $ref: '#/components/schemas/CardDisputeClaimWarning'
-        disputeIds:
-          type: array
-          description: The `CardDispute`s the issuer opened from this claim. Empty until the issuer opens one, which can be days after submission. Read each with `GET /card-disputes/{disputeId}`.
-          items:
-            type: string
-            example: CardDispute:019542f5-b3e7-1d02-0000-000000000200
-        submittedAt:
-          type: string
-          format: date-time
-          description: When the claim was submitted.
-          example: '2026-10-30T10:00:00Z'
-        createdAt:
-          type: string
-          format: date-time
-          description: When the claim was opened.
-          example: '2026-10-29T15:05:00Z'
-        updatedAt:
-          type: string
-          format: date-time
-          description: When the claim last changed.
-          example: '2026-10-29T15:10:00Z'
-    CardDisputeClaimListResponse:
-      type: object
-      required:
-        - data
-      description: The current dispute claims on one card transaction, newest first. The list is not paginated.
-      properties:
-        data:
-          type: array
-          description: The transaction's claims.
-          items:
-            $ref: '#/components/schemas/CardDisputeClaim'
-    Error503:
-      type: object
-      required:
-        - reason
-        - code
-      properties:
-        code:
-          type: string
-          description: |
-            | Error Code | Description |
-            |------------|-------------|
-            | SERVICE_UNAVAILABLE | Downstream service is temporarily unavailable |
-          enum:
-            - SERVICE_UNAVAILABLE
-        reason:
-          type: string
-          description: Error message
-        details:
-          type: object
-          description: Additional error details
-          additionalProperties: true
-    CardDisputeClaimCreateRequest:
-      title: Card Dispute Claim Create Request
-      type: object
-      required:
-        - disputeType
-        - reason
-        - cardholderStatement
-        - firstReportedAt
-      properties:
-        disputeType:
-          $ref: '#/components/schemas/CardDisputeType'
-        reason:
-          $ref: '#/components/schemas/CardDisputeClaimReason'
-        cardholderStatement:
-          type: string
-          minLength: 1
-          maxLength: 2000
-          description: What the cardholder told you, in their words. It is filed with the claim as the cardholder's statement.
-          example: I do not recognise this merchant and did not make this purchase.
-        firstReportedAt:
-          type: string
-          format: date-time
-          description: When the cardholder first reported the problem to you. Regulatory deadlines for the dispute run from this time, so send the earliest report, not the time of this request. It cannot be in the future.
-          example: '2026-10-29T15:00:00Z'
-    CardDisputeClaimAnswersRequest:
-      title: Card Dispute Claim Answers Request
-      type: object
-      required:
-        - answers
-      properties:
-        answers:
-          type: object
-          description: Answers keyed by question `id`. Send the `value` of an option for a `SELECT`, comma-separated option values for a `MULTI_SELECT`, an ISO 8601 date-time for a `DATETIME`, digits with an optional decimal point for a `NUMBER` (such as `82.50`, with no thousands separators), and the cardholder's own words for a `TEXT`. A `TRANSACTION` question cannot be answered through the API yet and is refused with `400`; leave it unanswered. When one is required, the claim's status is `NEEDS_REVIEW` and Lightspark support completes it. An empty string clears an earlier answer. Answers to questions no longer on the claim's path are ignored. Each answer can change which questions follow, so read `questions` from the response after every call.
-          additionalProperties:
-            type: string
-          example:
-            EverDoneBusiness: 'No'
-            CardPossessionInd: 'Yes'
-            DisputedAmount: '82.50'
-        timezone:
-          type: string
-          description: The IANA time zone the cardholder gave dates in. Defaults to `UTC`.
-          example: America/New_York
-    CardDisputeClaimInformationRequestAnswersRequest:
-      title: Card Dispute Claim Information Request Answers Request
-      type: object
-      required:
-        - answers
-      properties:
-        answers:
-          type: object
-          description: Answers keyed by question `id`, in the same forms a dispute claim's answers take. Send the `value` of an option for a `SELECT`, comma-separated option values for a `MULTI_SELECT`, an ISO 8601 date-time for a `DATETIME`, digits with an optional decimal point for a `NUMBER`, and the cardholder's own words for a `TEXT`. An empty string clears an earlier answer. A key that is not the `id` of one of the request's questions is refused with `400`.
-          additionalProperties:
-            type: string
-          example:
-            DeliveryOutcome: The package never arrived. The tracking page shows it was left at a different address.
-        timezone:
-          type: string
-          description: The IANA time zone the cardholder gave dates in. Defaults to `UTC`.
-          example: America/New_York
     CardDisputeClaimInformationRequestStatus:
       type: string
       enum:
@@ -40184,6 +40015,175 @@ components:
           format: date-time
           description: When the request last changed.
           example: '2026-11-12T16:20:00Z'
+    CardDisputeClaim:
+      title: Card Dispute Claim
+      type: object
+      required:
+        - id
+        - cardTransactionId
+        - status
+        - filedBy
+        - questions
+        - readyToSubmit
+        - disputeIds
+        - createdAt
+        - updatedAt
+      description: A cardholder's dispute claim on a settled card transaction. The claim asks the questions the card network needs answered; once it is submitted, the card issuer opens a `CardDispute` for each disputed charge.
+      properties:
+        id:
+          type: string
+          description: System-generated unique claim identifier.
+          readOnly: true
+          example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+        cardTransactionId:
+          type: string
+          description: The id of the disputed card transaction.
+          example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+        status:
+          $ref: '#/components/schemas/CardDisputeClaimStatus'
+        filedBy:
+          $ref: '#/components/schemas/CardDisputeClaimFiler'
+        disputeType:
+          $ref: '#/components/schemas/CardDisputeType'
+        reason:
+          $ref: '#/components/schemas/CardDisputeClaimReason'
+        questions:
+          type: array
+          description: The questions and notices on the claim's current path, in order. The path depends on the reason and on earlier answers.
+          items:
+            $ref: '#/components/schemas/CardDisputeClaimQuestion'
+        readyToSubmit:
+          type: boolean
+          description: Whether `POST .../submit` would file the claim now. Always `false` once the claim is submitted or withdrawn.
+          example: false
+        requirements:
+          type: array
+          description: What the card service still needs besides the answers.
+          items:
+            $ref: '#/components/schemas/CardDisputeClaimRequirement'
+        warnings:
+          type: array
+          description: Facts about the charge that do not stop the claim.
+          items:
+            $ref: '#/components/schemas/CardDisputeClaimWarning'
+        disputeIds:
+          type: array
+          description: The `CardDispute`s the issuer opened from this claim. Empty until the issuer opens one, which can be days after submission. Read each with `GET /card-disputes/{disputeId}`.
+          items:
+            type: string
+            example: CardDispute:019542f5-b3e7-1d02-0000-000000000200
+        informationRequests:
+          type: array
+          description: The requests Lightspark has made for more information since the claim was submitted, newest first. Absent or empty when there are none. Respond to each request whose `status` is `OPEN`.
+          items:
+            $ref: '#/components/schemas/CardDisputeClaimInformationRequest'
+        submittedAt:
+          type: string
+          format: date-time
+          description: When the claim was submitted.
+          example: '2026-10-30T10:00:00Z'
+        createdAt:
+          type: string
+          format: date-time
+          description: When the claim was opened.
+          example: '2026-10-29T15:05:00Z'
+        updatedAt:
+          type: string
+          format: date-time
+          description: When the claim last changed.
+          example: '2026-10-29T15:10:00Z'
+    CardDisputeClaimListResponse:
+      type: object
+      required:
+        - data
+      description: The current dispute claims on one card transaction, newest first. The list is not paginated.
+      properties:
+        data:
+          type: array
+          description: The transaction's claims.
+          items:
+            $ref: '#/components/schemas/CardDisputeClaim'
+    Error503:
+      type: object
+      required:
+        - reason
+        - code
+      properties:
+        code:
+          type: string
+          description: |
+            | Error Code | Description |
+            |------------|-------------|
+            | SERVICE_UNAVAILABLE | Downstream service is temporarily unavailable |
+          enum:
+            - SERVICE_UNAVAILABLE
+        reason:
+          type: string
+          description: Error message
+        details:
+          type: object
+          description: Additional error details
+          additionalProperties: true
+    CardDisputeClaimCreateRequest:
+      title: Card Dispute Claim Create Request
+      type: object
+      required:
+        - disputeType
+        - reason
+        - cardholderStatement
+        - firstReportedAt
+      properties:
+        disputeType:
+          $ref: '#/components/schemas/CardDisputeType'
+        reason:
+          $ref: '#/components/schemas/CardDisputeClaimReason'
+        cardholderStatement:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: What the cardholder told you, in their words. It is filed with the claim as the cardholder's statement.
+          example: I do not recognise this merchant and did not make this purchase.
+        firstReportedAt:
+          type: string
+          format: date-time
+          description: When the cardholder first reported the problem to you. Regulatory deadlines for the dispute run from this time, so send the earliest report, not the time of this request. It cannot be in the future.
+          example: '2026-10-29T15:00:00Z'
+    CardDisputeClaimAnswersRequest:
+      title: Card Dispute Claim Answers Request
+      type: object
+      required:
+        - answers
+      properties:
+        answers:
+          type: object
+          description: Answers keyed by question `id`. Send the `value` of an option for a `SELECT`, comma-separated option values for a `MULTI_SELECT`, an ISO 8601 date-time for a `DATETIME`, digits with an optional decimal point for a `NUMBER` (such as `82.50`, with no thousands separators), and the cardholder's own words for a `TEXT`. A `TRANSACTION` question cannot be answered through the API yet and is refused with `400`; leave it unanswered. When one is required, the claim's status is `NEEDS_REVIEW` and Lightspark support completes it. An empty string clears an earlier answer. Answers to questions no longer on the claim's path are ignored. Each answer can change which questions follow, so read `questions` from the response after every call.
+          additionalProperties:
+            type: string
+          example:
+            EverDoneBusiness: 'No'
+            CardPossessionInd: 'Yes'
+            DisputedAmount: '82.50'
+        timezone:
+          type: string
+          description: The IANA time zone the cardholder gave dates in. Defaults to `UTC`.
+          example: America/New_York
+    CardDisputeClaimInformationRequestAnswersRequest:
+      title: Card Dispute Claim Information Request Answers Request
+      type: object
+      required:
+        - answers
+      properties:
+        answers:
+          type: object
+          description: Answers keyed by question `id`, in the same forms a dispute claim's answers take. Send the `value` of an option for a `SELECT`, comma-separated option values for a `MULTI_SELECT`, an ISO 8601 date-time for a `DATETIME`, digits with an optional decimal point for a `NUMBER`, and the cardholder's own words for a `TEXT`. An empty string clears an earlier answer. A key that is not the `id` of one of the request's questions is refused with `400`.
+          additionalProperties:
+            type: string
+          example:
+            DeliveryOutcome: The package never arrived. The tracking page shows it was left at a different address.
+        timezone:
+          type: string
+          description: The IANA time zone the cardholder gave dates in. Defaults to `UTC`.
+          example: America/New_York
     CardDisputeClaimDocumentUploadRequest:
       title: Card Dispute Claim Document Upload Request
       type: object

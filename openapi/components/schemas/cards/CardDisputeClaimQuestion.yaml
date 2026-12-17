@@ -21,7 +21,9 @@ properties:
     $ref: ./CardDisputeClaimAnswerType.yaml
   required:
     type: boolean
-    description: Whether an answer is required before the claim can be submitted.
+    description: >-
+      Whether an answer is required before the claim, or the information
+      request the question is on, can be submitted.
     example: true
   options:
     type: array

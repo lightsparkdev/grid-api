@@ -66,7 +66,6 @@ properties:
       example: CardDispute:019542f5-b3e7-1d02-0000-000000000200
   informationRequests:
     type: array
-    x-docs-hidden: true
     description: >-
       The requests Lightspark has made for more information since the claim
       was submitted, newest first. Absent or empty when there are none.

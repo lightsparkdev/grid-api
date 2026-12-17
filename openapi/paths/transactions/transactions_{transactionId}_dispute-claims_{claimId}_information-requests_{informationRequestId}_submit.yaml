@@ -32,7 +32,6 @@ post:
     answer, or a required document requirement has no document, the submit is
     refused with `409` and nothing is sent.
   operationId: submitCardDisputeClaimInformationRequest
-  x-hidden: true
   tags:
     - Cards
   security:

@@ -1,11 +1,11 @@
-Cards add eight webhook event types on top of Grid's existing webhook
+Cards add thirteen webhook event types on top of Grid's existing webhook
 infrastructure. Signature verification (`X-Grid-Signature`) and
 retry behavior are identical to the rest of Grid — see
 [Authentication](/api-reference/authentication) and
 [Webhooks](/api-reference/webhooks) for the underlying mechanics.
 
-Two cover the card itself; the others cover a card transaction's
-lifecycle.
+Two cover the card itself, six cover a card transaction's lifecycle, and
+five cover disputes.
 
 ## Event types
 
@@ -19,6 +19,11 @@ lifecycle.
 | `CARD_TRANSACTION.DECLINED` | The authorization was declined before any money moved. The payload carries `cardDeclinedReason`. |
 | `CARD_TRANSACTION.VOIDED` | An approved authorization was fully reversed or expired before any clearing posted. |
 | `CARD_TRANSACTION.EXCEPTION` | The transaction settled to the network but the pull from the funding source failed. |
+| `CARD_DISPUTE.OPENED` | A dispute opens on a card transaction. |
+| `CARD_DISPUTE.PROVISIONAL_CREDIT_GRANTED` | A provisional credit is granted to the cardholder on an open dispute. |
+| `CARD_DISPUTE.PROVISIONAL_CREDIT_REVERSED` | A provisional credit is reversed. |
+| `CARD_DISPUTE.CLOSED` | The dispute closes. The payload carries `disposition`. |
+| `CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED` | Lightspark requests more information on a submitted dispute claim. |
 
 All of them carry the standard envelope:
 
@@ -27,7 +32,7 @@ All of them carry the standard envelope:
   "id": "Webhook:019542f5-b3e7-1d02-0000-000000000020",
   "type": "CARD.STATUS_CHANGE",
   "timestamp": "2026-05-08T14:11:00Z",
-  "data": { /* the affected Card or CardTransaction resource */ }
+  "data": { /* the affected Card, CardTransaction, CardDispute, or CardDisputeClaim resource */ }
 }
 ```
 
@@ -155,6 +160,15 @@ return has no event type of its own — it arrives as a
 absent. Process the refund using its own `data.id` even when no purchase
 link is available. See [Reconciliation](/cards/transactions/reconciliation)
 for the underlying event model.
+
+## Disputes
+
+A `CARD_DISPUTE.*` delivery carries the whole post-change `CardDispute`
+resource, the same shape `GET /card-disputes/{disputeId}` returns. A
+`CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED` delivery carries the whole
+`CardDisputeClaim`, and the new request is the entry in
+`data.informationRequests` whose `status` is `OPEN`. For how to respond,
+see [Disputes](/cards/transactions/disputes#respond-to-an-information-request).
 
 ## Idempotency & retries
 

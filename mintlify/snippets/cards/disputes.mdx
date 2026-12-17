@@ -18,8 +18,10 @@ EU cards, contact Lightspark support.
    them to the cardholder and send their answers. Grid never answers for the
    cardholder.
 3. When `readyToSubmit` is `true`, you submit the claim.
-4. The card network opens a `CardDispute` for the charge. You follow it until
-   it closes.
+4. The card network opens a `CardDispute` for the charge. Grid sends you a
+   webhook on each change until it closes.
+5. If Lightspark needs more information, it adds an information request to
+   the claim. You put the request to the cardholder and send their response.
 
 The diagram shows the process from the cardholder's report to the dispute's
 outcome.
@@ -49,13 +51,22 @@ sequenceDiagram
   G-->>P: 200 claim { status: SUBMITTED }
 
   N->>G: Opens a dispute
-  P->>G: GET .../dispute-claims/{claimId}
-  G-->>P: 200 claim { disputeIds }
+  G->>P: Webhook CARD_DISPUTE.OPENED
+
+  opt Lightspark needs more information
+    G->>P: Webhook CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED
+    P->>C: Asks the questions and for the documents
+    C-->>P: Answers and files
+    P->>G: POST .../information-requests/{informationRequestId}/answers
+    P->>G: POST .../information-requests/{informationRequestId}/documents
+    P->>G: POST .../information-requests/{informationRequestId}/submit
+    G-->>P: 200 information request { status: SUBMITTED }
+  end
 
   Note over G,N: Provisional credit can be<br/>granted or reversed
+  G->>P: Webhook CARD_DISPUTE.PROVISIONAL_CREDIT_GRANTED
   N->>G: Closes the dispute
-  P->>G: GET /card-disputes/{disputeId}
-  G-->>P: 200 CardDispute { status: CLOSED, disposition }
+  G->>P: Webhook CARD_DISPUTE.CLOSED { disposition }
 ```
 
 Filing or changing a claim needs an API token with the `MANAGE` permission.
@@ -161,9 +172,106 @@ While the dispute is `OPEN`, the cardholder can receive a provisional credit,
 which can later be reversed. `provisionalCreditAmount` reports the net
 amount. When the dispute closes, `disposition` says how it ended.
 
-To follow the dispute, read it with `GET /card-disputes/{disputeId}`. For
+Grid sends a `CARD_DISPUTE.*` webhook on each change. Its `data` is the whole
+`CardDispute` as it is after the change.
+
+| Type | Sent when |
+|------|-----------|
+| `CARD_DISPUTE.OPENED` | The dispute opens |
+| `CARD_DISPUTE.PROVISIONAL_CREDIT_GRANTED` | A provisional credit is granted to the cardholder |
+| `CARD_DISPUTE.PROVISIONAL_CREDIT_REVERSED` | A provisional credit is reversed |
+| `CARD_DISPUTE.CLOSED` | The dispute closes. `disposition` says how it ended |
+
+To read a dispute at any time, use `GET /card-disputes/{disputeId}`. For
 what each field means, see
 [Reconciliation](/cards/transactions/reconciliation#disputes).
+
+## Respond to an information request
+
+After you submit a claim, Lightspark can ask for more information, such as
+the answer to a follow-up question or a copy of a receipt. Each request is an
+entry in the claim's `informationRequests`. When Lightspark makes one, Grid
+sends a `CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED` webhook with the whole
+claim in `data`.
+
+```json
+{
+  "id": "CardDisputeClaimInformationRequest:019542f5-b3e7-1d02-0000-000000000400",
+  "claimId": "CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300",
+  "cardTransactionId": "Transaction:019542f5-b3e7-1d02-0000-000000000100",
+  "status": "OPEN",
+  "message": "The merchant says the order was delivered. Tell us what happened and send any messages you exchanged with the merchant.",
+  "questions": [
+    {
+      "kind": "QUESTION",
+      "id": "DeliveryOutcome",
+      "text": "What happened on the delivery date?",
+      "answerType": "TEXT",
+      "required": true
+    }
+  ],
+  "documentRequirements": [
+    {
+      "id": "MerchantCorrespondence",
+      "description": "A copy of the cardholder's correspondence with the merchant.",
+      "required": true,
+      "documents": []
+    }
+  ],
+  "readyToSubmit": false,
+  "dueAt": "2026-11-19T15:00:00Z",
+  "createdAt": "2026-11-12T15:00:00Z",
+  "updatedAt": "2026-11-12T15:00:00Z"
+}
+```
+
+Show the cardholder the request's `message`, ask them its `questions`, and
+collect a file for each entry in `documentRequirements`. Then send the
+response in three steps.
+
+1. Answer the questions by question `id`, as you did when you filed the
+   claim:
+
+   ```bash
+   curl -X POST "$GRID_BASE_URL/transactions/Transaction:019542f5-b3e7-1d02-0000-000000000100/dispute-claims/CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300/information-requests/CardDisputeClaimInformationRequest:019542f5-b3e7-1d02-0000-000000000400/answers" \
+     -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "answers": {
+         "DeliveryOutcome": "The package never arrived. The tracking page shows it was left at a different address."
+       }
+     }'
+   ```
+
+2. Upload each file under the `id` of its document requirement:
+
+   ```bash
+   curl -X POST "$GRID_BASE_URL/transactions/Transaction:019542f5-b3e7-1d02-0000-000000000100/dispute-claims/CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300/information-requests/CardDisputeClaimInformationRequest:019542f5-b3e7-1d02-0000-000000000400/documents" \
+     -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+     -F "requirementId=MerchantCorrespondence" \
+     -F "file=@merchant-emails.pdf;type=application/pdf"
+   ```
+
+   Grid accepts `application/pdf`, `image/jpeg`, and `image/png` files of up
+   to 10 MB. A requirement can hold several files. Upload each one
+   separately.
+
+3. When the request's `readyToSubmit` is `true`, submit the response:
+
+   ```bash
+   curl -X POST "$GRID_BASE_URL/transactions/Transaction:019542f5-b3e7-1d02-0000-000000000100/dispute-claims/CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300/information-requests/CardDisputeClaimInformationRequest:019542f5-b3e7-1d02-0000-000000000400/submit" \
+     -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
+   ```
+
+Nothing reaches Lightspark until you submit. After that, the request's
+`status` is `SUBMITTED` and the response can't be changed. If the request has
+a `dueAt`, submit before that time.
+
+| Request `status` | What to do |
+|------------------|------------|
+| `OPEN` | Collect the cardholder's response and submit it |
+| `SUBMITTED` | Nothing. Lightspark has the response |
+| `CLOSED` | Nothing. Lightspark closed the request, and it no longer takes a response |
 
 ## Claim status
 
@@ -172,7 +280,7 @@ what each field means, see
 | `OPENING` | Wait, then read the claim again |
 | `NEEDS_ANSWERS` | Ask the cardholder the open questions and send the answers |
 | `READY_TO_SUBMIT` | Submit the claim |
-| `SUBMITTED` | Follow the dispute through `disputeIds` |
+| `SUBMITTED` | Follow the dispute through `disputeIds`, and respond to any `OPEN` request in `informationRequests` |
 | `WITHDRAWN` | Nothing. You can open a new claim on the transaction |
 | `NEEDS_REVIEW` | Contact Lightspark support with the claim `id` |
 
@@ -212,6 +320,8 @@ it, but changing it returns `409 CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED`.
 | `409` | `CARD_SERVICE_UNSUPPORTED` | Contact Lightspark support to file the dispute. Retrying won't help |
 | `409` | `CARD_DISPUTE_CLAIM_NOT_READY` | Answer the open questions, then submit |
 | `409` | `CARD_DISPUTE_CLAIM_SUBMITTED` | Nothing. The claim is submitted or withdrawn |
+| `409` | `CARD_DISPUTE_INFORMATION_REQUEST_NOT_READY` | Answer the required questions and upload the required documents, then submit the response |
+| `409` | `CARD_DISPUTE_INFORMATION_REQUEST_CLOSED` | Nothing. The response is already submitted, or Lightspark closed the request |
 | `409` | `OPERATION_IN_PROGRESS` | Another change to the claim is running. Retry shortly |
 | `409` | `CONFLICT` | The `Idempotency-Key` was used for a different request, or the card service refused the change. Read the claim before trying again |
 | `503` | `SERVICE_UNAVAILABLE` | Nothing changed. Retry the same request |

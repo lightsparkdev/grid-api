@@ -7311,7 +7311,6 @@ paths:
         `POST .../submit`. Until then, an answer can be changed by sending it
         again.
       operationId: answerCardDisputeClaimInformationRequest
-      x-hidden: true
       tags:
         - Cards
       security:
@@ -7417,7 +7416,6 @@ paths:
         Nothing reaches Lightspark until you send the response with
         `POST .../submit`.
       operationId: uploadCardDisputeClaimInformationRequestDocument
-      x-hidden: true
       tags:
         - Cards
       security:
@@ -7516,7 +7514,6 @@ paths:
         answer, or a required document requirement has no document, the submit is
         refused with `409` and nothing is sent.
       operationId: submitCardDisputeClaimInformationRequest
-      x-hidden: true
       tags:
         - Cards
       security:
@@ -22830,7 +22827,6 @@ webhooks:
 
         If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
       operationId: cardDisputeWebhook
-      x-hidden: true
       tags:
         - Webhooks
       security:
@@ -22997,7 +22993,6 @@ webhooks:
 
         If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
       operationId: cardDisputeClaimWebhook
-      x-hidden: true
       tags:
         - Webhooks
       security:
@@ -39804,7 +39799,7 @@ components:
         | `OPENING` | The card service is still setting the claim up. Poll the claim. |
         | `NEEDS_ANSWERS` | Required questions are unanswered. Answer them with `POST .../answers`. |
         | `READY_TO_SUBMIT` | Every question is answered and the card service has the answers. Submit the claim. |
-        | `SUBMITTED` | The claim was filed with the card network. Follow it through `disputeIds`. |
+        | `SUBMITTED` | The claim was filed with the card network. Follow it through `disputeIds`, and respond to any `OPEN` request in `informationRequests`. |
         | `WITHDRAWN` | The claim was withdrawn before it was submitted. A new claim can be opened on the transaction. |
         | `NEEDS_REVIEW` | Lightspark must look at the claim before it can go further. Contact Lightspark support. |
       example: NEEDS_ANSWERS
@@ -39913,7 +39908,7 @@ components:
           $ref: '#/components/schemas/CardDisputeClaimAnswerType'
         required:
           type: boolean
-          description: Whether an answer is required before the claim can be submitted.
+          description: Whether an answer is required before the claim, or the information request the question is on, can be submitted.
           example: true
         options:
           type: array
@@ -40154,7 +40149,6 @@ components:
             example: CardDispute:019542f5-b3e7-1d02-0000-000000000200
         informationRequests:
           type: array
-          x-docs-hidden: true
           description: The requests Lightspark has made for more information since the claim was submitted, newest first. Absent or empty when there are none. Respond to each request whose `status` is `OPEN`.
           items:
             $ref: '#/components/schemas/CardDisputeClaimInformationRequest'
