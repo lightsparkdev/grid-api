@@ -41,8 +41,11 @@ get:
 put:
   summary: Replace a document
   description: |
-    Replace an existing document with a new file and/or updated metadata.
+    Replace an existing document with a new file, or update its
+    `documentNumber` or `issuingAuthority` without sending the file again.
     The request must use multipart/form-data.
+
+    **Replace the file**
 
     Use this when a stored document was rejected during review, which arrives
     as an entry in the verification's `errors` array rather than as an error
@@ -56,7 +59,7 @@ put:
     document, so there is nothing to replace. Retry those with
     `POST /documents`.
 
-    The request follows the same per-type field rules as
+    A request with a `file` follows the same per-type field rules as
     `POST /documents`, except that `documentHolder` isn't sent. Grid
     overwrites every metadata field with the values in this request, so
     resend `documentNumber`, `issuingAuthority`, and `side` even if they
@@ -79,6 +82,15 @@ put:
     - be a photo or scan of the physical document, not a screen capture, and
       not retouched in an image editor
     - be unexpired
+
+    **Update text fields only**
+
+    Omit `file` and send `issuingAuthority`, `documentNumber`, or both. Any
+    field you leave out keeps its stored value. You can add or change
+    `issuingAuthority`, and add a `documentNumber` if none is stored.
+    Changing a stored `documentNumber`, `documentType`, `country`, or `side`
+    requires a new `file` and otherwise returns `400 INVALID_INPUT`. The
+    stored file and any verification errors stay as they are.
   operationId: replaceDocument
   tags:
     - Documents
@@ -95,7 +107,7 @@ put:
     $ref: ../../components/schemas/documents/DocumentReplaceRequestBody.yaml
   responses:
     '200':
-      description: Document replaced successfully
+      description: Document replaced or updated successfully
       content:
         application/json:
           schema:
