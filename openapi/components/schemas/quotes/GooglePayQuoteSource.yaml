@@ -59,8 +59,8 @@ allOf:
       The quote carries a `walletConfig` with the values to put in the Google
       Pay payment request. Once the quote's `requirements` list is empty,
       present the sheet, collecting the billing name and full billing
-      address. Then call `POST /quotes/{quoteId}/execute` with the resulting
-      `walletToken` and the `cardholder` details from the sheet.
+      address. Then call `POST /quotes/{quoteId}/execute` with `walletPayment`
+      carrying the resulting `token` and `cardholder` details from the sheet.
       `immediatelyExecute: true` is not supported with a `GOOGLE_PAY` source,
       because the wallet token is sent on execute.
 

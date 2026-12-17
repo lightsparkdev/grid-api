@@ -19,6 +19,6 @@ properties:
     format: date
     description: >-
       The cardholder's date of birth. The wallet sheet does not collect it:
-      send it when a `WALLET_CARDHOLDER_DETAILS` requirement lists
-      `cardholder.birthDate`.
+      send it when a `WALLET_PAYMENT_DETAILS` requirement lists
+      `walletPayment.cardholder.birthDate`.
     example: '1990-04-12'

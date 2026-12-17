@@ -47,7 +47,7 @@ properties:
     maxItems: 10
     description: >-
       The billing contact fields the sheet must collect. Send what the
-      customer enters as `cardholder` on execute.
+      customer enters as `walletPayment.cardholder` on execute.
     items:
       type: string
       maxLength: 32

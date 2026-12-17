@@ -175,8 +175,8 @@ properties:
       Present only when the source is `APPLE_PAY` or `GOOGLE_PAY`: the values
       to put in the native wallet sheet's payment request. Only debit cards on
       the listed networks are accepted: credit and prepaid cards are refused.
-      Present the sheet once `requirements` is empty, then send the wallet
-      token and the cardholder details from the sheet with
+      Present the sheet once `requirements` is empty, then send `walletPayment`
+      with the token and cardholder details from the sheet to
       `POST /quotes/{quoteId}/execute`.
   requirements:
     type: array

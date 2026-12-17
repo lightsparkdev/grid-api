@@ -64,7 +64,7 @@ properties:
     description: >-
       Whether the sheet must collect a billing address
       (`CardParameters.billingAddressRequired`). Always `true`. Send what the
-      customer enters as `cardholder` on execute.
+      customer enters as `walletPayment.cardholder` on execute.
     example: true
   billingAddressFormat:
     type: string
