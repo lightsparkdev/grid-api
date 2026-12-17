@@ -1,12 +1,19 @@
 title: Google Pay
 type: object
 description: >-
-  Values for the Google Pay payment request's `CARD` payment method. Each
-  field has the name of the matching field of Google Pay's `PaymentMethod` or
-  `CardParameters` request object, so copy the values across unchanged. The
-  one field that sits elsewhere is `billingAddressFormat`, which goes in
-  `CardParameters.billingAddressParameters.format`. Only debit cards on
-  `allowedCardNetworks` are accepted: credit and prepaid cards are refused.
+  Grid-supplied values for the Google Pay payment request. Excluding
+  `walletType` (the Grid discriminator), copy the `CARD` payment method fields
+  into `PaymentMethod` and `CardParameters` (`billingAddressFormat` goes in
+  `CardParameters.billingAddressParameters.format`), and copy `countryCode`
+  and `currencyCode` into `TransactionInfo`. Your integration supplies the
+  top-level request wrapper (`apiVersion`, `apiVersionMinor`,
+  `allowedPaymentMethods[].type: "CARD"`, `merchantInfo`), and sets
+  `TransactionInfo.totalPriceStatus` to `"FINAL"` and
+  `TransactionInfo.totalPrice` to the quote's fee-inclusive
+  `totalSendingAmount` formatted as a decimal string in major units of
+  `sendingCurrency` (for example, `"100.00"` for `10000` EUR cents). Only
+  debit cards on `allowedCardNetworks` are accepted: credit and prepaid cards
+  are refused.
 required:
   - walletType
   - allowedCardNetworks
@@ -15,6 +22,8 @@ required:
   - allowPrepaidCards
   - billingAddressRequired
   - billingAddressFormat
+  - countryCode
+  - currencyCode
   - tokenizationSpecification
 properties:
   walletType:
@@ -25,6 +34,7 @@ properties:
     example: GOOGLE_PAY
   allowedCardNetworks:
     type: array
+    minItems: 1
     maxItems: 20
     description: >-
       The card networks the sheet may offer, as Google Pay network names
@@ -37,6 +47,7 @@ properties:
       - MASTERCARD
   allowedAuthMethods:
     type: array
+    minItems: 1
     maxItems: 10
     description: >-
       The card authentication methods the sheet may return
@@ -74,5 +85,21 @@ properties:
       (`CardParameters.billingAddressParameters.format`). `FULL` collects the
       full address along with the name.
     example: FULL
+  countryCode:
+    type: string
+    minLength: 2
+    maxLength: 2
+    description: >-
+      The acquirer or merchant country for `TransactionInfo.countryCode`, as
+      an ISO 3166-1 alpha-2 code (required by Google Pay for EEA merchants).
+    example: IE
+  currencyCode:
+    type: string
+    minLength: 3
+    maxLength: 3
+    description: >-
+      The currency of the charge for `TransactionInfo.currencyCode`, as an
+      ISO 4217 code. Matches the quote source's `currency`.
+    example: EUR
   tokenizationSpecification:
     $ref: ./GooglePayTokenizationSpecification.yaml

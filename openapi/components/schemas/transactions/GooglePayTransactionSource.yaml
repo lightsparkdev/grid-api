@@ -31,7 +31,7 @@ allOf:
         example: '0005'
       brand:
         anyOf:
-          - $ref: ./WalletCardBrand.yaml
+          - $ref: ../external_cards/ExternalCardBrand.yaml
           - type: 'null'
         description: The card network of the card charged, or null when unknown.
       currency:

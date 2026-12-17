@@ -10,16 +10,19 @@ required:
 properties:
   ephemeralPublicKey:
     type: string
+    minLength: 1
     maxLength: 1024
     description: The ephemeral public key, base64-encoded. Present for `EC_v1`.
     example: MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEMwliotf2ICjiMwREdqyHSilqZzuV2fZey86nBIDlTY8sNMJv9CPpL5/DKg4bIEMe6qaj67mz4LWdr7Er0Ld5qA==
   wrappedKey:
     type: string
+    minLength: 1
     maxLength: 1024
     description: The wrapped symmetric key, base64-encoded. Present for `RSA_v1`.
     example: aGVsbG8gd29ybGQ=
   publicKeyHash:
     type: string
+    minLength: 1
     maxLength: 128
     description: >-
       Hash of the public key of the certificate used to encrypt the payment
@@ -27,11 +30,13 @@ properties:
     example: LbsUwAT6w1JV9tFXocU813TCHks+LSuFF0R/eBkrWnQ=
   transactionId:
     type: string
+    minLength: 1
     maxLength: 128
     description: The transaction identifier generated on the device, hex-encoded.
     example: 2686f5297f123ec7fd9d31074d43d201953ca75f098890375f13aed2737d92f2
   applicationData:
     type: string
+    minLength: 1
     maxLength: 128
     description: >-
       Hash of the payment request's `applicationData`, hex-encoded. Present

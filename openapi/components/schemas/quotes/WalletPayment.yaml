@@ -13,12 +13,19 @@ properties:
       must match the quote's `source.sourceType`. A wallet token is short-lived
       and can be used once: send it promptly after the customer authorizes the
       payment. To retry a call that timed out or whose response was lost, send
-      the same body with the same `Idempotency-Key`. After a call that was
-      refused, the token cannot be sent again: present the sheet for a new one.
+      the same body with the same `Idempotency-Key`. If the request fails
+      schema validation (`400 INVALID_INPUT`), the token is not processed;
+      after any other refusal (such as `400 CARDHOLDER_DETAILS_REQUIRED` or a
+      declined charge), the token cannot be reused, so present the sheet for a
+      new one.
   cardholder:
     $ref: ./WalletCardholder.yaml
     description: >-
-      The cardholder's details as collected in the wallet sheet. Missing details
-      are refused with `400 CARDHOLDER_DETAILS_REQUIRED` and a
-      `WALLET_PAYMENT_DETAILS` requirement naming the missing
-      `walletPayment.cardholder` fields.
+      The cardholder's details as collected in the wallet sheet. Omitting
+      required schema fields (`fullName`, `address.line1`, `address.city`, or
+      `address.country`) fails validation with `400 INVALID_INPUT`. Missing
+      conditional details (such as `walletPayment.cardholder.address.state`,
+      `walletPayment.cardholder.address.postalCode`, or
+      `walletPayment.cardholder.birthDate`) is refused with
+      `400 CARDHOLDER_DETAILS_REQUIRED` and a `WALLET_PAYMENT_DETAILS`
+      requirement naming the missing `walletPayment.cardholder` fields.

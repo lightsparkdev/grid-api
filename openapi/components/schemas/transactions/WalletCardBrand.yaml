@@ -1,6 +1,0 @@
-type: string
-enum:
-  - VISA
-  - MASTERCARD
-description: The card network of the card charged through Apple Pay or Google Pay.
-example: VISA

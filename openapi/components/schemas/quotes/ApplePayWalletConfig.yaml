@@ -1,10 +1,17 @@
 title: Apple Pay
 type: object
 description: >-
-  Values for the Apple Pay payment request. Each field has the name of the
-  matching `ApplePayPaymentRequest` field, so copy them across unchanged.
-  Only debit cards on `supportedNetworks` are accepted: credit and prepaid
-  cards are refused.
+  Grid-supplied values for the Apple Pay payment request. Excluding
+  `walletType` (the Grid discriminator), each field matches the corresponding
+  `ApplePayPaymentRequest` or `PKPaymentRequest` field; copy them unchanged.
+  Your integration supplies the merchant identifier, the web merchant
+  validation session (`onvalidatemerchant`), and the payment `total` (`label`
+  plus `amount`, formatted from the quote's fee-inclusive `totalSendingAmount`
+  as a decimal string in major units of `sendingCurrency`, for example
+  `"100.00"` for `10000` EUR cents). Your Apple Merchant ID must use a Payment
+  Processing certificate provisioned from Grid's CSR during onboarding so Grid
+  can decrypt `paymentData`. Only debit cards on `supportedNetworks` are
+  accepted: credit and prepaid cards are refused.
 required:
   - walletType
   - supportedNetworks
@@ -21,6 +28,7 @@ properties:
     example: APPLE_PAY
   supportedNetworks:
     type: array
+    minItems: 1
     maxItems: 20
     description: >-
       The payment networks the sheet may offer, as Apple Pay network names.
@@ -32,6 +40,7 @@ properties:
       - masterCard
   merchantCapabilities:
     type: array
+    minItems: 1
     maxItems: 10
     description: >-
       The capabilities the payment request declares. `supportsDebit` without
@@ -44,6 +53,7 @@ properties:
       - supportsDebit
   requiredBillingContactFields:
     type: array
+    minItems: 1
     maxItems: 10
     description: >-
       The billing contact fields the sheet must collect. Send what the
@@ -59,7 +69,7 @@ properties:
     minLength: 2
     maxLength: 2
     description: The merchant's country, as an ISO 3166-1 alpha-2 code.
-    example: US
+    example: IE
   currencyCode:
     type: string
     minLength: 3
@@ -74,5 +84,8 @@ properties:
     maxLength: 1024
     description: >-
       Base64 value that binds the sheet to this quote. When present, pass it
-      unchanged as the payment request's `applicationData`.
+      as the payment request's `applicationData` (as this base64 string for
+      Apple Pay JS, or decoded to raw bytes for PassKit `PKPaymentRequest`).
+      When Grid sets `applicationData` on the quote, a token with a missing or
+      mismatched `header.applicationData` hash is refused.
     example: eyJxdW90ZUlkIjoiUXVvdGU6MDE5NTQyZjUifQ==
