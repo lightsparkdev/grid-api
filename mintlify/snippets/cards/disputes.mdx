@@ -1,6 +1,6 @@
 When a cardholder disputes a card transaction, you can file the claim through
-the API. Grid hands it to the card network and tracks the dispute the card
-issuer opens from it.
+the API. Grid hands it to the card network and tracks the dispute opened
+from it.
 
 <Note>
 Filing is turned on per platform. Contact Lightspark to enable it. Sandbox
@@ -18,8 +18,45 @@ EU cards, contact Lightspark support.
    them to the cardholder and send their answers. Grid never answers for the
    cardholder.
 3. When `readyToSubmit` is `true`, you submit the claim.
-4. The card issuer opens a `CardDispute` for the charge. You follow it until
+4. The card network opens a `CardDispute` for the charge. You follow it until
    it closes.
+
+The diagram shows the process from the cardholder's report to the dispute's
+outcome.
+
+```mermaid
+sequenceDiagram
+  participant C as Cardholder
+  participant P as Your platform
+  participant G as Grid
+  participant N as Card network
+
+  C->>P: Reports a problem with a charge
+  P->>G: POST /transactions/{transactionId}/dispute-claims
+  G-->>P: 201 claim { status: OPENING }
+  P->>G: GET .../dispute-claims/{claimId}
+  G-->>P: 200 claim { status: NEEDS_ANSWERS, questions }
+
+  loop Until readyToSubmit is true
+    P->>C: Asks the open questions
+    C-->>P: Answers
+    P->>G: POST .../dispute-claims/{claimId}/answers
+    G-->>P: 200 claim { questions, readyToSubmit }
+  end
+
+  P->>G: POST .../dispute-claims/{claimId}/submit
+  G->>N: Files the claim
+  G-->>P: 200 claim { status: SUBMITTED }
+
+  N->>G: Opens a dispute
+  P->>G: GET .../dispute-claims/{claimId}
+  G-->>P: 200 claim { disputeIds }
+
+  Note over G,N: Provisional credit can be<br/>granted or reversed
+  N->>G: Closes the dispute
+  P->>G: GET /card-disputes/{disputeId}
+  G-->>P: 200 CardDispute { status: CLOSED, disposition }
+```
 
 Filing or changing a claim needs an API token with the `MANAGE` permission.
 A token with only `VIEW` can read claims, and gets `403` when it tries to
@@ -102,8 +139,30 @@ curl -X POST "$GRID_BASE_URL/transactions/Transaction:019542f5-b3e7-1d02-0000-00
 The claim's `status` becomes `SUBMITTED`. Submitting again returns the
 submitted claim and files nothing more.
 
-The card issuer then opens a `CardDispute`. This can take days. Its id
-appears in the claim's `disputeIds`. Follow the dispute as described in
+## Follow the dispute
+
+After you submit a claim, the card network opens a `CardDispute`. This can
+take days. Its id appears in the claim's `disputeIds`.
+
+```mermaid
+flowchart TD
+  S(["Claim SUBMITTED"]) -->|"Card network opens a dispute"| O
+  subgraph O["OPEN"]
+    PC["Provisional credit can be granted or reversed"]
+  end
+  O -->|"Dispute ends"| C
+  subgraph C["CLOSED, with one disposition"]
+    direction LR
+    W["WON"] ~~~ PW["PARTIALLY_WON"] ~~~ L["LOST"] ~~~ WD["WITHDRAWN"] ~~~ D["DENIED"]
+  end
+```
+
+While the dispute is `OPEN`, the cardholder can receive a provisional credit,
+which can later be reversed. `provisionalCreditAmount` reports the net
+amount. When the dispute closes, `disposition` says how it ended.
+
+To follow the dispute, read it with `GET /card-disputes/{disputeId}`. For
+what each field means, see
 [Reconciliation](/cards/transactions/reconciliation#disputes).
 
 ## Claim status
