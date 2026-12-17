@@ -41,7 +41,9 @@ properties:
       $ref: ./CardDisputeClaimQuestion.yaml
   readyToSubmit:
     type: boolean
-    description: Whether `POST .../submit` would file the claim now.
+    description: >-
+      Whether `POST .../submit` would file the claim now. Always `false` once
+      the claim is submitted or withdrawn.
     example: false
   requirements:
     type: array

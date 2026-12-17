@@ -19,7 +19,6 @@ get:
     Returns the claim with the questions on its current path. A claim the card
     service is still setting up is `OPENING`; poll until it is not.
   operationId: getCardDisputeClaim
-  x-hidden: true
   tags:
     - Cards
   security:
@@ -31,6 +30,12 @@ get:
         application/json:
           schema:
             $ref: ../../components/schemas/cards/CardDisputeClaim.yaml
+    '400':
+      description: The transaction or claim id is malformed.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
     '401':
       description: Unauthorized
       content:
@@ -49,3 +54,11 @@ get:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error500.yaml
+    '503':
+      description: >-
+        `SERVICE_UNAVAILABLE`: the card service could not be reached and
+        nothing changed. Retry the request.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error503.yaml

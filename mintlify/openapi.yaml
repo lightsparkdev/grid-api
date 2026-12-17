@@ -6803,7 +6803,7 @@ paths:
         with `200` when it is yours and refuses with `409` when Lightspark support
         opened it. A charge that cannot be disputed is refused with `409` and a
         code that says why. Filing is enabled per platform; contact Lightspark to
-        enable it.
+        enable it. Sandbox platforms can always file.
 
         Only cards issued in the US can be disputed through this API. Disputes on
         EU cards go to Lightspark support.
@@ -6812,7 +6812,6 @@ paths:
         Its questions, answers and submission work as in production, but nothing
         reaches a card network, so a submitted sandbox claim is not decided.
       operationId: createCardDisputeClaim
-      x-hidden: true
       tags:
         - Cards
       security:
@@ -6847,7 +6846,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/CardDisputeClaim'
         '400':
-          description: The request is invalid, for example a `reason` the `disputeType` does not allow or a `firstReportedAt` in the future.
+          description: The request is invalid, for example a malformed transaction id, a `reason` the `disputeType` does not allow, or a `firstReportedAt` in the future.
           content:
             application/json:
               schema:
@@ -6871,7 +6870,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error404'
         '409':
-          description: 'Nothing was filed. `code` says why: `NOT_SETTLED`, `REFUNDED`, `PAST_NETWORK_WINDOW`, `CARD_SERVICE_UNSUPPORTED`, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED`, `OPERATION_IN_PROGRESS`, `CONFLICT`, or `CARD_DISPUTE_CLAIM_SUBMITTED` for a retry whose claim was withdrawn and replaced.'
+          description: 'Nothing was filed. `code` says why: `NOT_SETTLED`, `REFUNDED`, `PAST_NETWORK_WINDOW`, `CARD_SERVICE_UNSUPPORTED`, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED`, `OPERATION_IN_PROGRESS`, `CONFLICT` for an `Idempotency-Key` reused with a different body, or `CARD_DISPUTE_CLAIM_SUBMITTED` for a retry whose claim was withdrawn and replaced.'
           content:
             application/json:
               schema:
@@ -6882,11 +6881,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '503':
+          description: '`SERVICE_UNAVAILABLE`: the card service could not be reached and nothing changed. Retry the request.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
     get:
       summary: List the dispute claims on a card transaction
       description: Returns the current dispute claims on a card transaction, newest first, including claims Lightspark support opened for the cardholder. A claim that was withdrawn and then replaced by a new claim is no longer listed, and reading it by id returns `404`.
       operationId: listCardDisputeClaims
-      x-hidden: true
       tags:
         - Cards
       security:
@@ -6898,6 +6902,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CardDisputeClaimListResponse'
+        '400':
+          description: The transaction id is malformed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
         '401':
           description: Unauthorized
           content:
@@ -6916,6 +6926,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '503':
+          description: '`SERVICE_UNAVAILABLE`: the card service could not be reached and nothing changed. Retry the request.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
   /transactions/{transactionId}/dispute-claims/{claimId}:
     parameters:
       - name: transactionId
@@ -6936,7 +6952,6 @@ paths:
       summary: Get a dispute claim
       description: Returns the claim with the questions on its current path. A claim the card service is still setting up is `OPENING`; poll until it is not.
       operationId: getCardDisputeClaim
-      x-hidden: true
       tags:
         - Cards
       security:
@@ -6948,6 +6963,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CardDisputeClaim'
+        '400':
+          description: The transaction or claim id is malformed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
         '401':
           description: Unauthorized
           content:
@@ -6966,6 +6987,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '503':
+          description: '`SERVICE_UNAVAILABLE`: the card service could not be reached and nothing changed. Retry the request.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
   /transactions/{transactionId}/dispute-claims/{claimId}/answers:
     parameters:
       - name: transactionId
@@ -6992,7 +7019,6 @@ paths:
         card service needs nothing more, or `NEEDS_REVIEW` when it lists
         `requirements` such as a document.
       operationId: answerCardDisputeClaim
-      x-hidden: true
       tags:
         - Cards
       security:
@@ -7021,7 +7047,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/CardDisputeClaim'
         '400':
-          description: The request is invalid, for example an answer the question does not accept.
+          description: The request is invalid, for example a malformed id, an answer the question does not accept, or an answer to a question that asks for a related transaction, which Lightspark support completes.
           content:
             application/json:
               schema:
@@ -7045,7 +7071,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error404'
         '409':
-          description: '`CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, `CARD_DISPUTE_CLAIM_SUBMITTED` for one already submitted or withdrawn, or `OPERATION_IN_PROGRESS` while another change to the claim is running.'
+          description: '`CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, `CARD_DISPUTE_CLAIM_SUBMITTED` for one already submitted or withdrawn, `OPERATION_IN_PROGRESS` while another change to the claim is running, or `CONFLICT` for an `Idempotency-Key` reused with different answers, or when the card service refused the answers. Read the claim again before retrying a `CONFLICT`.'
           content:
             application/json:
               schema:
@@ -7056,6 +7082,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '503':
+          description: '`SERVICE_UNAVAILABLE`: the card service could not be reached and nothing changed. Retry the request.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
   /transactions/{transactionId}/dispute-claims/{claimId}/submit:
     parameters:
       - name: transactionId
@@ -7076,10 +7108,11 @@ paths:
       summary: Submit a dispute claim
       description: |
         File the claim with the card network. Submitting a claim that is already
-        submitted returns it unchanged and files nothing again. The issuer opens
-        a `CardDispute` afterwards; follow it through the claim's `disputeIds`.
+        submitted returns it unchanged and files nothing again. If a submit fails
+        with `503`, submit again: Grid checks whether the first one reached the
+        card network before sending another. The issuer opens a `CardDispute`
+        afterwards; follow it through the claim's `disputeIds`.
       operationId: submitCardDisputeClaim
-      x-hidden: true
       tags:
         - Cards
       security:
@@ -7088,7 +7121,7 @@ paths:
         - name: Idempotency-Key
           in: header
           description: |
-            A unique identifier for the request, up to 255 characters. A retry carrying the same key returns the first request's result.
+            A unique identifier for the request, up to 255 characters. Submit is safe to repeat with or without a key: a claim already submitted is returned unchanged. Using the same key for a different action, such as a withdraw, gets `409` with `CONFLICT`.
           required: false
           schema:
             type: string
@@ -7101,6 +7134,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CardDisputeClaim'
+        '400':
+          description: The transaction or claim id is malformed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
         '401':
           description: Unauthorized
           content:
@@ -7120,7 +7159,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error404'
         '409':
-          description: '`CARD_DISPUTE_CLAIM_NOT_READY` while questions or requirements are outstanding, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, `CARD_DISPUTE_CLAIM_SUBMITTED` for a withdrawn claim, an eligibility code (`REFUNDED`, `PAST_NETWORK_WINDOW`) when the charge changed since the claim opened, or `OPERATION_IN_PROGRESS`.'
+          description: '`CARD_DISPUTE_CLAIM_NOT_READY` while questions or requirements are outstanding, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, `CARD_DISPUTE_CLAIM_SUBMITTED` for a withdrawn claim, an eligibility code (`NOT_SETTLED`, `REFUNDED`, `PAST_NETWORK_WINDOW`, `CARD_SERVICE_UNSUPPORTED`) when the charge changed since the claim opened, `OPERATION_IN_PROGRESS`, or `CONFLICT` for a key used for another action, or when the card service refused the submission.'
           content:
             application/json:
               schema:
@@ -7131,6 +7170,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '503':
+          description: '`SERVICE_UNAVAILABLE`: the card service could not be reached and nothing changed. Retry the request.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
   /transactions/{transactionId}/dispute-claims/{claimId}/withdraw:
     parameters:
       - name: transactionId
@@ -7156,7 +7201,6 @@ paths:
         returns it unchanged. A submitted claim cannot be withdrawn here; contact
         Lightspark support.
       operationId: withdrawCardDisputeClaim
-      x-hidden: true
       tags:
         - Cards
       security:
@@ -7165,7 +7209,7 @@ paths:
         - name: Idempotency-Key
           in: header
           description: |
-            A unique identifier for the request, up to 255 characters. A retry carrying the same key returns the first request's result.
+            A unique identifier for the request, up to 255 characters. Withdraw is safe to repeat with or without a key: a claim already withdrawn is returned unchanged. Using the same key for a different action, such as a submit, gets `409` with `CONFLICT`.
           required: false
           schema:
             type: string
@@ -7178,6 +7222,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CardDisputeClaim'
+        '400':
+          description: The transaction or claim id is malformed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
         '401':
           description: Unauthorized
           content:
@@ -7197,7 +7247,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error404'
         '409':
-          description: '`CARD_DISPUTE_CLAIM_SUBMITTED` for a claim already submitted, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, or `OPERATION_IN_PROGRESS`.'
+          description: '`CARD_DISPUTE_CLAIM_SUBMITTED` for a claim already submitted, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, `OPERATION_IN_PROGRESS`, or `CONFLICT` for a key used for another action, or when the card service refused the withdrawal.'
           content:
             application/json:
               schema:
@@ -7208,6 +7258,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '503':
+          description: '`SERVICE_UNAVAILABLE`: the card service could not be reached and nothing changed. Retry the request.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
   /crypto/estimate-withdrawal-fee:
     post:
       summary: Estimate crypto withdrawal fee
@@ -25279,9 +25335,9 @@ components:
             | NOT_SETTLED | The card transaction has not settled, so there is nothing to dispute yet. Retry once it settles |
             | REFUNDED | The merchant has already refunded the card transaction in full |
             | PAST_NETWORK_WINDOW | The card transaction is past the card network's window for disputes. Contact Lightspark support if the cardholder has grounds for a late claim |
-            | CARD_SERVICE_UNSUPPORTED | Disputes on this card cannot be filed through the API. Contact Lightspark support to file one |
+            | CARD_SERVICE_UNSUPPORTED | Disputes on this card, or this claim, cannot be filed through the API. Retrying does not help. Contact Lightspark support to file one |
             | CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED | Lightspark support opened the transaction's dispute claim, so only Lightspark can change it |
-            | CARD_DISPUTE_CLAIM_NOT_READY | The dispute claim still has unanswered questions or outstanding requirements |
+            | CARD_DISPUTE_CLAIM_NOT_READY | The dispute claim still has unanswered questions or outstanding requirements, so it was not submitted |
             | CARD_DISPUTE_CLAIM_SUBMITTED | The dispute claim was already submitted or withdrawn, so it can no longer be changed |
           enum:
             - TRANSACTION_NOT_PENDING_PLATFORM_APPROVAL
@@ -39219,7 +39275,7 @@ components:
             $ref: '#/components/schemas/CardDisputeClaimQuestion'
         readyToSubmit:
           type: boolean
-          description: Whether `POST .../submit` would file the claim now.
+          description: Whether `POST .../submit` would file the claim now. Always `false` once the claim is submitted or withdrawn.
           example: false
         requirements:
           type: array
@@ -39263,6 +39319,27 @@ components:
           description: The transaction's claims.
           items:
             $ref: '#/components/schemas/CardDisputeClaim'
+    Error503:
+      type: object
+      required:
+        - reason
+        - code
+      properties:
+        code:
+          type: string
+          description: |
+            | Error Code | Description |
+            |------------|-------------|
+            | SERVICE_UNAVAILABLE | Downstream service is temporarily unavailable |
+          enum:
+            - SERVICE_UNAVAILABLE
+        reason:
+          type: string
+          description: Error message
+        details:
+          type: object
+          description: Additional error details
+          additionalProperties: true
     CardDisputeClaimCreateRequest:
       title: Card Dispute Claim Create Request
       type: object
@@ -42774,27 +42851,6 @@ components:
           format: date-time
           description: Time when the deposit was last updated.
           example: '2026-10-09T18:01:00Z'
-    Error503:
-      type: object
-      required:
-        - reason
-        - code
-      properties:
-        code:
-          type: string
-          description: |
-            | Error Code | Description |
-            |------------|-------------|
-            | SERVICE_UNAVAILABLE | Downstream service is temporarily unavailable |
-          enum:
-            - SERVICE_UNAVAILABLE
-        reason:
-          type: string
-          description: Error message
-        details:
-          type: object
-          description: Additional error details
-          additionalProperties: true
     AgentUpdateRequest:
       type: object
       description: Partial update to an agent's basic fields. At least one field must be provided.

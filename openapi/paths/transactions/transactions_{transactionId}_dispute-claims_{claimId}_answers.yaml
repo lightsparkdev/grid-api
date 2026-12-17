@@ -23,7 +23,6 @@ post:
     card service needs nothing more, or `NEEDS_REVIEW` when it lists
     `requirements` such as a document.
   operationId: answerCardDisputeClaim
-  x-hidden: true
   tags:
     - Cards
   security:
@@ -58,7 +57,10 @@ post:
           schema:
             $ref: ../../components/schemas/cards/CardDisputeClaim.yaml
     '400':
-      description: The request is invalid, for example an answer the question does not accept.
+      description: >-
+        The request is invalid, for example a malformed id, an answer the
+        question does not accept, or an answer to a question that asks for a
+        related transaction, which Lightspark support completes.
       content:
         application/json:
           schema:
@@ -85,8 +87,10 @@ post:
       description: >-
         `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark
         support opened, `CARD_DISPUTE_CLAIM_SUBMITTED` for one already
-        submitted or withdrawn, or `OPERATION_IN_PROGRESS` while another
-        change to the claim is running.
+        submitted or withdrawn, `OPERATION_IN_PROGRESS` while another change
+        to the claim is running, or `CONFLICT` for an `Idempotency-Key`
+        reused with different answers, or when the card service refused the
+        answers. Read the claim again before retrying a `CONFLICT`.
       content:
         application/json:
           schema:
@@ -97,3 +101,11 @@ post:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error500.yaml
+    '503':
+      description: >-
+        `SERVICE_UNAVAILABLE`: the card service could not be reached and
+        nothing changed. Retry the request.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error503.yaml

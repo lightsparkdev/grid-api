@@ -17,10 +17,11 @@ post:
   summary: Submit a dispute claim
   description: |
     File the claim with the card network. Submitting a claim that is already
-    submitted returns it unchanged and files nothing again. The issuer opens
-    a `CardDispute` afterwards; follow it through the claim's `disputeIds`.
+    submitted returns it unchanged and files nothing again. If a submit fails
+    with `503`, submit again: Grid checks whether the first one reached the
+    card network before sending another. The issuer opens a `CardDispute`
+    afterwards; follow it through the claim's `disputeIds`.
   operationId: submitCardDisputeClaim
-  x-hidden: true
   tags:
     - Cards
   security:
@@ -29,8 +30,10 @@ post:
     - name: Idempotency-Key
       in: header
       description: >
-        A unique identifier for the request, up to 255 characters. A retry
-        carrying the same key returns the first request's result.
+        A unique identifier for the request, up to 255 characters. Submit is
+        safe to repeat with or without a key: a claim already submitted is
+        returned unchanged. Using the same key for a different action, such as
+        a withdraw, gets `409` with `CONFLICT`.
       required: false
       schema:
         type: string
@@ -43,6 +46,12 @@ post:
         application/json:
           schema:
             $ref: ../../components/schemas/cards/CardDisputeClaim.yaml
+    '400':
+      description: The transaction or claim id is malformed.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
     '401':
       description: Unauthorized
       content:
@@ -63,12 +72,14 @@ post:
             $ref: ../../components/schemas/errors/Error404.yaml
     '409':
       description: >-
-        `CARD_DISPUTE_CLAIM_NOT_READY` while questions or requirements
-        are outstanding, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a
-        claim Lightspark support opened, `CARD_DISPUTE_CLAIM_SUBMITTED`
-        for a withdrawn claim, an eligibility code (`REFUNDED`,
-        `PAST_NETWORK_WINDOW`) when the charge changed since the claim
-        opened, or `OPERATION_IN_PROGRESS`.
+        `CARD_DISPUTE_CLAIM_NOT_READY` while questions or requirements are
+        outstanding, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim
+        Lightspark support opened, `CARD_DISPUTE_CLAIM_SUBMITTED` for a
+        withdrawn claim, an eligibility code (`NOT_SETTLED`, `REFUNDED`,
+        `PAST_NETWORK_WINDOW`, `CARD_SERVICE_UNSUPPORTED`) when the charge
+        changed since the claim opened, `OPERATION_IN_PROGRESS`, or `CONFLICT`
+        for a key used for another action, or when the card service refused
+        the submission.
       content:
         application/json:
           schema:
@@ -79,3 +90,11 @@ post:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error500.yaml
+    '503':
+      description: >-
+        `SERVICE_UNAVAILABLE`: the card service could not be reached and
+        nothing changed. Retry the request.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error503.yaml

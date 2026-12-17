@@ -44,9 +44,9 @@ properties:
       | NOT_SETTLED | The card transaction has not settled, so there is nothing to dispute yet. Retry once it settles |
       | REFUNDED | The merchant has already refunded the card transaction in full |
       | PAST_NETWORK_WINDOW | The card transaction is past the card network's window for disputes. Contact Lightspark support if the cardholder has grounds for a late claim |
-      | CARD_SERVICE_UNSUPPORTED | Disputes on this card cannot be filed through the API. Contact Lightspark support to file one |
+      | CARD_SERVICE_UNSUPPORTED | Disputes on this card, or this claim, cannot be filed through the API. Retrying does not help. Contact Lightspark support to file one |
       | CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED | Lightspark support opened the transaction's dispute claim, so only Lightspark can change it |
-      | CARD_DISPUTE_CLAIM_NOT_READY | The dispute claim still has unanswered questions or outstanding requirements |
+      | CARD_DISPUTE_CLAIM_NOT_READY | The dispute claim still has unanswered questions or outstanding requirements, so it was not submitted |
       | CARD_DISPUTE_CLAIM_SUBMITTED | The dispute claim was already submitted or withdrawn, so it can no longer be changed |
     enum:
       - TRANSACTION_NOT_PENDING_PLATFORM_APPROVAL
