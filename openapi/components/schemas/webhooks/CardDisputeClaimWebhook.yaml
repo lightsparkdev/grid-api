@@ -1,0 +1,10 @@
+allOf:
+  - $ref: ./BaseWebhook.yaml
+  - type: object
+    required:
+      - data
+    properties:
+      data:
+        $ref: ../cards/CardDisputeClaim.yaml
+      type:
+        $ref: ./CardDisputeClaimWebhookEventType.yaml

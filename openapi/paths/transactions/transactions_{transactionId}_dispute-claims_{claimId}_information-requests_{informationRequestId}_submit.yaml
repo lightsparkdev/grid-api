@@ -1,0 +1,100 @@
+parameters:
+  - name: transactionId
+    in: path
+    description: The id of the card transaction.
+    required: true
+    schema:
+      type: string
+    example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+  - name: claimId
+    in: path
+    description: The id of the dispute claim.
+    required: true
+    schema:
+      type: string
+    example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+  - name: informationRequestId
+    in: path
+    description: The id of the information request.
+    required: true
+    schema:
+      type: string
+    example: CardDisputeClaimInformationRequest:019542f5-b3e7-1d02-0000-000000000400
+post:
+  summary: Submit an information request's response
+  description: |
+    Send Lightspark the answers and documents recorded on an information
+    request. The request's `status` becomes `SUBMITTED` and the response can
+    no longer be changed. Submitting a request that is already submitted
+    returns it unchanged and sends nothing again.
+
+    Submit once `readyToSubmit` is `true`. While a required question has no
+    answer, or a required document requirement has no document, the submit is
+    refused with `409` and nothing is sent.
+  operationId: submitCardDisputeClaimInformationRequest
+  x-hidden: true
+  tags:
+    - Cards
+  security:
+    - BasicAuth: []
+  parameters:
+    - name: Idempotency-Key
+      in: header
+      description: >
+        A unique identifier for the request, up to 255 characters. Submit is
+        safe to repeat with or without a key: a request already submitted is
+        returned unchanged.
+      required: false
+      schema:
+        type: string
+        maxLength: 255
+        example: 550e8400-e29b-41d4-a716-446655440000
+  responses:
+    '200':
+      description: The submitted information request.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/cards/CardDisputeClaimInformationRequest.yaml
+    '400':
+      description: The transaction, claim or information request id is malformed.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: The API token cannot file disputes, or filing is not enabled for the platform.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Transaction, claim or information request not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: >-
+        `CARD_DISPUTE_INFORMATION_REQUEST_NOT_READY` while a required question
+        or document is outstanding, `CARD_DISPUTE_INFORMATION_REQUEST_CLOSED`
+        for a request Lightspark closed,
+        `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support
+        opened, or `OPERATION_IN_PROGRESS` while another change to the request
+        is running.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml

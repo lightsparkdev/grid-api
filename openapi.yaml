@@ -7276,6 +7276,304 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error503'
+  /transactions/{transactionId}/dispute-claims/{claimId}/information-requests/{informationRequestId}/answers:
+    parameters:
+      - name: transactionId
+        in: path
+        description: The id of the card transaction.
+        required: true
+        schema:
+          type: string
+        example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+      - name: claimId
+        in: path
+        description: The id of the dispute claim.
+        required: true
+        schema:
+          type: string
+        example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+      - name: informationRequestId
+        in: path
+        description: The id of the information request.
+        required: true
+        schema:
+          type: string
+        example: CardDisputeClaimInformationRequest:019542f5-b3e7-1d02-0000-000000000400
+    post:
+      summary: Answer an information request's questions
+      description: |
+        Record the cardholder's answers to the questions of an information
+        request on a submitted dispute claim. Answer the questions by question
+        `id`, one at a time or several at once. The response carries the request
+        with the answers applied.
+
+        Nothing reaches Lightspark until you send the response with
+        `POST .../submit`. Until then, an answer can be changed by sending it
+        again.
+      operationId: answerCardDisputeClaimInformationRequest
+      x-hidden: true
+      tags:
+        - Cards
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: |
+            A unique identifier for the request, up to 255 characters. A retry of answers that were applied is not applied again, so it cannot undo answers sent after it; it returns the information request as it is now. A retry while the first request is still running gets `409` with `OPERATION_IN_PROGRESS`, and a retry after a failed request applies the answers. Reusing a key for different answers gets `409` with `CONFLICT`.
+          required: false
+          schema:
+            type: string
+            maxLength: 255
+            example: 550e8400-e29b-41d4-a716-446655440000
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardDisputeClaimInformationRequestAnswersRequest'
+      responses:
+        '200':
+          description: The information request with the answers applied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDisputeClaimInformationRequest'
+        '400':
+          description: The request is invalid, for example a malformed id, an answer the question does not accept, or a key that is not one of the request's question ids.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: The API token cannot file disputes, or filing is not enabled for the platform.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Transaction, claim or information request not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: '`CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, `CARD_DISPUTE_INFORMATION_REQUEST_CLOSED` for a request already submitted or closed, `OPERATION_IN_PROGRESS` while another change to the request is running, or `CONFLICT` for an `Idempotency-Key` reused with different answers.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /transactions/{transactionId}/dispute-claims/{claimId}/information-requests/{informationRequestId}/documents:
+    parameters:
+      - name: transactionId
+        in: path
+        description: The id of the card transaction.
+        required: true
+        schema:
+          type: string
+        example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+      - name: claimId
+        in: path
+        description: The id of the dispute claim.
+        required: true
+        schema:
+          type: string
+        example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+      - name: informationRequestId
+        in: path
+        description: The id of the information request.
+        required: true
+        schema:
+          type: string
+        example: CardDisputeClaimInformationRequest:019542f5-b3e7-1d02-0000-000000000400
+    post:
+      summary: Upload a document for an information request
+      description: |
+        Upload a file for one of the document requirements of an information
+        request on a submitted dispute claim. The request must use
+        multipart/form-data with the file in the `file` field and the
+        requirement's `id` in `requirementId`.
+
+        Upload each file as its own document. A requirement can hold several
+        documents, for example one photo per page.
+
+        Supported file types: `application/pdf`, `image/jpeg`, and `image/png`.
+        Grid matches on the `Content-Type` of the multipart part, not the file
+        extension. Any other type, and any file over 10 MB, returns
+        `400 INVALID_INPUT`.
+
+        Nothing reaches Lightspark until you send the response with
+        `POST .../submit`.
+      operationId: uploadCardDisputeClaimInformationRequestDocument
+      x-hidden: true
+      tags:
+        - Cards
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: |
+            A unique identifier for the request, up to 255 characters. A retry carrying the same key returns the document the first request stored and stores nothing more. A retry sent while the first is still running gets `409` with `OPERATION_IN_PROGRESS`. Reusing a key for a different upload gets `409` with `CONFLICT`.
+          required: false
+          schema:
+            type: string
+            maxLength: 255
+            example: 550e8400-e29b-41d4-a716-446655440000
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CardDisputeClaimDocumentUploadRequest'
+      responses:
+        '201':
+          description: The document was stored.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDisputeClaimDocument'
+        '400':
+          description: The request is invalid, for example a malformed id, a file type or size Grid does not accept, or a `requirementId` that is not one of the request's document requirements.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: The API token cannot file disputes, or filing is not enabled for the platform.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Transaction, claim or information request not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: '`CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, `CARD_DISPUTE_INFORMATION_REQUEST_CLOSED` for a request already submitted or closed, `OPERATION_IN_PROGRESS` while another change to the request is running, or `CONFLICT` for an `Idempotency-Key` reused with a different upload.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+  /transactions/{transactionId}/dispute-claims/{claimId}/information-requests/{informationRequestId}/submit:
+    parameters:
+      - name: transactionId
+        in: path
+        description: The id of the card transaction.
+        required: true
+        schema:
+          type: string
+        example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+      - name: claimId
+        in: path
+        description: The id of the dispute claim.
+        required: true
+        schema:
+          type: string
+        example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+      - name: informationRequestId
+        in: path
+        description: The id of the information request.
+        required: true
+        schema:
+          type: string
+        example: CardDisputeClaimInformationRequest:019542f5-b3e7-1d02-0000-000000000400
+    post:
+      summary: Submit an information request's response
+      description: |
+        Send Lightspark the answers and documents recorded on an information
+        request. The request's `status` becomes `SUBMITTED` and the response can
+        no longer be changed. Submitting a request that is already submitted
+        returns it unchanged and sends nothing again.
+
+        Submit once `readyToSubmit` is `true`. While a required question has no
+        answer, or a required document requirement has no document, the submit is
+        refused with `409` and nothing is sent.
+      operationId: submitCardDisputeClaimInformationRequest
+      x-hidden: true
+      tags:
+        - Cards
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: |
+            A unique identifier for the request, up to 255 characters. Submit is safe to repeat with or without a key: a request already submitted is returned unchanged.
+          required: false
+          schema:
+            type: string
+            maxLength: 255
+            example: 550e8400-e29b-41d4-a716-446655440000
+      responses:
+        '200':
+          description: The submitted information request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDisputeClaimInformationRequest'
+        '400':
+          description: The transaction, claim or information request id is malformed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: The API token cannot file disputes, or filing is not enabled for the platform.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Transaction, claim or information request not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: '`CARD_DISPUTE_INFORMATION_REQUEST_NOT_READY` while a required question or document is outstanding, `CARD_DISPUTE_INFORMATION_REQUEST_CLOSED` for a request Lightspark closed, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, or `OPERATION_IN_PROGRESS` while another change to the request is running.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
   /crypto/estimate-withdrawal-fee:
     post:
       summary: Estimate crypto withdrawal fee
@@ -22676,6 +22974,115 @@ webhooks:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error409'
+  card-dispute-claim:
+    post:
+      summary: Card dispute claim
+      description: |
+        Webhook that is called when Lightspark requests more information on a submitted dispute claim (`CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED`). The payload carries the full `CardDisputeClaim` resource. The new request is the entry in `data.informationRequests` whose `status` is `OPEN`.
+
+        Put the request's `message`, `questions` and `documentRequirements` to the cardholder. Send the answers with `POST .../information-requests/{informationRequestId}/answers` and the files with `POST .../information-requests/{informationRequestId}/documents`, then send the response with `POST .../information-requests/{informationRequestId}/submit`. When the request has a `dueAt`, submit the response before that time.
+
+        Delivery can be repeated or arrive out of order. Deduplicate by `id` and use `data.updatedAt` to avoid replacing newer claim data with an older snapshot. To read the claim's saved state, use `GET /transactions/{transactionId}/dispute-claims/{claimId}`.
+
+        This endpoint should be implemented by clients of the Grid API.
+
+        ### Authentication
+
+        The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
+        To verify the signature:
+        1. Get the Grid public key provided to you during integration
+        2. Decode the base64 signature from the header
+        3. Create a SHA-256 hash of the request body
+        4. Verify the signature using the public key and the hash
+
+        If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
+      operationId: cardDisputeClaimWebhook
+      x-hidden: true
+      tags:
+        - Webhooks
+      security:
+        - WebhookSignature: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardDisputeClaimWebhook'
+            examples:
+              informationRequested:
+                summary: Lightspark requested more information on a submitted claim
+                value:
+                  id: Webhook:019542f5-b3e7-1d02-0000-000000000060
+                  type: CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED
+                  timestamp: '2026-11-12T15:00:02Z'
+                  data:
+                    id: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+                    cardTransactionId: Transaction:019542f5-b3e7-1d02-0000-000000000100
+                    status: SUBMITTED
+                    filedBy: PLATFORM
+                    disputeType: MERCHANT
+                    reason: PRODUCT_NOT_RECEIVED
+                    questions:
+                      - kind: QUESTION
+                        id: MerchantContacted
+                        text: Has the cardholder tried to resolve this with the merchant?
+                        answerType: SELECT
+                        required: true
+                        options:
+                          - value: 'Yes'
+                            label: 'Yes'
+                          - value: 'No'
+                            label: 'No'
+                        answer: 'Yes'
+                    readyToSubmit: false
+                    disputeIds:
+                      - CardDispute:019542f5-b3e7-1d02-0000-000000000200
+                    informationRequests:
+                      - id: CardDisputeClaimInformationRequest:019542f5-b3e7-1d02-0000-000000000400
+                        claimId: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+                        cardTransactionId: Transaction:019542f5-b3e7-1d02-0000-000000000100
+                        status: OPEN
+                        message: The merchant says the order was delivered. Tell us what happened and send any messages you exchanged with the merchant.
+                        questions:
+                          - kind: QUESTION
+                            id: DeliveryOutcome
+                            text: What happened on the delivery date?
+                            answerType: TEXT
+                            required: true
+                        documentRequirements:
+                          - id: MerchantCorrespondence
+                            description: A copy of the cardholder's correspondence with the merchant.
+                            required: true
+                            documents: []
+                        readyToSubmit: false
+                        dueAt: '2026-11-19T15:00:00Z'
+                        createdAt: '2026-11-12T15:00:00Z'
+                        updatedAt: '2026-11-12T15:00:00Z'
+                    submittedAt: '2026-10-30T10:00:00Z'
+                    createdAt: '2026-10-29T15:05:00Z'
+                    updatedAt: '2026-11-12T15:00:00Z'
+      responses:
+        '200':
+          description: |
+            Webhook received successfully
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized - Signature validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '409':
+          description: Conflict - Webhook has already been processed (duplicate id)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
   wallet-operation:
     post:
       summary: Wallet operation completed or failed
@@ -25518,6 +25925,8 @@ components:
             | CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED | Lightspark support opened the transaction's dispute claim, so only Lightspark can change it |
             | CARD_DISPUTE_CLAIM_NOT_READY | The dispute claim still has unanswered questions or outstanding requirements, so it was not submitted |
             | CARD_DISPUTE_CLAIM_SUBMITTED | The dispute claim was already submitted or withdrawn, so it can no longer be changed |
+            | CARD_DISPUTE_INFORMATION_REQUEST_NOT_READY | The information request still has a required question without an answer or a required document requirement without a document, so the response was not submitted |
+            | CARD_DISPUTE_INFORMATION_REQUEST_CLOSED | The response to the information request was already submitted, or Lightspark closed the request, so it can no longer be changed |
           enum:
             - TRANSACTION_NOT_PENDING_PLATFORM_APPROVAL
             - TRANSACTION_NOT_CANCELLABLE
@@ -25559,6 +25968,8 @@ components:
             - CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED
             - CARD_DISPUTE_CLAIM_NOT_READY
             - CARD_DISPUTE_CLAIM_SUBMITTED
+            - CARD_DISPUTE_INFORMATION_REQUEST_NOT_READY
+            - CARD_DISPUTE_INFORMATION_REQUEST_CLOSED
         reason:
           type: string
           description: Error message
@@ -39540,6 +39951,150 @@ components:
         |---------|---------|
         | `UNDER_AUTO_CREDIT` | The charge is small enough that the issuer credits it without investigating. The platform carries the loss. |
       example: UNDER_AUTO_CREDIT
+    CardDisputeClaimInformationRequestStatus:
+      type: string
+      enum:
+        - OPEN
+        - SUBMITTED
+        - CLOSED
+      description: |
+        Where the information request is.
+
+        | Status | Meaning |
+        |--------|---------|
+        | `OPEN` | Lightspark is waiting for your response. Answer the questions, upload the documents, then submit the response. |
+        | `SUBMITTED` | You submitted the response. It can no longer be changed. |
+        | `CLOSED` | Lightspark closed the request before a response was submitted. It no longer takes one. |
+      example: OPEN
+    CardDisputeClaimDocument:
+      title: Card Dispute Claim Document
+      type: object
+      required:
+        - id
+        - requirementId
+        - fileName
+        - contentType
+        - createdAt
+      description: A file uploaded for a document requirement of an information request on a dispute claim.
+      properties:
+        id:
+          type: string
+          description: System-generated unique document identifier.
+          readOnly: true
+          example: CardDisputeClaimDocument:019542f5-b3e7-1d02-0000-000000000500
+        requirementId:
+          type: string
+          description: The `id` of the document requirement the file was uploaded for.
+          example: MerchantCorrespondence
+        fileName:
+          type: string
+          description: The file name sent with the upload.
+          example: merchant-emails.pdf
+        contentType:
+          type: string
+          description: The media type of the file.
+          example: application/pdf
+        createdAt:
+          type: string
+          format: date-time
+          description: When the file was uploaded.
+          example: '2026-11-12T16:20:00Z'
+    CardDisputeClaimDocumentRequirement:
+      title: Card Dispute Claim Document Requirement
+      type: object
+      required:
+        - id
+        - description
+        - required
+        - documents
+      description: A document an information request asks for. Upload each file with `POST .../information-requests/{informationRequestId}/documents`.
+      properties:
+        id:
+          type: string
+          description: The key to upload the document under.
+          example: MerchantCorrespondence
+        description:
+          type: string
+          description: What is needed, in words.
+          example: A copy of the cardholder's correspondence with the merchant.
+        required:
+          type: boolean
+          description: Whether at least one document is required before the response can be submitted.
+          example: true
+        documents:
+          type: array
+          description: The files uploaded for this requirement so far. A requirement can hold several.
+          items:
+            $ref: '#/components/schemas/CardDisputeClaimDocument'
+    CardDisputeClaimInformationRequest:
+      title: Card Dispute Claim Information Request
+      type: object
+      required:
+        - id
+        - claimId
+        - cardTransactionId
+        - status
+        - message
+        - questions
+        - documentRequirements
+        - readyToSubmit
+        - createdAt
+        - updatedAt
+      description: A request from Lightspark for more information on a submitted dispute claim. It lists questions to put to the cardholder and documents to collect. Answer the questions, upload the documents, then submit the response.
+      properties:
+        id:
+          type: string
+          description: System-generated unique information request identifier.
+          readOnly: true
+          example: CardDisputeClaimInformationRequest:019542f5-b3e7-1d02-0000-000000000400
+        claimId:
+          type: string
+          description: The id of the dispute claim the request is on.
+          example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+        cardTransactionId:
+          type: string
+          description: The id of the disputed card transaction.
+          example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+        status:
+          $ref: '#/components/schemas/CardDisputeClaimInformationRequestStatus'
+        message:
+          type: string
+          description: What Lightspark needs, in words to show the cardholder.
+          example: The merchant says the order was delivered. Tell us what happened and send any messages you exchanged with the merchant.
+        questions:
+          type: array
+          description: The questions to put to the cardholder, in order. Answer them with `POST .../answers`. Empty when the request asks only for documents.
+          items:
+            $ref: '#/components/schemas/CardDisputeClaimQuestion'
+        documentRequirements:
+          type: array
+          description: The documents to collect from the cardholder. Empty when the request asks only questions.
+          items:
+            $ref: '#/components/schemas/CardDisputeClaimDocumentRequirement'
+        readyToSubmit:
+          type: boolean
+          description: Whether `POST .../submit` would send the response now. It is `true` when every required question has an answer and every required document requirement has a document. Always `false` once the request is submitted or closed.
+          example: false
+        dueAt:
+          type: string
+          format: date-time
+          description: When Lightspark needs the response by. Absent when the request has no deadline.
+          example: '2026-11-19T15:00:00Z'
+        submittedAt:
+          type: string
+          format: date-time
+          description: When the response was submitted.
+          example: '2026-11-12T16:30:00Z'
+        createdAt:
+          type: string
+          format: date-time
+          description: When Lightspark made the request.
+          example: '2026-11-12T15:00:00Z'
+        updatedAt:
+          type: string
+          format: date-time
+          description: When the request last changed.
+          example: '2026-11-12T16:20:00Z'
     CardDisputeClaim:
       title: Card Dispute Claim
       type: object
@@ -39597,6 +40152,12 @@ components:
           items:
             type: string
             example: CardDispute:019542f5-b3e7-1d02-0000-000000000200
+        informationRequests:
+          type: array
+          x-docs-hidden: true
+          description: The requests Lightspark has made for more information since the claim was submitted, newest first. Absent or empty when there are none. Respond to each request whose `status` is `OPEN`.
+          items:
+            $ref: '#/components/schemas/CardDisputeClaimInformationRequest'
         submittedAt:
           type: string
           format: date-time
@@ -39687,6 +40248,42 @@ components:
           type: string
           description: The IANA time zone the cardholder gave dates in. Defaults to `UTC`.
           example: America/New_York
+    CardDisputeClaimInformationRequestAnswersRequest:
+      title: Card Dispute Claim Information Request Answers Request
+      type: object
+      required:
+        - answers
+      properties:
+        answers:
+          type: object
+          description: Answers keyed by question `id`, in the same forms a dispute claim's answers take. Send the `value` of an option for a `SELECT`, comma-separated option values for a `MULTI_SELECT`, an ISO 8601 date-time for a `DATETIME`, digits with an optional decimal point for a `NUMBER`, and the cardholder's own words for a `TEXT`. An empty string clears an earlier answer. A key that is not the `id` of one of the request's questions is refused with `400`.
+          additionalProperties:
+            type: string
+          example:
+            DeliveryOutcome: The package never arrived. The tracking page shows it was left at a different address.
+        timezone:
+          type: string
+          description: The IANA time zone the cardholder gave dates in. Defaults to `UTC`.
+          example: America/New_York
+    CardDisputeClaimDocumentUploadRequest:
+      title: Card Dispute Claim Document Upload Request
+      type: object
+      required:
+        - file
+        - requirementId
+      properties:
+        file:
+          type: string
+          format: binary
+          description: |
+            The document file. Grid accepts three formats, matched on the
+            `Content-Type` of the multipart part rather than the file extension:
+            `application/pdf`, `image/jpeg`, and `image/png`. Any other type returns
+            `400 INVALID_INPUT`. The file must be 10 MB or smaller.
+        requirementId:
+          type: string
+          description: The `id` of the document requirement the file is for, from the information request's `documentRequirements`.
+          example: MerchantCorrespondence
     EstimateCryptoWithdrawalFeeRequest:
       type: object
       required:
@@ -48349,6 +48946,7 @@ components:
         - CARD_DISPUTE.PROVISIONAL_CREDIT_GRANTED
         - CARD_DISPUTE.PROVISIONAL_CREDIT_REVERSED
         - CARD_DISPUTE.CLOSED
+        - CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED
         - WALLET_OPERATION.COMPLETED
         - WALLET_OPERATION.FAILED
         - ACH_RETURN_RATE.EARLY_WARNING
@@ -48791,6 +49389,21 @@ components:
               $ref: '#/components/schemas/CardDispute'
             type:
               $ref: '#/components/schemas/CardDisputeWebhookEventType'
+    CardDisputeClaimWebhookEventType:
+      type: string
+      enum:
+        - CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED
+    CardDisputeClaimWebhook:
+      allOf:
+        - $ref: '#/components/schemas/BaseWebhook'
+        - type: object
+          required:
+            - data
+          properties:
+            data:
+              $ref: '#/components/schemas/CardDisputeClaim'
+            type:
+              $ref: '#/components/schemas/CardDisputeClaimWebhookEventType'
     WalletOperationResourceType:
       type: string
       description: 'The kind of business resource `resourceId` identifies. Determined by `operationType`: `auth_credential.create` and `auth_credential.delete` → `AUTH_METHOD`, `session.revoke` → `SESSION`, `wallet.export` → `INTERNAL_ACCOUNT`, `customer.contact_update` → `CUSTOMER`.'

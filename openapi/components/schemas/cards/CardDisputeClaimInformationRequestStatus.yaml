@@ -1,0 +1,14 @@
+type: string
+enum:
+  - OPEN
+  - SUBMITTED
+  - CLOSED
+description: |
+  Where the information request is.
+
+  | Status | Meaning |
+  |--------|---------|
+  | `OPEN` | Lightspark is waiting for your response. Answer the questions, upload the documents, then submit the response. |
+  | `SUBMITTED` | You submitted the response. It can no longer be changed. |
+  | `CLOSED` | Lightspark closed the request before a response was submitted. It no longer takes one. |
+example: OPEN

@@ -438,6 +438,12 @@ paths:
     $ref: paths/transactions/transactions_{transactionId}_dispute-claims_{claimId}_submit.yaml
   /transactions/{transactionId}/dispute-claims/{claimId}/withdraw:
     $ref: paths/transactions/transactions_{transactionId}_dispute-claims_{claimId}_withdraw.yaml
+  /transactions/{transactionId}/dispute-claims/{claimId}/information-requests/{informationRequestId}/answers:
+    $ref: paths/transactions/transactions_{transactionId}_dispute-claims_{claimId}_information-requests_{informationRequestId}_answers.yaml
+  /transactions/{transactionId}/dispute-claims/{claimId}/information-requests/{informationRequestId}/documents:
+    $ref: paths/transactions/transactions_{transactionId}_dispute-claims_{claimId}_information-requests_{informationRequestId}_documents.yaml
+  /transactions/{transactionId}/dispute-claims/{claimId}/information-requests/{informationRequestId}/submit:
+    $ref: paths/transactions/transactions_{transactionId}_dispute-claims_{claimId}_information-requests_{informationRequestId}_submit.yaml
   /crypto/estimate-withdrawal-fee:
     $ref: paths/crypto/crypto_estimate-withdrawal-fee.yaml
   /webhooks/test:
@@ -778,6 +784,8 @@ webhooks:
     $ref: webhooks/card-authorization-request.yaml
   card-dispute:
     $ref: webhooks/card-dispute.yaml
+  card-dispute-claim:
+    $ref: webhooks/card-dispute-claim.yaml
   wallet-operation:
     $ref: webhooks/wallet-operation.yaml
   payout-run:

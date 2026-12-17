@@ -48,6 +48,8 @@ properties:
       | CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED | Lightspark support opened the transaction's dispute claim, so only Lightspark can change it |
       | CARD_DISPUTE_CLAIM_NOT_READY | The dispute claim still has unanswered questions or outstanding requirements, so it was not submitted |
       | CARD_DISPUTE_CLAIM_SUBMITTED | The dispute claim was already submitted or withdrawn, so it can no longer be changed |
+      | CARD_DISPUTE_INFORMATION_REQUEST_NOT_READY | The information request still has a required question without an answer or a required document requirement without a document, so the response was not submitted |
+      | CARD_DISPUTE_INFORMATION_REQUEST_CLOSED | The response to the information request was already submitted, or Lightspark closed the request, so it can no longer be changed |
     enum:
       - TRANSACTION_NOT_PENDING_PLATFORM_APPROVAL
       - TRANSACTION_NOT_CANCELLABLE
@@ -89,6 +91,8 @@ properties:
       - CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED
       - CARD_DISPUTE_CLAIM_NOT_READY
       - CARD_DISPUTE_CLAIM_SUBMITTED
+      - CARD_DISPUTE_INFORMATION_REQUEST_NOT_READY
+      - CARD_DISPUTE_INFORMATION_REQUEST_CLOSED
   reason:
     type: string
     description: Error message

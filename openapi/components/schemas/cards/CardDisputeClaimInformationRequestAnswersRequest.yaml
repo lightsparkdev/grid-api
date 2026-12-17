@@ -1,0 +1,24 @@
+title: Card Dispute Claim Information Request Answers Request
+type: object
+required:
+  - answers
+properties:
+  answers:
+    type: object
+    description: >-
+      Answers keyed by question `id`, in the same forms a dispute claim's
+      answers take. Send the `value` of an option for a `SELECT`,
+      comma-separated option values for a `MULTI_SELECT`, an ISO 8601
+      date-time for a `DATETIME`, digits with an optional decimal point for a
+      `NUMBER`, and the cardholder's own words for a `TEXT`. An empty string
+      clears an earlier answer. A key that is not the `id` of one of the
+      request's questions is refused with `400`.
+    additionalProperties:
+      type: string
+    example:
+      DeliveryOutcome: The package never arrived. The tracking page shows it was left at a different address.
+  timezone:
+    type: string
+    description: >-
+      The IANA time zone the cardholder gave dates in. Defaults to `UTC`.
+    example: America/New_York

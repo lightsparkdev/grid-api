@@ -1,0 +1,34 @@
+title: Card Dispute Claim Document
+type: object
+required:
+  - id
+  - requirementId
+  - fileName
+  - contentType
+  - createdAt
+description: >-
+  A file uploaded for a document requirement of an information request on a
+  dispute claim.
+properties:
+  id:
+    type: string
+    description: System-generated unique document identifier.
+    readOnly: true
+    example: CardDisputeClaimDocument:019542f5-b3e7-1d02-0000-000000000500
+  requirementId:
+    type: string
+    description: The `id` of the document requirement the file was uploaded for.
+    example: MerchantCorrespondence
+  fileName:
+    type: string
+    description: The file name sent with the upload.
+    example: merchant-emails.pdf
+  contentType:
+    type: string
+    description: The media type of the file.
+    example: application/pdf
+  createdAt:
+    type: string
+    format: date-time
+    description: When the file was uploaded.
+    example: '2026-11-12T16:20:00Z'
