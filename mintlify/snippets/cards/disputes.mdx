@@ -1,6 +1,6 @@
 When a cardholder disputes a card transaction, you can file the claim through
-the API. Grid hands it to the card network and tracks the dispute the card
-issuer opens from it.
+the API. Grid hands it to the card network and tracks the dispute opened
+from it.
 
 <Note>
 Filing is turned on per platform. Contact Lightspark to enable it. Sandbox
@@ -18,7 +18,7 @@ EU cards, contact Lightspark support.
    them to the cardholder and send their answers. Grid never answers for the
    cardholder.
 3. When `readyToSubmit` is `true`, you submit the claim.
-4. The card issuer opens a `CardDispute` for the charge. You follow it until
+4. The card network opens a `CardDispute` for the charge. You follow it until
    it closes.
 
 The diagram shows the process from the cardholder's report to the dispute's
@@ -29,7 +29,7 @@ sequenceDiagram
   participant C as Cardholder
   participant P as Your platform
   participant G as Grid
-  participant N as Card issuer and network
+  participant N as Card network
 
   C->>P: Reports a problem with a charge
   P->>G: POST /transactions/{transactionId}/dispute-claims
@@ -141,12 +141,12 @@ submitted claim and files nothing more.
 
 ## Follow the dispute
 
-After you submit a claim, the card issuer opens a `CardDispute`. This can
+After you submit a claim, the card network opens a `CardDispute`. This can
 take days. Its id appears in the claim's `disputeIds`.
 
 ```mermaid
 flowchart TD
-  S(["Claim SUBMITTED"]) -->|"Card issuer opens a dispute"| O
+  S(["Claim SUBMITTED"]) -->|"Card network opens a dispute"| O
   subgraph O["OPEN"]
     PC["Provisional credit can be granted or reversed"]
   end
