@@ -8,6 +8,7 @@ export interface AccountTypeSpec {
   accountType: string;
   fields: AccountFieldSpec[];
   beneficiaryRequired: boolean;
+  beneficiaryFields?: Record<string, unknown>;
 }
 
 export const accountTypeSpecs: Record<string, AccountTypeSpec> = {
@@ -439,6 +440,68 @@ export const accountTypeSpecs: Record<string, AccountTypeSpec> = {
     fields: [
       { name: 'iban', example: 'TR330006100519786457841326', description: 'Turkish IBAN (26 characters)' },
       { name: 'bankName', example: 'Garanti BBVA', description: 'From GET /discoveries' },
+    ],
+    beneficiaryRequired: true,
+  },
+  RON_ACCOUNT: {
+    accountType: 'RON_ACCOUNT',
+    fields: [
+      { name: 'iban', example: 'RO49AAAA1B31007593840000', description: 'Romanian IBAN (24 characters)' },
+    ],
+    beneficiaryRequired: true,
+  },
+  KRW_ACCOUNT: {
+    accountType: 'KRW_ACCOUNT',
+    fields: [
+      { name: 'accountNumber', example: '1002123456789' },
+      { name: 'bankName', example: 'Kookmin Bank', description: 'From GET /discoveries' },
+    ],
+    beneficiaryRequired: true,
+    beneficiaryFields: { phoneNumber: '+821012345678' },
+  },
+  AUD_ACCOUNT: {
+    accountType: 'AUD_ACCOUNT',
+    fields: [
+      { name: 'bsbNumber', example: '062000', description: 'BSB number (6 digits)' },
+      { name: 'accountNumber', example: '12345678', description: '5-10 digits' },
+    ],
+    beneficiaryRequired: true,
+    beneficiaryFields: {
+      address: { line1: '1 Martin Place', city: 'Sydney', state: 'NSW', postalCode: '2000', country: 'AU' },
+    },
+  },
+  ARS_ACCOUNT: {
+    accountType: 'ARS_ACCOUNT',
+    fields: [
+      { name: 'cbu', example: '2850590940090418135201', description: 'CBU or CVU (22 digits)' },
+      { name: 'bankAccountType', example: 'CHECKING', description: 'CHECKING or SAVINGS' },
+    ],
+    beneficiaryRequired: true,
+    beneficiaryFields: {
+      phoneNumber: '+5491123456789',
+      documentType: 'CUIL',
+      documentNumber: '20-30123456-3',
+      address: { line1: 'Av. Corrientes 1234', city: 'Buenos Aires', postalCode: 'C1043', country: 'AR' },
+    },
+  },
+  CZK_ACCOUNT: {
+    accountType: 'CZK_ACCOUNT',
+    fields: [
+      { name: 'iban', example: 'CZ6508000000192000145399', description: 'Czech IBAN (24 characters)' },
+    ],
+    beneficiaryRequired: true,
+  },
+  PLN_ACCOUNT: {
+    accountType: 'PLN_ACCOUNT',
+    fields: [
+      { name: 'iban', example: 'PL61109010140000071219812874', description: 'Polish IBAN (28 characters)' },
+    ],
+    beneficiaryRequired: true,
+  },
+  SEK_ACCOUNT: {
+    accountType: 'SEK_ACCOUNT',
+    fields: [
+      { name: 'iban', example: 'SE4550000000058398257466', description: 'Swedish IBAN (24 characters)' },
     ],
     beneficiaryRequired: true,
   },
