@@ -31,48 +31,45 @@ A platform fee has two components, and you can use either or both:
 | Variable | `variableFeeBps` | Basis points (1 bps = 0.01%) of the sending amount, after fixed fees are deducted |
 | Fixed | `fixedFee` | A flat amount per transaction |
 
-Both are denominated in the **sending currency** and are charged on the sending side of the
-payment — your customer bears the fee as part of the transaction rather than you being
-billed for it separately. Which side absorbs it depends on `lockedCurrencySide`: lock the
-**sending** amount and your fee comes out of what the recipient receives; lock the
-**receiving** amount and the recipient still gets that amount, so the sender pays more.
+Grid collects your fee in the **sending currency** as part of the payment. With
+`lockedCurrencySide` set to `SENDING`, the recipient receives less. With `RECEIVING`,
+the sender pays more.
 
-Your fee is a separate fee, not a markup on the exchange rate. The quote's `exchangeRate` is
-fee-exclusive, and your fee appears only in `platformFeesIncluded`. To show your customers a
-single all-in rate, compute it in your own UI from `totalSendingAmount` and
-`totalReceivingAmount`.
+The quote's `exchangeRate` excludes fees. Grid includes your fee in `feesIncluded` and
+reports your share separately in `platformFeesIncluded`. To show customers an all-in
+rate, calculate it from `totalSendingAmount` and `totalReceivingAmount`.
 
 Fees are configured per **fee type**, which identifies the activity being charged:
 
 - `CROSS_CURRENCY_TRANSACTION` — a fee charged on transactions where the sending currency differs from the receiving currency
-- `RAIL` — a fee charged on any transaction that uses this payment rail
+- `RAIL` — a fee on payouts Grid sends over the specified rail
 - `DEBIT_CARD_FOREIGN_TRANSACTION` — a markup on the foreign transaction fee charged on a
   card purchase. See [Card foreign transaction fee markup](#card-foreign-transaction-fee-markup).
 
-Both payment fee types may apply to the same transaction, e.g. a cross-currency payment that goes out over ACH. Your platform will receive the sum of all applied fees.
+Both payment fees can apply to the same transaction. For example, if you configure a
+cross-currency fee and an ACH fee, you collect both on an eligible cross-currency ACH payout.
 
-<Info>
-**Current limits.** Cross-currency fees are supported for a **USD** sending currency
-only, and the fixed fee must be in that same currency — other currencies return
-`NOT_IMPLEMENTED`.
+### Supported currencies and rails
 
-Rail fees cover `ACH`, `ACH_SAME_DAY`, `RTP`, `FEDNOW` and `WIRE`, going `OUT`, with the fixed fee in USD.
-`ACH` and `ACH_SAME_DAY` are separate rails, so price each one with its own config.
-Anything else returns `NOT_IMPLEMENTED`.
+**Cross-currency fees** apply to eligible FX payments, on-ramps and off-ramps. Choose a
+`sourceCurrency` configured for your platform. Each payment provider your platform
+uses for that currency must support fee collection. Set `fixedFee.currency` to the
+sending currency, even if the fixed amount is zero.
 
-Standing fees apply to your whole platform, not to individual customers. To charge one
-customer differently, send `platformFeeOverride` on that customer's quotes, or set it on the
-sweep rule of their [rule-based account](/payouts-and-b2b/depositing-funds/rule-based-accounts).
+For example, on a supported **USDC to USD** off-ramp, set both `sourceCurrency` and
+`fixedFee.currency` to `USDC`. Grid credits your USDC platform account during settlement.
+For **USD to USDC**, use a separate configuration with both fields set to `USD`.
 
-Both are expanding — support for stablecoin sending currencies such as USDC is planned.
-Watch the [changelog](/changelog) rather than assuming today's limits are permanent.
-</Info>
+**Rail fees** apply to outbound payments only. Set `direction` to `OUT`, `originator`
+to `GRID` and `fixedFee.currency` to `USD`. You can configure fees for `ACH`,
+`ACH_SAME_DAY`, `RTP`, `FEDNOW` and `WIRE` by default. Configure `ACH` and
+`ACH_SAME_DAY` separately. Contact Lightspark to enable fees on other supported
+payout rails.
 
 <Note>
-A fee can only be charged on a transaction if you hold a platform internal account in that
-transaction's **sending currency** — that account is where the fee is credited. As more
-sending currencies become chargeable, add the matching platform account before you enable a
-fee for them.
+To collect a fee, you need a platform internal account in the **sending currency**.
+The payment route must also support platform fees. For example, payments funded
+from a Spark wallet or via Lightning don't support platform fees.
 </Note>
 
 ### How the amount is calculated
@@ -108,8 +105,12 @@ to, and yours reduces Grid's.
 
 ### Standing fees
 
-Standing fees apply to every matching transaction until you change them. Set them with
-`PATCH /config`:
+Standing fees apply across your platform until you change them. To price a customer
+differently, use a [per-transaction override](#per-transaction-overrides) or set
+`platformFeeOverride` on the sweep rule of their
+[rule-based account](/payouts-and-b2b/depositing-funds/rule-based-accounts).
+
+Set standing fees with `PATCH /config`.
 
 ```bash Set a standing platform fee
 curl -X PATCH 'https://api.lightspark.com/grid/2025-10-13/config' \
@@ -227,11 +228,11 @@ An override applies only to the quote it is sent on. It never changes your stand
 configuration, and it does not carry over to the next quote.
 </Warning>
 
-Overrides are rejected with a `400 INVALID_INPUT` when:
+If Grid returns `400 INVALID_INPUT` for an override, check the following requirements.
 
-- The quote's sending currency is not USD.
-- `platformFixedFee.currency` does not match the quote's sending currency.
-- Either value is negative, or `platformVariableFeeBps` is above `10000` (100%).
+- Your platform's fee configuration and the payment rail must support overrides for the currency pair.
+- `platformFixedFee.currency` must match the quote's sending currency, even if the amount is zero.
+- Both values must be nonnegative, and `platformVariableFeeBps` must be at most `10000` (100%).
 
 ## When fees are assessed
 
@@ -384,14 +385,13 @@ the destination, and execute it.
 
 ## Testing in sandbox
 
-Platform fees work end to end in sandbox, so you can verify your pricing before going
-live. Money movements are simulated, but fees are calculated and credited exactly as they
-are in production.
+Use sandbox to verify fee calculations and simulated credits before going live.
+Confirm that your production account and payment route support the fee you plan to charge.
 
 <Steps>
   <Step title="Confirm you have a platform account">
-    Call `GET /platform/internal-accounts?currency=USD`. If no account exists, fees have
-    nowhere to land and payments carrying them will fail.
+    Call `GET /platform/internal-accounts?currency=USD` for the USD example above.
+    For other payments, query the sending currency.
   </Step>
   <Step title="Configure a fee">
     `PATCH /config` with a `feeConfigs` entry, then `GET /config` to confirm it is active.
