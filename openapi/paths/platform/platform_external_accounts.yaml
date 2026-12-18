@@ -77,13 +77,13 @@ post:
             summary: Create external US bank account
             value:
               currency: USD
+              platformAccountId: ext_acc_123456
               accountInfo:
                 accountType: USD_ACCOUNT
                 accountNumber: "12345678901"
                 routingNumber: "021000021"
                 bankAccountType: CHECKING
                 bankName: Chase Bank
-                platformAccountId: ext_acc_123456
                 beneficiary:
                   beneficiaryType: INDIVIDUAL
                   fullName: John Doe
