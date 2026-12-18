@@ -1,6 +1,6 @@
 {
   "files": {
-    "README.md": "2523841cd58729d18ee062e0527f57b4749c9ee761b1b9d301940ac8c36d5395",
+    "README.md": "ef02b928ddc918b1f036d2fb12a041333d84ec7c6ed789c5b11c1ed383c31090",
     "components/schemas/ach/AchReturnRate.yaml": "35353a26c54a062b5e673c54a727b2c0fa08e6ee14c36072d2b49fe22a5a7be3",
     "components/schemas/ach/AchReturnRateMetric.yaml": "52741988cd610bda011030c60ead2df069ba9c80d36ce429792a32b081a34c95",
     "components/schemas/ach/AchReturnRateThresholdState.yaml": "20585cec53e477cc70da9357af773df4d7ebd3d1322d393a9faa418c40b6204f",
