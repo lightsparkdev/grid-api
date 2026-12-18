@@ -42,7 +42,7 @@ rate, calculate it from `totalSendingAmount` and `totalReceivingAmount`.
 Fees are configured per **fee type**, which identifies the activity being charged:
 
 - `CROSS_CURRENCY_TRANSACTION` — a fee charged on transactions where the sending currency differs from the receiving currency
-- `RAIL` — a fee on payouts Grid sends over the specified rail
+- `RAIL` — a fee charged when a payout uses the specified rail
 - `DEBIT_CARD_FOREIGN_TRANSACTION` — a markup on the foreign transaction fee charged on a
   card purchase. See [Card foreign transaction fee markup](#card-foreign-transaction-fee-markup).
 
@@ -51,13 +51,13 @@ cross-currency fee and an ACH fee, you collect both on an eligible cross-currenc
 
 ### Supported currencies and rails
 
-**Cross-currency fees** apply to eligible FX payments, on-ramps and off-ramps. Choose a
-`sourceCurrency` configured for your platform. Each payment provider your platform
-uses for that currency must support fee collection. Set `fixedFee.currency` to the
-sending currency, even if the fixed amount is zero.
+**Cross-currency fees** apply to eligible FX payments, on-ramps and off-ramps. Set
+`sourceCurrency` and `fixedFee.currency` to the sending currency, even if the fixed
+amount is zero. When you enable a fee, `PATCH /config` returns `400 INVALID_INPUT`
+if your platform isn't configured for that currency or can't collect fees in it.
 
-For example, on a supported **USDC to USD** off-ramp, set both `sourceCurrency` and
-`fixedFee.currency` to `USDC`. Grid credits your USDC platform account during settlement.
+For example, on a supported **USDC to USD** off-ramp, set both fields to `USDC`.
+Grid credits your USDC platform account during settlement.
 For **USD to USDC**, use a separate configuration with both fields set to `USD`.
 
 **Rail fees** apply to outbound payments only. Set `direction` to `OUT`, `originator`
@@ -65,6 +65,10 @@ to `GRID` and `fixedFee.currency` to `USD`. You can configure fees for `ACH`,
 `ACH_SAME_DAY`, `RTP`, `FEDNOW` and `WIRE` by default. Configure `ACH` and
 `ACH_SAME_DAY` separately. Contact Lightspark to enable fees on other supported
 payout rails.
+
+Grid matches fees to the rail it uses for the payout. For example, if you request
+`BANK_TRANSFER` and Grid routes the payout over `SEPA_INSTANT`, configure the fee on
+`SEPA_INSTANT`. Check `platformFeesIncluded` on the quote before you execute it.
 
 <Note>
 To collect a fee, you need a platform internal account in the **sending currency**.
@@ -109,6 +113,8 @@ Standing fees apply across your platform until you change them. To price a custo
 differently, use a [per-transaction override](#per-transaction-overrides) or set
 `platformFeeOverride` on the sweep rule of their
 [rule-based account](/payouts-and-b2b/depositing-funds/rule-based-accounts).
+An override replaces **both the fixed fee and the variable rate**. Supply both
+fields and set any component you want to waive to zero.
 
 Set standing fees with `PATCH /config`.
 
@@ -189,10 +195,10 @@ deactivated and stops applying to new transactions:
 
 ### Per-transaction overrides
 
-For promotions, negotiated rates, or VIP pricing, you can override your fee on a single
-transaction by passing `platformFeeOverride` when you create the quote. The override
-**replaces** every platform fee that would otherwise have applied to that transaction —
-it is not added to your standing fee.
+Pass `platformFeeOverride` when you create a quote to replace all platform fees
+that would apply to that transaction. For example, suppose your standing fee is
+30 bps plus 50 cents. The example below sets your platform fee to 10 bps and
+waives the 50 cents by setting `platformFixedFee.amount` to `0`.
 
 ```bash Quote with a discounted platform fee
 curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes' \
@@ -219,13 +225,13 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes' \
   }'
 ```
 
-Both `platformFixedFee` and `platformVariableFeeBps` are **required** inside the override
-object — pass `0` for a component you want to waive. To waive your fee entirely on a
-transaction, send `0` for both.
+Both `platformFixedFee` and `platformVariableFeeBps` are **required**. To charge
+only a fixed fee, set `platformVariableFeeBps` to `0`. To waive your entire fee,
+set both the amount and rate to `0`.
 
 <Warning>
-An override applies only to the quote it is sent on. It never changes your standing
-configuration, and it does not carry over to the next quote.
+A quote override applies only to that quote. A sweep rule override applies to every
+sweep until you change or remove it. Neither changes your standing configuration.
 </Warning>
 
 If Grid returns `400 INVALID_INPUT` for an override, check the following requirements.
