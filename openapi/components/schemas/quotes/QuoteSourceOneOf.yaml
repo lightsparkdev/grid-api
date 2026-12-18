@@ -2,9 +2,13 @@ oneOf:
   - $ref: ./AccountQuoteSource.yaml
   - $ref: ./RealtimeFundingQuoteSource.yaml
   - $ref: ./CardQuoteSource.yaml
+  - $ref: ./ApplePayQuoteSource.yaml
+  - $ref: ./GooglePayQuoteSource.yaml
 discriminator:
   propertyName: sourceType
   mapping:
     ACCOUNT: ./AccountQuoteSource.yaml
     REALTIME_FUNDING: ./RealtimeFundingQuoteSource.yaml
     CARD: ./CardQuoteSource.yaml
+    APPLE_PAY: ./ApplePayQuoteSource.yaml
+    GOOGLE_PAY: ./GooglePayQuoteSource.yaml

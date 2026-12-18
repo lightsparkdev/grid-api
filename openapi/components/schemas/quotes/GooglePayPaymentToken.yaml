@@ -1,0 +1,26 @@
+title: Google Pay
+type: object
+description: >-
+  The Google Pay payment token for this quote. A wallet token is short-lived
+  and can be used once, so send it promptly after the customer authorizes the
+  payment in Google Pay.
+required:
+  - walletType
+  - token
+properties:
+  walletType:
+    type: string
+    enum:
+      - GOOGLE_PAY
+    description: Discriminator value identifying a Google Pay token.
+    example: GOOGLE_PAY
+  token:
+    type: string
+    minLength: 1
+    maxLength: 16384
+    description: >-
+      The opaque `paymentMethodData.tokenizationData.token` string Google Pay
+      returned. For `PAYMENT_GATEWAY` tokenization, this is typically a
+      serialized JSON document: send the string unmodified, without parsing
+      and re-serializing it.
+    example: '{"signature":"MEQCIH6Q4OwQ0jAceFEkGF0JID6sJNXxOEi4r+mA7biRxqBQAiAondqoUpU/bdsrAOpZIsrHQS9nwiiNwOrr24RyPeHA0Q==","intermediateSigningKey":{"signedKey":"{\"keyValue\":\"MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE...\",\"keyExpiration\":\"1798761600000\"}","signatures":["MEUCIQD..."]},"protocolVersion":"ECv2","signedMessage":"{\"encryptedMessage\":\"ZW5jcnlwdGVkTWVzc2FnZQ==\",\"ephemeralPublicKey\":\"ZXBoZW1lcmFsUHVibGljS2V5\",\"tag\":\"c2lnbmF0dXJl\"}"}'

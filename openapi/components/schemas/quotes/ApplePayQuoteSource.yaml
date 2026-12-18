@@ -1,0 +1,51 @@
+title: Apple Pay
+allOf:
+  - $ref: ./BaseQuoteSource.yaml
+  - type: object
+    required:
+      - sourceType
+      - customerId
+      - currency
+    properties:
+      sourceType:
+        type: string
+        enum:
+          - APPLE_PAY
+      customerId:
+        type: string
+        description: >-
+          The customer on whose behalf the quote is created, who pays with a
+          card from their Apple Pay wallet.
+        example: Customer:019542f5-b3e7-1d02-0000-000000000010
+      currency:
+        type: string
+        description: >-
+          Currency code charged to the card. Cards are charged in `EUR`; any
+          other currency is refused with `400 INVALID_INPUT`.
+        example: EUR
+    description: >-
+      Not yet available: Grid refuses an `APPLE_PAY` source with
+      `400 INVALID_INPUT`.
+
+
+      Fund the quote with a one-time charge to a card the customer picks in
+      Apple Pay. Your app or website presents Apple Pay itself; Grid never
+      shows a wallet interface. The destination can be any account the
+      customer can fund, as with a `CARD` source.
+
+
+      The quote carries a `walletConfig` with the values to put in the Apple
+      Pay payment request. Once the quote's `requirements` list is empty,
+      request Apple Pay authorization from the customer, collecting the
+      billing name and full billing address. Then call
+      `POST /quotes/{quoteId}/execute` with `walletPayment` carrying the
+      resulting `token` and `cardholder` details.
+      `immediatelyExecute: true` is not supported with an `APPLE_PAY` source,
+      because the wallet token is sent on execute.
+
+
+      Apple Pay authenticates the customer on the device, so an `APPLE_PAY`
+      quote never enters `PENDING_AUTHORIZATION` for a card issuer check and
+      never carries a `cardAuthentication`. A declined charge fails the quote
+      with a `failureReason`. Once the card is charged, the payment is
+      `PROCESSING` until it is delivered.

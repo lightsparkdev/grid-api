@@ -1,0 +1,32 @@
+type: object
+description: >-
+  Payment token and cardholder details returned by Apple Pay or Google Pay,
+  sent when executing an `APPLE_PAY` or `GOOGLE_PAY` quote.
+required:
+  - token
+  - cardholder
+properties:
+  token:
+    $ref: ./WalletPaymentTokenOneOf.yaml
+    description: >-
+      The payment token returned by Apple Pay or Google Pay. `walletType`
+      must match the quote's `source.sourceType`. A wallet token is short-lived
+      and can be used once: send it promptly after the customer authorizes the
+      payment. To retry a call that timed out or whose response was lost, send
+      the same body with the same `Idempotency-Key`. If the request fails
+      schema validation (`400 INVALID_INPUT`), the token is not processed;
+      after any other refusal (such as `400 CARDHOLDER_DETAILS_REQUIRED` or a
+      declined charge), the token cannot be reused, so request a new payment
+      authorization in Apple Pay or Google Pay.
+  cardholder:
+    $ref: ./WalletCardholder.yaml
+    description: >-
+      The cardholder's details collected through Apple Pay or Google Pay.
+      Omitting required schema fields (`fullName`, `address.line1`,
+      `address.city`, or `address.country`) fails validation with
+      `400 INVALID_INPUT`. Missing conditional details (such as
+      `walletPayment.cardholder.address.state`,
+      `walletPayment.cardholder.address.postalCode`, or
+      `walletPayment.cardholder.birthDate`) is refused with
+      `400 CARDHOLDER_DETAILS_REQUIRED` and a `WALLET_PAYMENT_DETAILS`
+      requirement naming the missing `walletPayment.cardholder` fields.

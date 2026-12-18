@@ -1,0 +1,33 @@
+type: object
+description: >-
+  The `paymentData` member of the Apple Pay payment token. On the web, pass
+  `ApplePayPayment.token.paymentData` unchanged. In an iOS app,
+  `PKPaymentToken.paymentData` is UTF-8 JSON bytes (`Data`): parse that JSON
+  into this object without decrypting or altering any member values.
+required:
+  - version
+  - data
+  - signature
+  - header
+properties:
+  version:
+    type: string
+    enum:
+      - EC_v1
+      - RSA_v1
+    description: The version of the Apple Pay payment token format.
+    example: EC_v1
+  data:
+    type: string
+    minLength: 1
+    maxLength: 16384
+    description: The encrypted payment data, base64-encoded.
+    example: 4OZho15e9Yp5K0EtKergKzeRpPAjnKHwmSNnagxhjwhKQ5d29sfTXjdbh1CtTJ4DYjsD6kfulNUnYmBTsruphBz7RRVI1WI8P0LrmfTnImjcq1mi
+  signature:
+    type: string
+    minLength: 1
+    maxLength: 16384
+    description: The signature of the payment and header data, base64-encoded.
+    example: MIAGCSqGSIb3DQEHAqCAMIACAQExDzANBglghkgBZQMEAgEFADCABgkqhkiG9w0BBwEAAKCAMIID4jCCA4igAwIBAgIIJEPyqAad9XcwCgYIKoZIzj0EAwIwejEuMCwGA1UEAwwlQXBwbGUg
+  header:
+    $ref: ./ApplePayPaymentDataHeader.yaml

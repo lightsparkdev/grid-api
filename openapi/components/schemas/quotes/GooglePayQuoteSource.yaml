@@ -1,0 +1,73 @@
+title: Google Pay
+allOf:
+  - $ref: ./BaseQuoteSource.yaml
+  - type: object
+    required:
+      - sourceType
+      - customerId
+      - currency
+      - returnUrl
+    properties:
+      sourceType:
+        type: string
+        enum:
+          - GOOGLE_PAY
+      customerId:
+        type: string
+        description: >-
+          The customer on whose behalf the quote is created, who pays with a
+          card from their Google Pay wallet.
+        example: Customer:019542f5-b3e7-1d02-0000-000000000010
+      currency:
+        type: string
+        description: >-
+          Currency code charged to the card. Cards are charged in `EUR`; any
+          other currency is refused with `400 INVALID_INPUT`.
+        example: EUR
+      returnUrl:
+        type: string
+        format: uri
+        pattern: '^https://'
+        maxLength: 1024
+        description: >-
+          The `https` page the customer's browser returns to after the card
+          issuer's authentication check (see `cardAuthentication` on the quote).
+          A card saved to the customer's Google account, as opposed to one
+          provisioned on their device, may need that check, and the card is
+          known only once the customer picks it in Google Pay, so every
+          `GOOGLE_PAY` quote names a return page. The URL must match an entry
+          on the platform's return URL allow-list. Any other URL is refused
+          with `400 INVALID_INPUT`. To add entries to the allow-list, contact
+          Grid support with the return pages to register before creating
+          wallet quotes. Grid adds a `quoteId` query parameter naming this
+          quote and keeps any query parameters already present, so one page can
+          serve every quote. Reaching this page does not mean the charge
+          succeeded: read the outcome from `GET /quotes/{quoteId}` or the payment
+          webhooks. Ignore any other query parameters added on the way back.
+        example: https://app.example.com/add-funds/return
+    description: >-
+      Not yet available: Grid refuses a `GOOGLE_PAY` source with
+      `400 INVALID_INPUT`.
+
+
+      Fund the quote with a one-time charge to a card the customer picks in
+      Google Pay. Your app or website presents Google Pay itself; Grid never
+      shows a wallet interface. The destination can be any account the
+      customer can fund, as with a `CARD` source.
+
+
+      The quote carries a `walletConfig` with the values to put in the Google
+      Pay payment request. Once the quote's `requirements` list is empty,
+      request Google Pay authorization from the customer, collecting the
+      billing name and full billing address. Then call
+      `POST /quotes/{quoteId}/execute` with `walletPayment` carrying the
+      resulting `token` and `cardholder` details.
+      `immediatelyExecute: true` is not supported with a `GOOGLE_PAY` source,
+      because the wallet token is sent on execute.
+
+
+      The card issuer may ask the customer to authenticate the charge: the
+      quote then has status `PENDING_AUTHORIZATION` and carries a
+      `cardAuthentication`. A declined charge fails the quote with a
+      `failureReason`. Once the card is charged, the payment is `PROCESSING`
+      until it is delivered.

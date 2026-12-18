@@ -222,9 +222,10 @@ overrides:
 
   # Enum values that cannot become a component schema because they would fail
   # enum-values-upper-snake-case: WebAuthn transport names, the Bitcoin message
-  # signature scheme names, and the wallet operation names are lowercase by
-  # their own standards.
+  # signature scheme names, the wallet operation names, and the Apple Pay
+  # payment token versions are spelled by their own standards.
   - files:
+      - "openapi.yaml#/components/schemas/ApplePayPaymentData/properties/version/enum"
       - "openapi.yaml#/components/schemas/OwnershipVerifyRequest/properties/signatureScheme/enum"
       - "openapi.yaml#/components/schemas/PasskeyAttestation/properties/transports/items/enum"
       - "openapi.yaml#/components/schemas/WalletOperationCompletedData/properties/operationType/enum"

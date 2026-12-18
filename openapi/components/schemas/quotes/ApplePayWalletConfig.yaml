@@ -1,0 +1,101 @@
+title: Apple Pay
+type: object
+description: >-
+  Grid-supplied values for the Apple Pay payment request. Excluding
+  `walletType` (the Grid discriminator), copy each field into the matching
+  `ApplePayPaymentRequest` or `PKPaymentRequest` field unchanged, and set
+  `total.amount` to `amount` alongside your own `total.label`. Your
+  integration supplies `total.label`, the merchant identifier, and the web
+  merchant validation session (`onvalidatemerchant`). Your Apple Merchant ID
+  must use a Payment Processing certificate provisioned from Grid's CSR during
+  onboarding so Grid can decrypt `paymentData`. Only debit cards on
+  `supportedNetworks` are accepted: credit and prepaid cards are refused.
+required:
+  - walletType
+  - supportedNetworks
+  - merchantCapabilities
+  - requiredBillingContactFields
+  - countryCode
+  - currencyCode
+  - amount
+properties:
+  walletType:
+    type: string
+    enum:
+      - APPLE_PAY
+    description: Discriminator value identifying an Apple Pay configuration.
+    example: APPLE_PAY
+  supportedNetworks:
+    type: array
+    minItems: 1
+    maxItems: 20
+    description: >-
+      The payment networks Apple Pay may offer, as Apple Pay network names.
+    items:
+      type: string
+      maxLength: 32
+    example:
+      - visa
+      - masterCard
+  merchantCapabilities:
+    type: array
+    minItems: 1
+    maxItems: 10
+    description: >-
+      The capabilities the payment request declares. `supportsDebit` without
+      `supportsCredit` limits Apple Pay to debit cards.
+    items:
+      type: string
+      maxLength: 32
+    example:
+      - supports3DS
+      - supportsDebit
+  requiredBillingContactFields:
+    type: array
+    minItems: 1
+    maxItems: 10
+    description: >-
+      The billing contact fields Apple Pay must collect. Send what the
+      customer enters as `walletPayment.cardholder` on execute.
+    items:
+      type: string
+      maxLength: 32
+    example:
+      - name
+      - postalAddress
+  countryCode:
+    type: string
+    minLength: 2
+    maxLength: 2
+    description: The merchant's country, as an ISO 3166-1 alpha-2 code.
+    example: IE
+  currencyCode:
+    type: string
+    minLength: 3
+    maxLength: 3
+    description: >-
+      The currency of the charge, as an ISO 4217 code. Matches the quote
+      source's `currency`.
+    example: EUR
+  amount:
+    type: string
+    pattern: '^[0-9]+(\.[0-9]+)?$'
+    maxLength: 32
+    description: >-
+      The fee-inclusive charge amount for `total.amount`, formatted as a
+      decimal string in major units of `currencyCode` (matching the quote's
+      `totalSendingAmount`). Pass it unchanged; a token whose authorized
+      amount does not match the quote is refused.
+    example: '100.00'
+  applicationData:
+    type: string
+    format: byte
+    maxLength: 1024
+    description: >-
+      Base64 value that binds the Apple Pay payment request to this quote.
+      When present, pass it as the payment request's `applicationData` (as
+      this base64 string for Apple Pay JS, or decoded to raw bytes for PassKit
+      `PKPaymentRequest`). When Grid sets `applicationData` on the quote, a
+      token with a missing or mismatched `header.applicationData` hash is
+      refused.
+    example: eyJxdW90ZUlkIjoiUXVvdGU6MDE5NTQyZjUifQ==

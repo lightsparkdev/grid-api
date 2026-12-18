@@ -210,7 +210,10 @@ post:
         `ACTIVE` external cards, a currency other than `EUR`, and a
         `returnUrl` that is not on the platform's allow-list. Returned with
         `CARD_COUNTRY_NOT_SUPPORTED` when the card's issuing country cannot
-        fund quotes.
+        fund quotes. For an `APPLE_PAY` or `GOOGLE_PAY` source they include
+        `immediatelyExecute: true` and a currency other than `EUR`, and for a
+        `GOOGLE_PAY` source a `returnUrl` that is not on the platform's
+        allow-list.
       content:
         application/json:
           schema:

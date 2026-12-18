@@ -1,8 +1,10 @@
 type: object
 description: >-
-  Optional body for executing a quote. Only needed to request a specific Strong
-  Customer Authentication factor (`scaFactor`) for the challenge this call
-  issues; omit the body entirely otherwise.
+  Optional body for executing a quote. Send `walletPayment` to execute an
+  `APPLE_PAY` or `GOOGLE_PAY` quote; sending it on any other quote is refused
+  with `400 INVALID_INPUT`. Send `scaFactor` to request a specific Strong
+  Customer Authentication factor for the challenge this call issues. Omit the
+  body entirely when none of these apply.
 properties:
   scaFactor:
     $ref: ../sca/ScaFactor.yaml
@@ -12,3 +14,9 @@ properties:
       (e.g. EU); ignored otherwise. Valid values for a per-transaction challenge
       are `SMS_OTP` (default) and `PASSKEY` — `TOTP` cannot carry the required
       dynamic linking and is rejected here. Omit to default to `SMS_OTP`.
+  walletPayment:
+    $ref: ./WalletPayment.yaml
+    description: >-
+      The payment token and cardholder details returned by Apple Pay or Google
+      Pay. Required when the quote's source is `APPLE_PAY` or `GOOGLE_PAY`;
+      refused with `400 INVALID_INPUT` on any other quote.

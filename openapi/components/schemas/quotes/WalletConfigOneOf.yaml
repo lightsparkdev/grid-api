@@ -1,0 +1,13 @@
+oneOf:
+  - $ref: ./ApplePayWalletConfig.yaml
+  - $ref: ./GooglePayWalletConfig.yaml
+discriminator:
+  propertyName: walletType
+  mapping:
+    APPLE_PAY: ./ApplePayWalletConfig.yaml
+    GOOGLE_PAY: ./GooglePayWalletConfig.yaml
+description: >-
+  The Grid-supplied values to put in the Apple Pay or Google Pay payment
+  request for an `APPLE_PAY` or `GOOGLE_PAY` quote. `walletType` matches the
+  quote's `source.sourceType`. Only debit cards on the listed networks are
+  accepted: credit and prepaid cards are refused.

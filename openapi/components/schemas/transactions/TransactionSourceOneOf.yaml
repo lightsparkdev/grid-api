@@ -3,6 +3,8 @@ oneOf:
   - $ref: ./UmaAddressTransactionSource.yaml
   - $ref: ./RealtimeFundingTransactionSource.yaml
   - $ref: ./CardTransactionSource.yaml
+  - $ref: ./ApplePayTransactionSource.yaml
+  - $ref: ./GooglePayTransactionSource.yaml
 discriminator:
   propertyName: sourceType
   mapping:
@@ -10,3 +12,5 @@ discriminator:
     UMA_ADDRESS: ./UmaAddressTransactionSource.yaml
     REALTIME_FUNDING: ./RealtimeFundingTransactionSource.yaml
     CARD: ./CardTransactionSource.yaml
+    APPLE_PAY: ./ApplePayTransactionSource.yaml
+    GOOGLE_PAY: ./GooglePayTransactionSource.yaml
