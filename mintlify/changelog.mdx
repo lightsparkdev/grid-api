@@ -18,6 +18,13 @@ and test both approval and decline with the [sandbox simulator](/cards/platform-
 SMS remains the default. Contact Lightspark to enable in-app challenges for your
 sandbox or production platform.
 
+## Shared spending limits for card groups
+
+Use `POST /cards/groups` to set one daily, weekly, or monthly budget across
+cards on the same funding account. Assign cards with `cardGroupId` at issuance
+or with `PATCH /cards/{id}`. Moving a card recalculates both groups' usage
+from their current members. See [Card groups](/cards/card-management/card-groups).
+
 ## International wire deposits in EUR
 
 Internal accounts that receive international wires can now accept EUR wires as well as
