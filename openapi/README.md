@@ -8,6 +8,10 @@ This readme is a continually evolving document meant to provide API design best 
 
 ---
 
+## Where this spec comes from
+
+The files in this directory are generated upstream and published here. Pull requests that change them are welcome; the team mirrors accepted edits upstream, so follow these guidelines as you would for any other change.
+
 ## OpenAPI schema version
 
 This guide uses [OpenAPI schema 3.1](https://spec.openapis.org/oas/v3.1.0.html).

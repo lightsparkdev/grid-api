@@ -37,6 +37,8 @@ You can generate a new API token and client secret at any time in the Grid dashb
 
 The API is documented using the OpenAPI 3.1 specification. The full schema is available in the `openapi.yaml` file in this repository.
 
+The spec in `openapi/` is generated upstream and published here. Pull requests that change it are welcome; the team mirrors accepted edits upstream so later publishes keep them.
+
 ### Documentation Format
 
 You can view the API documentation in two formats:
