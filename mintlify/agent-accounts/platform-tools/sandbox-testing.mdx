@@ -77,6 +77,7 @@ The last three characters of `merchant.descriptor` (1 to 25 characters) choose t
 | `003` | Declined, `CARD_NOT_ACTIVE`; use against a `FROZEN` card |
 | `005` | Delayed pull (about 30 seconds), exercising `PENDING` to `CONFIRMED` |
 | `006` | Pull succeeds but the confirmation reports `FAILED` |
+| `007` | Declined, `BLOCKED`, as for an authorization assessed as high risk |
 | Anything else | Approved |
 
 Use them to check how your product shows an agent's card charges and declines, including charges above the agent's limits or spending pool. The other simulators under `/sandbox/cards/{id}/simulate/...` cover clearing, returns, reversals and disputes.
