@@ -236,6 +236,8 @@ You can use in-app 3DS in sandbox. For production, contact Lightspark to
 enable it for your platform. Use a server-side API key with manage permission
 and [configure your webhook endpoint](/api-reference/webhooks) first.
 
+<Steps>
+<Step title="Enable webhook delivery">
 Enable in-app challenges with `PATCH /config`. Check that the response shows
 `WEBHOOK` under `cardConfigs.threeDsChallengeMethod`.
 
@@ -245,21 +247,32 @@ curl -X PATCH "$GRID_BASE_URL/config" \
   -H "Content-Type: application/json" \
   -d '{"cardConfigs":{"threeDsChallengeMethod":"WEBHOOK"}}'
 ```
+</Step>
 
-1. Verify the signature on [`CARD.THREE_DS_CHALLENGE`](/cards/platform-tools/webhooks),
-   save the challenge, and return HTTP 200 promptly. The webhook response
-   acknowledges delivery. Use `data.id` to avoid prompting twice.
-2. Authenticate the person assigned to `data.cardId` in your app. For an
-   employee card, `customerId` can identify the business. Check the card
-   assignment before showing purchase details.
-3. Show the merchant, amount, currency, and last four digits. Divide `amount`
-   by `10` raised to `currencyExponent`. For example, `1875` with exponent
-   `2` in USD means $18.75. Offer **Approve** and **Decline**. If
-   `canApprove` is false, details are incomplete and only **Decline** is
-   available.
-4. Send the cardholder's explicit choice from your server before `expiresAt`.
-   Set `CARD_ID` to `data.cardId` and `CHALLENGE_ID` to `data.id`. Use
-   `DECLINE` if the cardholder declined.
+<Step title="Acknowledge the challenge">
+Verify the signature on [`CARD.THREE_DS_CHALLENGE`](/cards/platform-tools/webhooks),
+save the challenge, and return HTTP 200 promptly. This acknowledges delivery.
+Use `data.id` to avoid prompting twice.
+</Step>
+
+<Step title="Authenticate the cardholder">
+Authenticate the person assigned to `data.cardId` in your app. For an
+employee card, `customerId` can identify the business. Check the card
+assignment before showing purchase details.
+</Step>
+
+<Step title="Show the purchase details">
+Show the merchant, amount, currency, and last four digits. Divide `amount`
+by `10` raised to `currencyExponent`. For example, `1875` with exponent
+`2` in USD means $18.75. Offer **Approve** and **Decline**. If
+`canApprove` is false, details are incomplete and only **Decline** is
+available.
+</Step>
+
+<Step title="Submit the cardholder’s decision">
+Send the explicit choice from your server before `expiresAt`. Set `CARD_ID`
+to `data.cardId` and `CHALLENGE_ID` to `data.id`. Use `APPROVE` only
+after the cardholder approves. Send `DECLINE` if they decline.
 
 ```bash
 curl -i -X POST "$GRID_BASE_URL/cards/$CARD_ID/3ds-challenges/$CHALLENGE_ID/respond" \
@@ -270,6 +283,8 @@ curl -i -X POST "$GRID_BASE_URL/cards/$CARD_ID/3ds-challenges/$CHALLENGE_ID/resp
 
 A `204` confirms the decision. After approval, direct the cardholder back
 to checkout. The purchase still requires payment authorization.
+</Step>
+</Steps>
 
 If the app missed a notification, call `GET /cards/{id}/3ds-challenges`
 to retrieve pending challenges for that card. Remove expired prompts.
@@ -278,8 +293,10 @@ has left the pending list. A `409` indicates a conflicting decision or an
 attempt to approve incomplete details. Stop on `404` and return to checkout.
 
 Set `threeDsChallengeMethod` to `SMS` to return to hosted reviews for new
-purchases. Switching methods doesn't send a second prompt for an existing
-purchase. Try the [sandbox walkthrough](/cards/platform-tools/sandbox-testing#simulate-a-3ds-challenge)
+purchases. Keep handling pending in-app challenges until they expire.
+Changing the delivery method doesn't send a second prompt.
+
+Try the [sandbox walkthrough](/cards/platform-tools/sandbox-testing#simulate-a-3ds-challenge)
 before enabling in-app challenges in production.
 
 ## Revealing the PAN

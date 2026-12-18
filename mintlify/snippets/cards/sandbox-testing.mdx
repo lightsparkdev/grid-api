@@ -25,6 +25,8 @@ Use a US-issued sandbox card with [in-app challenges enabled](/cards/card-manage
 Set `CARD_ID` to its full `Card:` identifier. The simulator takes an amount
 in USD cents.
 
+<Steps>
+<Step title="Create a challenge">
 ```bash
 curl -X POST "$GRID_BASE_URL/sandbox/cards/$CARD_ID/simulate/3ds-challenge" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
@@ -32,14 +34,23 @@ curl -X POST "$GRID_BASE_URL/sandbox/cards/$CARD_ID/simulate/3ds-challenge" \
   -d '{"merchantName":"Example Market","amount":1875}'
 ```
 
-1. Check for a `200` response and a `CARD.THREE_DS_CHALLENGE` webhook.
-   The response `id` matches the webhook's `data.id`. The challenge expires
-   in ten minutes.
-2. Confirm your app shows Example Market and $18.75. Approve the purchase
-   and [submit the decision](/cards/card-management/issuing-cards#collect-a-decision-in-your-app).
-   Expect `204` and confirm the challenge disappears from the pending list.
-3. Create a fresh challenge to test declining. Send `DECLINE` for the new ID.
-   Trying to reverse the original approval returns `409` before expiry.
+Check for a `200` response and a `CARD.THREE_DS_CHALLENGE` webhook.
+The response `id` matches the webhook's `data.id`. The challenge expires
+in ten minutes.
+</Step>
+
+<Step title="Test approval">
+Confirm your app shows Example Market and $18.75. Approve the purchase
+and [submit the decision](/cards/card-management/issuing-cards#collect-a-decision-in-your-app).
+Expect `204` and confirm the challenge disappears from the pending list.
+</Step>
+
+<Step title="Test a decline">
+Create a fresh challenge and send `DECLINE` for the new ID. Expect
+`204` again. Trying to reverse the original approval returns `409`
+before expiry.
+</Step>
+</Steps>
 
 This test creates no transaction, places no hold, and sends no SMS.
 
