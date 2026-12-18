@@ -25691,7 +25691,7 @@ components:
         registrationNumber:
           type: string
           maxLength: 100
-          description: Business registration number
+          description: Business registration number. For US businesses, this is the state-issued file or document number from the state business registry, not the EIN. Put the EIN in taxId.
           example: '5523041'
         incorporatedOn:
           type: string
