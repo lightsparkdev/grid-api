@@ -290,6 +290,8 @@ paths:
     $ref: paths/exchange-rates/exchange_rates.yaml
   /discoveries:
     $ref: paths/discoveries/discoveries.yaml
+  /corridors:
+    $ref: paths/discoveries/corridors.yaml
   /customers:
     $ref: paths/customers/customers.yaml
   /customers/{customerId}:
