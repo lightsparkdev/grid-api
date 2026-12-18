@@ -14,6 +14,9 @@ to your platform internal account.
 Your fee is **additive**: it sits on top of the fees Grid charges you, and the two are
 never netted against each other.
 
+To charge a customer outside any payment, such as a monthly account fee, see
+[Customer fees](#customer-fees).
+
 <Note>
 Configuring your own fee does not change Grid's **rates** — Grid's variable rate and fixed
 fee stay exactly as contracted. It can still change the **absolute amount** Grid collects,
@@ -48,6 +51,8 @@ Fees are configured per **fee type**, which identifies the activity being charge
 - `RAIL` — a fee charged on any transaction that uses this payment rail
 - `DEBIT_CARD_FOREIGN_TRANSACTION` — a markup on the foreign transaction fee charged on a
   card purchase. See [Card foreign transaction fee markup](#card-foreign-transaction-fee-markup).
+- `CUSTOMER_FEE` — a fixed fee you charge a customer outside any payment. See
+  [Customer fees](#customer-fees).
 
 Both payment fee types may apply to the same transaction, e.g. a cross-currency payment that goes out over ACH. Your platform will receive the sum of all applied fees.
 
@@ -136,6 +141,8 @@ curl -X PATCH 'https://api.lightspark.com/grid/2025-10-13/config' \
 - Only the keys you send are touched. Configs you omit are left unchanged.
 - Omitting `feeConfigs` entirely leaves all your fee configuration unchanged.
 - There is at most one active config per key.
+- A `CUSTOMER_FEE` entry can only change the amount of a fee Lightspark has registered. See
+  [Change a fee's amount](#change-a-fees-amount).
 
 A rail fee looks like this:
 
@@ -489,6 +496,132 @@ The card transaction's `fees` lists your markup as its own entry with
 In sandbox, card transactions list your markup in `fees`, but it is not credited to your
 platform internal account.
 </Note>
+
+## Customer fees
+
+A customer fee is a fee you charge a customer outside any payment, such as a monthly account
+fee. You charge it when you choose, and Grid moves it from the customer's USD internal
+account to your platform's fee account.
+
+### Registered fees
+
+Customer fees are registered by Lightspark for your platform. Each one is a `CUSTOMER_FEE`
+entry in `feeConfigs` on `GET /config`, with a `code`, a `name`, the `customerType` it applies
+to, and two amounts in USD. `fixedFee` is what a charge takes. `maxFixedFee` is the most the
+fee can charge: the amount in the fee schedule your customers agreed to. `GET /config` also
+returns `feeAccountId`, the platform account every customer fee is paid into. It is your
+platform's USD internal account, and it is read-only: `PATCH /config` does not accept it.
+
+```json GET /config (excerpt)
+{
+  "feeAccountId": "InternalAccount:019542f5-b3e7-1d02-0000-000000000010",
+  "feeConfigs": [
+    {
+      "feeType": "CUSTOMER_FEE",
+      "code": "monthly_maintenance",
+      "name": "Monthly account fee",
+      "customerType": "INDIVIDUAL",
+      "fixedFee": { "amount": 395, "currency": "USD" },
+      "maxFixedFee": { "amount": 395, "currency": "USD" }
+    }
+  ]
+}
+```
+
+### Change a fee's amount
+
+You can lower a registered fee, and raise it again up to `maxFixedFee`, with `PATCH /config`.
+Send the entry as `GET /config` returns it, with a new `fixedFee.amount`:
+
+```bash Lower a customer fee
+curl -X PATCH 'https://api.lightspark.com/grid/2025-10-13/config' \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "feeConfigs": [
+      {
+        "feeType": "CUSTOMER_FEE",
+        "code": "monthly_maintenance",
+        "name": "Monthly account fee",
+        "customerType": "INDIVIDUAL",
+        "fixedFee": { "amount": 200, "currency": "USD" }
+      }
+    ]
+  }'
+```
+
+The new amount applies to fees charged from then on. Fees already charged keep their amount.
+The request is refused with `400 INVALID_INPUT` when the fee is not registered, when the amount
+is 0 or above `maxFixedFee`, or when anything other than `fixedFee.amount` differs from the
+registered fee. To register a new fee, remove one, or raise `maxFixedFee`, contact Lightspark.
+
+### Charge a fee
+
+Call `POST /fees` with the customer and the fee's `code`. The amount is the fee's `fixedFee`.
+`accountId` is optional and defaults to the customer's USD internal account.
+
+```bash Charge a customer fee
+curl -X POST 'https://api.lightspark.com/grid/2025-10-13/fees' \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: monthly_maintenance-18d3e5f7b4a9c2-2026-11' \
+  -d '{
+    "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
+    "feeCode": "monthly_maintenance",
+    "description": "Monthly account fee, November 2026"
+  }'
+```
+
+The response is a new transaction with `type: FEE`, status `PROCESSING`. It ends `COMPLETED`
+or `FAILED`, and Grid sends `FEE.COMPLETED` or `FEE.FAILED`. The `failureReason` on a `FAILED`
+fee is `ACCOUNT_NOT_ACTIVE` or `TRANSFER_REJECTED`.
+
+To charge one customer a different amount once, add `fixedFeeOverride` to the request, for
+example `"fixedFeeOverride": { "amount": 200, "currency": "USD" }`. It must be in USD, more
+than 0, and at most the fee's `maxFixedFee`. It applies to that fee only and does not change
+the registered `fixedFee`.
+
+- **The key prevents double charges.** Grid keeps each fee's `Idempotency-Key` for good. Build
+  it from the fee code, the customer and the period it bills, so a rerun of your billing job
+  returns the existing fee instead of charging again.
+- **A fee never overdraws an account.** If the balance is below the fee, the call returns
+  `400 INSUFFICIENT_FUNDS` and nothing is created. If the balance drops after that check, the
+  fee fails with `failureReason: TRANSFER_REJECTED`. Either way, nothing is owed, and you can
+  try again later. To retry a `FAILED` fee, use a new key and, if you set one, a new
+  `platformTransactionId`.
+- **A frozen or closed account is refused** with `404 ACCOUNT_NOT_FOUND`.
+
+### Refund a fee
+
+Call `POST /fees/{id}/refund` with the fee's transaction id and a `reason`, `GOODWILL` or
+`PLATFORM_ERROR`. Grid returns the whole fee from your platform's account to the customer.
+
+```bash Refund a customer fee
+curl -X POST 'https://api.lightspark.com/grid/2025-10-13/fees/Transaction:019542f5-b3e7-1d02-0000-000000000030/refund' \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: 9b2d6e1a-3c4f-4a8b-b7e5-2f1d0c9a8b7e' \
+  -d '{ "reason": "GOODWILL" }'
+```
+
+The response is the fee with `refund.status: PENDING`, and Grid sends `FEE.REFUND_COMPLETED` or
+`FEE.REFUND_FAILED`. The fee stays `COMPLETED`. A fee is refunded once and in full. The refund
+is refused when the fee is not `COMPLETED`, when it was already refunded, when your platform's
+account holds less than the fee (`400 INSUFFICIENT_FUNDS`), or when the customer's account is
+not `ACTIVE`.
+
+### Where a fee shows up
+
+| Where | What you see |
+| --- | --- |
+| Transactions | `GET /transactions/{transactionId}`, and `GET /transactions?type=FEE` under the customer's `customerId`. Filter by `feeCode` to list one fee. `fees` equals the fee's amount |
+| Webhooks | `FEE.*` with the full transaction, and `INTERNAL_ACCOUNT.BALANCE_UPDATED` for the customer's account and your platform's account |
+| Customer's statement | A debit line in the customer's balance changes, linked to the fee by `transactionId` and counted in the period's total fees. A refund is a credit line on the same transaction. See [Periodic statements](/payouts-and-b2b/payment-flow/statements) |
+| Your platform's account | A credit in `GET /internal-accounts/{id}/balance-changes` for `feeAccountId`, and a debit when you refund |
+
+In sandbox, a fee settles at once. To test a failure, end `description` with `003`
+(`TRANSFER_REJECTED`). See
+[Sandbox testing](/api-reference/sandbox-testing#charging-a-customer-fee).
 
 ## Next steps
 
