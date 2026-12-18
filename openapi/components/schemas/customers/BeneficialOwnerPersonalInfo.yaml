@@ -1,12 +1,7 @@
 type: object
-required:
-  - firstName
-  - lastName
-  - birthDate
-  - nationality
-  - address
-  - idType
-  - identifier
+description: >-
+  Personal details of a beneficial owner. A beneficial owner added from a
+  share token can lack any of them until the platform fills them in.
 properties:
   firstName:
     type: string

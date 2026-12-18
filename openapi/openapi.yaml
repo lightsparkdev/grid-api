@@ -380,6 +380,8 @@ paths:
     $ref: paths/platform/platform_external_accounts_{externalAccountId}_verify.yaml
   /beneficial-owners:
     $ref: paths/beneficial-owners/beneficial_owners.yaml
+  /beneficial-owners/share:
+    $ref: paths/beneficial-owners/beneficial_owners_share.yaml
   /beneficial-owners/{beneficialOwnerId}:
     $ref: paths/beneficial-owners/beneficial_owners_{beneficialOwnerId}.yaml
   /documents:
