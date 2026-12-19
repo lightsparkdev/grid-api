@@ -31,8 +31,8 @@ properties:
     type: array
     description: >-
       Payment instructions for funding the account. Empty while funding is
-      withheld. Only bank (`USD_ACCOUNT`, `EUR_ACCOUNT`, `SWIFT_ACCOUNT`) and
-      network wallet types appear here.
+      withheld. Bank account types, such as `USD_ACCOUNT`, `EUR_ACCOUNT`, and
+      `SWIFT_ACCOUNT`, and network wallet types appear here.
     items:
       $ref: ../common/PaymentInstructions.yaml
   onBehalfOfCustomerId:
