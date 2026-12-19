@@ -407,7 +407,7 @@
     "components/schemas/common/PaymentEmbeddedWalletInfo.yaml": "c195253554142640d93bfe201bf40e87497307bb9db492393ca2665dad02c0fb",
     "components/schemas/common/PaymentEthereumWalletInfo.yaml": "200613a01a40d24188845d5a4c8c62543b4eeca295c84bd92aa1f74196f27c48",
     "components/schemas/common/PaymentEurAccountInfo.yaml": "ebd11643a213aa83e7cd7def4c5033bdc1f1b130b0b7f148843c0b20b3a71a8f",
-    "components/schemas/common/PaymentInstructions.yaml": "69ee53afd564e642d3d9ae60a8bbc3751679cbb52a1d2265001e5b32c3494f44",
+    "components/schemas/common/PaymentInstructions.yaml": "86d328f56036991eacc0548c59c0d66df6511192b4473315236c4667a80f2b90",
     "components/schemas/common/PaymentLightningInvoiceInfo.yaml": "b3ca3e144de720274e732eb280e900f02a3251e5fc9c83ead41c207bcc30b0c5",
     "components/schemas/common/PaymentMxnAccountInfo.yaml": "34f5f6c96c11ea7fd1b38df81a0b8fece18d0b19622f84664325003a7e2ec8cf",
     "components/schemas/common/PaymentOptimismWalletInfo.yaml": "510c3dcb90e458d92656f1ec60d90f9e3bc4ba5f730eb161e98dc0cd57506950",
@@ -587,7 +587,7 @@
     "components/schemas/customers/IndividualCustomerFields.yaml": "5df9be11d5009c42315082fd53b9bde8ab6fc0ee20ffbdb54ee3a0a6bba33514",
     "components/schemas/customers/IndividualCustomerUpdateRequest.yaml": "e00f30a9d4a88ad82086200898f968444473d4bea06679df594b78e52fd02181",
     "components/schemas/customers/IndividualSourceOfFundsCategory.yaml": "284fbd4be1ced63798d24b67904fa0c8626717a2e41c3baefbd0e4daa8132653",
-    "components/schemas/customers/InternalAccount.yaml": "4ee2736f3df934ef9221a04646d37e256c820c0c3c452da7d6426973bb8181b5",
+    "components/schemas/customers/InternalAccount.yaml": "a348fe0860d3c1d6fd9f01722415f19d8608bacede7a2c6922a05f2a1f95ae13",
     "components/schemas/customers/InternalAccountCreateRequest.yaml": "8f15652833f5ec0095e69e200a066a004303492a5752c9c8180fc8caa3de926f",
     "components/schemas/customers/InternalAccountListResponse.yaml": "676558e8ddd65892ad07d4417ad163eb5df859eef24a75bd2d74febcd2c569c2",
     "components/schemas/customers/InternalAccountStatus.yaml": "9cd53f3ed4dfaa34a03b6de92be8a0a556c907e0b21c396b9877d59732db1e7c",
@@ -1390,5 +1390,9 @@
     "webhooks/test-webhook.yaml": "2295cbf528bac1c76a4a162575698520a4962e909b438d8860cbb3b37211c6f3",
     "webhooks/verification-update.yaml": "acbb38230addd98fbae899e5d9afae3bb97565cada78b556553173301f5fad60",
     "webhooks/wallet-operation.yaml": "212e65e01cb9ffef7c1ceb3e6e23f65179b3bd84c275ef66264c3f0ba1dbb6f3"
+  },
+  "stainless": {
+    "stainless.yml": "48cfaf3d6d4e9c473679365d3c372bdb46e34e7bc43be7a61fd99913a2a3afea",
+    "workspace.json": "88a512b872ebb2456d32a2f3d94672d0285faa5b462dbaf338126e31728f91f2"
   }
 }
