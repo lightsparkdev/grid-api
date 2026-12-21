@@ -11,6 +11,42 @@ changes and roadmap, [contact our team](https://www.lightspark.com/contact).
 
 <Update label="December 2026">
 
+## File card dispute claims through the API
+
+When a cardholder disputes a charge, you can now file the claim yourself.
+`POST /transactions/{transactionId}/dispute-claims` opens a claim on a settled card
+transaction, and `GET` on the same path lists a transaction's claims. Read the claim with
+`GET /transactions/{transactionId}/dispute-claims/{claimId}`, send the cardholder's answers
+to its questions with `POST .../answers`, and `POST .../submit` once `readyToSubmit` is
+`true`. `POST .../withdraw` withdraws a claim. Filing is turned on per platform, so contact
+Lightspark to enable it. Sandbox platforms can file without it. See
+[Disputes](/cards/transactions/disputes).
+
+## `cardCapabilities.supportsPin`
+
+`cardCapabilities` on a card and on an internal account now includes `supportsPin`. It is
+`true` when the program's cards have a PIN you can manage through
+`/cards/{id}/pin-entry-url`, `/cards/{id}/set-pin` and `/cards/{id}/pin/unblock`. Some
+programs issue virtual cards without a PIN, so check it before you show PIN actions. See
+[PINs](/cards/card-management/pins).
+
+## Update a document without uploading the file again
+
+`file` is now optional on `PUT /documents/{documentId}`. Without a file, you can add or
+change `issuingAuthority` and add a missing `documentNumber`. Fields you leave out keep
+their stored values, and the stored file stays as it is. Changing a stored
+`documentNumber`, `documentType`, `country` or `side` still needs a new file, and without
+one returns `400 INVALID_INPUT`.
+
+## On-chain transfers report `railDetails`
+
+A transaction's `source` or `destination` that settled on a blockchain now carries
+`railDetails` with `paymentRail: ONCHAIN`, `transactionHash`, `network` and, on incoming
+funds, `sourceAddress`. This covers webhooks and `GET /transactions`. The deprecated
+`onChainTransaction` is still filled with the same values, so you can move to
+`railDetails` at your own pace. See
+[Trace a payment with a bank](/payouts-and-b2b/payment-flow/reconciliation#trace-a-payment-with-a-bank).
+
 ## International wire deposits in EUR
 
 Internal accounts that receive international wires can now accept EUR wires as well as
