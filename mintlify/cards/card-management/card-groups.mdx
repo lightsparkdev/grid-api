@@ -6,8 +6,8 @@ icon: "/images/icons/credit-card1.svg"
 ---
 
 Use a card group when several cards need one budget. For example, three
-software subscription cards can share $10,000 a month while two advertising
-cards share a separate $20,000 a month on the same wallet.
+software subscription cards can share \$10,000 a month while two advertising
+cards share a separate \$20,000 a month on the same wallet.
 
 Each purchase must fit both the group's remaining budget and the card's own
 [velocity limits](/cards/card-management/velocity-limits). A group reserves
@@ -28,7 +28,7 @@ wallet's delegated key.
 
 ## Create a shared budget
 
-This request creates an empty group with a monthly cap of $10,000.
+This request creates an empty group with a monthly cap of \$10,000.
 Amounts use the smallest unit of the card currency, so USD cards use cents
 even when the wallet holds USDL.
 
@@ -100,16 +100,16 @@ matching group or detach the card in the same request.
   purchases made before it joined. A move can exhaust the new budget.
 </Warning>
 
-For example, a card has $600 in purchases earlier this month and a $100 hold
+For example, a card has \$600 in purchases earlier this month and a \$100 hold
 today. You move it from a daily group to a monthly group.
 
 | Group | Usage before | Change | Usage after |
 | --- | ---: | ---: | ---: |
-| Old daily group | $400 | Remove today's $100 hold | $300 |
-| New monthly group | $9,500 | Add $600 in purchases and the $100 hold | $10,200 |
+| Old daily group | \$400 | Remove today's \$100 hold | \$300 |
+| New monthly group | \$9,500 | Add \$600 in purchases and the \$100 hold | \$10,200 |
 
-With a $10,000 monthly cap, the new group has zero remaining. Even if the
-$100 hold expires, usage stays above the cap. The original transactions keep
+With a \$10,000 monthly cap, the new group has zero remaining. Even if the
+\$100 hold expires, usage stays above the cap. The original transactions keep
 the `cardGroupId` recorded at authorization for reconciliation.
 
 To remove a card, send `{"cardGroupId": null}` to `PATCH /cards/{id}`.
@@ -137,7 +137,7 @@ is true, pass `nextCursor` as `cursor` with the same filters.
   If the group would exceed its limit, Grid declines the purchase and
   sends `CARD_TRANSACTION.DECLINED`. Declines consume no budget.
 
-For example, with $100 left, a $101 purchase declines. Look for these
+For example, with \$100 left, a \$101 purchase declines. Look for these
 fields on the transaction or in the webhook's `data` object. The snapshot
 keeps the values used for the decision, even after a move or limit change.
 
@@ -164,7 +164,7 @@ keeps the values used for the decision, even after a move or limit change.
 
 Change `name`, `limitAmount`, or both with `PATCH /cards/groups/{id}`.
 The new limit takes effect immediately and preserves current usage.
-This request raises the monthly limit to $12,500.
+This request raises the monthly limit to \$12,500.
 
 ```bash
 curl --fail-with-body -X PATCH "$GRID_BASE_URL/cards/groups/$GROUP_ID" \
