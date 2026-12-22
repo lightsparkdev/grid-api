@@ -9,7 +9,7 @@ allOf:
       reference:
         type: string
         description: >-
-          Reference code that identifies the quote. The CLABE is issued for one
-          quote and payments are matched by the CLABE and the exact amount, so
-          the payer doesn't need to include the reference.
+          Identifies the payment, so you can find its transaction in the Grid
+          dashboard. The payer doesn't need to include it, because the CLABE is
+          unique to the quote.
         example: UMA-Q12345-REF
