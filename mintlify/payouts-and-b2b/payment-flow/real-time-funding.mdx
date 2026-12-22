@@ -14,8 +14,8 @@ before the quote expires. Examples are RTP, FedNow, PIX, SEPA Instant, SPEI, Lig
 stablecoins. For slower rails such as ACH or wire, prefund an internal account instead. See
 [Depositing funds](/payouts-and-b2b/depositing-funds/depositing-funds).
 
-This guide uses one corridor as its example: a payer in Mexico pays in Mexican pesos (MXN) by
-SPEI, and the recipient receives Brazilian reais (BRL). The steps are the same for other
+This guide uses one corridor as its example: the payer pays in Mexican pesos (MXN) by SPEI,
+and the recipient receives Brazilian reais (BRL). The steps are the same for other
 real-time sources. What changes is the type of payment instructions and how each rail
 handles a wrong or late payment.
 
@@ -31,8 +31,7 @@ handles a wrong or late payment.
 
 - MXN real-time funding enabled for your platform. Contact Lightspark to turn it on.
 - A customer to create the quote for. Leave out `customerId` to create it for your platform
-  itself. Customers registered
-  in Mexico can't use MXN real-time funding.
+  itself. Customers registered in Mexico can't use MXN real-time funding.
 - An external account for the recipient, here a BRL account. See
   [External accounts](/payouts-and-b2b/depositing-funds/external-accounts).
 - A webhook endpoint for payment status updates.
@@ -43,6 +42,10 @@ handles a wrong or late payment.
 <Step title="Create the quote">
   Set the source to `REALTIME_FUNDING` with `currency` set to `MXN`. Amounts are in the
   smallest unit of the currency, so for MXN they are in centavos: `100000` is 1,000.00 MXN.
+
+  BRL payouts require `purposeOfPayment`. Set it to the value that describes the payment;
+  any value except `DONATION` is accepted. For the fields each corridor requires, see
+  [Required fields](/payouts-and-b2b/depositing-funds/required-fields).
 
 ```bash cURL
 curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes' \
@@ -59,7 +62,8 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes' \
       "accountId": "ExternalAccount:b23dcbd6-dced-4ec4-b756-3c3a9ea3d456"
     },
     "lockedCurrencySide": "SENDING",
-    "lockedCurrencyAmount": 100000
+    "lockedCurrencyAmount": 100000,
+    "purposeOfPayment": "GOODS_OR_SERVICES"
   }'
 ```
 
@@ -86,6 +90,7 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes' \
   "feesIncluded": 1500,
   "platformFeesIncluded": 0,
   "transactionId": "Transaction:019542f5-b3e7-1d02-0000-000000000042",
+  "purposeOfPayment": "GOODS_OR_SERVICES",
   "paymentInstructions": [
     {
       "accountOrWalletInfo": {
