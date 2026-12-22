@@ -209,6 +209,7 @@ Source is the customer ID or the platform itself — Grid provides payment instr
 - Quote executes automatically when Grid receives payment
 - The payment must arrive before `expiresAt`. Send it well ahead of expiry: a deposit that lands just before `expiresAt` can still leave the quote expired
 - A payment that arrives after the quote expired, or that doesn't match the quoted amount, isn't converted. It's refunded as described in [Refund destination](/platform-overview/core-concepts/transaction-lifecycle#refund-destination)
+- An MXN quote funded over SPEI handles a wrong amount differently: a transfer for anything other than the exact quoted amount is rejected before Grid receives it, so no refund appears on the transaction. The payer can send the exact amount again before `expiresAt`
 - Best for: On-demand payments without maintaining balances
 
 ## Executing a Quote
