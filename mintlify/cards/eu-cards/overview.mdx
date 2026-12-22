@@ -33,7 +33,7 @@ sends you the same webhooks. To set up an EU card, see
 | [PINs](/cards/card-management/pins) | Available | Not available |
 | [In-app wallet provisioning](/cards/card-management/digital-wallet-tokenization) (Apple Pay, Google Pay, Samsung Pay) | Available | Not available |
 | Agent cards (`agentId`) | Available | Not available |
-| [Sandbox simulation](/cards/platform-tools/sandbox-testing) | Available | Not available |
+| [Sandbox simulation](/cards/platform-tools/sandbox-testing) | Available | Available for purchases, reversals, and refunds. See [EU cards in Sandbox](/cards/platform-tools/sandbox-testing#eu-cards) |
 | Disputes | Read through `GET /transactions/{transactionId}/disputes` | Contact Lightspark support to file or follow a dispute |
 
 ## Check a card at runtime
@@ -81,5 +81,5 @@ An unsupported action returns an error instead of being ignored:
   such as `allowedMccs`, `maxNetworkRiskScore`, or `agentId`, return
   `400 INVALID_INPUT`.
 - Actions that EU cards don't support, such as `POST /cards/{id}/reveal`, PIN management,
-  wallet provisioning, and simulation, return `409 CONFLICT`. Retrying won't
+  and wallet provisioning, return `409 CONFLICT`. Retrying won't
   help. Check `cardCapabilities` first and hide the action in your app.
