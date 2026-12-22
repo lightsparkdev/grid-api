@@ -232,20 +232,19 @@ wording, page layout, and approval buttons.
 
 ### Collect a decision in your app
 
-You can use in-app 3DS in sandbox. For production, contact Lightspark to
-enable it for your platform. Use a server-side API key with manage permission
-and [configure your webhook endpoint](/api-reference/webhooks) first.
+[Configure your webhook endpoint](/api-reference/webhooks) and contact
+Lightspark to enable in-app 3DS separately for each sandbox or production
+platform. Use a server-side API key with manage permission.
 
 <Steps>
-<Step title="Enable webhook delivery">
-Enable in-app challenges with `PATCH /config`. Check that the response shows
-`WEBHOOK` under `cardConfigs.threeDsChallengeMethod`.
+<Step title="Check the delivery method">
+Call `GET /config` and check that `cardConfigs.threeDsChallengeMethod`
+is `WEBHOOK`. This field is read-only. It shows `SMS` if Lightspark hasn't
+enabled in-app 3DS or your platform has no webhook endpoint.
 
 ```bash
-curl -X PATCH "$GRID_BASE_URL/config" \
-  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
-  -H "Content-Type: application/json" \
-  -d '{"cardConfigs":{"threeDsChallengeMethod":"WEBHOOK"}}'
+curl "$GRID_BASE_URL/config" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
 ```
 </Step>
 
@@ -292,9 +291,9 @@ On a timeout or `503`, retry the same decision before expiry, even if it
 has left the pending list. A `409` indicates a conflicting decision or an
 attempt to approve incomplete details. Stop on `404` and return to checkout.
 
-Set `threeDsChallengeMethod` to `SMS` to return to hosted reviews for new
-purchases. Keep handling pending in-app challenges until they expire.
-Changing the delivery method doesn't send a second prompt.
+Contact Lightspark to switch back to hosted SMS reviews. Once Lightspark
+disables in-app 3DS, you can no longer submit pending decisions. New
+challenges use SMS. Existing challenges don't trigger a second prompt.
 
 Try the [sandbox walkthrough](/cards/platform-tools/sandbox-testing#simulate-a-3ds-challenge)
 before enabling in-app challenges in production.

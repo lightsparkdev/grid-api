@@ -41,7 +41,7 @@ must answer with a decision body. See [Real-time authorization](/cards/transacti
 
 ## CARD.THREE_DS_CHALLENGE
 
-When you [enable in-app 3DS](/cards/card-management/issuing-cards#collect-a-decision-in-your-app),
+When your platform [uses in-app 3DS](/cards/card-management/issuing-cards#collect-a-decision-in-your-app),
 Grid sends a signed notification for each purchase that needs a challenge.
 Acknowledge it with HTTP 200 before prompting the cardholder. Submit their
 decision in a separate API request. Ignore duplicates and expired challenges.
