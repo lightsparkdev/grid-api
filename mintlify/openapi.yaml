@@ -28043,7 +28043,7 @@ components:
           properties:
             reference:
               type: string
-              description: Unique reference code that must be included with the payment to properly credit it
+              description: Reference code that identifies the quote. The CLABE is issued for one quote and payments are matched by the CLABE and the exact amount, so the payer doesn't need to include the reference.
               example: UMA-Q12345-REF
     PaymentBrlAccountInfo:
       title: BRL Account
