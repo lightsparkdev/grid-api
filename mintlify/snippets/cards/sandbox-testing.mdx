@@ -1,9 +1,8 @@
 The card network can't reach into Sandbox to send real authorizations,
 so Sandbox exposes three transaction helpers that drive the same internal
 `authorize` and `reconcile` paths the issuer would call in production.
-Production returns `404` on these paths. EU cards can't be simulated,
-because their issuer keeps the ledger; these paths return `409 CONFLICT`
-for them.
+Production returns `404` on these paths. They work on US and EU cards. See
+[EU cards](#eu-cards) for what differs.
 
 ```text
 POST /sandbox/cards/{id}/simulate/authorization
@@ -163,6 +162,25 @@ A refund posts as its own dated `CREDIT` `CardTransaction`. When Grid can
 match it to a purchase, `originalTransactionId` identifies that purchase;
 otherwise the field is absent. The purchase keeps its `SETTLED` status,
 whether the refund is full or partial.
+
+## EU cards
+
+The three helpers above, plus `authorization_reversal` and
+`authorization_expiry`, work on EU cards in Sandbox. A few things differ:
+
+- Issue the card from the customer's EUR account, with a
+  `threeDSecurePassword`. Fund that account before you simulate a purchase.
+- Amounts are in euro cents.
+- An authorization above the account balance is declined.
+- Descriptor suffixes `002` and `003` decline. `005` and `006` have no
+  special effect and approve.
+- A clearing below the authorized amount settles the purchase and releases
+  the rest of the hold.
+- A reversal must cover the whole authorization. Omit `amount` to reverse it
+  in full.
+- Simulated purchases don't count toward velocity limits.
+
+The other card simulate endpoints return `409 CONFLICT` for EU cards.
 
 ## End-to-end happy path
 
