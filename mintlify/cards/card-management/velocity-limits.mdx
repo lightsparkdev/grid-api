@@ -1,13 +1,13 @@
 ---
 title: "Velocity Limits"
-description: "Manage card and platform amount and transaction-count limits"
+description: "Set spending and transaction limits per card or share a budget across a group of cards."
 icon: "/images/icons/credit-card1.svg"
 "og:image": "/images/og/pages/cards/card-management/velocity-limits.webp"
 ---
 
-Use `/cards/velocity-limits` to manage card authorization amount and count
-caps. Card issuance, card updates, and platform configuration do not configure
-velocity limits.
+Use `/cards/velocity-limits` to cap the amount or number of authorizations
+on each card. To give several cards one shared spending limit, create a
+[card group](#card-groups) with `/cards/groups`.
 
 ## Before you start
 
@@ -15,26 +15,34 @@ Set `GRID_BASE_URL` to your versioned Grid API base URL and authenticate with
 your platform's `GRID_CLIENT_ID` and `GRID_CLIENT_SECRET`. Writes require
 `UMA_MANAGE`; reads require `UMA_VIEW`.
 
-Check `cardCapabilities.supportsVelocityLimits` on the card or funding account.
-On a card where the issuer makes authorization decisions, the issuer enforces
-the limit and platform defaults do not apply. Configure those cards one at a
-time with `cardId`, using `APPROVED` rules with `maxAmount` and no `maxCount`
-on an `AUTHORIZATION`, `DAY`, or `MONTH` window. EU cards work this way;
-see [EU cards](/cards/eu-cards/overview).
+For per-card limits, check `cardCapabilities.supportsVelocityLimits` on the
+card or funding account. When the issuer decides authorizations, as on
+[EU cards](/cards/eu-cards/overview), the issuer enforces the limit and
+platform defaults do not apply. Configure those cards one at a time with
+`cardId`. Use `APPROVED` rules with `maxAmount` and no `maxCount` on an
+`AUTHORIZATION`, `DAY`, or `MONTH` window.
 
 ## Choose a scope
 
-Omit `cardId`, or send `null`, to create a platform default. It applies
-separately to every eligible card, including cards issued later; usage is never
-pooled across cards. Configure platform defaults before issuing cards.
+| Scope | How to configure it | How Grid tracks usage |
+| --- | --- | --- |
+| [One card](#card-specific-authorization-cap) | Include `cardId` in `POST /cards/velocity-limits`. | Only that card uses the limit. |
+| [Platform default](#platform-daily-default) | Omit `cardId` or set it to `null` in `POST /cards/velocity-limits`. | Each eligible card gets its own limit, including cards issued later. |
+| [Card group](#card-groups) | Create a group with `POST /cards/groups` and assign cards with `cardGroupId`. | All members spend from one budget per day, week, or month. |
 
-Supply `cardId` to configure one card. Only your platform's cards and rules are
-accessible. Lightspark-managed rules are not returned by this API.
+With a \$500 daily platform default, three cards can spend up to \$500
+each. With a \$500 daily group budget, they can spend \$500 combined.
+If both apply, each purchase must fit the card's limit and the group's
+remaining budget.
 
-For each metric and window, the first configured scope applies: card, then
-platform, then program.
-Amount and count inherit separately; different rolling durations are distinct
-windows. An unset cap inherits, while zero is configured and blocks.
+For each metric and window, Grid checks the card rule first, then the
+platform default, then the program rule. Amount and count limits inherit
+separately. Different rolling durations are distinct windows. An unset cap
+inherits the next applicable limit. A zero cap blocks matching authorizations.
+
+Set platform defaults before issuing cards. Card issuance, card updates,
+and `PATCH /config` don't create velocity rules. You can only access your
+platform's cards and rules. The API omits Lightspark-managed rules.
 
 ## Create an amount or count limit
 
@@ -44,8 +52,8 @@ unset on that rule. Zero is a configured cap that blocks applicable new
 authorizations, including zero-amount checks.
 
 Amounts use the smallest unit of each card's currency, without currency
-conversion. USD- and USDL-funded USD cards both use USD cents: `50000` means
-$500. Do not supply a `currency` field.
+conversion. For USD cards, `50000` means \$500 whether the account holds
+USD or USDL. Do not supply a `currency` field.
 
 | Control | Metric | Window | Cap |
 |---------|--------|--------|-----|
@@ -152,16 +160,191 @@ curl -X DELETE "$GRID_BASE_URL/cards/velocity-limits/CardVelocityRule:019542f5-b
 
 Deletion returns `204 No Content`. Delete and create are separate operations:
 other applicable limits govern authorizations between requests, and failed
-creation does not restore the deleted rule. No update endpoint is available.
+creation does not restore the deleted rule. You cannot edit a velocity rule.
 Deleting a rule does not change decisions already recorded for earlier
 authorization requests.
+
+## Card groups
+
+Several groups can use the same funding account. For example, three
+software subscription cards can share \$10,000 a month while two advertising
+cards share a separate \$20,000 a month on the same wallet.
+
+- You can group US cards with or without
+  [real-time authorization](/cards/transactions/real-time-authorization).
+  Agent cards and EU cards aren’t eligible.
+- Members must have the same customer, `fundingSource`, and card currency.
+  A card can belong to one group at a time.
+- A group reserves no funds. The account must still cover each purchase.
+  Cards on an [Embedded Wallet](/cards/card-management/embedded-wallet-funding)
+  keep the wallet's delegated key.
+
+### Create a shared budget
+
+Replace `fundingSource` with your customer's account ID. This request
+creates an empty group with a monthly cap of \$10,000.
+Grid gets `customerId` from the owner of `fundingSource` and `currency`
+from the card program. For USD cards, set `limitAmount` in cents, even
+when the wallet holds USDL.
+
+```bash
+GROUP_KEY=$(uuidgen)
+curl --fail-with-body -X POST "$GRID_BASE_URL/cards/groups" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H "Idempotency-Key: $GROUP_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "fundingSource": "InternalAccount:019542f5-b3e7-1d02-0000-000000000002",
+    "name": "Software subscriptions",
+    "period": "MONTH",
+    "limitAmount": 1000000
+  }'
+```
+
+Grid returns `201 Created`. Save the `id` as `GROUP_ID`. To retry, reuse the
+original `GROUP_KEY` and body. A retry returns the existing group with
+`200 OK`. Reusing a key for a different request returns `409 CONFLICT`.
+
+<Accordion title="Group creation response">
+```json
+{
+  "id": "CardGroup:019542f5-b3e7-1d02-0000-000000000020",
+  "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
+  "fundingSource": "InternalAccount:019542f5-b3e7-1d02-0000-000000000002",
+  "name": "Software subscriptions",
+  "currency": "USD",
+  "period": "MONTH",
+  "limitAmount": 1000000,
+  "usage": {
+    "periodStart": "2026-12-01T00:00:00Z",
+    "periodEnd": "2027-01-01T00:00:00Z",
+    "spent": 0,
+    "remaining": 1000000
+  }
+}
+```
+</Accordion>
+
+Choose the period when you create the group. `DAY` resets at midnight UTC,
+`WEEK` on Monday at midnight UTC, and `MONTH` on the first at midnight UTC.
+Unused budget expires at `periodEnd`.
+
+### Assign or move a card
+
+For a new card, include `cardGroupId` in [the issuance request](/cards/card-management/issuing-cards)
+so the budget applies before the card can spend.
+
+For an existing card, set `CARD_ID` to its ID and `GROUP_ID` to the destination
+group's ID. The same request moves a card directly between groups.
+
+```bash
+curl --fail-with-body -X PATCH "$GRID_BASE_URL/cards/$CARD_ID" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H "Content-Type: application/json" \
+  -d "{\"cardGroupId\": \"$GROUP_ID\"}"
+```
+
+Check the returned card's `cardGroupId`. To list the members, use
+`GET /cards?cardGroupId=...`. If the funding source changes, specify a
+matching group or detach the card in the same request.
+
+<Warning>
+  Grid recalculates **both budgets immediately** from current membership.
+  The old group drops the card's spend. The new group counts everything
+  the card spent in its own current period, including pending holds and
+  purchases made before it joined. A move can exhaust the new budget.
+</Warning>
+
+For example, a card has \$600 in purchases earlier this month and a \$100 hold
+today. You move it from a daily group to a monthly group.
+
+| Group | Usage before | Change | Usage after |
+| --- | ---: | ---: | ---: |
+| Old daily group | \$400 | Remove today's \$100 hold | \$300 |
+| New monthly group | \$9,500 | Add \$600 in purchases and the \$100 hold | \$10,200 |
+
+With a \$10,000 monthly cap, the new group has zero remaining. Even if the
+\$100 hold expires, usage stays above the cap. The original transactions keep
+the `cardGroupId` recorded at authorization for reconciliation.
+
+To remove a card, send `{"cardGroupId": null}` to `PATCH /cards/{id}`.
+Omitting the field leaves membership unchanged. Freezing a card keeps it in
+the group. Closing a card removes it.
+
+### Check usage and handle declines
+
+```bash
+curl --fail-with-body "$GRID_BASE_URL/cards/groups/$GROUP_ID" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
+```
+
+Use `usage.remaining` to display the available budget. To see all of a
+customer's groups, use `GET /cards/groups?customerId=...`. When `hasMore`
+is true, pass `nextCursor` as `cursor` with the same filters.
+
+- Grid counts purchases in the period when the card was authorized.
+  `spent` includes pending holds and settled purchases, including fees.
+  A capture replaces the corresponding hold, so it counts once.
+- Reversals, expirations, and failed funding release unused holds. A refund
+  after settlement does not restore budget. A settlement above the approved
+  amount can take usage over the cap.
+- Grid checks the budget before sending a `CARD_AUTHORIZATION.REQUEST`.
+  If the group would exceed its limit, Grid declines the purchase and
+  sends `CARD_TRANSACTION.DECLINED`. Declines consume no budget.
+
+For example, with \$100 left, a \$101 purchase declines. Look for these
+fields on the transaction or in the webhook's `data` object. The snapshot
+keeps the values used for the decision, even after a move or limit change.
+
+<Accordion title="Decline example">
+```json
+{
+  "cardDeclinedReason": "SPEND_LIMIT_EXCEEDED",
+  "cardGroupLimitViolation": {
+    "cardGroupId": "CardGroup:019542f5-b3e7-1d02-0000-000000000020",
+    "currency": "USD",
+    "period": "MONTH",
+    "limitAmount": 1000000,
+    "usage": {
+      "periodStart": "2026-12-01T00:00:00Z",
+      "periodEnd": "2027-01-01T00:00:00Z",
+      "spent": 990000,
+      "remaining": 10000
+    },
+    "requestedAmount": 10100
+  }
+}
+```
+</Accordion>
+
+### Change or archive a budget
+
+Change `name`, `limitAmount`, or both with `PATCH /cards/groups/{id}`.
+The new limit takes effect immediately and preserves current usage.
+This request raises the monthly limit to \$12,500.
+
+```bash
+curl --fail-with-body -X PATCH "$GRID_BASE_URL/cards/groups/$GROUP_ID" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{"limitAmount": 1250000}'
+```
+
+Set `limitAmount` to zero to pause new spending. Previously authorized
+purchases can still settle. To use a different period or funding source,
+create a new group.
+
+Use `DELETE /cards/groups/{id}` to archive a group. A successful request
+returns `204 No Content`. If you get `409 CONFLICT`, remove any remaining
+members and wait for holds authorized under the group to settle or expire.
+Archived groups disappear from listings. Transaction history stays available.
 
 ## Other card controls
 
 Card freezing, merchant-category restrictions, risk-score ceilings, and
 agent-wide spending policies remain separate controls. Agent policy budgets
-cover sends and purchases across an agent's cards; these velocity rules track
-each card separately. The platform manages velocity limits with platform
+cover sends and purchases across an agent's cards. Agent cards cannot join
+card groups. The platform manages velocity limits with platform
 credentials. Agents can freeze their cards or tighten merchant categories
 through `PATCH /agents/me/cards/{cardId}`.
 
