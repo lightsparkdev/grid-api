@@ -6,7 +6,6 @@ name: Spec Source
 # check it is judged by. It only reads the PR's git objects and never runs PR code.
 on:
   pull_request_target:
-    branches: [ main ]
   merge_group:
 
 permissions:
