@@ -1,17 +1,14 @@
-Cards add thirteen webhook event types on top of Grid's existing webhook
-infrastructure. Signature verification (`X-Grid-Signature`) and
+Card events use Grid's webhook infrastructure. Signature verification (`X-Grid-Signature`) and
 retry behavior are identical to the rest of Grid — see
 [Authentication](/api-reference/authentication) and
 [Webhooks](/api-reference/webhooks) for the underlying mechanics.
-
-Two cover the card itself, six cover a card transaction's lifecycle, and
-five cover disputes.
 
 ## Event types
 
 | Type | Fires on |
 |------|----------|
 | `CARD.STATUS_CHANGE` | `PROCESSING → ACTIVE / PENDING_AUTH`, `ACTIVE ⇄ PENDING_AUTH`, `→ CLOSED (ISSUER_REJECTED)`, and every subsequent `ACTIVE ⇄ FROZEN`, `PENDING_AUTH → FROZEN`, and `→ CLOSED` transition. |
+| `CARD.THREE_DS_CHALLENGE` | A US-issued card needs in-app verification for an online purchase. |
 | `CARD.PIN_STATUS_CHANGE` | Grid records a new PIN status, such as `NOT_SET → OK`, `OK → BLOCKED`, or `BLOCKED → OK`. |
 | `CARD_TRANSACTION.AUTHORIZED` | An authorization is approved and a hold is placed on the funding source. |
 | `CARD_TRANSACTION.PARTIALLY_SETTLED` | A clearing posted, but more are still expected. |
@@ -32,7 +29,7 @@ All of them carry the standard envelope:
   "id": "Webhook:019542f5-b3e7-1d02-0000-000000000020",
   "type": "CARD.STATUS_CHANGE",
   "timestamp": "2026-05-08T14:11:00Z",
-  "data": { /* the affected Card, CardTransaction, CardDispute, or CardDisputeClaim resource */ }
+  "data": { /* the affected card, challenge, transaction, dispute, or claim */ }
 }
 ```
 
@@ -41,6 +38,38 @@ The `id` identifies an event and stays the same across delivery retries. Use it 
 If you turn on real-time authorization, Grid also sends
 `CARD_AUTHORIZATION.REQUEST`, a real-time decision request that your handler
 must answer with a decision body. See [Real-time authorization](/cards/transactions/real-time-authorization).
+
+## CARD.THREE_DS_CHALLENGE
+
+When your platform [uses in-app 3DS](/cards/card-management/issuing-cards#collect-a-decision-in-your-app),
+Grid sends a signed notification for each purchase that needs a challenge.
+Acknowledge it with HTTP 200 before prompting the cardholder. Submit their
+decision in a separate API request. Ignore duplicates and expired challenges.
+
+```json
+{
+  "id": "Webhook:019542f5-b3e7-1d02-0000-000000000020",
+  "type": "CARD.THREE_DS_CHALLENGE",
+  "timestamp": "2026-12-18T17:00:00Z",
+  "data": {
+    "id": "57686f35e681c670f53daf66e68f6dcc",
+    "cardId": "Card:019542f5-b3e7-1d02-0000-000000000010",
+    "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
+    "last4": "4242",
+    "merchantName": "Example Market",
+    "amount": 1875,
+    "currency": "USD",
+    "currencyExponent": 2,
+    "expiresAt": "2026-12-18T17:10:00Z",
+    "canApprove": true,
+    "simulated": true
+  }
+}
+```
+
+Use the nested `data.id` as the challenge ID. The top-level `id` identifies
+the delivery. The [sandbox simulator](/cards/platform-tools/sandbox-testing#simulate-a-3ds-challenge)
+sets `simulated` to `true`.
 
 ## CARD.STATUS_CHANGE
 

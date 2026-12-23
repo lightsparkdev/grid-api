@@ -197,8 +197,8 @@ restores readiness. Revoking the required key also moves an active card to
 
 ## Verifying online purchases with 3-D Secure
 
-When an online purchase with a US-issued card needs 3-D Secure (3DS)
-verification, Grid sends the cardholder a link by SMS. Keep the cardholder's
+By default, when a US-issued card needs 3-D Secure (3DS) verification
+for an online purchase, Grid sends the cardholder an SMS link. Keep the cardholder's
 phone number up to date so they can receive it.
 
 When checkout prompts for verification, the cardholder opens the link in the
@@ -229,6 +229,74 @@ your digital-wallet verification messages. Changes apply to new challenges.
 
 Host the logo at a publicly reachable HTTPS URL. Grid supplies the SMS
 wording, page layout, and approval buttons.
+
+### Collect a decision in your app
+
+[Configure your webhook endpoint](/api-reference/webhooks) and contact
+Lightspark to enable in-app 3DS separately for each sandbox or production
+platform. Use a server-side API key with manage permission.
+
+<Steps>
+<Step title="Check the delivery method">
+Call `GET /config` and check that `cardConfigs.threeDsChallengeMethod`
+is `WEBHOOK`. This field is read-only. It shows `SMS` if Lightspark hasn't
+enabled in-app 3DS or your platform has no webhook endpoint.
+
+```bash
+curl "$GRID_BASE_URL/config" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
+```
+</Step>
+
+<Step title="Acknowledge the challenge">
+Verify the signature on [`CARD.THREE_DS_CHALLENGE`](/cards/platform-tools/webhooks),
+save the challenge, and return HTTP 200 promptly. This acknowledges delivery.
+Use `data.id` to avoid prompting twice.
+</Step>
+
+<Step title="Authenticate the cardholder">
+Authenticate the person assigned to `data.cardId` in your app. For an
+employee card, `customerId` can identify the business. Check the card
+assignment before showing purchase details.
+</Step>
+
+<Step title="Show the purchase details">
+Show the merchant, amount, currency, and last four digits. Divide `amount`
+by `10` raised to `currencyExponent`. For example, `1875` with exponent
+`2` in USD means $18.75. Offer **Approve** and **Decline**. If
+`canApprove` is false, details are incomplete and only **Decline** is
+available.
+</Step>
+
+<Step title="Submit the cardholder’s decision">
+Send the explicit choice from your server before `expiresAt`. Set `CARD_ID`
+to `data.cardId` and `CHALLENGE_ID` to `data.id`. Use `APPROVE` only
+after the cardholder approves. Send `DECLINE` if they decline.
+
+```bash
+curl -i -X POST "$GRID_BASE_URL/cards/$CARD_ID/3ds-challenges/$CHALLENGE_ID/respond" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{"decision":"APPROVE"}'
+```
+
+A `204` confirms the decision. After approval, direct the cardholder back
+to checkout. The purchase still requires payment authorization.
+</Step>
+</Steps>
+
+If the app missed a notification, call `GET /cards/{id}/3ds-challenges`
+to retrieve pending challenges for that card. Remove expired prompts.
+On a timeout or `503`, retry the same decision before expiry, even if it
+has left the pending list. A `409` indicates a conflicting decision or an
+attempt to approve incomplete details. Stop on `404` and return to checkout.
+
+Contact Lightspark to switch back to hosted SMS reviews. Once Lightspark
+disables in-app 3DS, you can no longer submit pending decisions. New
+challenges use SMS. Existing challenges don't trigger a second prompt.
+
+Try the [sandbox walkthrough](/cards/platform-tools/sandbox-testing#simulate-a-3ds-challenge)
+before enabling in-app challenges in production.
 
 ## Revealing the PAN
 
