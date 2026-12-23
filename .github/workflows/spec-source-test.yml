@@ -14,10 +14,17 @@ jobs:
     name: Test the spec source check
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
+      # Plain git, because actions/checkout trips over the sdks/ gitlinks that have no .gitmodules entry.
       - name: Run tests
-        run: .github/scripts/check-spec-source.test.sh
+        shell: bash
+        env:
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          git init -q repo && cd repo
+          git fetch -q --no-tags --depth=1 "$REPO_URL" "$GITHUB_SHA"
+          mkdir -p "$RUNNER_TEMP/scripts"
+          for f in check-spec-source.sh check-spec-source.test.sh; do
+            git show "FETCH_HEAD:.github/scripts/$f" > "$RUNNER_TEMP/scripts/$f"
+          done
+          chmod +x "$RUNNER_TEMP"/scripts/*.sh
+          "$RUNNER_TEMP/scripts/check-spec-source.test.sh"

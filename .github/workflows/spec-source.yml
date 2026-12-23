@@ -17,13 +17,7 @@ jobs:
     name: Spec changes come from the publish job
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout main
-        if: github.event_name == 'pull_request_target'
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
+      # Plain git, because actions/checkout trips over the sdks/ gitlinks that have no .gitmodules entry.
       - name: Check changed files
         if: github.event_name == 'pull_request_target'
         shell: bash
@@ -38,7 +32,10 @@ jobs:
           BASE_REPO: ${{ github.repository }}
           REPO_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
-          git fetch --no-tags "$REPO_URL" "+refs/pull/${PR_NUMBER}/head:refs/remotes/pr/head"
+          git init -q repo && cd repo
+          git fetch -q --no-tags --filter=blob:none "$REPO_URL" \
+            "+${GITHUB_SHA}:refs/remotes/main" "+refs/pull/${PR_NUMBER}/head:refs/remotes/pr/head"
           git cat-file -e "${HEAD_SHA}^{commit}"
-          git diff -z --name-only --no-renames "${BASE_SHA}...${HEAD_SHA}" | tr '\0' '\n' > "$RUNNER_TEMP/changed"
-          .github/scripts/check-spec-source.sh < "$RUNNER_TEMP/changed"
+          git show "${GITHUB_SHA}:.github/scripts/check-spec-source.sh" > "$RUNNER_TEMP/check-spec-source.sh"
+          git diff -z --name-only --no-renames "${BASE_SHA}...${HEAD_SHA}" | tr '\0' '\n' \
+            | bash "$RUNNER_TEMP/check-spec-source.sh"
