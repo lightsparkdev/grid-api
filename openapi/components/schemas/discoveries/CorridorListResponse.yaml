@@ -1,0 +1,9 @@
+type: object
+required:
+  - data
+properties:
+  data:
+    type: array
+    description: Configured corridors available to the authenticated platform
+    items:
+      $ref: ./Corridor.yaml
