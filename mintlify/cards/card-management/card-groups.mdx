@@ -24,13 +24,14 @@ wallet's delegated key.
   A card can belong to one group at a time.
 - Set `GRID_BASE_URL` to your versioned API base URL. Use your platform's
   `GRID_CLIENT_ID` and `GRID_CLIENT_SECRET` for Basic authentication.
-  Replace the example customer and account IDs with your own.
+  Replace the example `fundingSource` with your customer's account ID.
 
 ## Create a shared budget
 
 This request creates an empty group with a monthly cap of \$10,000.
-Amounts use the smallest unit of the card currency, so USD cards use cents
-even when the wallet holds USDL.
+Grid gets `customerId` from the owner of `fundingSource` and `currency`
+from the card program. For USD cards, set `limitAmount` in cents, even
+when the wallet holds USDL.
 
 ```bash
 GROUP_KEY=$(uuidgen)
@@ -39,10 +40,8 @@ curl --fail-with-body -X POST "$GRID_BASE_URL/cards/groups" \
   -H "Idempotency-Key: $GROUP_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
     "fundingSource": "InternalAccount:019542f5-b3e7-1d02-0000-000000000002",
     "name": "Software subscriptions",
-    "currency": "USD",
     "period": "MONTH",
     "limitAmount": 1000000
   }'
@@ -174,8 +173,8 @@ curl --fail-with-body -X PATCH "$GRID_BASE_URL/cards/groups/$GROUP_ID" \
 ```
 
 Set `limitAmount` to zero to pause new spending. Previously authorized
-purchases can still settle. To change the period, currency, customer, or
-funding source, create a new group.
+purchases can still settle. To use a different period or funding source,
+create a new group.
 
 Use `DELETE /cards/groups/{id}` to archive a group. A successful request
 returns `204 No Content`. If you get `409 CONFLICT`, remove any remaining
