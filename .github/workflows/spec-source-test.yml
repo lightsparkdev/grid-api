@@ -1,0 +1,23 @@
+name: Spec Source Tests
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - '.github/scripts/check-spec-source*'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test the spec source check
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Run tests
+        run: .github/scripts/check-spec-source.test.sh
