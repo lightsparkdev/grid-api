@@ -416,6 +416,17 @@ curl -X GET 'https://api.lightspark.com/grid/2025-10-13/customers/internal-accou
 
 To move money from one internal account to another, such as between two of your platform accounts or two of one customer's accounts, create a quote with both accounts and execute it. A same-currency transfer has no exchange rate to review, so you can set `immediatelyExecute: true`:
 
+<Note>
+  Lightspark must first enable transfers from your platform internal account
+  into a customer's internal account. Until then,
+  creating the quote returns `400 INVALID_INPUT`, with a reason saying that
+  transfers from the platform to a customer are not enabled for this platform.
+  This doesn't apply when the destination is the customer's Embedded Wallet
+  account (`type: EMBEDDED_WALLET`). Enabling these transfers doesn't by itself
+  make every currency pair available, so confirm the pairs you need with
+  Lightspark.
+</Note>
+
 ```bash cURL
 curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes' \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
