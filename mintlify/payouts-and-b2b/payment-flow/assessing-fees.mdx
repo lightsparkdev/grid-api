@@ -15,7 +15,7 @@ Your fee is **additive**: it sits on top of the fees Grid charges you, and the t
 never netted against each other.
 
 To charge a customer outside any payment, such as a monthly account fee, see
-[Customer fees](#customer-fees).
+[Standalone fees](#standalone-fees).
 
 <Note>
 Configuring your own fee does not change Grid's **rates** — Grid's variable rate and fixed
@@ -51,8 +51,8 @@ Fees are configured per **fee type**, which identifies the activity being charge
 - `RAIL` — a fee charged on any transaction that uses this payment rail
 - `DEBIT_CARD_FOREIGN_TRANSACTION` — a markup on the foreign transaction fee charged on a
   card purchase. See [Card foreign transaction fee markup](#card-foreign-transaction-fee-markup).
-- `CUSTOMER_FEE` — a fixed fee you charge a customer outside any payment. See
-  [Customer fees](#customer-fees).
+- `STANDALONE` — a fixed fee you charge a customer outside any payment. See
+  [Standalone fees](#standalone-fees).
 
 Both payment fee types may apply to the same transaction, e.g. a cross-currency payment that goes out over ACH. Your platform will receive the sum of all applied fees.
 
@@ -141,7 +141,7 @@ curl -X PATCH 'https://api.lightspark.com/grid/2025-10-13/config' \
 - Only the keys you send are touched. Configs you omit are left unchanged.
 - Omitting `feeConfigs` entirely leaves all your fee configuration unchanged.
 - There is at most one active config per key.
-- A `CUSTOMER_FEE` entry can only change the amount of a fee Lightspark has registered. See
+- A `STANDALONE` entry can only change the amount of a fee Lightspark has registered. See
   [Change a fee's amount](#change-a-fees-amount).
 
 A rail fee looks like this:
@@ -497,19 +497,19 @@ In sandbox, card transactions list your markup in `fees`, but it is not credited
 platform internal account.
 </Note>
 
-## Customer fees
+## Standalone fees
 
-A customer fee is a fee you charge a customer outside any payment, such as a monthly account
+A standalone fee is a fee you charge a customer outside any payment, such as a monthly account
 fee. You charge it when you choose, and Grid moves it from the customer's USD internal
 account to your platform's fee account.
 
 ### Registered fees
 
-Customer fees are registered by Lightspark for your platform. Each one is a `CUSTOMER_FEE`
+Standalone fees are registered by Lightspark for your platform. Each one is a `STANDALONE`
 entry in `feeConfigs` on `GET /config`, with a `code`, a `name`, the `customerType` it applies
 to, and two amounts in USD. `fixedFee` is what a charge takes. `maxFixedFee` is the most the
 fee can charge: the amount in the fee schedule your customers agreed to. `GET /config` also
-returns `feeAccountId`, the platform account every customer fee is paid into. It is your
+returns `feeAccountId`, the platform account every standalone fee is paid into. It is your
 platform's USD internal account, and it is read-only: `PATCH /config` does not accept it.
 
 ```json GET /config (excerpt)
@@ -517,7 +517,7 @@ platform's USD internal account, and it is read-only: `PATCH /config` does not a
   "feeAccountId": "InternalAccount:019542f5-b3e7-1d02-0000-000000000010",
   "feeConfigs": [
     {
-      "feeType": "CUSTOMER_FEE",
+      "feeType": "STANDALONE",
       "code": "monthly_maintenance",
       "name": "Monthly account fee",
       "customerType": "INDIVIDUAL",
@@ -533,14 +533,14 @@ platform's USD internal account, and it is read-only: `PATCH /config` does not a
 You can lower a registered fee, and raise it again up to `maxFixedFee`, with `PATCH /config`.
 Send the entry as `GET /config` returns it, with a new `fixedFee.amount`:
 
-```bash Lower a customer fee
+```bash Lower a standalone fee
 curl -X PATCH 'https://api.lightspark.com/grid/2025-10-13/config' \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   -H 'Content-Type: application/json' \
   -d '{
     "feeConfigs": [
       {
-        "feeType": "CUSTOMER_FEE",
+        "feeType": "STANDALONE",
         "code": "monthly_maintenance",
         "name": "Monthly account fee",
         "customerType": "INDIVIDUAL",
@@ -560,7 +560,7 @@ registered fee. To register a new fee, remove one, or raise `maxFixedFee`, conta
 Call `POST /fees` with the customer and the fee's `code`. The amount is the fee's `fixedFee`.
 `accountId` is optional and defaults to the customer's USD internal account.
 
-```bash Charge a customer fee
+```bash Charge a standalone fee
 curl -X POST 'https://api.lightspark.com/grid/2025-10-13/fees' \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   -H 'Content-Type: application/json' \
@@ -596,7 +596,7 @@ the registered `fixedFee`.
 Call `POST /fees/{id}/refund` with the fee's transaction id and a `reason`, `GOODWILL` or
 `PLATFORM_ERROR`. Grid returns the whole fee from your platform's account to the customer.
 
-```bash Refund a customer fee
+```bash Refund a standalone fee
 curl -X POST 'https://api.lightspark.com/grid/2025-10-13/fees/Transaction:019542f5-b3e7-1d02-0000-000000000030/refund' \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
   -H 'Content-Type: application/json' \
@@ -621,7 +621,7 @@ not `ACTIVE`.
 
 In sandbox, a fee settles at once. To test a failure, end `description` with `003`
 (`TRANSFER_REJECTED`). See
-[Sandbox testing](/api-reference/sandbox-testing#charging-a-customer-fee).
+[Sandbox testing](/api-reference/sandbox-testing#charging-a-standalone-fee).
 
 ## Next steps
 

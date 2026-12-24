@@ -46,7 +46,7 @@ curl -X POST https://api.lightspark.com/grid/2025-10-13/sandbox/internal-account
 To exercise the pull path instead, create a quote with an external account as the source and
 `immediatelyExecute` set to `true`. The account's suffix decides the outcome.
 
-## Charging a customer fee
+## Charging a standalone fee
 
 A fee charged with `POST /fees` settles at once in sandbox, with no wait on a bank. The fee's
 `description` decides the outcome:
