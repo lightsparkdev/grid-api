@@ -3,14 +3,14 @@ enum:
   - CARD_SECURITY_CODE
   - CARDHOLDER_DETAILS
   - CUSTOMER_DETAILS
+  - WALLET_PAYMENT_DETAILS
 description: |
-  What Grid needs, and the request that provides it. This list may grow: a
-  client that meets a value it does not recognize should report it, because
-  the requirement stays unmet.
+  What Grid needs, and the request that provides it. This list may grow: a client that meets a value it does not recognize should report it, because the requirement stays unmet.
 
   | Type | `resourceId` | Request | `fields` |
   |------|--------------|---------|----------|
   | `CARD_SECURITY_CODE` | The quote | `POST /quotes/{quoteId}/card-security-code`. Clears once Grid accepts the code | `cvc` |
   | `CARDHOLDER_DETAILS` | The external card | `PATCH /customers/{customerId}/external-cards/{externalCardId}/cardholder` | The missing `ExternalCardCardholder` fields, such as `fullName`, `address.line1` or `birthDate` |
   | `CUSTOMER_DETAILS` | The customer | `PATCH /customers/{customerId}` | The missing customer fields, such as `fullName`, `address.line1` or `address.state` |
+  | `WALLET_PAYMENT_DETAILS` | The quote | `POST /quotes/{quoteId}/execute` with a corrected `walletPayment.cardholder` and a new `walletPayment.token` from Apple Pay or Google Pay. Returned only in the `details.requirements` of a `400 CARDHOLDER_DETAILS_REQUIRED` from execute, never in a quote's `requirements` | The missing members of `walletPayment` on the execute request, such as `walletPayment.cardholder.address.state` or `walletPayment.cardholder.birthDate` |
 example: CARDHOLDER_DETAILS

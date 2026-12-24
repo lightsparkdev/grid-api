@@ -1,0 +1,9 @@
+type: object
+x-beta: true
+required:
+  - decision
+properties:
+  decision:
+    $ref: ./CardThreeDSDecision.yaml
+    description: The authenticated cardholder's explicit response to this purchase.
+    example: APPROVE

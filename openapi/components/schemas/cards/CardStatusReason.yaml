@@ -5,9 +5,7 @@ enum:
   - CLOSED_BY_PLATFORM
   - CLOSED_BY_GRID
 description: |
-  Reason a card reached a terminal or non-active status. Present on
-  `PENDING_AUTH` and `CLOSED` cards, and on cards that fail provisioning before reaching
-  `ACTIVE`.
+  Reason a card reached a terminal or non-active status. Present on `PENDING_AUTH` and `CLOSED` cards, and on cards that fail provisioning before reaching `ACTIVE`.
 
   | Reason | Description |
   |--------|-------------|

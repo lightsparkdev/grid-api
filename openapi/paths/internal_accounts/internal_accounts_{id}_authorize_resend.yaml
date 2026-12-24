@@ -9,13 +9,9 @@ parameters:
 post:
   summary: Resend a rule-based account's SCA challenge code
   description: |
-    Re-send the one-time code for a `PENDING_AUTHORIZATION` rule-based account whose
-    `scaChallenge.factor` is `SMS_OTP`. The existing challenge is reused and its
-    `scaChallenge.expiresAt` is **not** extended.
+    Re-send the one-time code for a `PENDING_AUTHORIZATION` rule-based account whose `scaChallenge.factor` is `SMS_OTP`. The existing challenge is reused and its `scaChallenge.expiresAt` is **not** extended.
 
-    Only meaningful for customers in a region where SCA is required (e.g. EU);
-    a 409 is returned otherwise. `TOTP` and `PASSKEY` challenges cannot be
-    re-sent and return 409.
+    Only meaningful for customers in a region where SCA is required (e.g. EU); a 409 is returned otherwise. `TOTP` and `PASSKEY` challenges cannot be re-sent and return 409.
 
     In sandbox, the code is always `123456`.
   operationId: resendInternalAccountScaCode

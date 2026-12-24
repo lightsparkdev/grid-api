@@ -15,126 +15,33 @@ parameters:
 post:
   summary: Send a care chat message
   description: |
-    Run one turn of the cardholder's conversation with the support agent, or,
-    with an empty `message`, open the chat without saying anything. This is
-    the entry point to the whole surface: a partner who has never called any
-    other care endpoint starts here.
+    Run one turn of the cardholder's conversation with the support agent, or, with an empty `message`, open the chat without saying anything. This is the entry point to the whole surface: a partner who has never called any other care endpoint starts here.
 
-    **Render `redactedCustomerMessage` if present, then `reply` if present.**
-    That one rule covers every call: an opening, a resume and a turn.
-    `redactedCustomerMessage` is what the cardholder typed with card numbers
-    and other sensitive digit strings masked. Render it, never your own copy of
-    what they typed, which would put those digits back on their screen and
-    into your logs.
+    **Render `redactedCustomerMessage` if present, then `reply` if present.** That one rule covers every call: an opening, a resume and a turn. `redactedCustomerMessage` is what the cardholder typed with card numbers and other sensitive digit strings masked. Render it, never your own copy of what they typed, which would put those digits back on their screen and into your logs.
 
-    **One turn, synchronously.** With a non-empty `message` the call holds the
-    connection until the agent has answered, and returns the answer in
-    `reply`. An `Idempotency-Key` header is required, and it is the only way
-    to recover an answer: nothing on this surface returns a transcript, so a
-    reply that was produced but not delivered is reachable only by retrying
-    under the same key, which returns the original reply, with the same `id`,
-    and never a `sessionToken`. **A replay requires the same session token its original
-    request required.** Replaying a turn that was sent while the chat could
-    reach the account needs a valid `X-Ls-Care-Session` for this chat; without
-    one it is refused with `401 CARE_SESSION_EXPIRED` and returns no reply. A
-    replay of a turn that ran before the cardholder verified, such as the turn
-    in which they sent their code, needs no token. A replay never returns a
-    `sessionToken`, even if the original response carried one, and it never
-    cancels a verification or sends a code. So a partner who lost the token
-    cannot replay an account turn: send the cardholder's next message as a new
-    message without a token, which verifies them again (the verification is
-    cancelled, a new code is sent, and the agent asks for it). A replay is
-    answered, under the same rule, even after the chat has ended. A retry sent
-    while the original turn is still running is a replay too: it waits for
-    that turn's answer rather than running a second turn. A turn that
-    failed does not pin its key: the same key may be sent again and will run a
-    fresh turn.
+    **One turn, synchronously.** With a non-empty `message` the call holds the connection until the agent has answered, and returns the answer in `reply`. An `Idempotency-Key` header is required, and it is the only way to recover an answer: nothing on this surface returns a transcript, so a reply that was produced but not delivered is reachable only by retrying under the same key, which returns the original reply, with the same `id`, and never a `sessionToken`. **A replay requires the same session token its original request required.** Replaying a turn that was sent while the chat could reach the account needs a valid `X-Ls-Care-Session` for this chat; without one it is refused with `401 CARE_SESSION_EXPIRED` and returns no reply. A replay of a turn that ran before the cardholder verified, such as the turn in which they sent their code, needs no token. A replay never returns a `sessionToken`, even if the original response carried one, and it never cancels a verification or sends a code. So a partner who lost the token cannot replay an account turn: send the cardholder's next message as a new message without a token, which verifies them again (the verification is cancelled, a new code is sent, and the agent asks for it). A replay is answered, under the same rule, even after the chat has ended. A retry sent while the original turn is still running is a replay too: it waits for that turn's answer rather than running a second turn. A turn that failed does not pin its key: the same key may be sent again and will run a fresh turn.
 
-    **An empty or absent `message` opens the chat and runs no turn.** On a
-    cardholder with no open chat it opens one, and `reply` carries the agent's
-    opening line, which is what a chat window renders before anybody has
-    typed. On a cardholder who already has one it resumes: the chat's id and
-    where verification stands come back, and `reply` does not, because an
-    opening line arriving mid-conversation reads as the agent introducing
-    itself a second time. `id` and `redactedCustomerMessage` are absent on
-    both, because nothing was typed. Either way no code is sent and
-    no `Idempotency-Key` is needed or consumed, so a widget in a reconnect
-    loop may still call it as often as it likes. The exception is an opening
-    addressed to a `CareChat:<id>` that has ended: it answers
-    `409 CARE_CHAT_ENDED`, and the recovery is to address the cardholder as
-    `Customer:<uuid>`, which opens a new chat.
+    **An empty or absent `message` opens the chat and runs no turn.** On a cardholder with no open chat it opens one, and `reply` carries the agent's opening line, which is what a chat window renders before anybody has typed. On a cardholder who already has one it resumes: the chat's id and where verification stands come back, and `reply` does not, because an opening line arriving mid-conversation reads as the agent introducing itself a second time. `id` and `redactedCustomerMessage` are absent on both, because nothing was typed. Either way no code is sent and no `Idempotency-Key` is needed or consumed, so a widget in a reconnect loop may still call it as often as it likes. The exception is an opening addressed to a `CareChat:<id>` that has ended: it answers `409 CARE_CHAT_ENDED`, and the recovery is to address the cardholder as `Customer:<uuid>`, which opens a new chat.
 
-    **`chatEnded` says when to stop.** It is on every `200` body, true or
-    false, and describes the chat once the call finished: true means the chat
-    has ended and no further message will be accepted. The agent can end the
-    chat itself when the cardholder is done; on that turn `chatEnded` is true
-    and the closing line is in `reply`. It is the chat's state rather than
-    what this call did, so a replay of that turn also says true. When it is
-    true, stop sending to that chat.
+    **`chatEnded` says when to stop.** It is on every `200` body, true or false, and describes the chat once the call finished: true means the chat has ended and no further message will be accepted. The agent can end the chat itself when the cardholder is done; on that turn `chatEnded` is true and the closing line is in `reply`. It is the chat's state rather than what this call did, so a replay of that turn also says true. When it is true, stop sending to that chat.
 
-    **Verification happens in the conversation, and is never a `401`.** A
-    chat that cannot yet reach the account answers `200`, and the first
-    message with text texts the cardholder a code; later messages on the same
-    chat send no second one. The agent's own sentence in `reply` asks for the
-    code, so a partner that only renders the conversation needs nothing else.
-    `verificationRequired` and `codeLength` are optional hints for an app that
-    wants a dedicated one-time-code input of the right length, marked as a
-    one-time code so iOS and Android offer to fill it from the SMS. The app
-    still sends the code as an ordinary message.
+    **Verification happens in the conversation, and is never a `401`.** A chat that cannot yet reach the account answers `200`, and the first message with text texts the cardholder a code; later messages on the same chat send no second one. The agent's own sentence in `reply` asks for the code, so a partner that only renders the conversation needs nothing else. `verificationRequired` and `codeLength` are optional hints for an app that wants a dedicated one-time-code input of the right length, marked as a one-time code so iOS and Android offer to fill it from the SMS. The app still sends the code as an ordinary message.
 
-    **The cardholder completes verification by sending the code as an
-    ordinary message, and that turn's response carries the session.** When the
-    code is correct, the chat comes out of that turn able to reach the
-    account, and the body of that turn carries `sessionToken` and `expiresAt`.
-    No other turn carries them: a session is issued per verification, not per
-    message. Store the token and send it from the next call onwards. A code
-    that does not match is answered in `reply`, not as an error, and the
-    cardholder can send it again.
+    **The cardholder completes verification by sending the code as an ordinary message, and that turn's response carries the session.** When the code is correct, the chat comes out of that turn able to reach the account, and the body of that turn carries `sessionToken` and `expiresAt`. No other turn carries them: a session is issued per verification, not per message. Store the token and send it from the next call onwards. A code that does not match is answered in `reply`, not as an error, and the cardholder can send it again.
 
-    **A cardholder whose code never arrived asks the agent for another one**,
-    in the conversation, and the agent sends a new code to the number on file.
-    There is no separate route for sending a code.
+    **A cardholder whose code never arrived asks the agent for another one**, in the conversation, and the agent sends a new code to the number on file. There is no separate route for sending a code.
 
-    While the chat's verification is current, send the session token in the
-    `X-Ls-Care-Session` header on every message.
+    While the chat's verification is current, send the session token in the `X-Ls-Care-Session` header on every message.
 
-    **A verification goes stale, and the agent then asks for a code again
-    rather than the call failing.** A chat reaches the cardholder's account
-    only while its verification is newer than the session lifetime, fifteen
-    minutes in the default deployment, which is the same window a session
-    token lives for, so in practice the chat and the token go stale together.
-    Past that window the next message **sent without the header** is treated
-    as an unverified one: a fresh code goes out, the body carries
-    `verificationRequired: true`, and the agent's own `reply` asks the
-    cardholder to send the code. The turn still runs and still answers.
+    **A verification goes stale, and the agent then asks for a code again rather than the call failing.** A chat reaches the cardholder's account only while its verification is newer than the session lifetime, fifteen minutes in the default deployment, which is the same window a session token lives for, so in practice the chat and the token go stale together. Past that window the next message **sent without the header** is treated as an unverified one: a fresh code goes out, the body carries `verificationRequired: true`, and the agent's own `reply` asks the cardholder to send the code. The turn still runs and still answers.
 
-    **A lost or expired session token verifies again rather than being
-    refused.** A new message sent with no `X-Ls-Care-Session` header, or with a
-    token past its expiry, on a chat whose verification is still current is
-    treated the same way: the verification is cancelled before the turn runs,
-    so the turn cannot reach the account, and the call then proceeds exactly
-    as on a stale chat. A fresh code goes out, the agent asks the cardholder
-    for it, and the turn in which they send it returns the next
-    `sessionToken`. No special handling is needed: a client that lost its
-    token simply keeps sending messages.
+    **A lost or expired session token verifies again rather than being refused.** A new message sent with no `X-Ls-Care-Session` header, or with a token past its expiry, on a chat whose verification is still current is treated the same way: the verification is cancelled before the turn runs, so the turn cannot reach the account, and the call then proceeds exactly as on a stale chat. A fresh code goes out, the agent asks the cardholder for it, and the turn in which they send it returns the next `sessionToken`. No special handling is needed: a client that lost its token simply keeps sending messages.
 
-    Only a token that is malformed is refused with `CARE_SESSION_EXPIRED`, and
-    a genuine token minted for another chat or another cardholder with
-    `NOT_FOUND`, or for another platform with `CARE_SESSION_PLATFORM_MISMATCH`.
-    Those are a bug in the caller rather than a lost session, and nothing on
-    the chat changes. An empty message never reads the header at all, so a
-    widget still holding a dead token can resume with one and be told where
-    verification stands without texting anybody.
+    Only a token that is malformed is refused with `CARE_SESSION_EXPIRED`, and a genuine token minted for another chat or another cardholder with `NOT_FOUND`, or for another platform with `CARE_SESSION_PLATFORM_MISMATCH`. Those are a bug in the caller rather than a lost session, and nothing on the chat changes. An empty message never reads the header at all, so a widget still holding a dead token can resume with one and be told where verification stands without texting anybody.
 
-    Everything in the response except `chatEnded` describes the chat as of
-    the moment the turn started. The agent can verify a cardholder during a
-    turn, so a chat that this very call verified still reads
-    `verificationRequired: true` here; decide that you hold a session by the
-    presence of `sessionToken`.
+    Everything in the response except `chatEnded` describes the chat as of the moment the turn started. The agent can verify a cardholder during a turn, so a chat that this very call verified still reads `verificationRequired: true` here; decide that you hold a session by the presence of `sessionToken`.
 
-    Requires a token with the `VIEW` and `MANAGE` permissions; `VIEW` alone
-    is not sufficient, because the agent can freeze, unfreeze and replace the
-    cardholder's cards.
+    Requires a token with the `VIEW` and `MANAGE` permissions; `VIEW` alone is not sufficient, because the agent can freeze, unfreeze and replace the cardholder's cards.
   operationId: sendCareChatMessage
   tags:
     - Embedded Care

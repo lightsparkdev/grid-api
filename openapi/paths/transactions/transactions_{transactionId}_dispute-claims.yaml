@@ -9,24 +9,13 @@ parameters:
 post:
   summary: Open a dispute claim on a card transaction
   description: |
-    Open a claim for a cardholder who disputes a settled card transaction.
-    The claim then asks the questions the card network needs answered: read
-    them from `questions`, put them to the cardholder, and send the answers
-    with `POST .../answers`. Grid never answers for the cardholder. Submit the
-    claim once `readyToSubmit` is true.
+    Open a claim for a cardholder who disputes a settled card transaction. The claim then asks the questions the card network needs answered: read them from `questions`, put them to the cardholder, and send the answers with `POST .../answers`. Grid never answers for the cardholder. Submit the claim once `readyToSubmit` is true.
 
-    A transaction has at most one open claim. If one is open, this returns it
-    with `200` when it is yours and refuses with `409` when Lightspark support
-    opened it. A charge that cannot be disputed is refused with `409` and a
-    code that says why. Filing is enabled per platform; contact Lightspark to
-    enable it. Sandbox platforms can always file.
+    A transaction has at most one open claim. If one is open, this returns it with `200` when it is yours and refuses with `409` when Lightspark support opened it. A charge that cannot be disputed is refused with `409` and a code that says why. Filing is enabled per platform; contact Lightspark to enable it. Sandbox platforms can always file.
 
-    Only cards issued in the US can be disputed through this API. Disputes on
-    EU cards go to Lightspark support.
+    Only cards issued in the US can be disputed through this API. Disputes on EU cards go to Lightspark support.
 
-    In sandbox, the claim is filed with the card service's test environment.
-    Its questions, answers and submission work as in production, but nothing
-    reaches a card network, so a submitted sandbox claim is not decided.
+    In sandbox, the claim is filed with the card service's test environment. Its questions, answers and submission work as in production, but nothing reaches a card network, so a submitted sandbox claim is not decided.
   operationId: createCardDisputeClaim
   tags:
     - Cards

@@ -1,17 +1,13 @@
 post:
   summary: Agent action pending approval webhook
-  description: >
-    Fired when an agent submits an action that requires platform approval before
-    Grid will execute it. Use this to send a push notification to the customer
-    so they can review and approve or reject the action in your app.
+  description: 'Fired when an agent submits an action that requires platform approval before Grid will execute it. Use this to send a push notification to the customer so they can review and approve or reject the action in your app.
 
     This endpoint should be implemented by clients of the Grid API.
 
 
     ### Authentication
 
-    The webhook includes a signature in the `X-Grid-Signature` header that
-    allows you to verify that the webhook was sent by Grid.
+    The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
 
     To verify the signature:
 
@@ -24,26 +20,23 @@ post:
     4. Verify the signature using the public key and the hash
 
 
-    If the signature verification succeeds, the webhook is authentic. If not, it
-    should be rejected.
+    If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
 
 
-    The payload contains the full `AgentAction` — including the embedded quote,
-    or the requested purchase card for `ISSUE_PURCHASE_CARD` — so you can
-    render the approval UI without a second API call. Approve or reject via
-    `POST /agents/{agentId}/actions/{actionId}/approve` or
-    `POST /agents/{agentId}/actions/{actionId}/reject`.
+    The payload contains the full `AgentAction` — including the embedded quote, or the requested purchase card for `ISSUE_PURCHASE_CARD` — so you can render the approval UI without a second API call. Approve or reject via `POST /agents/{agentId}/actions/{actionId}/approve` or `POST /agents/{agentId}/actions/{actionId}/reject`.
+
+    '
   operationId: agentActionWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:
       application/json:
         schema:
-          $ref: '../components/schemas/webhooks/AgentActionWebhook.yaml'
+          $ref: ../components/schemas/webhooks/AgentActionWebhook.yaml
         examples:
           pendingApproval:
             summary: Agent action pending approval

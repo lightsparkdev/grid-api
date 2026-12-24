@@ -111,3 +111,14 @@ properties:
       update returns.
     example:
       timeoutBehavior: DECLINE
+  threeDsChallengeMethod:
+    x-beta: true
+    readOnly: true
+    $ref: ../cards/CardThreeDSChallengeMethod.yaml
+    example: SMS
+    description: >-
+      How Grid delivers new US card purchase challenges. SMS (default) sends a
+      hosted review link. WEBHOOK sends CARD.THREE_DS_CHALLENGE to your configured
+      webhookEndpoint for in-app approval. Contact Lightspark to enable in-app
+      3DS for your sandbox or production platform. Without a webhook endpoint,
+      new challenges use SMS. PATCH /config ignores this read-only field.

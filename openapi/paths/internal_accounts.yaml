@@ -3,46 +3,17 @@ post:
   description: |
     Create a rule-based internal account.
 
-    A rule-based account is an additional account number for an account holder
-    that already holds an account in the same currency. It carries a routing
-    rule: every payment that settles into it is attributed to that account
-    number and then swept to the rule's destination, so you can issue one number
-    per payer and reconcile incoming payments without matching on remittance
-    text.
+    A rule-based account is an additional account number for an account holder that already holds an account in the same currency. It carries a routing rule: every payment that settles into it is attributed to that account number and then swept to the rule's destination, so you can issue one number per payer and reconcile incoming payments without matching on remittance text.
 
-    Only `RULE_BASED` accounts can be created here. `INTERNAL_FIAT`,
-    `INTERNAL_CRYPTO`, and `EMBEDDED_WALLET` accounts are provisioned
-    automatically when an account holder is created or approved.
+    Only `RULE_BASED` accounts can be created here. `INTERNAL_FIAT`, `INTERNAL_CRYPTO`, and `EMBEDDED_WALLET` accounts are provisioned automatically when an account holder is created or approved.
 
-    The response carries the account's own `fundingPaymentInstructions` — the
-    routable number payers send to for a `USD` account, or one deposit address
-    per supported network for a `USDC` or `USDT` account. Rule-based accounts
-    are currently available in `USD`, `USDC`, and `USDT`, for a customer or
-    for your platform itself. `USDC` and `USDT` rule-based accounts are enabled
-    per platform.
+    The response carries the account's own `fundingPaymentInstructions` — the routable number payers send to for a `USD` account, or one deposit address per supported network for a `USDC` or `USDT` account. Rule-based accounts are currently available in `USD`, `USDC`, and `USDT`, for a customer or for your platform itself. `USDC` and `USDT` rule-based accounts are enabled per platform.
 
-    For customers in a region where Strong Customer Authentication is
-    required (the EU), the create request returns `202` with the account in
-    `PENDING_AUTHORIZATION` and an `scaChallenge`: the account holder authorizes the account's sweep
-    instruction once with `POST /internal-accounts/{id}/authorize`, after which
-    the account is `ACTIVE` and later sweeps need no further authorization. An
-    external destination must already be a trusted beneficiary
-    (`POST /customers/external-accounts/{externalAccountId}/trust`). Retrying
-    the create request with the same `Idempotency-Key` while the account is
-    still `PENDING_AUTHORIZATION` returns it with a live challenge, issuing a new one if the
-    previous challenge expired.
+    For customers in a region where Strong Customer Authentication is required (the EU), the create request returns `202` with the account in `PENDING_AUTHORIZATION` and an `scaChallenge`: the account holder authorizes the account's sweep instruction once with `POST /internal-accounts/{id}/authorize`, after which the account is `ACTIVE` and later sweeps need no further authorization. An external destination must already be a trusted beneficiary (`POST /customers/external-accounts/{externalAccountId}/trust`). Retrying the create request with the same `Idempotency-Key` while the account is still `PENDING_AUTHORIZATION` returns it with a live challenge, issuing a new one if the previous challenge expired.
 
-    Sandbox platforms can create rule-based accounts and exercise the whole
-    flow. The account number is generated locally rather than issued by a
-    partner bank, and `POST /sandbox/internal-accounts/{accountId}/fund` stands
-    in for a settled deposit — funding the account triggers its sweep just as a
-    real deposit would.
+    Sandbox platforms can create rule-based accounts and exercise the whole flow. The account number is generated locally rather than issued by a partner bank, and `POST /sandbox/internal-accounts/{accountId}/fund` stands in for a settled deposit — funding the account triggers its sweep just as a real deposit would.
 
-    Send an `Idempotency-Key` header to make retries safe: a request carrying a
-    key already used returns the account created by the first request with a
-    `200` instead of a `201`. Reusing a key for a materially different account
-    is rejected with `409`. Without a key a retry cannot be recognised, so each
-    request creates its own account and mints its own account number.
+    Send an `Idempotency-Key` header to make retries safe: a request carrying a key already used returns the account created by the first request with a `200` instead of a `201`. Reusing a key for a materially different account is rejected with `409`. Without a key a retry cannot be recognised, so each request creates its own account and mints its own account number.
   operationId: createInternalAccount
   tags:
     - Internal Accounts

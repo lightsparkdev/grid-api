@@ -12,8 +12,7 @@ enum:
   - PLATFORM_UNAVAILABLE
   - OTHER
 description: |
-  Why Grid declined a card authorization. Present only when a card
-  transaction's `status` is `DECLINED`.
+  Why Grid declined a card authorization. Present only when a card transaction's `status` is `DECLINED`.
 
   | Reason | Returned when |
   |--------|---------------|

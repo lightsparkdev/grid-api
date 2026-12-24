@@ -1,0 +1,68 @@
+post:
+  x-beta: true
+  summary: Respond to a 3-D Secure challenge
+  description: >-
+    Submit the authenticated cardholder's explicit decision before expiry. Retry the same decision on a temporary failure. A decision cannot be changed. Direct the cardholder back to checkout after approval.
+  operationId: respondToCardThreeDSChallenge
+  tags:
+    - Cards
+  security:
+    - BasicAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      description: Grid card identifier.
+      schema:
+        type: string
+    - name: challengeId
+      in: path
+      required: true
+      description: Challenge identifier from the webhook or pending list.
+      schema:
+        type: string
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/cards/CardThreeDSDecisionRequest.yaml
+  responses:
+    '204':
+      description: Decision accepted or already confirmed.
+    '400':
+      description: Invalid input.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Authentication required.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: Insufficient permission or platform access to in-app 3DS unavailable.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Card or challenge not found, expired, or unsupported.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: A different decision is recorded, or approval is unavailable.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '503':
+      description: Temporarily unavailable. Retry the same decision before expiry.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error503.yaml

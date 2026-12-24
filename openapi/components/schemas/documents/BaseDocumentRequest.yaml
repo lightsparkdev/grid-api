@@ -7,7 +7,7 @@ properties:
   file:
     type: string
     format: binary
-    description: |
+    description: >-
       The document file. Grid accepts three formats, matched on the
       `Content-Type` of the multipart part rather than the file extension:
       `application/pdf`, `image/jpeg`, and `image/png`. Any other type,
@@ -17,7 +17,7 @@ properties:
     $ref: ./DocumentType.yaml
   side:
     $ref: ./DocumentSide.yaml
-    description: |
+    description: >-
       Which side of the document this image shows. Required when
       `documentType` is `DRIVERS_LICENSE`, `NATIONAL_ID`, or
       `RESIDENCE_PERMIT`: upload the `FRONT` and `BACK` as two separate
@@ -32,7 +32,7 @@ properties:
   documentNumber:
     type: string
     maxLength: 100
-    description: |
+    description: >-
       Identification number printed on the document, such as a passport
       number. Required when `documentType` is `PASSPORT`,
       `DRIVERS_LICENSE`, `NATIONAL_ID`, or `RESIDENCE_PERMIT`.
@@ -40,7 +40,7 @@ properties:
   issuingAuthority:
     type: string
     maxLength: 255
-    description: |
+    description: >-
       Name of the government agency or organization that issued the
       document. Required when `documentType` is `PASSPORT`,
       `DRIVERS_LICENSE`, `NATIONAL_ID`, or `RESIDENCE_PERMIT`.

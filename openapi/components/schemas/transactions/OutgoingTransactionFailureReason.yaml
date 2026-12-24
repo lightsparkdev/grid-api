@@ -21,26 +21,13 @@ enum:
   - CARD_NOT_SUPPORTED
   - TRY_AGAIN_LATER
 description: |
-  Reason for failure of an outgoing transaction. This is used to provide more
-  context on why a transaction failed. If the transaction is not in a failed
-  state, this field is omitted.
+  Reason for failure of an outgoing transaction. This is used to provide more context on why a transaction failed. If the transaction is not in a failed state, this field is omitted.
 
-  When a payout partner rejects or fails a payment, one of the granular payout
-  reasons (`PAYOUT_RETURNED`, `LIMIT_EXCEEDED`, `ACCOUNT_CANNOT_RECEIVE`,
-  `ACCOUNT_INVALID`, `COMPLIANCE_REJECTED`) is returned when available.
-  `COUNTERPARTY_POST_TX_FAILED` is a coarse fallback used only when no granular
-  reason is available.
+  When a payout partner rejects or fails a payment, one of the granular payout reasons (`PAYOUT_RETURNED`, `LIMIT_EXCEEDED`, `ACCOUNT_CANNOT_RECEIVE`, `ACCOUNT_INVALID`, `COMPLIANCE_REJECTED`) is returned when available. `COUNTERPARTY_POST_TX_FAILED` is a coarse fallback used only when no granular reason is available.
 
-  `CANCELED` means the transaction was intentionally cancelled before its bank
-  transfer settled. It is not a failure of the payment: nothing reached the
-  recipient, and any debited amount will be refunded automatically. When the
-  transaction carries a `refund`, its status shows when that has completed.
+  `CANCELED` means the transaction was intentionally cancelled before its bank transfer settled. It is not a failure of the payment: nothing reached the recipient, and any debited amount will be refunded automatically. When the transaction carries a `refund`, its status shows when that has completed.
 
-  `SCA_NOT_COMPLETED` means the customer did not satisfy the Strong Customer
-  Authentication challenge before it expired, so the transaction was never
-  authorized and no funds were moved. Only occurs for customers in a region
-  where SCA is required (e.g. the EU). Create a new quote to try again, and have
-  the customer authorize it while the challenge is live.
+  `SCA_NOT_COMPLETED` means the customer did not satisfy the Strong Customer Authentication challenge before it expired, so the transaction was never authorized and no funds were moved. Only occurs for customers in a region where SCA is required (e.g. the EU). Create a new quote to try again, and have the customer authorize it while the challenge is live.
 
   | Reason | Description |
   |--------|-------------|
@@ -65,7 +52,4 @@ description: |
   | `CARD_NOT_SUPPORTED` | Card-funded payment: the card cannot fund a payment, for example because its type is not supported |
   | `TRY_AGAIN_LATER` | Card-funded payment: a temporary problem stopped the charge. Create a new quote to try again |
 
-  The `SWEEP_*` reasons apply to a payment that settled into a rule-based
-  account and could not be swept onward. A rule-based account never holds a
-  balance, so the funds are moved to the account holder's own account in the
-  same currency.
+  The `SWEEP_*` reasons apply to a payment that settled into a rule-based account and could not be swept onward. A rule-based account never holds a balance, so the funds are moved to the account holder's own account in the same currency.

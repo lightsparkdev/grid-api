@@ -85,28 +85,13 @@ get:
 post:
   summary: Record the owner's answer about a merchant
   description: |
-    Record the owner's yes or no about whether the agent may buy from a
-    merchant, for one bucket of the agent's rule in force or for purchases
-    that match no bucket, as approving or rejecting a `SPENDING_RULE_QUESTION`
-    agent action would. By calling, the platform confirms that the agent's
-    owner gave this answer. Grid records the platform's API credentials as
-    who decided.
+    Record the owner's yes or no about whether the agent may buy from a merchant, for one bucket of the agent's rule in force or for purchases that match no bucket, as approving or rejecting a `SPENDING_RULE_QUESTION` agent action would. By calling, the platform confirms that the agent's owner gave this answer. Grid records the platform's API credentials as who decided.
 
-    The answer decides only a purchase that needs the owner's approval
-    because of that bucket, its `question` or the rule's `statement`: a no
-    declines it, and a yes approves it only if every other part of the rule
-    allows it. It applies to the same merchant as `SpendingRuleMerchantAnswer`
-    describes.
+    The answer decides only a purchase that needs the owner's approval because of that bucket, its `question` or the rule's `statement`: a no declines it, and a yes approves it only if every other part of the rule allows it. It applies to the same merchant as `SpendingRuleMerchantAnswer` describes.
 
-    An agent's rule keeps one answer per merchant and bucket. Recording for a
-    merchant and bucket that already has an answer, in any status including
-    `PENDING` and `REMOVED`, replaces it in place, keeping its `id`, and
-    answers `200`. Only the first answer for a merchant and bucket answers
-    `201`. Nothing moves money: a purchase that was declined must be made
-    again.
+    An agent's rule keeps one answer per merchant and bucket. Recording for a merchant and bucket that already has an answer, in any status including `PENDING` and `REMOVED`, replaces it in place, keeping its `id`, and answers `200`. Only the first answer for a merchant and bucket answers `201`. Nothing moves money: a purchase that was declined must be made again.
 
-    `merchantDescriptor` comes back as given, and is untrusted text the
-    merchant controls: escape it before display.
+    `merchantDescriptor` comes back as given, and is untrusted text the merchant controls: escape it before display.
   operationId: createAgentSpendingRuleMerchantAnswer
   x-hidden: true
   tags:

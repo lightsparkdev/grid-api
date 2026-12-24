@@ -5,10 +5,7 @@ enum:
   - BLOCKED
 example: OK
 description: |
-  State of the card's PIN. On the Card resource, this is the last known status
-  and is present whenever PIN management is supported. An absent value means
-  PIN management is unavailable for this card; it does not mean `NOT_SET`.
-  Use `GET /cards/{id}` to retrieve `pinStatus`.
+  State of the card's PIN. On the Card resource, this is the last known status and is present whenever PIN management is supported. An absent value means PIN management is unavailable for this card; it does not mean `NOT_SET`. Use `GET /cards/{id}` to retrieve `pinStatus`.
 
   | Status | Description |
   |--------|-------------|

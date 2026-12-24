@@ -3,5 +3,9 @@ enum:
   - ACCOUNT
   - REALTIME_FUNDING
   - CARD
-description: Type of quote funding source. `CARD` is not yet available.
+  - APPLE_PAY
+  - GOOGLE_PAY
+description: >-
+  Type of quote funding source. `CARD`, `APPLE_PAY` and `GOOGLE_PAY` are not
+  yet available.
 example: ACCOUNT

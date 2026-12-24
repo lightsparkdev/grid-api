@@ -1,18 +1,13 @@
 post:
   summary: Claimable payout webhook
-  description: >
-    Fired when a claimable payout is claimed, paid, expires or fails, so the
-    platform can tell the sender. `CLAIMABLE_PAYOUT.EXPIRED` and
-    `CLAIMABLE_PAYOUT.FAILED` mean the hold on the sender's wallet was
-    released.
+  description: 'Fired when a claimable payout is claimed, paid, expires or fails, so the platform can tell the sender. `CLAIMABLE_PAYOUT.EXPIRED` and `CLAIMABLE_PAYOUT.FAILED` mean the hold on the sender''s wallet was released.
 
     This endpoint should be implemented by clients of the Grid API.
 
 
     ### Authentication
 
-    The webhook includes a signature in the `X-Grid-Signature` header that
-    allows you to verify that the webhook was sent by Grid.
+    The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
 
     To verify the signature:
 
@@ -25,19 +20,20 @@ post:
     4. Verify the signature using the public key and the hash
 
 
-    If the signature verification succeeds, the webhook is authentic. If not, it
-    should be rejected.
+    If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
+
+    '
   operationId: claimablePayoutWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:
       application/json:
         schema:
-          $ref: '../components/schemas/webhooks/ClaimablePayoutWebhook.yaml'
+          $ref: ../components/schemas/webhooks/ClaimablePayoutWebhook.yaml
         examples:
           paid:
             summary: Claimable payout paid

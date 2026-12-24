@@ -57,7 +57,9 @@ properties:
 
       Not supported when the `source` is `CARD`: the quote's `requirements`,
       such as the card's security code, are known only once the quote exists.
-      The request is refused with `400 INVALID_INPUT`.
+      Not supported when the `source` is `APPLE_PAY` or `GOOGLE_PAY` either:
+      the wallet token is sent with `POST /quotes/{quoteId}/execute`. The
+      request is refused with `400 INVALID_INPUT`.
     example: false
   description:
     type: string

@@ -5,9 +5,7 @@ enum:
   - WEEK
   - MONTH
 description: |
-  The window a running total or purchase count adds up over. Days, weeks and
-  months are calendar ones in the rule's `timeZone`, and a week starts on
-  Monday.
+  The window a running total or purchase count adds up over. Days, weeks and months are calendar ones in the rule's `timeZone`, and a week starts on Monday.
 
   | Period | Description |
   |--------|-------------|

@@ -1,16 +1,13 @@
 post:
   summary: Open banking payment webhook
-  description: >
-    Webhook that is called when an open banking payment reaches a final
-    status. It is sent once per payment.
+  description: 'Webhook that is called when an open banking payment reaches a final status. It is sent once per payment.
 
     This endpoint should be implemented by clients of the Grid API.
 
 
     ### Authentication
 
-    The webhook includes a signature in the `X-Grid-Signature` header that
-    allows you to verify that the webhook was sent by Grid.
+    The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
 
     To verify the signature:
 
@@ -23,28 +20,23 @@ post:
     4. Verify the signature using the public key and the hash
 
 
-    If the signature verification succeeds, the webhook is authentic. If not, it
-    should be rejected.
+    If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
 
 
     ### Event types
 
-    - `OPEN_BANKING_PAYMENT.COMPLETED` — The customer's bank sent the payment.
-    The credit is an incoming transaction with its own `INCOMING_PAYMENT`
-    webhook. It can arrive just after this event, so
-    `data.incomingTransactionId` may be absent here; `GET` the payment to
-    read it once the credit lands.
+    - `OPEN_BANKING_PAYMENT.COMPLETED` — The customer''s bank sent the payment. The credit is an incoming transaction with its own `INCOMING_PAYMENT` webhook. It can arrive just after this event, so `data.incomingTransactionId` may be absent here; `GET` the payment to read it once the credit lands.
 
-    - `OPEN_BANKING_PAYMENT.FAILED` — The customer cancelled, or their bank
-    refused the payment. No funds move.
+    - `OPEN_BANKING_PAYMENT.FAILED` — The customer cancelled, or their bank refused the payment. No funds move.
 
-    - `OPEN_BANKING_PAYMENT.EXPIRED` — The customer did not approve the
-    payment before `expiresAt`. No funds move.
+    - `OPEN_BANKING_PAYMENT.EXPIRED` — The customer did not approve the payment before `expiresAt`. No funds move.
+
+    '
   operationId: openBankingPaymentWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:
@@ -104,8 +96,9 @@ post:
                 updatedAt: '2026-11-19T14:48:30Z'
   responses:
     '200':
-      description: >
-        Webhook received successfully
+      description: 'Webhook received successfully
+
+        '
     '400':
       description: Bad request
       content:

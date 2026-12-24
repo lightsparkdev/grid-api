@@ -41,56 +41,29 @@ get:
 put:
   summary: Replace a document
   description: |
-    Replace an existing document with a new file, or update its
-    `documentNumber` or `issuingAuthority` without sending the file again.
-    The request must use multipart/form-data.
+    Replace an existing document with a new file, or update its `documentNumber` or `issuingAuthority` without sending the file again. The request must use multipart/form-data.
 
     **Replace the file**
 
-    Use this when a stored document was rejected during review, which arrives
-    as an entry in the verification's `errors` array rather than as an error
-    on upload. Replacing marks the previously submitted file inactive, which
-    a second `POST /documents` would not do: that leaves the rejected file
-    active alongside the new one, and the rejection can carry. Call
-    `POST /verifications` afterwards to start a new review, since existing
-    errors persist until a new review produces a new verdict.
+    Use this when a stored document was rejected during review, which arrives as an entry in the verification's `errors` array rather than as an error on upload. Replacing marks the previously submitted file inactive, which a second `POST /documents` would not do: that leaves the rejected file active alongside the new one, and the rejection can carry. Call `POST /verifications` afterwards to start a new review, since existing errors persist until a new review produces a new verdict.
 
-    A file rejected on upload with `422 DOCUMENT_REJECTED` never creates a
-    document, so there is nothing to replace. Retry those with
-    `POST /documents`.
+    A file rejected on upload with `422 DOCUMENT_REJECTED` never creates a document, so there is nothing to replace. Retry those with `POST /documents`.
 
-    A request with a `file` follows the same per-type field rules as
-    `POST /documents`, except that `documentHolder` isn't sent. Grid
-    overwrites every metadata field with the values in this request, so
-    resend `documentNumber`, `issuingAuthority`, and `side` even if they
-    haven't changed.
+    A request with a `file` follows the same per-type field rules as `POST /documents`, except that `documentHolder` isn't sent. Grid overwrites every metadata field with the values in this request, so resend `documentNumber`, `issuingAuthority`, and `side` even if they haven't changed.
 
-    Supported file types: `application/pdf`, `image/jpeg`, and `image/png`.
-    Grid matches on the `Content-Type` of the multipart part, not the file
-    extension. Any other type, and any file over 10 MB, returns
-    `400 INVALID_INPUT`.
+    Supported file types: `application/pdf`, `image/jpeg`, and `image/png`. Grid matches on the `Content-Type` of the multipart part, not the file extension. Any other type, and any file over 10 MB, returns `400 INVALID_INPUT`.
 
-    Grid forwards the file to its verification provider, which screens it as
-    the request is handled and can reject it with `422 DOCUMENT_REJECTED`.
-    To pass that screen, a photo or scan of a document must:
+    Grid forwards the file to its verification provider, which screens it as the request is handled and can reject it with `422 DOCUMENT_REJECTED`. To pass that screen, a photo or scan of a document must:
 
-    - show the whole document, with all four corners inside the frame and
-      nothing overlapping an edge
-    - be in focus and free of glare, so every field and the machine-readable
-      zone can be read
+    - show the whole document, with all four corners inside the frame and nothing overlapping an edge
+    - be in focus and free of glare, so every field and the machine-readable zone can be read
     - be in color, not a black-and-white copy
-    - be a photo or scan of the physical document, not a screen capture, and
-      not retouched in an image editor
+    - be a photo or scan of the physical document, not a screen capture, and not retouched in an image editor
     - be unexpired
 
     **Update text fields only**
 
-    Omit `file` and send `issuingAuthority`, `documentNumber`, or both. Any
-    field you leave out keeps its stored value. You can add or change
-    `issuingAuthority`, and add a `documentNumber` if none is stored.
-    Changing a stored `documentNumber`, `documentType`, `country`, or `side`
-    requires a new `file` and otherwise returns `400 INVALID_INPUT`. The
-    stored file and any verification errors stay as they are.
+    Omit `file` and send `issuingAuthority`, `documentNumber`, or both. Any field you leave out keeps its stored value. You can add or change `issuingAuthority`, and add a `documentNumber` if none is stored. Changing a stored `documentNumber`, `documentType`, `country`, or `side` requires a new `file` and otherwise returns `400 INVALID_INPUT`. The stored file and any verification errors stay as they are.
   operationId: replaceDocument
   tags:
     - Documents

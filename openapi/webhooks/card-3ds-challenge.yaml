@@ -1,0 +1,26 @@
+post:
+  x-beta: true
+  summary: Card 3-D Secure challenge
+  description: >-
+    Grid sends this signed notification when a purchase needs verification
+    and your platform uses webhook delivery. Acknowledge it immediately.
+    Deduplicate by `data.id` and collect the cardholder's decision in your
+    app. Submit it separately to
+    `POST /cards/{id}/3ds-challenges/{challengeId}/respond` before
+    `data.expiresAt`. The webhook response cannot approve a purchase.
+  operationId: cardThreeDSChallengeWebhook
+  tags:
+    - Webhooks
+  security:
+    - WebhookSignature: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/webhooks/CardThreeDSChallengeWebhook.yaml
+  responses:
+    '200':
+      description: Notification received.
+    '401':
+      description: Invalid webhook signature.

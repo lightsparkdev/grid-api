@@ -159,7 +159,6 @@ get:
   description: >
     Retrieve a list of customers with optional filtering parameters. Returns all
     customers that match
-
     the specified filters. If no filters are provided, returns all customers
     (paginated).
   operationId: listCustomers

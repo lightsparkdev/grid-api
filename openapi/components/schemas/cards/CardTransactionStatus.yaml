@@ -7,10 +7,7 @@ enum:
   - VOIDED
   - EXCEPTION
 description: |
-  Lifecycle status of a card transaction. The status tracks the authorization
-  outcome and settlement — a return against a purchase is its own dated
-  `CREDIT` row linked to the purchase via `originalTransactionId`, not a
-  status of its own.
+  Lifecycle status of a card transaction. The status tracks the authorization outcome and settlement — a return against a purchase is its own dated `CREDIT` row linked to the purchase via `originalTransactionId`, not a status of its own.
 
   | Status | Description |
   |--------|-------------|

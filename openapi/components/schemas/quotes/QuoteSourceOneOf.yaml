@@ -1,7 +1,7 @@
 oneOf:
-  - $ref: ./AccountQuoteSource.yaml
-  - $ref: ./RealtimeFundingQuoteSource.yaml
-  - $ref: ./CardQuoteSource.yaml
+- $ref: ./AccountQuoteSource.yaml
+- $ref: ./RealtimeFundingQuoteSource.yaml
+- $ref: ./CardQuoteSource.yaml
 discriminator:
   propertyName: sourceType
   mapping:

@@ -5,8 +5,7 @@ enum:
   - PLATFORM
   - STAFF
 description: |
-  Who wrote a draft's text, as Grid derives it from the credentials of the
-  call that proposed it. It is never read from a request body.
+  Who wrote a draft's text, as Grid derives it from the credentials of the call that proposed it. It is never read from a request body.
 
   | Origin | Description |
   |--------|-------------|
