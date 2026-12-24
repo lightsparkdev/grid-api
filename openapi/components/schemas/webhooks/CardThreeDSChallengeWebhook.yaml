@@ -1,0 +1,13 @@
+x-beta: true
+allOf:
+  - $ref: ./BaseWebhook.yaml
+  - type: object
+    required:
+      - data
+    properties:
+      data:
+        $ref: ../cards/CardThreeDSChallenge.yaml
+      type:
+        type: string
+        enum:
+          - CARD.THREE_DS_CHALLENGE

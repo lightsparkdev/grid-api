@@ -1,9 +1,7 @@
 get:
   summary: List Customer external accounts
   description: |
-    Retrieve a list of external accounts with optional filtering parameters. Returns all
-    external accounts that match the specified filters. If no filters are provided, returns all external accounts
-    (paginated).
+    Retrieve a list of external accounts with optional filtering parameters. Returns all external accounts that match the specified filters. If no filters are provided, returns all external accounts (paginated).
 
     External accounts are bank accounts, cryptocurrency wallets, or other payment destinations that customers can use to receive funds from the platform.
   operationId: listCustomerExternalAccounts

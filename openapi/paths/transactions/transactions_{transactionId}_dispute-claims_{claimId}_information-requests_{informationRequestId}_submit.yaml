@@ -23,14 +23,9 @@ parameters:
 post:
   summary: Submit an information request's response
   description: |
-    Send Lightspark the answers and documents recorded on an information
-    request. The request's `status` becomes `SUBMITTED` and the response can
-    no longer be changed. Submitting a request that is already submitted
-    returns it unchanged and sends nothing again.
+    Send Lightspark the answers and documents recorded on an information request. The request's `status` becomes `SUBMITTED` and the response can no longer be changed. Submitting a request that is already submitted returns it unchanged and sends nothing again.
 
-    Submit once `readyToSubmit` is `true`. While a required question has no
-    answer, or a required document requirement has no document, the submit is
-    refused with `409` and nothing is sent.
+    Submit once `readyToSubmit` is `true`. While a required question has no answer, or a required document requirement has no document, the submit is refused with `409` and nothing is sent.
   operationId: submitCardDisputeClaimInformationRequest
   tags:
     - Cards

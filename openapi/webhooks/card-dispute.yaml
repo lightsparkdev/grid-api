@@ -1,28 +1,12 @@
 post:
   summary: Card dispute
-  description: >
-    Webhook that is called on every lifecycle update of a `CardDispute`. Fires
-    when a dispute opens on a card transaction (`CARD_DISPUTE.OPENED`), when a
-    provisional credit is granted to the cardholder
-    (`CARD_DISPUTE.PROVISIONAL_CREDIT_GRANTED`), when a provisional credit is
-    reversed (`CARD_DISPUTE.PROVISIONAL_CREDIT_REVERSED`), and when the dispute
-    closes (`CARD_DISPUTE.CLOSED`).
-    The payload carries the full `CardDispute` resource as it is after the
-    change.
+  description: 'Webhook that is called on every lifecycle update of a `CardDispute`. Fires when a dispute opens on a card transaction (`CARD_DISPUTE.OPENED`), when a provisional credit is granted to the cardholder (`CARD_DISPUTE.PROVISIONAL_CREDIT_GRANTED`), when a provisional credit is reversed (`CARD_DISPUTE.PROVISIONAL_CREDIT_REVERSED`), and when the dispute closes (`CARD_DISPUTE.CLOSED`). The payload carries the full `CardDispute` resource as it is after the change.
 
 
-    A dispute opened from a claim you filed also appears in that claim's
-    `disputeIds`. On `CARD_DISPUTE.CLOSED`, `data.disposition` says how the
-    dispute ended. On the provisional credit events,
-    `data.provisionalCreditAmount` is the credits granted minus the credits
-    reversed. The money settles asynchronously, so this amount can change
-    before the cardholder's balance does.
+    A dispute opened from a claim you filed also appears in that claim''s `disputeIds`. On `CARD_DISPUTE.CLOSED`, `data.disposition` says how the dispute ended. On the provisional credit events, `data.provisionalCreditAmount` is the credits granted minus the credits reversed. The money settles asynchronously, so this amount can change before the cardholder''s balance does.
 
 
-    Delivery can be repeated or arrive out of order. Deduplicate by `id` and
-    use `data.updatedAt` to avoid replacing newer dispute data with an older
-    snapshot. To read the dispute's saved state, use
-    `GET /card-disputes/{disputeId}`.
+    Delivery can be repeated or arrive out of order. Deduplicate by `id` and use `data.updatedAt` to avoid replacing newer dispute data with an older snapshot. To read the dispute''s saved state, use `GET /card-disputes/{disputeId}`.
 
 
     This endpoint should be implemented by clients of the Grid API.
@@ -31,8 +15,7 @@ post:
     ### Authentication
 
 
-    The webhook includes a signature in the `X-Grid-Signature` header that
-    allows you to verify that the webhook was sent by Grid.
+    The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
 
     To verify the signature:
 
@@ -45,13 +28,14 @@ post:
     4. Verify the signature using the public key and the hash
 
 
-    If the signature verification succeeds, the webhook is authentic. If not, it
-    should be rejected.
+    If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
+
+    '
   operationId: cardDisputeWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:
@@ -171,8 +155,9 @@ post:
                 updatedAt: '2026-06-18T11:40:02Z'
   responses:
     '200':
-      description: >
-        Webhook received successfully
+      description: 'Webhook received successfully
+
+        '
     '400':
       description: Bad request
       content:

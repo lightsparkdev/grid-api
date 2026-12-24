@@ -8,8 +8,7 @@ parameters:
 post:
   summary: Confirm a customer's email verification code
   description: |
-    Submit the one-time code the customer received by email to mark their email
-    as `VERIFIED`. On success, `contactVerification.email` becomes `VERIFIED`.
+    Submit the one-time code the customer received by email to mark their email as `VERIFIED`. On success, `contactVerification.email` becomes `VERIFIED`.
 
     Both email and phone must be `VERIFIED` before the customer can begin KYC.
 

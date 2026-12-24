@@ -1,7 +1,6 @@
 type: string
 description: |
-  Machine-readable error code. Each endpoint's response descriptions say
-  which of these it can send at which status.
+  Machine-readable error code. Each endpoint's response descriptions say which of these it can send at which status.
 
   | Error Code | HTTP | Description |
   |------------|------|-------------|

@@ -1,29 +1,43 @@
 post:
   summary: Settlement rule execution finished webhook
-  description: |
-    Fired once when a settlement rule's execution on an incoming payment finishes, with the execution:
+  description: 'Fired once when a settlement rule''s execution on an incoming payment finishes, with the execution:
+
 
     - `SETTLEMENT_RULE.EXECUTED`: its payout run finished `COMPLETED` or `PARTIALLY_FAILED`. `payoutRunId` names the run, whose own `PAYOUT_RUN.*` webhook carries the row counts.
+
     - `SETTLEMENT_RULE.FAILED`: its payout run finished `FAILED`, or was cancelled with `POST /payout-runs/{payoutRunId}/cancel`. The customer keeps what the run did not pay. A cancelled run still pays the shares whose payments had started; its rows say which.
+
     - `SETTLEMENT_RULE.SKIPPED`: nothing was paid; `skipReason` says why.
 
-    Each share's transaction sends its own `OUTGOING_PAYMENT.*` webhooks.
+
+    Each share''s transaction sends its own `OUTGOING_PAYMENT.*` webhooks.
+
     This endpoint should be implemented by clients of the Grid API.
 
+
     ### Authentication
+
     The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
+
     To verify the signature:
+
     1. Get the Grid public key provided to you during integration
+
     2. Decode the base64 signature from the header
+
     3. Create a SHA-256 hash of the request body
+
     4. Verify the signature using the public key and the hash
 
+
     If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
+
+    '
   operationId: settlementRuleWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:

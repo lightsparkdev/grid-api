@@ -1,0 +1,63 @@
+type: object
+x-beta: true
+description: >-
+  An online purchase awaiting cardholder verification. Authenticate the
+  cardholder and show the merchant, amount and card before collecting a
+  decision. Approval completes this challenge only. Payment authorization
+  is a separate step.
+required:
+  - id
+  - cardId
+  - customerId
+  - last4
+  - expiresAt
+  - canApprove
+  - simulated
+properties:
+  id:
+    type: string
+    description: Opaque challenge identifier. Reuse it when submitting a decision.
+    example: 57686f35e681c670f53daf66e68f6dcc
+  cardId:
+    type: string
+    description: Grid card that the purchase was made with.
+    example: Card:019542f5-b3e7-1d02-0000-000000000010
+  customerId:
+    type: string
+    description: Customer that owns the card. For an employee card, prompt the assigned cardholder.
+    example: Customer:019542f5-b3e7-1d02-0000-000000000001
+  last4:
+    type: string
+    description: Last four digits of the card number.
+    example: '4242'
+  merchantName:
+    type: string
+    description: Merchant name, when supplied by the merchant.
+    example: Example Market
+  amount:
+    type: integer
+    format: int64
+    minimum: 0
+    description: Purchase amount in the smallest unit of the purchase currency, when available.
+    example: 1875
+  currency:
+    type: string
+    description: ISO 4217 purchase currency code, when the amount is available.
+    example: USD
+  currencyExponent:
+    type: integer
+    description: Divide amount by ten raised to this power to display the purchase amount.
+    example: 2
+  expiresAt:
+    type: string
+    format: date-time
+    description: Submit the decision before this time. Ignore expired webhook deliveries.
+    example: '2026-12-18T17:10:00Z'
+  canApprove:
+    type: boolean
+    description: False when purchase details are incomplete. Only a decline is allowed then.
+    example: true
+  simulated:
+    type: boolean
+    description: True for challenges created with the sandbox simulator.
+    example: false

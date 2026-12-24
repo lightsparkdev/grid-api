@@ -1,23 +1,33 @@
 post:
   summary: Payout run finished webhook
-  description: |
-    Fired when no row of a payout run is left to pay: `PAYOUT_RUN.COMPLETED`, `PAYOUT_RUN.PARTIALLY_FAILED` or `PAYOUT_RUN.FAILED`, with the run and its row counts. A cancelled run sends none. Each row's transaction sends its own `OUTGOING_PAYMENT.*` webhooks.
+  description: 'Fired when no row of a payout run is left to pay: `PAYOUT_RUN.COMPLETED`, `PAYOUT_RUN.PARTIALLY_FAILED` or `PAYOUT_RUN.FAILED`, with the run and its row counts. A cancelled run sends none. Each row''s transaction sends its own `OUTGOING_PAYMENT.*` webhooks.
+
     This endpoint should be implemented by clients of the Grid API.
 
+
     ### Authentication
+
     The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
+
     To verify the signature:
+
     1. Get the Grid public key provided to you during integration
+
     2. Decode the base64 signature from the header
+
     3. Create a SHA-256 hash of the request body
+
     4. Verify the signature using the public key and the hash
 
+
     If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
+
+    '
   operationId: payoutRunWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:

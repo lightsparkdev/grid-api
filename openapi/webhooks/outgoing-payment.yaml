@@ -1,23 +1,13 @@
 post:
   summary: Outgoing payment status webhook
-  description: >
-    Webhook that is called when an outgoing payment's status changes. A side's
-    `railDetails` carries the rail-level status of that leg; for example, a payout
-    the receiving bank returns arrives as `OUTGOING_PAYMENT.FAILED` with
-    `destination.railDetails.status` set to `RETURNED`, and the payout is refunded
-    to its source. A returned payout stays `FAILED` even if the originating bank
-    later dishonors the return: the refund has already been posted, so the funds are
-    reconciled manually. The dishonor is still reported: `OUTGOING_PAYMENT.FAILED`
-    is sent again with `railDetails.status` set to `RETURN_DISHONORED` and
-    `dishonoredAt` set.
+  description: 'Webhook that is called when an outgoing payment''s status changes. A side''s `railDetails` carries the rail-level status of that leg; for example, a payout the receiving bank returns arrives as `OUTGOING_PAYMENT.FAILED` with `destination.railDetails.status` set to `RETURNED`, and the payout is refunded to its source. A returned payout stays `FAILED` even if the originating bank later dishonors the return: the refund has already been posted, so the funds are reconciled manually. The dishonor is still reported: `OUTGOING_PAYMENT.FAILED` is sent again with `railDetails.status` set to `RETURN_DISHONORED` and `dishonoredAt` set.
 
     This endpoint should be implemented by clients of the Grid API.
 
 
     ### Authentication
 
-    The webhook includes a signature in the `X-Grid-Signature` header that
-    allows you to verify that the webhook was sent by Grid.
+    The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
 
     To verify the signature:
 
@@ -30,23 +20,23 @@ post:
     4. Verify the signature using the public key and the hash
 
 
-    If the signature verification succeeds, the webhook is authentic. If not, it
-    should be rejected.
+    If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
 
 
-    This webhook is informational only and is sent when an outgoing payment
-    completes successfully, fails, or is refunded.
+    This webhook is informational only and is sent when an outgoing payment completes successfully, fails, or is refunded.
+
+    '
   operationId: outgoingPaymentWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:
       application/json:
         schema:
-          $ref: '../components/schemas/webhooks/OutgoingPaymentWebhook.yaml'
+          $ref: ../components/schemas/webhooks/OutgoingPaymentWebhook.yaml
         examples:
           outgoingCompletedPayment:
             summary: Completed outgoing payment
@@ -186,12 +176,7 @@ post:
                 paymentInstructions: []
           outgoingAchPaymentReturned:
             summary: ACH payout returned by the receiving bank
-            description: >-
-              The payout settled, and the receiving bank later returned the ACH entry.
-              The transaction moves to `FAILED` with `PAYOUT_RETURNED`, and the
-              destination's `railDetails` moves to `RETURNED`. The refund back to the
-              source follows as `OUTGOING_PAYMENT.REFUND_PENDING` and
-              `OUTGOING_PAYMENT.REFUND_COMPLETED`.
+            description: The payout settled, and the receiving bank later returned the ACH entry. The transaction moves to `FAILED` with `PAYOUT_RETURNED`, and the destination's `railDetails` moves to `RETURNED`. The refund back to the source follows as `OUTGOING_PAYMENT.REFUND_PENDING` and `OUTGOING_PAYMENT.REFUND_COMPLETED`.
             value:
               id: Webhook:019542f5-b3e7-1d02-0000-000000000011
               type: OUTGOING_PAYMENT.FAILED
@@ -216,7 +201,7 @@ post:
                       accountNumber: '****4321'
                     traceNumber: '021000020123456'
                     statementDescriptor: INVOICE
-                    addenda: 'INV-2025-0815'
+                    addenda: INV-2025-0815
                     settledAt: '2025-08-15T14:30:00Z'
                     returnedAt: '2025-08-18T15:00:00Z'
                 customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
@@ -243,13 +228,7 @@ post:
                 failureReason: PAYOUT_RETURNED
           outgoingWirePaymentReturned:
             summary: Wire payout returned by the recipient's bank
-            description: >-
-              The wire was delivered, and the recipient's bank later sent it back. The
-              transaction moves to `FAILED` with `PAYOUT_RETURNED`, and the destination's
-              `railDetails` moves to `RETURNED`. The return wire arrived $5.00 short
-              because of bank fees along the way, and still counts as a full return.
-              `returns` lists each return with its own IMAD; a wire returned in several
-              pieces sends `OUTGOING_PAYMENT.FAILED` again for each later piece.
+            description: The wire was delivered, and the recipient's bank later sent it back. The transaction moves to `FAILED` with `PAYOUT_RETURNED`, and the destination's `railDetails` moves to `RETURNED`. The return wire arrived $5.00 short because of bank fees along the way, and still counts as a full return. `returns` lists each return with its own IMAD; a wire returned in several pieces sends `OUTGOING_PAYMENT.FAILED` again for each later piece.
             value:
               id: Webhook:019542f5-b3e7-1d02-0000-000000000021
               type: OUTGOING_PAYMENT.FAILED
@@ -275,14 +254,14 @@ post:
                       bankName: Chase Bank
                     imad: 20250815MMQFMP9C000123
                     omad: 20250815MMQFMP9C00012308151430FT03
-                    originatorToBeneficiaryInformation: 'INV-2025-0815'
+                    originatorToBeneficiaryInformation: INV-2025-0815
                     settledAt: '2025-08-15T14:30:00Z'
                     returns:
-                      - amount: 99500
-                        returnCode: AC04
-                        returnReason: Beneficiary account closed
-                        imad: 20250818MMQFMP9C000456
-                        returnedAt: '2025-08-18T15:00:00Z'
+                    - amount: 99500
+                      returnCode: AC04
+                      returnReason: Beneficiary account closed
+                      imad: 20250818MMQFMP9C000456
+                      returnedAt: '2025-08-18T15:00:00Z'
                 customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
                 platformCustomerId: 18d3e5f7b4a9c2
                 sentAmount:

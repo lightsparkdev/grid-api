@@ -1,31 +1,20 @@
 post:
   summary: Card PIN status change
-  description: >-
-    Sent when Grid records a change to a card's PIN status, including changes
-    detected after a hosted PIN submission, an API request, or a PIN becoming
-    blocked. The data contains the updated Card resource and its new pinStatus.
+  description: 'Sent when Grid records a change to a card''s PIN status, including changes detected after a hosted PIN submission, an API request, or a PIN becoming blocked. The data contains the updated Card resource and its new pinStatus.
 
 
-    Initial card creation does not trigger this event. Changing an existing
-    PIN while its status remains OK does not trigger it either; use the
-    submission result to confirm that the PIN changed.
+    Initial card creation does not trigger this event. Changing an existing PIN while its status remains OK does not trigger it either; use the submission result to confirm that the PIN changed.
 
 
-    Changes made outside the Grid API are detected asynchronously. The event
-    describes the status Grid observed, not every intermediate PIN status.
-    Delivery can be repeated or arrive out of order. Deduplicate by id and
-    use data.updatedAt to avoid replacing newer card data with an older
-    snapshot. Read pinStatus from GET /cards/{id} to retrieve the card's saved status.
+    Changes made outside the Grid API are detected asynchronously. The event describes the status Grid observed, not every intermediate PIN status. Delivery can be repeated or arrive out of order. Deduplicate by id and use data.updatedAt to avoid replacing newer card data with an older snapshot. Read pinStatus from GET /cards/{id} to retrieve the card''s saved status.
 
 
-    Verify the X-Grid-Signature header using your Grid webhook public key,
-    as for other Grid webhooks. No PIN, encrypted PIN block, or PIN-entry
-    session credential is included.
+    Verify the X-Grid-Signature header using your Grid webhook public key, as for other Grid webhooks. No PIN, encrypted PIN block, or PIN-entry session credential is included.'
   operationId: cardPinStatusChangeWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:

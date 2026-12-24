@@ -8,40 +8,17 @@ parameters:
 post:
   summary: Propose a spending rule for an agent
   description: |
-    Propose a spending rule for every card the agent issued, written as a
-    sentence or as structured data. Nothing is put in force: the draft
-    returned carries the rule, its restatement in plain sentences and the
-    `ruleHash` to confirm it with `PUT /agents/{agentId}/spending-rule`, once
-    the person the rule is for has read the restatement.
+    Propose a spending rule for every card the agent issued, written as a sentence or as structured data. Nothing is put in force: the draft returned carries the rule, its restatement in plain sentences and the `ruleHash` to confirm it with `PUT /agents/{agentId}/spending-rule`, once the person the rule is for has read the restatement.
 
-    **From text:** send `text` alone, and `timeZone` when the text speaks of
-    days, weeks, months or hours. Grid first checks that the text is a rule
-    about purchases and holds no instructions to the system, then writes the
-    rule, then checks the questions the rule asks about merchants. This can
-    take up to 90 seconds. Text that cannot be made into a rule is stored as
-    a `REFUSED` draft whose `refusal` says why, in fixed sentences that quote
-    the person's own words.
+    **From text:** send `text` alone, and `timeZone` when the text speaks of days, weeks, months or hours. Grid first checks that the text is a rule about purchases and holds no instructions to the system, then writes the rule, then checks the questions the rule asks about merchants. This can take up to 90 seconds. Text that cannot be made into a rule is stored as a `REFUSED` draft whose `refusal` says why, in fixed sentences that quote the person's own words.
 
-    **Currency:** amounts in `text` are read in the agent's account
-    currency: the currency the agent's cards are charged in, which becomes
-    the rule's `currency`. The request carries no currency. A sentence that
-    names an amount in another currency is refused with code `OTHER`.
+    **Currency:** amounts in `text` are read in the agent's account currency: the currency the agent's cards are charged in, which becomes the rule's `currency`. The request carries no currency. A sentence that names an amount in another currency is refused with code `OTHER`.
 
-    **Timing:** a proposal from text is one call that can take up to about
-    90 seconds. It is safe to retry with the same `Idempotency-Key`, which
-    returns the draft the first request stored rather than proposing again.
+    **Timing:** a proposal from text is one call that can take up to about 90 seconds. It is safe to retry with the same `Idempotency-Key`, which returns the draft the first request stored rather than proposing again.
 
-    **As structured data:** send `rule`, `text` as what it was written from,
-    and `statement` if the rule has one. Grid checks the rule as it would one
-    it wrote. A question or statement that reads as instructions to the model
-    that judges merchants is stored as a `REFUSED` draft with code
-    `INSTRUCTIONS_IN_QUESTION`.
+    **As structured data:** send `rule`, `text` as what it was written from, and `statement` if the rule has one. Grid checks the rule as it would one it wrote. A question or statement that reads as instructions to the model that judges merchants is stored as a `REFUSED` draft with code `INSTRUCTIONS_IN_QUESTION`.
 
-    **Limits:** at most ten drafts that could still be confirmed (proposed,
-    unexpired, and proposed while the agent's current rule was in force) can
-    await confirmation for an agent at once. Three drafts within 24 hours whose text or questions read
-    as instructions to the system pause the agent's proposals until 24 hours
-    after the last of them. One proposal for an agent is read at a time.
+    **Limits:** at most ten drafts that could still be confirmed (proposed, unexpired, and proposed while the agent's current rule was in force) can await confirmation for an agent at once. Three drafts within 24 hours whose text or questions read as instructions to the system pause the agent's proposals until 24 hours after the last of them. One proposal for an agent is read at a time.
 
     The draft's `origin` is `PLATFORM`.
   operationId: createAgentSpendingRuleDraft

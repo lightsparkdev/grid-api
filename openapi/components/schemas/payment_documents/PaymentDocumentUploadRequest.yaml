@@ -7,7 +7,7 @@ properties:
   file:
     type: string
     format: binary
-    description: |
+    description: >-
       The document file, from 1 to 8,000,000 bytes. Grid accepts PDF, JPEG,
       and PNG files and detects the format from the file contents, not the
       file name. An empty file, a larger file, and any other format return

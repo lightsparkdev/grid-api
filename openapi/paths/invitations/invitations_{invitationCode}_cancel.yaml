@@ -16,7 +16,6 @@ post:
 
     Only pending invitations can be cancelled. Attempting to cancel an
     invitation
-
     that is already claimed, expired, or cancelled will result in an error.
   operationId: cancelInvitation
   tags:

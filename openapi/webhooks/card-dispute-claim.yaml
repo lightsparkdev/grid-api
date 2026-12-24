@@ -1,25 +1,12 @@
 post:
   summary: Card dispute claim
-  description: >
-    Webhook that is called when Lightspark requests more information on a
-    submitted dispute claim (`CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED`). The
-    payload carries the full `CardDisputeClaim` resource. The new request is
-    the entry in `data.informationRequests` whose `status` is `OPEN`.
+  description: 'Webhook that is called when Lightspark requests more information on a submitted dispute claim (`CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED`). The payload carries the full `CardDisputeClaim` resource. The new request is the entry in `data.informationRequests` whose `status` is `OPEN`.
 
 
-    Put the request's `message`, `questions` and `documentRequirements` to the
-    cardholder. Send the answers with
-    `POST .../information-requests/{informationRequestId}/answers` and the
-    files with `POST .../information-requests/{informationRequestId}/documents`,
-    then send the response with
-    `POST .../information-requests/{informationRequestId}/submit`. When the
-    request has a `dueAt`, submit the response before that time.
+    Put the request''s `message`, `questions` and `documentRequirements` to the cardholder. Send the answers with `POST .../information-requests/{informationRequestId}/answers` and the files with `POST .../information-requests/{informationRequestId}/documents`, then send the response with `POST .../information-requests/{informationRequestId}/submit`. When the request has a `dueAt`, submit the response before that time.
 
 
-    Delivery can be repeated or arrive out of order. Deduplicate by `id` and
-    use `data.updatedAt` to avoid replacing newer claim data with an older
-    snapshot. To read the claim's saved state, use
-    `GET /transactions/{transactionId}/dispute-claims/{claimId}`.
+    Delivery can be repeated or arrive out of order. Deduplicate by `id` and use `data.updatedAt` to avoid replacing newer claim data with an older snapshot. To read the claim''s saved state, use `GET /transactions/{transactionId}/dispute-claims/{claimId}`.
 
 
     This endpoint should be implemented by clients of the Grid API.
@@ -28,8 +15,7 @@ post:
     ### Authentication
 
 
-    The webhook includes a signature in the `X-Grid-Signature` header that
-    allows you to verify that the webhook was sent by Grid.
+    The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
 
     To verify the signature:
 
@@ -42,13 +28,14 @@ post:
     4. Verify the signature using the public key and the hash
 
 
-    If the signature verification succeeds, the webhook is authentic. If not, it
-    should be rejected.
+    If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
+
+    '
   operationId: cardDisputeClaimWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:
@@ -70,51 +57,49 @@ post:
                 disputeType: MERCHANT
                 reason: PRODUCT_NOT_RECEIVED
                 questions:
-                  - kind: QUESTION
-                    id: MerchantContacted
-                    text: Has the cardholder tried to resolve this with the merchant?
-                    answerType: SELECT
-                    required: true
-                    options:
-                      - value: 'Yes'
-                        label: 'Yes'
-                      - value: 'No'
-                        label: 'No'
-                    answer: 'Yes'
+                - kind: QUESTION
+                  id: MerchantContacted
+                  text: Has the cardholder tried to resolve this with the merchant?
+                  answerType: SELECT
+                  required: true
+                  options:
+                  - value: 'Yes'
+                    label: 'Yes'
+                  - value: 'No'
+                    label: 'No'
+                  answer: 'Yes'
                 readyToSubmit: false
                 disputeIds:
-                  - CardDispute:019542f5-b3e7-1d02-0000-000000000200
+                - CardDispute:019542f5-b3e7-1d02-0000-000000000200
                 informationRequests:
-                  - id: CardDisputeClaimInformationRequest:019542f5-b3e7-1d02-0000-000000000400
-                    claimId: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
-                    cardTransactionId: Transaction:019542f5-b3e7-1d02-0000-000000000100
-                    status: OPEN
-                    message: >-
-                      The merchant says the order was delivered. Tell us what
-                      happened and send any messages you exchanged with the
-                      merchant.
-                    questions:
-                      - kind: QUESTION
-                        id: DeliveryOutcome
-                        text: What happened on the delivery date?
-                        answerType: TEXT
-                        required: true
-                    documentRequirements:
-                      - id: MerchantCorrespondence
-                        description: A copy of the cardholder's correspondence with the merchant.
-                        required: true
-                        documents: []
-                    readyToSubmit: false
-                    dueAt: '2026-11-19T15:00:00Z'
-                    createdAt: '2026-11-12T15:00:00Z'
-                    updatedAt: '2026-11-12T15:00:00Z'
+                - id: CardDisputeClaimInformationRequest:019542f5-b3e7-1d02-0000-000000000400
+                  claimId: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+                  cardTransactionId: Transaction:019542f5-b3e7-1d02-0000-000000000100
+                  status: OPEN
+                  message: The merchant says the order was delivered. Tell us what happened and send any messages you exchanged with the merchant.
+                  questions:
+                  - kind: QUESTION
+                    id: DeliveryOutcome
+                    text: What happened on the delivery date?
+                    answerType: TEXT
+                    required: true
+                  documentRequirements:
+                  - id: MerchantCorrespondence
+                    description: A copy of the cardholder's correspondence with the merchant.
+                    required: true
+                    documents: []
+                  readyToSubmit: false
+                  dueAt: '2026-11-19T15:00:00Z'
+                  createdAt: '2026-11-12T15:00:00Z'
+                  updatedAt: '2026-11-12T15:00:00Z'
                 submittedAt: '2026-10-30T10:00:00Z'
                 createdAt: '2026-10-29T15:05:00Z'
                 updatedAt: '2026-11-12T15:00:00Z'
   responses:
     '200':
-      description: >
-        Webhook received successfully
+      description: 'Webhook received successfully
+
+        '
     '400':
       description: Bad request
       content:

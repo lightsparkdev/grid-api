@@ -5,4 +5,5 @@ description: >-
   for platforms that want to integrate directly with the provider's SDK.
 enum:
   - SUMSUB
+  - PERSONA
 example: SUMSUB

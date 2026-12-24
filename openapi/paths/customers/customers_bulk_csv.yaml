@@ -3,7 +3,6 @@ post:
   description: >
     Upload a CSV file containing customer information for bulk creation. The CSV
     file should follow
-
     a specific format with required and optional columns based on customer type.
 
 
@@ -77,12 +76,9 @@ post:
     ### Example CSV
 
     ```csv
-
     umaAddress,platformCustomerId,customerType,fullName,birthDate,addressLine1,city,state,postalCode,country,platformAccountId,businessLegalName
-
     john.doe@uma.domain.com,customer123,INDIVIDUAL,John Doe,1990-01-15,123 Main
     St,San Francisco,CA,94105,US
-
     acme@uma.domain.com,biz456,BUSINESS,,,400 Commerce
     Way,Austin,TX,78701,US
 

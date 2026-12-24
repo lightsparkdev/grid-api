@@ -1,9 +1,6 @@
 type: object
 description: |
-  A spending rule proposed for an agent, which is not in force until it is
-  confirmed. A proposed draft carries the rule as structured data, its
-  restatement in plain sentences, and the `ruleHash` that confirms exactly
-  that rule. A refused draft carries why no rule could be made instead.
+  A spending rule proposed for an agent, which is not in force until it is confirmed. A proposed draft carries the rule as structured data, its restatement in plain sentences, and the `ruleHash` that confirms exactly that rule. A refused draft carries why no rule could be made instead.
 
   ```mermaid
   stateDiagram-v2
@@ -13,10 +10,7 @@ description: |
     PROPOSED --> WITHDRAWN: another draft confirmed, or the rule removed
   ```
 
-  A draft expires 24 hours after it was proposed. At most ten drafts that
-  could still be confirmed can await confirmation for an agent at once:
-  proposed, unexpired, and proposed while the agent's current rule was in
-  force (or while it had none).
+  A draft expires 24 hours after it was proposed. At most ten drafts that could still be confirmed can await confirmation for an agent at once: proposed, unexpired, and proposed while the agent's current rule was in force (or while it had none).
 required:
   - id
   - agentId

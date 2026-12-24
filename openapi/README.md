@@ -511,6 +511,7 @@ id:
 
 - Add `description` to every endpoint, parameter, and schema field
 - Include realistic `example` values that can be copied
+- The docs keep every newline in a description, so never hard-wrap a sentence inside a literal (`|`) block. Write prose as a folded block (`>-`), which you can wrap freely. Use `|` only for lists, tables, code or multiple paragraphs, with each paragraph or list item on one line.
 - Use markdown tables in descriptions to document enum values:
 
 ```yaml

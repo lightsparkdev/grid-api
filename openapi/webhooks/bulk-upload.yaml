@@ -1,15 +1,13 @@
 post:
   summary: Bulk upload status webhook
-  description: >
-    Webhook that is called when a bulk customer upload job completes or fails.
+  description: 'Webhook that is called when a bulk customer upload job completes or fails.
 
     This endpoint should be implemented by clients of the Grid API.
 
 
     ### Authentication
 
-    The webhook includes a signature in the `X-Grid-Signature` header that
-    allows you to verify that the webhook was sent by Grid.
+    The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
 
     To verify the signature:
 
@@ -22,23 +20,23 @@ post:
     4. Verify the signature using the public key and the hash
 
 
-    If the signature verification succeeds, the webhook is authentic. If not, it
-    should be rejected.
+    If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
 
 
-    This webhook is sent when a bulk upload job completes or fails, providing
-    detailed information about the results.
+    This webhook is sent when a bulk upload job completes or fails, providing detailed information about the results.
+
+    '
   operationId: bulkUploadWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:
       application/json:
         schema:
-          $ref: '../components/schemas/webhooks/BulkUploadWebhook.yaml'
+          $ref: ../components/schemas/webhooks/BulkUploadWebhook.yaml
         examples:
           completedUpload:
             summary: Successful bulk upload completion
@@ -70,13 +68,13 @@ post:
                   successful: 0
                   failed: 5000
                 errors:
-                  - correlationId: row_1
-                    error:
-                      code: invalid_csv_format
-                      message: Invalid CSV format
-                      details:
-                        reason: missing_required_column
-                        column: umaAddress
+                - correlationId: row_1
+                  error:
+                    code: invalid_csv_format
+                    message: Invalid CSV format
+                    details:
+                      reason: missing_required_column
+                      column: umaAddress
   responses:
     '200':
       description: Webhook received successfully

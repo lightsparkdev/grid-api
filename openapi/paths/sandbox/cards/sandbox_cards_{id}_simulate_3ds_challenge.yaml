@@ -1,0 +1,66 @@
+post:
+  x-beta: true
+  summary: Simulate a 3-D Secure challenge
+  description: >-
+    Create a ten-minute sandbox challenge for a US card with webhook delivery enabled. This emits the usual notification and accepts an in-app decision without sending a purchase to the card network.
+  operationId: simulateCardThreeDSChallenge
+  tags:
+    - Sandbox
+  security:
+    - BasicAuth: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      description: Grid card identifier.
+      schema:
+        type: string
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../../components/schemas/cards/SandboxCardThreeDSChallengeRequest.yaml
+  responses:
+    '200':
+      description: Simulated challenge.
+      content:
+        application/json:
+          schema:
+            $ref: ../../../components/schemas/cards/CardThreeDSChallenge.yaml
+    '400':
+      description: Invalid input.
+      content:
+        application/json:
+          schema:
+            $ref: ../../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Authentication required.
+      content:
+        application/json:
+          schema:
+            $ref: ../../../components/schemas/errors/Error401.yaml
+    '403':
+      description: Insufficient permission or webhook challenges disabled.
+      content:
+        application/json:
+          schema:
+            $ref: ../../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Card or challenge not found, expired, or unsupported.
+      content:
+        application/json:
+          schema:
+            $ref: ../../../components/schemas/errors/Error404.yaml
+    '409':
+      description: The challenge could not be created. Retry the simulation.
+      content:
+        application/json:
+          schema:
+            $ref: ../../../components/schemas/errors/Error409.yaml
+    '429':
+      description: Too many simulations. Wait before retrying.
+      content:
+        application/json:
+          schema:
+            $ref: ../../../components/schemas/errors/Error429.yaml

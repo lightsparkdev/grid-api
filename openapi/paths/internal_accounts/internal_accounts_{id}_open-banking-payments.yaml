@@ -9,33 +9,18 @@ parameters:
 post:
   summary: Fund an EUR account by open banking
   description: |
-    Start an open banking payment that pulls euros from the customer's own
-    bank account into their EUR internal account. The customer approves the
-    payment at their bank, so no card or bank details are entered in your app.
+    Start an open banking payment that pulls euros from the customer's own bank account into their EUR internal account. The customer approves the payment at their bank, so no card or bank details are entered in your app.
 
     1. Create the payment. It is `PENDING` and carries an `authorizationUrl`.
-    2. Send the customer to `authorizationUrl`. They choose their bank and
-       approve the payment there.
-    3. The customer returns to your `redirectUrl`, with
-       `openBankingPaymentId` added to its query. Returning does not mean the
-       payment succeeded; show a "processing" state.
-    4. When the bank sends the funds, the payment becomes `COMPLETED`, an
-       `OPEN_BANKING_PAYMENT.COMPLETED` webhook is sent, and the funds credit
-       the internal account as an incoming transaction. A cancelled or refused
-       payment becomes `FAILED`, and one not approved before `expiresAt`
-       becomes `EXPIRED`.
+    2. Send the customer to `authorizationUrl`. They choose their bank and approve the payment there.
+    3. The customer returns to your `redirectUrl`, with `openBankingPaymentId` added to its query. Returning does not mean the payment succeeded; show a "processing" state.
+    4. When the bank sends the funds, the payment becomes `COMPLETED`, an `OPEN_BANKING_PAYMENT.COMPLETED` webhook is sent, and the funds credit the internal account as an incoming transaction. A cancelled or refused payment becomes `FAILED`, and one not approved before `expiresAt` becomes `EXPIRED`.
 
-    Available for individual customers' `EUR` internal accounts, once
-    Lightspark has enabled open banking for your platform. Other accounts
-    return `400`.
+    Available for individual customers' `EUR` internal accounts, once Lightspark has enabled open banking for your platform. Other accounts return `400`.
 
-    In sandbox, `authorizationUrl` opens a Grid page that simulates the bank.
-    Its button completes the payment and returns the customer to your
-    `redirectUrl`, as in production. You can also settle the payment directly
-    with `POST /sandbox/open-banking-payments/{openBankingPaymentId}/complete`.
+    In sandbox, `authorizationUrl` opens a Grid page that simulates the bank. Its button completes the payment and returns the customer to your `redirectUrl`, as in production. You can also settle the payment directly with `POST /sandbox/open-banking-payments/{openBankingPaymentId}/complete`.
 
-    Send an `Idempotency-Key` header to make retries safe: a request carrying
-    a key already used returns the payment created by the first request.
+    Send an `Idempotency-Key` header to make retries safe: a request carrying a key already used returns the payment created by the first request.
   operationId: createOpenBankingPayment
   tags:
     - Internal Accounts

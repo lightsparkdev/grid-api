@@ -6,8 +6,7 @@ enum:
   - EXPIRED
   - REMOVED
 description: |
-  The owner's answer about a merchant in one bucket of the agent's rule. Only
-  `APPROVED` and `DECLINED` decide a purchase.
+  The owner's answer about a merchant in one bucket of the agent's rule. Only `APPROVED` and `DECLINED` decide a purchase.
 
   | Status | Description | Terminal |
   |--------|-------------|----------|
@@ -17,5 +16,4 @@ description: |
   | `EXPIRED` | The owner did not answer in time. The next purchase there asks again | No |
   | `REMOVED` | The answer was removed. The next purchase there asks again | No |
 
-  An answer is replaced in place when the owner is asked again about the same
-  merchant in the same bucket, so no status is terminal.
+  An answer is replaced in place when the owner is asked again about the same merchant in the same bucket, so no status is terminal.

@@ -4,7 +4,7 @@ properties:
   file:
     type: string
     format: binary
-    description: |
+    description: >-
       The replacement file. Omit it to update only `documentNumber` or
       `issuingAuthority`. Grid accepts three formats, matched on the
       `Content-Type` of the multipart part rather than the file extension:
@@ -13,12 +13,12 @@ properties:
       `400 INVALID_INPUT`. The file must be 10 MB or smaller.
   documentType:
     $ref: ./DocumentType.yaml
-    description: |
+    description: >-
       Type of the document. Required when you send a `file`. Without one, a
       value that differs from the stored type returns `400 INVALID_INPUT`.
   side:
     $ref: ./DocumentSide.yaml
-    description: |
+    description: >-
       Which side of the document this image shows. When you send a `file`,
       required if `documentType` is `DRIVERS_LICENSE`, `NATIONAL_ID`, or
       `RESIDENCE_PERMIT`. A `PASSPORT`, or a `DRIVERS_LICENSE` issued in
@@ -27,7 +27,7 @@ properties:
       value that differs from the stored side returns `400 INVALID_INPUT`.
   country:
     type: string
-    description: |
+    description: >-
       Country that issued the document (ISO 3166-1 alpha-2). Required when
       you send a `file`. Without one, a value that differs from the stored
       country returns `400 INVALID_INPUT`.
@@ -35,7 +35,7 @@ properties:
   documentNumber:
     type: string
     maxLength: 100
-    description: |
+    description: >-
       Identification number printed on the document, such as a passport
       number. Required when you send a `file` and `documentType` is
       `PASSPORT`, `DRIVERS_LICENSE`, `NATIONAL_ID`, or `RESIDENCE_PERMIT`.
@@ -45,7 +45,7 @@ properties:
   issuingAuthority:
     type: string
     maxLength: 255
-    description: |
+    description: >-
       Name of the government agency or organization that issued the
       document. Required when you send a `file` and `documentType` is
       `PASSPORT`, `DRIVERS_LICENSE`, `NATIONAL_ID`, or `RESIDENCE_PERMIT`.

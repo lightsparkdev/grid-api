@@ -8,10 +8,7 @@ enum:
   - CANCELLED
   - FAILED
 description: |
-  Status of a claimable payout. Grid holds the amount against the sender's
-  Embedded Wallet balance and the agent's spending limits from creation until
-  the payout is `PAID`, or releases it when the payout ends in any other
-  status.
+  Status of a claimable payout. Grid holds the amount against the sender's Embedded Wallet balance and the agent's spending limits from creation until the payout is `PAID`, or releases it when the payout ends in any other status.
 
   | Status | Description |
   |--------|-------------|

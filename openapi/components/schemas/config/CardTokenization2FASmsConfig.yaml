@@ -6,14 +6,14 @@ properties:
   templateSid:
     type: string
     maxLength: 64
-    description: |
+    description: >-
       Twilio Verify template SID to use for this platform. An invalid or unavailable
       template can cause delivery to fail.
     example: HJaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
   bodyText:
     type: string
     maxLength: 480
-    description: |
+    description: >-
       Plain-text fallback message used when Twilio Verify is unavailable for the
       authentication code. Lightspark appends the code to this text. Defaults to
       "Your {displayName} verification code is:".

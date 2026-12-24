@@ -8,7 +8,7 @@ properties:
   displayName:
     type: string
     maxLength: 255
-    description: |
+    description: >-
       Name shown in authentication messages and used to build the default
       subject, body, and sender name. The purchase review page displays this
       name as well. Defaults to the platform's name.

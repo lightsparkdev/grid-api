@@ -1,5 +1,5 @@
 type: object
-description: |
+description: >-
   Business information returned on a customer. `taxId` and `incorporatedOn` are
   required on creation only when the customer's currency uses direct
   customer-owned accounts, so both are optional in responses.
@@ -20,7 +20,10 @@ properties:
     example: US
   registrationNumber:
     type: string
-    description: Business registration number
+    description: >-
+      Business registration number. For US businesses, this is the state-issued
+      file or document number from the state business registry, not the EIN.
+      Put the EIN in taxId.
     example: '5523041'
   incorporatedOn:
     type: string
