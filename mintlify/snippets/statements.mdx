@@ -87,8 +87,8 @@ Pass `startDate` as the first instant of the month and `endDate` as the first in
 | Opening balance | `openingBalance` from List balance changes |
 | Closing balance | `closingBalance` from List balance changes |
 | Transaction date | `effectiveAt` on each balance change: when the balance moved |
-| Transaction type | `type` (`INCOMING` / `OUTGOING` / `CARD`) and `direction` (`CREDIT` / `DEBIT`) on the change's transaction. On `OUTGOING` transactions, `paymentRail` names the rail |
-| Payee or merchant | `counterpartyInformation` or `description` on `INCOMING` and `OUTGOING` transactions. `merchant.descriptor` on `CARD` transactions |
+| Transaction type | `type` (`INCOMING` / `OUTGOING` / `CARD` / `FEE`) and `direction` (`CREDIT` / `DEBIT`) on the change's transaction. On `OUTGOING` transactions, `paymentRail` names the rail. `FEE` is a fee you charged with `POST /fees` |
+| Payee or merchant | `counterpartyInformation` or `description` on `INCOMING` and `OUTGOING` transactions. `merchant.descriptor` on `CARD` transactions. `description` on `FEE` transactions |
 | Terminal location | `merchant.city` and `merchant.state` on `CARD` transactions, when present |
 | Transaction amount | `amount` on each balance change, already signed: money out is negative |
 | Total fees for the period | Sum of `fees` across the month's transactions, counting each transaction once. Subtract the fee of a transaction refunded in the month |

@@ -32,7 +32,8 @@ The type decides which lifecycle below applies and which webhooks you receive, s
 it rather than on which endpoint you called.
 
 <Info>
-  Card spending produces a third type, `CARD`, which follows its own lifecycle.
+  Card spending produces a third type, `CARD`, which follows its own lifecycle. A fee you
+  charge a customer with `POST /fees` is a fourth, `FEE`, reported by `FEE.*` webhooks.
 </Info>
 
 ## Outgoing Transaction Flow
