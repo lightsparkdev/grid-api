@@ -509,12 +509,12 @@ Standalone fees are registered by Lightspark for your platform. Each one is a `S
 entry in `feeConfigs` on `GET /config`, with a `code`, a `name`, the `customerType` it applies
 to, and two amounts in USD. `fixedFee` is what a charge takes. `maxFixedFee` is the most the
 fee can charge: the amount in the fee schedule your customers agreed to. `GET /config` also
-returns `feeAccountId`, the platform account every standalone fee is paid into. It is your
+returns `standaloneFeeAccountId`, the platform account every standalone fee is paid into. It is your
 platform's USD internal account, and it is read-only: `PATCH /config` does not accept it.
 
 ```json GET /config (excerpt)
 {
-  "feeAccountId": "InternalAccount:019542f5-b3e7-1d02-0000-000000000010",
+  "standaloneFeeAccountId": "InternalAccount:019542f5-b3e7-1d02-0000-000000000010",
   "feeConfigs": [
     {
       "feeType": "STANDALONE",
@@ -617,7 +617,7 @@ not `ACTIVE`.
 | Transactions | `GET /transactions/{transactionId}`, and `GET /transactions?type=FEE` under the customer's `customerId`. Filter by `feeCode` to list one fee. `fees` equals the fee's amount |
 | Webhooks | `FEE.*` with the full transaction, and `INTERNAL_ACCOUNT.BALANCE_UPDATED` for the customer's account and your platform's account |
 | Customer's statement | A debit line in the customer's balance changes, linked to the fee by `transactionId` and counted in the period's total fees. A refund is a credit line on the same transaction. See [Periodic statements](/payouts-and-b2b/payment-flow/statements) |
-| Your platform's account | A credit in `GET /internal-accounts/{id}/balance-changes` for `feeAccountId`, and a debit when you refund |
+| Your platform's account | A credit in `GET /internal-accounts/{id}/balance-changes` for `standaloneFeeAccountId`, and a debit when you refund |
 
 In sandbox, a fee settles at once. To test a failure, end `description` with `003`
 (`TRANSFER_REJECTED`). See
