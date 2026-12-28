@@ -196,9 +196,11 @@ deactivated and stops applying to new transactions:
 ### Per-transaction overrides
 
 Pass `platformFeeOverride` when you create a quote to replace all platform fees
-that would apply to that transaction. For example, suppose your standing fee is
-30 bps plus 50 cents. The example below sets your platform fee to 10 bps and
-waives the 50 cents by setting `platformFixedFee.amount` to `0`.
+that would apply to that transaction. This also works for stablecoin-funded
+payouts on supported routes.
+
+If your standing fee is 30 bps plus 50 cents, this override reduces the rate
+to 10 bps and waives the fixed fee.
 
 ```bash Quote with a discounted platform fee
 curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes' \
