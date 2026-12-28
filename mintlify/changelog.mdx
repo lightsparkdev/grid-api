@@ -11,6 +11,22 @@ changes and roadmap, [contact our team](https://www.lightspark.com/contact).
 
 <Update label="December 2026">
 
+## Simulate EU card transactions in sandbox
+
+You can now issue EU cards in sandbox from a customer's EUR account and simulate their
+transactions. `POST /sandbox/cards/{id}/simulate/authorization`, `.../clearing`,
+`.../return`, `.../authorization_reversal` and `.../authorization_expiry` work on EU
+cards. Amounts are in euro cents, and a few outcomes differ from US cards. The other
+simulate endpoints still return `409 CONFLICT` for EU cards. See
+[EU cards in sandbox](/cards/platform-tools/sandbox-testing#eu-cards).
+
+## EUR payouts to UK IBANs
+
+You can now send EUR over SEPA and SEPA Instant to a bank account in the United Kingdom.
+Create a EUR external account with the recipient's GB IBAN, as you would for an account
+in the euro area. See
+[required fields by corridor](/payouts-and-b2b/depositing-funds/required-fields).
+
 ## In-app 3-D Secure challenges for US-issued cards
 
 You can now [collect a cardholder's decision in your app](/cards/card-management/issuing-cards#collect-a-decision-in-your-app)
