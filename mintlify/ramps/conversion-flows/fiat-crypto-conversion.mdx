@@ -18,7 +18,7 @@ Grid enables seamless conversion between fiat currencies and cryptocurrencies vi
 ## Prerequisites
 
 - Customer created in Grid
-- **On-ramps:** Destination crypto wallet (a Spark address, or a stablecoin wallet such as Tempo) + webhook endpoint
+- **On-ramps:** Destination crypto wallet (Spark address) + webhook endpoint
 - **Off-ramps:** Internal account with crypto + external bank account registered
 
 ## On-ramp: Fiat to crypto
@@ -160,48 +160,6 @@ app.post("/webhooks/grid", async (req, res) => {
 ```
 
 See the [Transaction Lifecycle](/platform-overview/core-concepts/transaction-lifecycle) guide for all status transitions and refund handling.
-
-### Deliver OUSD to a Tempo wallet
-
-To deliver a stablecoin instead of BTC, create the external account with that network's wallet type. This example converts USD to OUSD on Tempo, which is [enabled per platform](/platform-overview/core-concepts/currencies-and-rails#tempo):
-
-```bash cURL
-curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers/external-accounts' \
-  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
-    "currency": "OUSD",
-    "accountInfo": {
-      "accountType": "TEMPO_WALLET",
-      "address": "0xAbCDEF1234567890aBCdEf1234567890ABcDef12"
-    }
-  }'
-```
-
-Then create the quote with the external account ID:
-
-```bash cURL
-curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes' \
-  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "source": {
-      "sourceType": "REALTIME_FUNDING",
-      "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
-      "currency": "USD"
-    },
-    "destination": {
-      "destinationType": "ACCOUNT",
-      "accountId": "ExternalAccount:b23dcbd6-dced-4ec4-b756-3c3a9ea3d456"
-    },
-    "lockedCurrencySide": "SENDING",
-    "lockedCurrencyAmount": 500,
-    "description": "Buy 5 OUSD"
-  }'
-```
-
-To off-ramp from Tempo, set the quote's source to `"currency": "OUSD"` and `"cryptoNetwork": "TEMPO"`, and use a bank account in any [supported currency](/platform-overview/core-concepts/currencies-and-rails#supported-currencies) as the destination.
 
 ## Off-ramp: Crypto to fiat
 
