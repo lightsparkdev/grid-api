@@ -339,6 +339,20 @@ Each internal account includes `fundingPaymentInstructions` that tell your custo
     }
     ```
   </Accordion>
+
+  <Accordion title="Tempo Stablecoin Funding">
+    For Tempo wallet accounts, using a Tempo wallet as the funding source (OUSD or USDC). Tempo is [enabled per platform](/platform-overview/core-concepts/currencies-and-rails#tempo):
+
+    ```json
+    {
+      "accountOrWalletInfo": {
+        "accountType": "TEMPO_WALLET",
+        "assetType": "OUSD",
+        "address": "0xAbCDEF1234567890aBCdEf1234567890ABcDef12"
+      }
+    }
+    ```
+  </Accordion>
 </AccordionGroup>
 
 <Note>
