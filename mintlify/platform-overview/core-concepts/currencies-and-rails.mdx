@@ -19,7 +19,7 @@ Grid automatically selects the optimal rail based on currency, country, and amou
 
 ## Stablecoins
 
-You can hold and send USDL, USDC, and USDT, and convert them to and from local currencies with a quote. You can also issue your own stablecoin and [request enablement](/api-reference/stablecoins/request-grid-enablement-for-a-stablecoin).
+You can hold and send USDL, USDC, and USDT, and convert them to and from local currencies with a quote. You can also hold and send OUSD on [Tempo](#tempo). You can issue your own stablecoin and [request enablement](/api-reference/stablecoins/request-grid-enablement-for-a-stablecoin).
 
 If you already use a stablecoin issued elsewhere, such as a custom one, talk to your Lightspark contact. Lightspark looks at support for these case by case.
 
@@ -36,6 +36,34 @@ USDL is Lightspark's dollar stablecoin. Use it to hold dollar balances for your 
 - It works in Global Accounts, on cards, and in quotes, like any other currency.
 
 To enable USDL, ask your Lightspark contact.
+
+### Tempo
+
+[Tempo](https://tempo.com) is a blockchain for payments. Grid supports two stablecoins on it:
+
+| Asset | `currency` | Notes |
+|---|---|---|
+| OUSD (Open USD) | `OUSD` | Available on Tempo only. Convert it to and from `USD`, `USDC`, and `USDT`, or pay out in any [supported currency](#supported-currencies) |
+| USDC.e (bridged USDC) | `USDC` | Shares one balance with USDC from other networks |
+
+Use `TEMPO_WALLET` as the `accountType` for a Tempo wallet. Set `cryptoNetwork` to `TEMPO` when a customer funds a quote from Tempo.
+
+#### Enable Tempo on your platform
+
+Tempo and OUSD are enabled per platform, in sandbox and in production. They aren't enabled yet if you get one of these `400` errors:
+
+- `OUSD on Tempo is not enabled for this platform.`
+- `USDC on Tempo is not enabled for this platform.`
+- `OUSD is not configured for this platform`
+
+To enable them, message your Lightspark contact or [contact us](https://www.lightspark.com/contact) with:
+
+1. Your platform name
+2. The environment: sandbox, production, or both
+3. The assets you need: OUSD, USDC on Tempo, or both
+4. Whether to add them for your existing customers
+
+`OUSD` then appears in `supportedCurrencies` in `GET /config`.
 
 ## Currency Conversion
 
