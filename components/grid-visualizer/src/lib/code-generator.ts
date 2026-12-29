@@ -62,6 +62,7 @@ function buildAccountInfoBody(sel: CurrencySelection): Record<string, unknown> {
       birthDate: '1985-06-20',
       nationality: sel.examplePerson.nationality,
       countryOfResidence: sel.examplePerson.nationality,
+      ...spec.beneficiaryFields,
     };
   }
 

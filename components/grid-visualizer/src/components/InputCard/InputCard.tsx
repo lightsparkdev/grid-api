@@ -21,6 +21,7 @@ const REGION_SHORT: Record<string, string> = {
   IDR: 'ID', KRW: 'KR', MYR: 'MY', THB: 'TH', VND: 'VN', LKR: 'LK',
   CRC: 'CR', CDF: 'CD', DKK: 'DK', RWF: 'RW', AED: 'AE', BDT: 'BD',
   COP: 'CO', EGP: 'EG', GTQ: 'GT', HTG: 'HT', JMD: 'JM', PKR: 'PK',
+  RON: 'RO', AUD: 'AU', ARS: 'AR', CZK: 'CZ', PLN: 'PL', SEK: 'SE',
 };
 
 interface InputCardProps {

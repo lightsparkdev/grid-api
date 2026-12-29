@@ -40,6 +40,12 @@ const REGION_NAMES: Record<string, string> = {
   LKR: 'Sri Lanka',
   CRC: 'Costa Rica',
   CDF: 'DR Congo',
+  RON: 'Romania',
+  AUD: 'Australia',
+  ARS: 'Argentina',
+  CZK: 'Czech Republic',
+  PLN: 'Poland',
+  SEK: 'Sweden',
 };
 
 interface RegionPickerProps {
