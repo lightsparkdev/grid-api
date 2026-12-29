@@ -41,6 +41,32 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes' \
   }'
 ```
 
+<Tip>
+To specify where a deposit should be returned if the quote cannot complete, add a `refundDestination` to the source with `cryptoNetwork` and `address`. When omitted, failed deposits are returned to the customer's internal account.
+
+```bash
+curl -X POST 'https://api.lightspark.com/grid/2025-10-13/quotes' \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "source": {
+      "sourceType": "REALTIME_FUNDING",
+      "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
+      "currency": "USDC",
+      "cryptoNetwork": "SOLANA",
+      "refundDestination": {
+        "cryptoNetwork": "SOLANA",
+        "address": "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin"
+      }
+    },
+    "destination": { "destinationType": "ACCOUNT", "accountId": "ExternalAccount:a12dcbd6-dced-4ec4-b756-3c3a9ea3d123" },
+    "lockedCurrencySide": "SENDING",
+    "lockedCurrencyAmount": 10000,
+    "description": "Payment for services - Invoice #1234"
+  }'
+```
+</Tip>
+
 The response's `paymentInstructions` carry the deposit address on that network:
 
 ```json Success (200 OK)
