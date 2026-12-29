@@ -30,4 +30,4 @@ properties:
     maximum: 100
     example: 51
   personalInfo:
-    $ref: ./BeneficialOwnerPersonalInfo.yaml
+    $ref: ./BeneficialOwnerPersonalInfoCreate.yaml
