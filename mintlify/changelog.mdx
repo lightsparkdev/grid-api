@@ -540,8 +540,9 @@ reports it separately from network and FX costs.
   points, a fixed amount, or both, applied to cross-currency transactions.
 - Override it on a single transaction with `platformFeeOverride` on `POST /quotes`, for
   promos, VIP pricing, or negotiated rates. No standing config required.
-- Both the standing config and the per-transaction override require a USD source
-  currency today.
+- At launch, both options required a USD sending currency. See
+  [supported currencies and rails](/payouts-and-b2b/payment-flow/assessing-fees#supported-currencies-and-rails)
+  for current availability.
 - Reconcile with `platformFeesIncluded` on quotes and `platformFees` on outgoing
   transactions—your cut, broken out of the total.
 
