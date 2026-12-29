@@ -1,0 +1,93 @@
+type: object
+required:
+  - currencyCode
+  - decimals
+  - minAmount
+  - maxAmount
+  - paymentRails
+  - enabledTransactionTypes
+  - requiredCustomerFields
+  - requiredCounterpartyFields
+  - requiredPayeeFields
+  - isPaused
+properties:
+  currencyCode:
+    type: string
+    description: ISO 4217 fiat currency code or supported digital asset code
+    example: BRL
+  country:
+    type: string
+    description: >
+      ISO 3166-1 alpha-2 country code when the currency settles in a single
+      country (omitted for multi-country currencies such as EUR or crypto assets)
+    example: BR
+  accountType:
+    $ref: ../external_accounts/ExternalAccountType.yaml
+    description: >
+      External account type to use when registering a destination account for
+      this corridor via `POST /customers/external-accounts`
+  decimals:
+    type: integer
+    minimum: 0
+    description: Number of decimal places for minor-unit amounts in this currency
+    example: 2
+  minAmount:
+    type: integer
+    minimum: 0
+    description: Minimum allowed transaction amount in the currency's smallest unit
+    example: 6000
+  maxAmount:
+    type: integer
+    minimum: 0
+    description: Maximum allowed transaction amount in the currency's smallest unit
+    example: 300000000
+  paymentRails:
+    type: array
+    description: Supported payment rails on this corridor (e.g. PIX, SPEI, SEPA_INSTANT, ACH)
+    items:
+      $ref: ../common/PaymentRail.yaml
+    example:
+      - PIX
+  enabledTransactionTypes:
+    type: array
+    description: Directions currently enabled for this platform on this corridor
+    items:
+      $ref: ../transactions/TransactionType.yaml
+    example:
+      - OUTGOING
+  requiredCustomerFields:
+    type: array
+    description: Customer profile fields required by the platform's provider on this corridor
+    items:
+      $ref: ../customers/CustomerInfoFieldName.yaml
+    example:
+      - FULL_NAME
+      - BIRTH_DATE
+  requiredCounterpartyFields:
+    type: array
+    description: Counterparty fields required by the platform or provider on this corridor
+    items:
+      $ref: ../customers/CustomerInfoFieldName.yaml
+    example:
+      - FULL_NAME
+  requiredPayeeFields:
+    type: array
+    description: >
+      Corridor-level beneficiary/payee fields required when sending to an external
+      account in this currency (e.g. PAYEE_NAME, PAYEE_TAX_ID, PAYEE_ADDRESS)
+    items:
+      type: string
+    example:
+      - PAYEE_NAME
+      - PAYEE_TAX_ID
+  isPaused:
+    type: boolean
+    description: Whether receiving payouts on this corridor is currently paused (maintenance or outage)
+    example: false
+  pauseReason:
+    type: string
+    enum:
+      - MAINTENANCE
+      - OUTAGE
+    description: Reason the corridor is paused, present only when `isPaused` is true
+    example: MAINTENANCE
