@@ -20,6 +20,16 @@ properties:
     type: string
     description: URL where webhook notifications will be sent
     example: https://api.mycompany.com/webhooks/uma
+  webhookPublicKey:
+    type: string
+    description: |
+      PEM-encoded ECDSA P-256 public key used to verify the `X-Grid-Signature`
+      header on incoming Grid webhooks.
+    example: |
+      -----BEGIN PUBLIC KEY-----
+      MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQ+wwkbJUukAHcrtsz7cjyoSE5ZVg
+      CqHOaU1rag5cB6Bz/TTYJGloAQHVo31aSQDOj88HVOKij7/6n04uHzp0rA==
+      -----END PUBLIC KEY-----
   supportedCurrencies:
     type: array
     items:
