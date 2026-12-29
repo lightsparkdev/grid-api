@@ -7,7 +7,8 @@ required:
 properties:
   provider:
     $ref: ./KycProvider.yaml
-    description: The KYC provider that issued the share token.
+    description: >-
+      The KYC provider that issued the share token. Only `SUMSUB` share tokens are accepted.
   token:
     type: string
     maxLength: 1024

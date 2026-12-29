@@ -1,0 +1,7 @@
+type: string
+x-beta: true
+description: The delivery method for new 3-D Secure challenges.
+enum:
+  - SMS
+  - WEBHOOK
+example: SMS

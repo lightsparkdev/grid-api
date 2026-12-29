@@ -1,58 +1,35 @@
 post:
   summary: Card authorization request
-  description: >
-    Real-time decision request for a card authorization. Grid sends it to the
-    `webhookEndpoint` in your platform config while
-    `cardConfigs.realTimeAuthorization` is set. Your response decides whether
-    the authorization proceeds.
+  description: 'Real-time decision request for a card authorization. Grid sends it to the `webhookEndpoint` in your platform config while `cardConfigs.realTimeAuthorization` is set. Your response decides whether the authorization proceeds.
 
-    This endpoint should be implemented by clients of the Grid API that want
-    to make their own authorization decisions.
+    This endpoint should be implemented by clients of the Grid API that want to make their own authorization decisions.
 
 
     ### When Grid sends it
 
-    Grid runs its own checks first: card status, card and platform spend
-    limits, merchant category rules, and network support. Grid sends this
-    request only for authorizations those checks approve, so a declined
-    authorization never reaches your endpoint. Balance inquiries are never
-    sent. It covers only cards whose authorization decisions Grid makes.
+    Grid runs its own checks first: card status, card and platform spend limits, merchant category rules, and network support. Grid sends this request only for authorizations those checks approve, so a declined authorization never reaches your endpoint. Balance inquiries are never sent. It covers only cards whose authorization decisions Grid makes.
 
 
     ### Responding
 
-    Return HTTP `200` with a `CardAuthorizationDecision` body within 1.5
-    seconds. `decision: APPROVE` lets the authorization proceed.
-    `decision: DECLINE` declines it, and Grid passes your `declineReason` to
-    the card network.
+    Return HTTP `200` with a `CardAuthorizationDecision` body within 1.5 seconds. `decision: APPROVE` lets the authorization proceed. `decision: DECLINE` declines it, and Grid passes your `declineReason` to the card network.
 
-    If your endpoint returns any other status or an invalid body, or does not
-    respond in time, Grid applies the `timeoutBehavior` in
-    `cardConfigs.realTimeAuthorization`. Grid does not retry this request.
+    If your endpoint returns any other status or an invalid body, or does not respond in time, Grid applies the `timeoutBehavior` in `cardConfigs.realTimeAuthorization`. Grid does not retry this request.
 
 
     ### After you approve
 
-    Grid reserves the authorized amount from the funding source after you
-    approve. If the funding source cannot cover it, Grid still declines with
-    `INSUFFICIENT_FUNDS`. The final outcome arrives as a
-    `CARD_TRANSACTION.AUTHORIZED` or `CARD_TRANSACTION.DECLINED` webhook. A decline you return arrives there with
-    `cardDeclinedReason: PLATFORM_DECLINED` and your `declineReason` in
-    `platformDeclineReason`.
+    Grid reserves the authorized amount from the funding source after you approve. If the funding source cannot cover it, Grid still declines with `INSUFFICIENT_FUNDS`. The final outcome arrives as a `CARD_TRANSACTION.AUTHORIZED` or `CARD_TRANSACTION.DECLINED` webhook. A decline you return arrives there with `cardDeclinedReason: PLATFORM_DECLINED` and your `declineReason` in `platformDeclineReason`.
 
 
     ### Duplicates
 
-    Grid can send the same authorization more than once if the card network
-    retries it. Each delivery has a new `id`, but `data.transactionId` and
-    `data.issuerTransactionToken` stay the same. Return the same decision for
-    each.
+    Grid can send the same authorization more than once if the card network retries it. Each delivery has a new `id`, but `data.transactionId` and `data.issuerTransactionToken` stay the same. Return the same decision for each.
 
 
     ### Authentication
 
-    The request includes a signature in the `X-Grid-Signature` header that
-    allows you to verify that the request was sent by Grid.
+    The request includes a signature in the `X-Grid-Signature` header that allows you to verify that the request was sent by Grid.
 
     To verify the signature:
 
@@ -65,14 +42,14 @@ post:
     4. Verify the signature using the public key and the hash
 
 
-    If the signature verification succeeds, the request is authentic. If not,
-    reject it. Also reject a request whose `timestamp` is more than a few
-    minutes old.
+    If the signature verification succeeds, the request is authentic. If not, reject it. Also reject a request whose `timestamp` is more than a few minutes old.
+
+    '
   operationId: cardAuthorizationRequestWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:

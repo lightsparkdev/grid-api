@@ -1,15 +1,13 @@
 post:
   summary: Customer status change
-  description: >
-    Webhook that is called when the status of a customer is updated, including KYC and KYB status changes.
+  description: 'Webhook that is called when the status of a customer is updated, including KYC and KYB status changes.
 
     This endpoint should be implemented by clients of the Grid API.
 
 
     ### Authentication
 
-    The webhook includes a signature in the `X-Grid-Signature` header that
-    allows you to verify that the webhook was sent by Grid.
+    The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
 
     To verify the signature:
 
@@ -22,14 +20,14 @@ post:
     4. Verify the signature using the public key and the hash
 
 
-    If the signature verification succeeds, the webhook is authentic. If not, it
-    should be rejected.
+    If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
 
+    '
   operationId: customerStatusWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:
@@ -48,15 +46,15 @@ post:
                 platformCustomerId: 9f84e0c2a72c4fa
                 customerType: INDIVIDUAL
                 agreementConsents:
-                  - type: LIGHTSPARK_END_USER_TERMS
-                    acceptedAt: '2025-07-21T17:30:00Z'
-                    ipAddress: 203.0.113.42
-                    termsVersion: '2025-10-13'
-                    acceptanceMethod: CHECKBOX
+                - type: LIGHTSPARK_END_USER_TERMS
+                  acceptedAt: '2025-07-21T17:30:00Z'
+                  ipAddress: 203.0.113.42
+                  termsVersion: '2025-10-13'
+                  acceptanceMethod: CHECKBOX
                 region: US
                 currencies:
-                  - USD
-                  - USDC
+                - USD
+                - USDC
                 umaAddress: $john.doe@uma.domain.com
                 kycStatus: APPROVED
                 fullName: John Michael Doe
@@ -83,15 +81,15 @@ post:
                 platformCustomerId: 4b7c1e9d3f5a8e2
                 customerType: INDIVIDUAL
                 agreementConsents:
-                  - type: LIGHTSPARK_END_USER_TERMS
-                    acceptedAt: '2025-07-21T17:30:00Z'
-                    ipAddress: 203.0.113.42
-                    termsVersion: '2025-10-13'
-                    acceptanceMethod: CHECKBOX
+                - type: LIGHTSPARK_END_USER_TERMS
+                  acceptedAt: '2025-07-21T17:30:00Z'
+                  ipAddress: 203.0.113.42
+                  termsVersion: '2025-10-13'
+                  acceptanceMethod: CHECKBOX
                 region: US
                 currencies:
-                  - USD
-                  - USDC
+                - USD
+                - USDC
                 umaAddress: $jane.smith@uma.domain.com
                 kycStatus: REJECTED
                 fullName: Jane Smith
@@ -111,15 +109,15 @@ post:
                 platformCustomerId: 7a2f9d4e1b8c3f5
                 customerType: BUSINESS
                 agreementConsents:
-                  - type: LIGHTSPARK_END_USER_TERMS
-                    acceptedAt: '2025-07-21T17:30:00Z'
-                    ipAddress: 203.0.113.42
-                    termsVersion: '2025-10-13'
-                    acceptanceMethod: CHECKBOX
+                - type: LIGHTSPARK_END_USER_TERMS
+                  acceptedAt: '2025-07-21T17:30:00Z'
+                  ipAddress: 203.0.113.42
+                  termsVersion: '2025-10-13'
+                  acceptanceMethod: CHECKBOX
                 region: US
                 currencies:
-                  - USD
-                  - USDC
+                - USD
+                - USDC
                 umaAddress: $acme.corp@uma.domain.com
                 kybStatus: APPROVED
                 address:
@@ -131,7 +129,7 @@ post:
                 businessInfo:
                   legalName: Acme Corporation
                   registrationNumber: '12345678'
-                  taxId: '98-7654321'
+                  taxId: 98-7654321
                   incorporatedOn: '2018-03-14'
                 createdAt: '2025-07-21T17:32:28Z'
                 updatedAt: '2025-08-15T14:32:00Z'
@@ -147,14 +145,14 @@ post:
                 platformCustomerId: 3c8e5f2a9d1b7e4
                 customerType: BUSINESS
                 agreementConsents:
-                  - type: LIGHTSPARK_END_USER_TERMS
-                    acceptedAt: '2025-07-21T17:30:00Z'
-                    ipAddress: 203.0.113.42
-                    termsVersion: '2025-10-13'
-                    acceptanceMethod: CHECKBOX
+                - type: LIGHTSPARK_END_USER_TERMS
+                  acceptedAt: '2025-07-21T17:30:00Z'
+                  ipAddress: 203.0.113.42
+                  termsVersion: '2025-10-13'
+                  acceptanceMethod: CHECKBOX
                 region: US
                 currencies:
-                  - USD
+                - USD
                 umaAddress: $globex.inc@uma.domain.com
                 kybStatus: REJECTED
                 address:
@@ -165,15 +163,16 @@ post:
                   country: US
                 businessInfo:
                   legalName: Globex Inc
-                  taxId: '47-1234567'
+                  taxId: 47-1234567
                   incorporatedOn: '2015-09-01'
                 createdAt: '2025-07-21T17:32:28Z'
                 updatedAt: '2025-08-15T14:32:00Z'
                 isDeleted: false
   responses:
     '200':
-      description: >
-        Webhook received successfully
+      description: 'Webhook received successfully
+
+        '
     '400':
       description: Bad request
       content:

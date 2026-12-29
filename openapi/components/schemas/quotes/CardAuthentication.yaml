@@ -1,7 +1,8 @@
 type: object
 description: >-
   An authentication check the card issuer requires before charging the card,
-  such as 3-D Secure. Open `url` in the customer's browser. When the customer
+  such as 3-D Secure. Applies to `CARD` and `GOOGLE_PAY` quotes, never to
+  `APPLE_PAY` quotes. Open `url` in the customer's browser. When the customer
   finishes, the browser returns to the quote's `returnUrl`, and the quote moves
   on to `PROCESSING`, or to `FAILED` with a `failureReason`.
 required:

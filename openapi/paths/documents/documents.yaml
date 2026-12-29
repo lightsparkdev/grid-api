@@ -1,12 +1,9 @@
 post:
   summary: Upload a document
   description: |
-    Upload a verification document for a customer or beneficial owner.
-    The request must use multipart/form-data with the file in the `file` field
-    and metadata in the remaining fields.
+    Upload a verification document for a customer or beneficial owner. The request must use multipart/form-data with the file in the `file` field and metadata in the remaining fields.
 
-    Every upload requires `file`, `documentType`, `country`, and
-    `documentHolder`. Identity documents require more fields:
+    Every upload requires `file`, `documentType`, `country`, and `documentHolder`. Identity documents require more fields:
 
     | `documentType` | Also required | `side` |
     | -------------- | ------------- | ------ |
@@ -16,36 +13,20 @@ post:
     | `RESIDENCE_PERMIT` | `documentNumber`, `issuingAuthority` | Required |
     | Any other type | None | Optional |
 
-    Where `side` is required, upload the `FRONT` and `BACK` as two separate
-    documents. A driver's license issued in Brazil (`country` is `BR`) is
-    the exception: upload it as one image and omit `side`.
+    Where `side` is required, upload the `FRONT` and `BACK` as two separate documents. A driver's license issued in Brazil (`country` is `BR`) is the exception: upload it as one image and omit `side`.
 
-    A missing required field, or a `side` that isn't allowed, returns
-    `400 INVALID_INPUT`.
+    A missing required field, or a `side` that isn't allowed, returns `400 INVALID_INPUT`.
 
-    A holder can have several documents of one business type, such as a
-    contrato social and each of its amendments, or two partnership
-    agreements. Upload each as its own document. An identity document is
-    the exception: a holder has one image per type and side, and uploading
-    another returns `409 DOCUMENT_ALREADY_EXISTS`. Replace it with
-    `PUT /documents/{documentId}`.
+    A holder can have several documents of one business type, such as a contrato social and each of its amendments, or two partnership agreements. Upload each as its own document. An identity document is the exception: a holder has one image per type and side, and uploading another returns `409 DOCUMENT_ALREADY_EXISTS`. Replace it with `PUT /documents/{documentId}`.
 
-    Supported file types: `application/pdf`, `image/jpeg`, and `image/png`.
-    Grid matches on the `Content-Type` of the multipart part, not the file
-    extension. Any other type, and any file over 10 MB, returns
-    `400 INVALID_INPUT`.
+    Supported file types: `application/pdf`, `image/jpeg`, and `image/png`. Grid matches on the `Content-Type` of the multipart part, not the file extension. Any other type, and any file over 10 MB, returns `400 INVALID_INPUT`.
 
-    Grid forwards the file to its verification provider, which screens it as
-    the request is handled and can reject it with `422 DOCUMENT_REJECTED`.
-    To pass that screen, a photo or scan of a document must:
+    Grid forwards the file to its verification provider, which screens it as the request is handled and can reject it with `422 DOCUMENT_REJECTED`. To pass that screen, a photo or scan of a document must:
 
-    - show the whole document, with all four corners inside the frame and
-      nothing overlapping an edge
-    - be in focus and free of glare, so every field and the machine-readable
-      zone can be read
+    - show the whole document, with all four corners inside the frame and nothing overlapping an edge
+    - be in focus and free of glare, so every field and the machine-readable zone can be read
     - be in color, not a black-and-white copy
-    - be a photo or scan of the physical document, not a screen capture, and
-      not retouched in an image editor
+    - be a photo or scan of the physical document, not a screen capture, and not retouched in an image editor
     - be unexpired
   operationId: uploadDocument
   tags:

@@ -24,12 +24,12 @@ properties:
     type: array
     items:
       $ref: ./PlatformCurrencyConfig.yaml
-    description: |
+    description: >-
       List of currencies supported by the platform. This is what the platform's
       customers are able to hold, send, and receive.
   isRegulatedFinancialInstitution:
     type: boolean
-    description: |
+    description: >-
       Whether the platform is a regulated financial institution. This is used to
       determine if the platform's customers must be KYC/KYB'd by Lightspark via
       the KYC link flow. This can only be set by Lightspark during platform
@@ -37,13 +37,13 @@ properties:
     example: false
   embeddedWalletConfig:
     $ref: ./EmbeddedWalletConfig.yaml
-    description: |
+    description: >-
       Embedded-wallet branding and OTP settings for this platform. Present
       only when the platform has configured embedded-wallet support;
       omitted otherwise.
   cardTokenization2faConfig:
     $ref: ./CardTokenization2FAConfig.yaml
-    description: |
+    description: >-
       Branding and sender configuration for card-tokenization authentication
       messages. US card purchase reviews also use this display name and logo.
       This configuration is independent of embedded-wallet support.
@@ -54,7 +54,7 @@ properties:
     type: array
     items:
       $ref: ./FeeConfigOneOf.yaml
-    description: |
+    description: >-
       Platform-collected fees that should be added on top of
       Grid-collected fees. Contains every currently-active fee config
       for the platform.

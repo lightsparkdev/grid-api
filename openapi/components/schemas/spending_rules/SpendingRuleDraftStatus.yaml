@@ -5,8 +5,7 @@ enum:
   - CONFIRMED
   - WITHDRAWN
 description: |
-  Where a spending rule draft stands. A draft keeps its status when it
-  expires: a `PROPOSED` draft past its `expiresAt` can no longer be confirmed.
+  Where a spending rule draft stands. A draft keeps its status when it expires: a `PROPOSED` draft past its `expiresAt` can no longer be confirmed.
 
   | Status | Description | Terminal |
   |--------|-------------|----------|

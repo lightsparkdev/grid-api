@@ -4,5 +4,7 @@ enum:
   - UMA_ADDRESS
   - REALTIME_FUNDING
   - CARD
+  - APPLE_PAY
+  - GOOGLE_PAY
 description: Type of transaction source
 example: ACCOUNT

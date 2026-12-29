@@ -9,22 +9,13 @@ parameters:
 post:
   summary: Authorize a quote's SCA challenge
   description: |
-    Satisfy the Strong Customer Authentication challenge carried by a quote in
-    `PENDING_AUTHORIZATION` status by submitting an `ScaAuthorization` proof.
+    Satisfy the Strong Customer Authentication challenge carried by a quote in `PENDING_AUTHORIZATION` status by submitting an `ScaAuthorization` proof.
 
-    Use it for a quote that `POST /quotes/{quoteId}/execute`, or `POST /quotes`
-    with `immediatelyExecute`, returned in `PENDING_AUTHORIZATION` with an
-    `scaChallenge`. A customer who needs SCA can't fund a quote in realtime.
+    Use it for a quote that `POST /quotes/{quoteId}/execute`, or `POST /quotes` with `immediatelyExecute`, returned in `PENDING_AUTHORIZATION` with an `scaChallenge`. A customer who needs SCA can't fund a quote in realtime.
 
-    A card-funded quote in `PENDING_AUTHORIZATION` carries a
-    `cardAuthentication` and no `scaChallenge`. It is not authorized here: the
-    customer completes the check at `cardAuthentication.url`, and this endpoint
-    returns `409` for it.
+    A `CARD` or `GOOGLE_PAY` quote in `PENDING_AUTHORIZATION` carries a `cardAuthentication` and no `scaChallenge`. It is not authorized here: the customer completes the check at `cardAuthentication.url`, and this endpoint returns `409` for it.
 
-    As with all SCA, a quote may require more than one authorization: after
-    authorizing, if the quote is still `PENDING_AUTHORIZATION` it carries the
-    next `scaChallenge` — authorize that too, repeating until it advances (see
-    `ScaChallenge`).
+    As with all SCA, a quote may require more than one authorization: after authorizing, if the quote is still `PENDING_AUTHORIZATION` it carries the next `scaChallenge` — authorize that too, repeating until it advances (see `ScaChallenge`).
 
     This endpoint is only meaningful for customers in a region where SCA is required (e.g. EU). For customers outside SCA-regulated regions, this returns `409`.
 

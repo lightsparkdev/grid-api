@@ -54,8 +54,7 @@ get:
 patch:
   summary: Update a card
   description: >
-    Update a card's status, funding source, merchant categories, risk ceiling,
-    or threeDSecurePassword. At least one field must be supplied. Manage
+    Update a card. Supply at least one editable field. Manage
     velocity limits through `/cards/velocity-limits`.
 
 

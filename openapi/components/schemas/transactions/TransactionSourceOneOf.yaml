@@ -1,8 +1,8 @@
 oneOf:
-  - $ref: ./AccountTransactionSource.yaml
-  - $ref: ./UmaAddressTransactionSource.yaml
-  - $ref: ./RealtimeFundingTransactionSource.yaml
-  - $ref: ./CardTransactionSource.yaml
+- $ref: ./AccountTransactionSource.yaml
+- $ref: ./UmaAddressTransactionSource.yaml
+- $ref: ./RealtimeFundingTransactionSource.yaml
+- $ref: ./CardTransactionSource.yaml
 discriminator:
   propertyName: sourceType
   mapping:

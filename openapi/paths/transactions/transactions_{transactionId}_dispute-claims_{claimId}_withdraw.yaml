@@ -15,7 +15,7 @@ parameters:
     example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
 post:
   summary: Withdraw a dispute claim
-  description: |
+  description: >-
     Withdraw a claim that has not been submitted, for example when the
     cardholder resolves the charge with the merchant. A new claim can then be
     opened on the transaction. Withdrawing a claim that is already withdrawn

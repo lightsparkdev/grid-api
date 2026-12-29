@@ -6,8 +6,7 @@ enum:
   - INSUFFICIENT_FUNDS
   - CARD_PAUSED
 description: |
-  Why your platform declined a card authorization. Grid passes it to the
-  card network, so choose the most specific reason.
+  Why your platform declined a card authorization. Grid passes it to the card network, so choose the most specific reason.
 
   | Reason | Use when |
   |--------|----------|

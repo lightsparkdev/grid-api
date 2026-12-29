@@ -1,15 +1,13 @@
 post:
   summary: Verification status change
-  description: >
-    Webhook that is called when a customer's KYC/KYB verification status changes.
+  description: 'Webhook that is called when a customer''s KYC/KYB verification status changes.
 
     This endpoint should be implemented by clients of the Grid API.
 
 
     ### Authentication
 
-    The webhook includes a signature in the `X-Grid-Signature` header that
-    allows you to verify that the webhook was sent by Grid.
+    The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
 
     To verify the signature:
 
@@ -22,14 +20,14 @@ post:
     4. Verify the signature using the public key and the hash
 
 
-    If the signature verification succeeds, the webhook is authentic. If not, it
-    should be rejected.
+    If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
 
+    '
   operationId: verificationStatusWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:
@@ -61,21 +59,20 @@ post:
                 customerId: Customer:019542f5-b3e7-1d02-0000-000000000001
                 verificationStatus: RESOLVE_ERRORS
                 errors:
-                  - resourceId: Customer:019542f5-b3e7-1d02-0000-000000000001
-                    type: MISSING_PROOF_OF_ADDRESS_DOCUMENT
-                    acceptedDocumentTypes:
-                      - PROOF_OF_ADDRESS
-                    reason: Proof of address document is required
+                - resourceId: Customer:019542f5-b3e7-1d02-0000-000000000001
+                  type: MISSING_PROOF_OF_ADDRESS_DOCUMENT
+                  acceptedDocumentTypes:
+                  - PROOF_OF_ADDRESS
+                  reason: Proof of address document is required
                 reviewerComments:
-                  - resourceId: Customer:019542f5-b3e7-1d02-0000-000000000001
-                    comment: >-
-                      Please provide a lease or utility bill in the business's
-                      name that shows the address it operates from.
+                - resourceId: Customer:019542f5-b3e7-1d02-0000-000000000001
+                  comment: Please provide a lease or utility bill in the business's name that shows the address it operates from.
                 createdAt: '2025-08-15T14:00:00Z'
   responses:
     '200':
-      description: >
-        Webhook received successfully
+      description: 'Webhook received successfully
+
+        '
     '400':
       description: Bad request
       content:

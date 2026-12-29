@@ -5,7 +5,7 @@ required:
 properties:
   code:
     type: string
-    description: |
+    description: >-
       Machine-readable failure code for a `FAILED` operation. Codes are
       Grid-defined and stable regardless of which vendor Grid uses under the
       hood for a given operation.

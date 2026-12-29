@@ -23,14 +23,14 @@ properties:
   subject:
     type: string
     maxLength: 255
-    description: |
+    description: >-
       Subject for the authentication email. Defaults to
       "Your {displayName} verification code".
     example: Your Acme card verification code
   bodyText:
     type: string
     maxLength: 2000
-    description: |
+    description: >-
       Plain-text message content. Lightspark inserts the authentication code into
       a controlled text and HTML template; arbitrary HTML and template variables
       are not supported. Defaults to "Use this code to finish adding your

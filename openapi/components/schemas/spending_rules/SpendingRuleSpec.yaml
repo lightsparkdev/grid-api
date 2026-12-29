@@ -1,33 +1,18 @@
 type: object
 description: |
-  A spending rule as structured data: the checks every card the agent issued
-  makes at each purchase, after the card's own controls. A rule can only
-  narrow what the card already allows.
+  A spending rule as structured data: the checks every card the agent issued makes at each purchase, after the card's own controls. A rule can only narrow what the card already allows.
 
   A purchase is checked in this order:
 
   1. Outside `validFrom` and `validUntil`, `afterValidity` decides it.
-  2. Every rule-wide part that is set must hold: `perPurchaseCap`,
-     `allowedCategories`, `blockedCategories`, `allowedCountries`,
-     `blockedCountries`, `allowedHours`, `total`, `count` and `singleUse`.
-  3. The first bucket in `buckets` whose `match` holds decides it with its
-     `action` and `limits`. A purchase that matches no bucket is decided by
-     `unmatched`.
+  2. Every rule-wide part that is set must hold: `perPurchaseCap`, `allowedCategories`, `blockedCategories`, `allowedCountries`, `blockedCountries`, `allowedHours`, `total`, `count` and `singleUse`.
+  3. The first bucket in `buckets` whose `match` holds decides it with its `action` and `limits`. A purchase that matches no bucket is decided by `unmatched`.
 
-  Every part is optional. Absent means not set, never an empty list. A rule
-  whose amounts are set needs `currency`, and one with hours, a validity
-  window, or a total or count over a `DAY`, `WEEK` or `MONTH` needs
-  `timeZone`. A rule asks at most four distinct questions about a merchant,
-  counting each bucket's `question` and the draft's `statement`.
+  Every part is optional. Absent means not set, never an empty list. A rule whose amounts are set needs `currency`, and one with hours, a validity window, or a total or count over a `DAY`, `WEEK` or `MONTH` needs `timeZone`. A rule asks at most four distinct questions about a merchant, counting each bucket's `question` and the draft's `statement`.
 
-  Grid compares and stores rules field by field, so a rule read back may list
-  sets in another order than it was written, and carries the defaults it was
-  given.
+  Grid compares and stores rules field by field, so a rule read back may list sets in another order than it was written, and carries the defaults it was given.
 
-  The bounds stated here, such as the most an amount may be, how many
-  merchants or category ranges a bucket may list, and the years a validity
-  window may fall in, are checked when a rule is written. A rule read back
-  was checked against them when it was written.
+  The bounds stated here, such as the most an amount may be, how many merchants or category ranges a bucket may list, and the years a validity window may fall in, are checked when a rule is written. A rule read back was checked against them when it was written.
 required:
   - schemaVersion
 properties:

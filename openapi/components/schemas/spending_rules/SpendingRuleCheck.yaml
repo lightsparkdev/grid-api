@@ -20,8 +20,7 @@ enum:
   - OWNER_ANSWER
   - SAME_MERCHANT
 description: |
-  A part of the rule that decided, or helped decide, a purchase. Grid may add
-  parts, so accept a value not yet listed here.
+  A part of the rule that decided, or helped decide, a purchase. Grid may add parts, so accept a value not yet listed here.
 
   | Check | Description |
   |-------|-------------|

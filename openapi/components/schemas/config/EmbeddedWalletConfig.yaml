@@ -1,5 +1,5 @@
 type: object
-description: |
+description: >-
   Per-platform embedded-wallet configuration. Controls branding and OTP
   behavior for the email sent when a customer authenticates with an
   EMAIL_OTP credential. Fields omitted from a request are left unchanged.
@@ -13,13 +13,13 @@ properties:
     type: integer
     minimum: 6
     maximum: 9
-    description: |
+    description: >-
       Number of digits / characters in the OTP code. Defaults to 6 when
       not set.
     example: 6
   alphanumeric:
     type: boolean
-    description: |
+    description: >-
       If true, OTP includes letters in addition to digits. Defaults to
       numeric-only when not set.
     example: false
@@ -56,14 +56,14 @@ properties:
     example: https://acme.com/logo.png
   walletProvisioning:
     $ref: ./WalletProvisioning.yaml
-    description: |
+    description: >-
       When this platform's customers' embedded wallets are created. Defaults
       to `AT_CUSTOMER_CREATE`. A change applies to customers whose
       embedded-wallet account isn't created yet.
   sessionLifetime:
     type: integer
     minimum: 60
-    description: |
+    description: >-
       How long each new embedded-wallet session lasts, in seconds, for this
       platform's customers: every sign-in and every session refresh. Defaults
       to 900 (15 minutes) when not set. At most the maximum a platform can

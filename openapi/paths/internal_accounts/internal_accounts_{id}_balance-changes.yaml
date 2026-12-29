@@ -56,8 +56,8 @@ get:
       in: query
       required: true
       description: >-
-        Start of the window, inclusive, in ISO 8601 format. Must carry a
-        timezone, either `Z` for UTC or an offset.
+        Start of the window, inclusive, in ISO 8601 format. A value without
+        `Z` or an offset is read as UTC.
       schema:
         type: string
         format: date-time
@@ -66,8 +66,8 @@ get:
       in: query
       required: true
       description: >-
-        End of the window, exclusive, in ISO 8601 format. Must carry a timezone,
-        either `Z` for UTC or an offset, and must not be in the future.
+        End of the window, exclusive, in ISO 8601 format. A value without `Z`
+        or an offset is read as UTC. Must not be in the future.
       schema:
         type: string
         format: date-time
@@ -99,8 +99,8 @@ get:
             $ref: ../../components/schemas/internal_accounts/BalanceChangeListResponse.yaml
     '400':
       description: >-
-        Bad request. Returned when `startDate` or `endDate` is missing, has no
-        timezone, or is in the future, when `startDate` is not before
+        Bad request. Returned when `startDate` or `endDate` is missing or is
+        in the future, when `startDate` is not before
         `endDate`, when
         `cursor` was not issued by this endpoint for the same account and
         window, or when the account has no

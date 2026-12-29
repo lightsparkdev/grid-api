@@ -1,24 +1,15 @@
 post:
   summary: Execute a quote
   description: |
-    Execute a quote by its ID. This endpoint initiates the transfer between
-    the source and destination accounts.
+    Execute a quote by its ID. This endpoint initiates the transfer between the source and destination accounts.
 
-    This endpoint can only be used for quotes with a `source` which is either an internal account,
-    or has direct pull functionality (e.g. ACH pull with an external account).
+    This endpoint can only be used for quotes with a `source` which is an internal account, a card or wallet source (`CARD`, `APPLE_PAY`, or `GOOGLE_PAY`), or an external account with direct pull functionality (e.g. ACH pull).
 
-    When the quote's `source` is an internal account of type `EMBEDDED_WALLET`,
-    the request must include a `Grid-Wallet-Signature` header. The header value
-    is the full Grid wallet signature built over the `payloadToSign` value from
-    the quote's `paymentInstructions[].accountOrWalletInfo` entry with the
-    session private key of a verified authentication credential on the source
-    Embedded Wallet.
+    When the quote's `source` is an internal account of type `EMBEDDED_WALLET`, the request must include a `Grid-Wallet-Signature` header. The header value is the full Grid wallet signature built over the `payloadToSign` value from the quote's `paymentInstructions[].accountOrWalletInfo` entry with the session private key of a verified authentication credential on the source Embedded Wallet.
 
-    Requires a token with the `TRANSACT` permission; `VIEW` alone is not
-    sufficient to release a transfer. On an `EMBEDDED_WALLET` source this is in
-    addition to the `Grid-Wallet-Signature` header: the signature proves the
-    wallet holder authorized the payment, while `TRANSACT` is what authorizes
-    your integration to release it.
+    When the quote's `source` is `APPLE_PAY` or `GOOGLE_PAY`, the body must include `walletPayment`, carrying `token` (the payment token returned by Apple Pay or Google Pay using the quote's `walletConfig`) and `cardholder` (the billing name and address collected during authorization). Once the quote's `requirements` list is empty, have the customer authorize the payment in Apple Pay or Google Pay, and call this endpoint promptly: a wallet token is short-lived and can be used once. Omitting schema-required fields or sending a mismatched `walletType` fails validation with `400 INVALID_INPUT` before processing the token. If conditional cardholder details are missing (such as `state`, `postalCode`, or `birthDate`), the call is refused with `400 CARDHOLDER_DETAILS_REQUIRED` and a `WALLET_PAYMENT_DETAILS` requirement naming the missing `walletPayment` members. The quote stays `PENDING`. The wallet token sent on that refused call cannot be reused, so request a new payment authorization in Apple Pay or Google Pay and execute with a new `walletPayment.token`, the corrected `walletPayment.cardholder`, and a new `Idempotency-Key`. To retry a call that timed out or whose response was lost, send the same body with the same `Idempotency-Key` without requesting a new authorization. An execute sent with a different `walletPayment` while an earlier execute of the same quote is still in progress is refused with `409 OPERATION_IN_PROGRESS`; poll `GET /quotes/{quoteId}` rather than retrying with another token.
+
+    Requires a token with the `TRANSACT` permission; `VIEW` alone is not sufficient to release a transfer. On an `EMBEDDED_WALLET` source this is in addition to the `Grid-Wallet-Signature` header: the signature proves the wallet holder authorized the payment, while `TRANSACT` is what authorizes your integration to release it.
 
     Once executed, the quote cannot be cancelled and the transfer will be processed.
   operationId: executeQuote
@@ -86,7 +77,7 @@ post:
         code lapses, re-send it via `POST /quotes/{quoteId}/authorize/resend`.
 
 
-        - **Card issuer check:** for a `CARD` source, the card issuer may ask
+        - **Card issuer check:** for a `CARD` or `GOOGLE_PAY` source, the card issuer may ask
         the customer to authenticate the charge. The quote is returned with
         status `PENDING_AUTHORIZATION` and a `cardAuthentication`; open its
         `url` in the customer's browser. The quote then moves to `PROCESSING`,
@@ -105,7 +96,15 @@ post:
         `details.requirements` names each resource and field to update). The
         quote stays `PENDING`: meet every listed requirement and execute again
         with a new `Idempotency-Key`, because a repeated key returns this same
-        response.
+        response. For an `APPLE_PAY` or `GOOGLE_PAY` source,
+        `CARDHOLDER_DETAILS_REQUIRED` carries a `WALLET_PAYMENT_DETAILS`
+        requirement naming the missing `walletPayment` members: have the
+        customer authorize the payment in Apple Pay or Google Pay again,
+        because the token already sent cannot be reused, and execute with a
+        new `walletPayment.token` and the corrected `walletPayment.cardholder`. `INVALID_INPUT` when `walletPayment` is
+        missing on a wallet quote, sent on any other quote, or when
+        `walletPayment.token.walletType` does not match the quote's
+        `source.sourceType`.
       content:
         application/json:
           schema:
@@ -133,7 +132,12 @@ post:
           schema:
             $ref: ../../components/schemas/errors/Error404.yaml
     '409':
-      description: Conflict - Quote already confirmed, expired, or in invalid state
+      description: >-
+        Conflict - Quote already confirmed, expired, or in invalid state.
+        Returned with `OPERATION_IN_PROGRESS` when an `APPLE_PAY` or
+        `GOOGLE_PAY` quote is executed with a different `walletPayment` while
+        an earlier execute of the same quote is still in progress; poll
+        `GET /quotes/{quoteId}` rather than retrying with another token.
       content:
         application/json:
           schema:

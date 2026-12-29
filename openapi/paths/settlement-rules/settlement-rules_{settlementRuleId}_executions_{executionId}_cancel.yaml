@@ -16,8 +16,7 @@ parameters:
 post:
   summary: Cancel a held execution
   description: |
-    Stop a `HELD` execution before it fires. It becomes `SKIPPED` with
-    `CANCELLED`, nothing is paid, and the customer keeps the payment.
+    Stop a `HELD` execution before it fires. It becomes `SKIPPED` with `CANCELLED`, nothing is paid, and the customer keeps the payment.
 
     Requires an API token with the `UMA_TRANSACT` permission.
   operationId: cancelSettlementRuleExecution

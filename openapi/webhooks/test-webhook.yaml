@@ -1,17 +1,13 @@
 post:
   summary: Test webhook for integration verification
-  description: >
-    Webhook that is sent once to verify your webhook endpoint is correctly set
-    up.
+  description: 'Webhook that is sent once to verify your webhook endpoint is correctly set up.
 
-    This is sent when you configure or update your platform settings with a
-    webhook URL.
+    This is sent when you configure or update your platform settings with a webhook URL.
 
 
     ### Authentication
 
-    The webhook includes a signature in the `X-Grid-Signature` header that
-    allows you to verify that the webhook was sent by the Grid API.
+    The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by the Grid API.
 
     To verify the signature:
 
@@ -24,23 +20,23 @@ post:
     4. Verify the signature using the public key and the hash
 
 
-    If the signature verification succeeds, the webhook is authentic. If not, it
-    should be rejected.
+    If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
 
 
-    This webhook is purely for testing your endpoint integration and signature
-    verification.
+    This webhook is purely for testing your endpoint integration and signature verification.
+
+    '
   operationId: testWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:
       application/json:
         schema:
-          $ref: '../components/schemas/webhooks/TestWebhookRequest.yaml'
+          $ref: ../components/schemas/webhooks/TestWebhookRequest.yaml
         examples:
           testWebhook:
             summary: Test webhook example
@@ -51,9 +47,7 @@ post:
               data: {}
   responses:
     '200':
-      description: >-
-        Webhook received successfully. This confirms your webhook endpoint is
-        properly configured.
+      description: Webhook received successfully. This confirms your webhook endpoint is properly configured.
     '400':
       description: Bad request
       content:

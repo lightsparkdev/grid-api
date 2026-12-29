@@ -7,7 +7,7 @@ properties:
   file:
     type: string
     format: binary
-    description: |
+    description: >-
       The document file. Grid accepts three formats, matched on the
       `Content-Type` of the multipart part rather than the file extension:
       `application/pdf`, `image/jpeg`, and `image/png`. Any other type returns
