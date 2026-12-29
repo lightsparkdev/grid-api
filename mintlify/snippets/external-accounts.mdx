@@ -1477,6 +1477,255 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers/external-acco
   `phoneNumber`, `provider` and `region` are all required. `region` must be `CM` (Cameroon) or `CG` (Republic of the Congo).
 </Note>
 </Tab>
+<Tab title="Australia">
+**Bank Transfer (BSB)**
+
+```bash cURL
+curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers/external-accounts' \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H 'Content-Type: application/json' \
+  -d '{
+      "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
+      "currency": "AUD",
+      "platformAccountId": "au_bank_001",
+      "accountInfo": {
+        "accountType": "AUD_ACCOUNT",
+        "accountNumber": "12345678",
+        "bsbNumber": "062000",
+        "beneficiary": {
+          "beneficiaryType": "INDIVIDUAL",
+          "fullName": "Emma Wilson",
+          "birthDate": "1990-01-15",
+          "nationality": "AU",
+          "address": {
+            "line1": "123 Collins Street",
+            "city": "Melbourne",
+            "state": "VIC",
+            "postalCode": "3000",
+            "country": "AU"
+          }
+        }
+      }
+    }'
+```
+
+<Note>
+  `accountNumber` is 5-10 digits. `bsbNumber` is a 6-digit Bank-State-Branch code.
+</Note>
+</Tab>
+
+<Tab title="Argentina">
+**Bank Transfer (CBU/CVU)**
+
+```bash cURL
+curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers/external-accounts' \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H 'Content-Type: application/json' \
+  -d '{
+      "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
+      "currency": "ARS",
+      "platformAccountId": "ar_bank_001",
+      "accountInfo": {
+        "accountType": "ARS_ACCOUNT",
+        "cbu": "2850590940090418135201",
+        "bankAccountType": "CHECKING",
+        "beneficiary": {
+          "beneficiaryType": "INDIVIDUAL",
+          "fullName": "Martín González",
+          "birthDate": "1990-01-15",
+          "nationality": "AR",
+          "address": {
+            "line1": "Av. Corrientes 1234",
+            "city": "Buenos Aires",
+            "postalCode": "C1043",
+            "country": "AR"
+          }
+        }
+      }
+    }'
+```
+
+<Note>
+  `cbu` is a 22-digit Clave Bancaria Uniforme (CBU) or Clave Virtual Uniforme (CVU). `bankAccountType` is `CHECKING` or `SAVINGS`.
+</Note>
+</Tab>
+
+<Tab title="Czech Republic">
+**Bank Transfer (IBAN)**
+
+```bash cURL
+curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers/external-accounts' \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H 'Content-Type: application/json' \
+  -d '{
+      "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
+      "currency": "CZK",
+      "platformAccountId": "cz_bank_001",
+      "accountInfo": {
+        "accountType": "CZK_ACCOUNT",
+        "iban": "CZ6508000000192000145399",
+        "beneficiary": {
+          "beneficiaryType": "INDIVIDUAL",
+          "fullName": "Jana Nováková",
+          "birthDate": "1990-01-15",
+          "nationality": "CZ",
+          "address": {
+            "line1": "Václavské náměstí 1",
+            "city": "Prague",
+            "postalCode": "11000",
+            "country": "CZ"
+          }
+        }
+      }
+    }'
+```
+
+<Note>
+  `iban` is a 24-character Czech IBAN starting with `CZ`.
+</Note>
+</Tab>
+
+<Tab title="Poland">
+**Bank Transfer (IBAN)**
+
+```bash cURL
+curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers/external-accounts' \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H 'Content-Type: application/json' \
+  -d '{
+      "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
+      "currency": "PLN",
+      "platformAccountId": "pl_bank_001",
+      "accountInfo": {
+        "accountType": "PLN_ACCOUNT",
+        "iban": "PL61109010140000071219812874",
+        "beneficiary": {
+          "beneficiaryType": "INDIVIDUAL",
+          "fullName": "Anna Kowalska",
+          "birthDate": "1990-01-15",
+          "nationality": "PL",
+          "address": {
+            "line1": "ul. Marszałkowska 1",
+            "city": "Warsaw",
+            "postalCode": "00-001",
+            "country": "PL"
+          }
+        }
+      }
+    }'
+```
+
+<Note>
+  `iban` is a 28-character Polish IBAN starting with `PL`.
+</Note>
+</Tab>
+
+<Tab title="Sweden">
+**Bank Transfer (IBAN)**
+
+```bash cURL
+curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers/external-accounts' \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H 'Content-Type: application/json' \
+  -d '{
+      "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
+      "currency": "SEK",
+      "platformAccountId": "se_bank_001",
+      "accountInfo": {
+        "accountType": "SEK_ACCOUNT",
+        "iban": "SE4550000000058398257466",
+        "beneficiary": {
+          "beneficiaryType": "INDIVIDUAL",
+          "fullName": "Erik Lindqvist",
+          "birthDate": "1990-01-15",
+          "nationality": "SE",
+          "address": {
+            "line1": "Drottninggatan 1",
+            "city": "Stockholm",
+            "postalCode": "11151",
+            "country": "SE"
+          }
+        }
+      }
+    }'
+```
+
+<Note>
+  `iban` is a 24-character Swedish IBAN starting with `SE`.
+</Note>
+</Tab>
+
+<Tab title="Romania">
+**Bank Transfer (IBAN)**
+
+```bash cURL
+curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers/external-accounts' \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H 'Content-Type: application/json' \
+  -d '{
+      "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
+      "currency": "RON",
+      "platformAccountId": "ro_bank_001",
+      "accountInfo": {
+        "accountType": "RON_ACCOUNT",
+        "iban": "RO49AAAA1B31007593840000",
+        "beneficiary": {
+          "beneficiaryType": "INDIVIDUAL",
+          "fullName": "Ion Popescu",
+          "birthDate": "1990-01-15",
+          "nationality": "RO",
+          "address": {
+            "line1": "Strada Victoriei 1",
+            "city": "Bucharest",
+            "postalCode": "010061",
+            "country": "RO"
+          }
+        }
+      }
+    }'
+```
+
+<Note>
+  `iban` is a 24-character Romanian IBAN starting with `RO`.
+</Note>
+</Tab>
+
+<Tab title="South Korea">
+**Bank Transfer**
+
+```bash cURL
+curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers/external-accounts' \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H 'Content-Type: application/json' \
+  -d '{
+      "customerId": "Customer:019542f5-b3e7-1d02-0000-000000000001",
+      "currency": "KRW",
+      "platformAccountId": "kr_bank_001",
+      "accountInfo": {
+        "accountType": "KRW_ACCOUNT",
+        "accountNumber": "1002123456789",
+        "bankName": "Kookmin Bank",
+        "beneficiary": {
+          "beneficiaryType": "INDIVIDUAL",
+          "fullName": "Kim Min-jun",
+          "birthDate": "1990-01-15",
+          "nationality": "KR",
+          "address": {
+            "line1": "123 Gangnam-daero",
+            "city": "Seoul",
+            "postalCode": "06164",
+            "country": "KR"
+          }
+        }
+      }
+    }'
+```
+
+<Note>
+  `accountNumber` and `bankName` are required. `bankName` must match a value from `GET /discoveries?country=KR&currency=KRW`.
+</Note>
+</Tab>
+
 <Tab title="Denmark">
 **Bank Transfer (IBAN)**
 
