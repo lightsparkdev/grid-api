@@ -2,10 +2,10 @@ name: Spec Source
 
 # The OpenAPI spec is generated from the internal backend implementation repository and
 # published here by an automated job. This check fails any other PR that changes it.
-# pull_request_target runs the main-branch copy of the check, so a PR cannot weaken the
-# check it is judged by. It only reads the PR's git objects and never runs PR code.
+# The check script is read from the PR's base commit, so a PR cannot weaken the script it is
+# judged by. The job only reads the PR's git objects and never runs PR code.
 on:
-  pull_request_target:
+  pull_request:
   merge_group:
 
 permissions:
@@ -18,7 +18,7 @@ jobs:
     steps:
       # Plain git, because actions/checkout trips over the sdks/ gitlinks that have no .gitmodules entry.
       - name: Check changed files
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request'
         shell: bash
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -33,8 +33,8 @@ jobs:
         run: |
           git init -q repo && cd repo
           git fetch -q --no-tags --filter=blob:none "$REPO_URL" \
-            "+${GITHUB_SHA}:refs/remotes/main" "+refs/pull/${PR_NUMBER}/head:refs/remotes/pr/head"
+            "$BASE_SHA" "+refs/pull/${PR_NUMBER}/head:refs/remotes/pr/head"
           git cat-file -e "${HEAD_SHA}^{commit}"
-          git show "${GITHUB_SHA}:.github/scripts/check-spec-source.sh" > "$RUNNER_TEMP/check-spec-source.sh"
+          git show "${BASE_SHA}:.github/scripts/check-spec-source.sh" > "$RUNNER_TEMP/check-spec-source.sh"
           git diff -z --name-only --no-renames "${BASE_SHA}...${HEAD_SHA}" | tr '\0' '\n' \
             | bash "$RUNNER_TEMP/check-spec-source.sh"
