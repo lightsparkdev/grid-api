@@ -1,11 +1,6 @@
 post:
   summary: Card status change
-  description: >
-    Webhook that is called when a card's lifecycle status changes. Fires on
-    `PROCESSING → ACTIVE | PENDING_AUTH`, `ACTIVE ⇄ PENDING_AUTH` as funding
-    sources or delegated signing authorization change, on `PROCESSING → CLOSED (ISSUER_REJECTED)`
-    when issuer provisioning fails, and on every subsequent
-    `ACTIVE ⇄ FROZEN`, `PENDING_AUTH → FROZEN`, and `→ CLOSED` transition.
+  description: 'Webhook that is called when a card''s lifecycle status changes. Fires on `PROCESSING → ACTIVE | PENDING_AUTH`, `ACTIVE ⇄ PENDING_AUTH` as funding sources or delegated signing authorization change, on `PROCESSING → CLOSED (ISSUER_REJECTED)` when issuer provisioning fails, and on every subsequent `ACTIVE ⇄ FROZEN`, `PENDING_AUTH → FROZEN`, and `→ CLOSED` transition.
 
 
     This endpoint should be implemented by clients of the Grid API.
@@ -14,8 +9,7 @@ post:
     ### Authentication
 
 
-    The webhook includes a signature in the `X-Grid-Signature` header that
-    allows you to verify that the webhook was sent by Grid.
+    The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
 
     To verify the signature:
 
@@ -28,13 +22,14 @@ post:
     4. Verify the signature using the public key and the hash
 
 
-    If the signature verification succeeds, the webhook is authentic. If not, it
-    should be rejected.
+    If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
+
+    '
   operationId: cardStatusChangeWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:
@@ -124,8 +119,9 @@ post:
                 updatedAt: '2026-05-09T09:00:00Z'
   responses:
     '200':
-      description: >
-        Webhook received successfully
+      description: 'Webhook received successfully
+
+        '
     '400':
       description: Bad request
       content:

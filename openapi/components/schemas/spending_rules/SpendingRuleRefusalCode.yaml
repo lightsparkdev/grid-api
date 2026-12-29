@@ -15,8 +15,7 @@ enum:
   - NOT_CHECKED
   - INSTRUCTIONS_IN_QUESTION
 description: |
-  Why no rule could be made of a draft's text. Grid may add codes, so accept a
-  value not yet listed here and show its `sentence`.
+  Why no rule could be made of a draft's text. Grid may add codes, so accept a value not yet listed here and show its `sentence`.
 
   | Code | Description |
   |------|-------------|

@@ -1,0 +1,18 @@
+type: object
+x-beta: true
+required:
+  - merchantName
+  - amount
+properties:
+  merchantName:
+    type: string
+    minLength: 1
+    maxLength: 100
+    description: Store name to display in the test challenge.
+    example: Example Market
+  amount:
+    type: integer
+    minimum: 0
+    maximum: 999999999999
+    description: Test purchase amount in USD cents.
+    example: 1875

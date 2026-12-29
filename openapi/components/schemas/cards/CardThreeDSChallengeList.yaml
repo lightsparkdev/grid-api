@@ -1,0 +1,10 @@
+type: object
+x-beta: true
+required:
+  - data
+properties:
+  data:
+    type: array
+    description: Unexpired challenges awaiting a decision, earliest expiry first.
+    items:
+      $ref: ./CardThreeDSChallenge.yaml

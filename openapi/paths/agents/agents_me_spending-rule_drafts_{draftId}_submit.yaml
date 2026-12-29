@@ -8,17 +8,9 @@ parameters:
 post:
   summary: Ask the owner to confirm a proposed spending rule
   description: |
-    Ask the agent's owner to put a draft the agent proposed in force. Grid
-    creates a `SET_SPENDING_RULE` agent action, `PENDING_APPROVAL`, carrying
-    the draft and its restatement, and the `AGENT_ACTION.PENDING_APPROVAL`
-    webhook fires. Approving the action puts the rule in force exactly as the
-    draft's `ruleHash` binds it; rejecting it, or letting it expire with the
-    draft, leaves the agent's rule as it is. Poll the action with
-    `GET /agents/me/actions/{actionId}`.
+    Ask the agent's owner to put a draft the agent proposed in force. Grid creates a `SET_SPENDING_RULE` agent action, `PENDING_APPROVAL`, carrying the draft and its restatement, and the `AGENT_ACTION.PENDING_APPROVAL` webhook fires. Approving the action puts the rule in force exactly as the draft's `ruleHash` binds it; rejecting it, or letting it expire with the draft, leaves the agent's rule as it is. Poll the action with `GET /agents/me/actions/{actionId}`.
 
-    The draft must be one this agent proposed, `PROPOSED`, unexpired and
-    proposed while the agent's current rule was in force. Submitting a draft
-    that already awaits its owner returns that pending action.
+    The draft must be one this agent proposed, `PROPOSED`, unexpired and proposed while the agent's current rule was in force. Submitting a draft that already awaits its owner returns that pending action.
   operationId: agentSubmitSpendingRuleDraft
   x-hidden: true
   tags:

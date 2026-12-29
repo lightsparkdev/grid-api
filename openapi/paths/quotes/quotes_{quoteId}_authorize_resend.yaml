@@ -9,14 +9,12 @@ parameters:
 post:
   summary: Resend a quote's SCA challenge code
   description: |
-    Re-send the one-time code for a quote in
-    `PENDING_AUTHORIZATION` status whose `scaChallenge.factor` is `SMS_OTP`. The
-    existing challenge is reused — no new challenge is issued, and its
-    `scaChallenge.expiresAt` is **not** extended; once the challenge is past
-    `expiresAt` it can no longer be authorized.
+    Re-send the one-time code for a quote in `PENDING_AUTHORIZATION` status whose `scaChallenge.factor` is `SMS_OTP`. The existing challenge is reused — no new challenge is issued, and its `scaChallenge.expiresAt` is **not** extended; once the challenge is past `expiresAt` it can no longer be authorized.
 
     Only meaningful for customers in a region where SCA is required (e.g. EU);
-    a 409 is returned otherwise. `PASSKEY` challenges cannot be re-sent and return 409.
+    a 409 is returned otherwise.
+
+    A `PASSKEY` challenge has no code to re-send. When its WebAuthn request can no longer be signed (for example after a rejected assertion), this issues a new one: re-read the quote for the new `scaChallenge.passkeyAssertionOptions`. A `PASSKEY` challenge whose request can still be signed returns 409.
 
     In sandbox, the code is always `000000`.
   operationId: resendQuoteScaCode
@@ -26,7 +24,9 @@ post:
     - BasicAuth: []
   responses:
     '204':
-      description: Code re-sent.
+      description: >-
+        Code re-sent, or a new WebAuthn request issued for a `PASSKEY`
+        challenge.
     '401':
       description: Unauthorized
       content:
@@ -42,8 +42,8 @@ post:
     '409':
       description: >-
         SCA is not required for this customer, the quote has no pending
-        SMS challenge, or the challenge uses a factor whose code cannot be
-        re-sent (e.g. passkey).
+        challenge, or the challenge is a `PASSKEY` challenge whose WebAuthn
+        request can still be signed.
       content:
         application/json:
           schema:

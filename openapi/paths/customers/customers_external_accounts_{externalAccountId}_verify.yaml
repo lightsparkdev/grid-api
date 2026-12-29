@@ -1,16 +1,9 @@
 post:
   summary: Verify ownership with a wallet signature
   description: |
-    Complete a `WALLET_SIGNATURE` challenge by submitting the signature the
-    wallet produced for the challenge's `messageToSign`. The message must be
-    signed exactly as returned, and the signature must be submitted before
-    the challenge's `expiresAt` — after expiry, start a new challenge.
+    Complete a `WALLET_SIGNATURE` challenge by submitting the signature the wallet produced for the challenge's `messageToSign`. The message must be signed exactly as returned, and the signature must be submitted before the challenge's `expiresAt` — after expiry, start a new challenge.
 
-    On success the account moves to `ACTIVE`; on an invalid signature it
-    moves to `UNVERIFIED` (start a new challenge to retry). `LIVENESS`
-    challenges complete asynchronously and never use this endpoint — their
-    outcome is delivered via `EXTERNAL_ACCOUNT.STATUS_UPDATED` webhooks or by
-    polling the account.
+    On success the account moves to `ACTIVE`; on an invalid signature it moves to `UNVERIFIED` (start a new challenge to retry). `LIVENESS` challenges complete asynchronously and never use this endpoint — their outcome is delivered via `EXTERNAL_ACCOUNT.STATUS_UPDATED` webhooks or by polling the account.
   operationId: verifyExternalAccountOwnership
   tags:
     - External Accounts

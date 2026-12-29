@@ -1,10 +1,6 @@
 type: string
 description: |
-  Why Grid refused the request, as `details.refusalReason`. Several refusals
-  share one `code`, and `reason` is a message that may be reworded, so branch
-  on this value rather than on `reason`. Treat it as an open set, not a fixed
-  list: Grid may add values, and an unknown one is a refusal without a known
-  cause.
+  Why Grid refused the request, as `details.refusalReason`. Several refusals share one `code`, and `reason` is a message that may be reworded, so branch on this value rather than on `reason`. Treat it as an open set, not a fixed list: Grid may add values, and an unknown one is a refusal without a known cause.
 
   | Refusal reason | Status | Description |
   |----------------|--------|-------------|

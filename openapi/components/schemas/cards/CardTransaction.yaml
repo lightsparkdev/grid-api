@@ -1,31 +1,24 @@
 title: Card Transaction
 type: object
 required:
-  - type
-  - id
-  - status
-  - direction
-  - merchant
-  - authorizedAmount
-  - accountId
-  - customerId
-  - platformCustomerId
-  - authorizedAt
-  - createdAt
-  - updatedAt
-description: >-
-  One row per cardholder-visible card transaction. A purchase row rolls its
-  clearings up into `settledAmount`; a merchant return is its own dated
-  `CREDIT` row linked back to the purchase via `originalTransactionId` rather
-  than a rollup on the parent, so statements can list purchases and refunds
-  as separate dated lines. Delivered whole as the `data` payload of every
-  `CARD_TRANSACTION.*` webhook, and returned as the `CARD` variant of
-  `Transaction` from `GET /transactions`.
+- type
+- id
+- status
+- direction
+- merchant
+- authorizedAmount
+- accountId
+- customerId
+- platformCustomerId
+- authorizedAt
+- createdAt
+- updatedAt
+description: One row per cardholder-visible card transaction. A purchase row rolls its clearings up into `settledAmount`; a merchant return is its own dated `CREDIT` row linked back to the purchase via `originalTransactionId` rather than a rollup on the parent, so statements can list purchases and refunds as separate dated lines. Delivered whole as the `data` payload of every `CARD_TRANSACTION.*` webhook, and returned as the `CARD` variant of `Transaction` from `GET /transactions`.
 properties:
   type:
     type: string
     enum:
-      - CARD
+    - CARD
     description: Discriminator identifying this transaction as a card transaction in the `Transaction` list.
   id:
     type: string
@@ -45,9 +38,7 @@ properties:
     example: 18d3e5f7b4a9c2
   issuerTransactionToken:
     type: string
-    description: >-
-      Opaque identifier for the transaction on the underlying issuer. Used to
-      cross-reference Grid records against issuer dashboards and webhooks.
+    description: Opaque identifier for the transaction on the underlying issuer. Used to cross-reference Grid records against issuer dashboards and webhooks.
     example: lithic_txn_b81c2a4f
   status:
     $ref: ./CardTransactionStatus.yaml
@@ -57,40 +48,22 @@ properties:
     example: INSUFFICIENT_FUNDS
   velocityRuleViolation:
     $ref: ./CardVelocityRuleViolation.yaml
-    description: >-
-      The recorded velocity rule and usage that caused the transaction's first
-      decline. Available when you retrieve or list your platform's transactions
-      and in card transaction webhooks. Absent if no velocity violation was
-      recorded, including older declines and declines for other reasons.
+    description: The recorded velocity rule and usage that caused the transaction's first decline. Available when you retrieve or list your platform's transactions and in card transaction webhooks. Absent if no velocity violation was recorded, including older declines and declines for other reasons.
   platformDeclineReason:
     $ref: ./CardAuthorizationDeclineReason.yaml
-    description: >-
-      The `declineReason` your platform returned for a
-      `CARD_AUTHORIZATION.REQUEST`. Present
-      only when `cardDeclinedReason` is `PLATFORM_DECLINED` and your
-      endpoint supplied a reason.
+    description: The `declineReason` your platform returned for a `CARD_AUTHORIZATION.REQUEST`. Present only when `cardDeclinedReason` is `PLATFORM_DECLINED` and your endpoint supplied a reason.
     example: UNAUTHORIZED_MERCHANT
   direction:
     $ref: ../transactions/TransactionDirection.yaml
-    description: >-
-      A purchase is a `DEBIT`. A merchant refund is a `CREDIT` with the
-      credited value in `settledAmount`; when the refund returns against a
-      known purchase, `originalTransactionId` identifies it.
+    description: A purchase is a `DEBIT`. A merchant refund is a `CREDIT` with the credited value in `settledAmount`; when the refund returns against a known purchase, `originalTransactionId` identifies it.
     example: DEBIT
   originalTransactionId:
     type: string
-    description: >-
-      On a refund row (`direction: CREDIT`), the id of the purchase this
-      return credits back against. Absent on purchases and on standalone
-      credits with no matching purchase.
+    description: 'On a refund row (`direction: CREDIT`), the id of the purchase this return credits back against. Absent on purchases and on standalone credits with no matching purchase.'
     example: Transaction:019542f5-b3e7-1d02-0000-000000000099
   description:
     type: string
-    description: >-
-      The merchant descriptor, repeated from `merchant.descriptor` so a
-      transaction list reads without expanding each card row. Unlike
-      `description` on other transaction types, this is set by Grid from the
-      card network's descriptor, not supplied by the platform.
+    description: The merchant descriptor, repeated from `merchant.descriptor` so a transaction list reads without expanding each card row. Unlike `description` on other transaction types, this is set by Grid from the card network's descriptor, not supplied by the platform.
     example: BLUE BOTTLE COFFEE SF
   merchant:
     $ref: ./CardMerchant.yaml
@@ -102,35 +75,13 @@ properties:
     $ref: ../common/CurrencyAmount.yaml
   fees:
     type: array
-    description: >-
-      Fees charged on this transaction, one entry per type and collector.
-      Empty when the transaction carries no fees. Older transactions may omit
-      the field, which means no fees. A `DEBIT_CARD_FOREIGN_TRANSACTION` fee
-      applies when the merchant's country differs from the country the card
-      was issued in. Grid's fee has `collector: GRID`. Your platform's markup
-      on it, when you configure one, is a separate entry with
-      `collector: PLATFORM`. Grid reserves both against the funding source at
-      authorization, but the entries appear only once the transaction clears
-      and `settledAmount` is present, so an `AUTHORIZED` row has none. Each
-      amount is its own rate applied to the cleared amount.
-      `authorizedAmount` never includes a fee. A return posted as a `RETURN`
-      event on the purchase's own transaction lowers each of the purchase's
-      entries by the returned share of what the purchase paid. On any other
-      return's `CREDIT` row, including one linked by `originalTransactionId`,
-      each fee is the rate in effect when the return settles, applied to that
-      credit's amount, and is what was returned to the cardholder. Every foreign return refunds the
-      markup, whether or not the purchase it returns is known. Grid fronts
-      that refund and bills it to your platform in arrears on its monthly
-      Grid invoice.
-      The `CARD_TRANSACTION.SETTLED` delivery can precede the fee entries;
-      read the transaction to get its fees.
+    description: 'Fees charged on this transaction, one entry per type and collector. Empty when the transaction carries no fees. Older transactions may omit the field, which means no fees. A `DEBIT_CARD_FOREIGN_TRANSACTION` fee applies when the merchant''s country differs from the country the card was issued in. Grid''s fee has `collector: GRID`. Your platform''s markup on it, when you configure one, is a separate entry with `collector: PLATFORM`. Grid reserves both against the funding source at authorization, but the entries appear only once the transaction clears and `settledAmount` is present, so an `AUTHORIZED` row has none. Each amount is its own rate applied to the cleared amount. `authorizedAmount` never includes a fee. A return posted as a `RETURN` event on the purchase''s own transaction lowers each of the purchase''s entries by the returned share of what the purchase paid. On any other return''s `CREDIT` row, including one linked by `originalTransactionId`, each fee is the rate
+      in effect when the return settles, applied to that credit''s amount, and is what was returned to the cardholder. Every foreign return refunds the markup, whether or not the purchase it returns is known. Grid fronts that refund and bills it to your platform in arrears on its monthly Grid invoice. The `CARD_TRANSACTION.SETTLED` delivery can precede the fee entries; read the transaction to get its fees.'
     items:
       $ref: ./CardTransactionFee.yaml
   accountId:
     type: string
-    description: >-
-      Internal account id that funded this transaction (the funding source
-      selected by Authorization Decisioning at auth time).
+    description: Internal account id that funded this transaction (the funding source selected by Authorization Decisioning at auth time).
     example: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
   authorizedAt:
     type: string

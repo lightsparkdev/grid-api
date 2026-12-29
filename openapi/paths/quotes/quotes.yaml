@@ -1,9 +1,7 @@
 post:
   summary: Create a transfer quote
   description: |
-    Generate a quote for a transfer between any combination of accounts
-    and UMA addresses. This endpoint handles same-currency and cross-currency
-    transfers alike, and provides the necessary instructions to execute the transfer.
+    Generate a quote for a transfer between any combination of accounts and UMA addresses. This endpoint handles same-currency and cross-currency transfers alike, and provides the necessary instructions to execute the transfer.
 
     **Transfer Types Supported:**
     - **Account to Account**: Transfer between internal/external accounts, with or without currency exchange.
@@ -16,20 +14,11 @@ post:
     - **Currency Exchange**: Handles all cross-currency transfers with real-time exchange rates
     - **Payment Instructions**: For UMA or customer ID sources, provides banking details needed for execution
 
-    **Same-currency transfers:** Use this endpoint for same-currency transfers too.
-    Set `immediatelyExecute: true` to create and execute in a single request. The
-    older `/transfer-in` and `/transfer-out` endpoints are deprecated.
+    **Same-currency transfers:** Use this endpoint for same-currency transfers too. Set `immediatelyExecute: true` to create and execute in a single request. The older `/transfer-in` and `/transfer-out` endpoints are deprecated.
 
-    Requires a token with the `TRANSACT` permission; `VIEW` alone is not
-    sufficient. A quote is the instrument a later execute draws on, and
-    `immediatelyExecute` moves funds within this same request.
+    Requires a token with the `TRANSACT` permission; `VIEW` alone is not sufficient. A quote is the instrument a later execute draws on, and `immediatelyExecute` moves funds within this same request.
 
-    **Paying a Lightning invoice:** Quote a `LIGHTNING` account that has an
-    `invoice` set, with `lockedCurrencySide` `RECEIVING` and
-    `lockedCurrencyAmount` the invoice's amount in satoshis. The invoice must
-    name an amount in whole satoshis, be for the platform's Bitcoin network,
-    and not expire within the next minute. An invoice has one live quote at a
-    time.
+    **Paying a Lightning invoice:** Quote a `LIGHTNING` account that has an `invoice` set, with `lockedCurrencySide` `RECEIVING` and `lockedCurrencyAmount` the invoice's amount in satoshis. The invoice must name an amount in whole satoshis, be for the platform's Bitcoin network, and not expire within the next minute. An invoice has one live quote at a time.
   operationId: createQuote
   tags:
     - Cross-Currency Transfers
@@ -147,7 +136,7 @@ post:
               description: 'Accounting services, invoice INV-2025-0142'
   responses:
     '200':
-      description: |
+      description: >-
         Transfer quote created successfully. The response includes exchange rates,
         fees, and transfer details. For transfers involving UMA addresses, payment
         instructions are also included for execution through banking systems.
@@ -210,7 +199,10 @@ post:
         `ACTIVE` external cards, a currency other than `EUR`, and a
         `returnUrl` that is not on the platform's allow-list. Returned with
         `CARD_COUNTRY_NOT_SUPPORTED` when the card's issuing country cannot
-        fund quotes.
+        fund quotes. For an `APPLE_PAY` or `GOOGLE_PAY` source they include
+        `immediatelyExecute: true` and a currency other than `EUR`, and for a
+        `GOOGLE_PAY` source a `returnUrl` that is not on the platform's
+        allow-list.
       content:
         application/json:
           schema:

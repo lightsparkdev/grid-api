@@ -23,21 +23,13 @@ parameters:
 post:
   summary: Upload a document for an information request
   description: |
-    Upload a file for one of the document requirements of an information
-    request on a submitted dispute claim. The request must use
-    multipart/form-data with the file in the `file` field and the
-    requirement's `id` in `requirementId`.
+    Upload a file for one of the document requirements of an information request on a submitted dispute claim. The request must use multipart/form-data with the file in the `file` field and the requirement's `id` in `requirementId`.
 
-    Upload each file as its own document. A requirement can hold several
-    documents, for example one photo per page.
+    Upload each file as its own document. A requirement can hold several documents, for example one photo per page.
 
-    Supported file types: `application/pdf`, `image/jpeg`, and `image/png`.
-    Grid matches on the `Content-Type` of the multipart part, not the file
-    extension. Any other type, and any file over 10 MB, returns
-    `400 INVALID_INPUT`.
+    Supported file types: `application/pdf`, `image/jpeg`, and `image/png`. Grid matches on the `Content-Type` of the multipart part, not the file extension. Any other type, and any file over 10 MB, returns `400 INVALID_INPUT`.
 
-    Nothing reaches Lightspark until you send the response with
-    `POST .../submit`.
+    Nothing reaches Lightspark until you send the response with `POST .../submit`.
   operationId: uploadCardDisputeClaimInformationRequestDocument
   tags:
     - Cards

@@ -2,6 +2,6 @@ type: string
 enum:
   - VISA
   - MASTERCARD
-description: |
+description: >-
   Card network brand. Read-only — determined by Grid when the card is
   provisioned with the issuer.

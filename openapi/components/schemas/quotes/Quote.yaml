@@ -1,18 +1,18 @@
 type: object
 required:
-  - id
-  - status
-  - expiresAt
-  - createdAt
-  - source
-  - destination
-  - sendingCurrency
-  - receivingCurrency
-  - totalSendingAmount
-  - totalReceivingAmount
-  - exchangeRate
-  - feesIncluded
-  - transactionId
+- id
+- status
+- expiresAt
+- createdAt
+- source
+- destination
+- sendingCurrency
+- receivingCurrency
+- totalSendingAmount
+- totalReceivingAmount
+- exchangeRate
+- feesIncluded
+- transactionId
 properties:
   id:
     type: string
@@ -28,16 +28,8 @@ properties:
   expiresAt:
     type: string
     format: date-time
-    description: >-
-      Absolute UTC timestamp when the rate locked in this quote becomes
-      invalid and the quote can no longer be executed. The window depends
-      on the rail and corridor: instant rails (Lightning, Spark, USDC on
-      Solana/Base/Polygon, RTP, SEPA Instant) typically expire in 1–5
-      minutes; corridors with longer settlement guarantees may have longer
-      windows. Always rely on this timestamp rather than assuming a fixed
-      window.
+    description: 'Absolute UTC timestamp when the rate locked in this quote becomes invalid and the quote can no longer be executed. The window depends on the rail and corridor: instant rails (Lightning, Spark, USDC on Solana/Base/Polygon, RTP, SEPA Instant) typically expire in 1–5 minutes; corridors with longer settlement guarantees may have longer windows. Always rely on this timestamp rather than assuming a fixed window.'
     example: '2025-10-03T12:05:00Z'
-  # Transfer details
   source:
     $ref: ./QuoteSourceOneOf.yaml
   destination:
@@ -51,47 +43,29 @@ properties:
   totalSendingAmount:
     type: integer
     format: int64
-    description: >-
-      The total amount that will be sent in the smallest unit of the sending
-      currency (eg. cents).
+    description: The total amount that will be sent in the smallest unit of the sending currency (eg. cents).
     exclusiveMinimum: 0
     example: 123010
   totalReceivingAmount:
     type: integer
     format: int64
-    description: >-
-      The total amount that will be received in the smallest unit of the
-      receiving currency (eg. cents).
+    description: The total amount that will be received in the smallest unit of the receiving currency (eg. cents).
     exclusiveMinimum: 0
     example: 1000
   exchangeRate:
     type: number
-    description: >-
-      Number of sending currency units per receiving currency unit. The rate is
-      fee-exclusive: Grid deducts `feesIncluded` from `totalSendingAmount`
-      first, then converts the remainder at this rate to reach
-      `totalReceivingAmount`.
+    description: 'Number of sending currency units per receiving currency unit. The rate is fee-exclusive: Grid deducts `feesIncluded` from `totalSendingAmount` first, then converts the remainder at this rate to reach `totalReceivingAmount`.'
     exclusiveMinimum: 0
   feesIncluded:
     type: integer
     format: int64
-    description: >-
-      The fees associated with the quote in the smallest unit of the sending
-      currency (eg. cents). Note: this value may fluctuate between quotes —
-      some underlying fee components are defined in the receiving currency,
-      so their equivalent in the sending currency moves with the FX rate.
-      The fees shown here are locked only for the lifetime of this quote.
+    description: 'The fees associated with the quote in the smallest unit of the sending currency (eg. cents). Note: this value may fluctuate between quotes — some underlying fee components are defined in the receiving currency, so their equivalent in the sending currency moves with the FX rate. The fees shown here are locked only for the lifetime of this quote.'
     minimum: 0
     example: 10
   platformFeesIncluded:
     type: integer
     format: int64
-    description: >-
-      The portion of `feesIncluded` collected by the platform
-      (platform-configured transaction fees), in the smallest unit of the
-      sending currency. 0 when the platform has no applicable fee configured.
-      Already included in `feesIncluded`. May be omitted from payloads
-      produced before platform fees existed.
+    description: The portion of `feesIncluded` collected by the platform (platform-configured transaction fees), in the smallest unit of the sending currency. 0 when the platform has no applicable fee configured. Already included in `feesIncluded`. May be omitted from payloads produced before platform fees existed.
     minimum: 0
     example: 5
   paymentInstructions:
@@ -100,91 +74,65 @@ properties:
     items:
       $ref: ../common/PaymentInstructions.yaml
     example:
-      - accountOrWalletInfo:
-          accountType: USD_ACCOUNT
-          paymentRails:
-            - ACH
-            - WIRE
-          accountNumber: "1234567890"
-          routingNumber: "021000021"
-          bankName: "Chase Bank"
-          reference: "UMA-Q12345-REF"
-        instructionsNotes: "Include reference UMA-Q12345-REF in memo"
-      - accountOrWalletInfo:
-          accountType: SPARK_WALLET
-          assetType: BTC
-          address: "spark1pgssyuuuhnrrdjswal5c3s3rafw9w3y5dd4cjy3duxlf7hjzkp0rqx6dj6mrhu"
-          invoice: "lnbc15u1p3xnhl2pp5jptserfk3zk4qy42tlucycrfwxhydvlemu9pqr93tuzlv9cc7g3sdqsvfhkcap3xyhx7un8cqzpgxqzjcsp5f8c52y2stc300gl6s4xswtjpc37hrnnr3c9wvtgjfuvqmpm35evq9qyyssqy4lgd8tj637qcjp05rdpxxykjenthxftej7a2zzmwrmrl70fyj9hvj0rewhzj7jfyuwkwcg9g2jpwtk3wkjtwnkdks84hsnu8xps5vsq4gj5hs"
+    - accountOrWalletInfo:
+        accountType: USD_ACCOUNT
+        paymentRails:
+        - ACH
+        - WIRE
+        accountNumber: '1234567890'
+        routingNumber: '021000021'
+        bankName: Chase Bank
+        reference: UMA-Q12345-REF
+      instructionsNotes: Include reference UMA-Q12345-REF in memo
+    - accountOrWalletInfo:
+        accountType: SPARK_WALLET
+        assetType: BTC
+        address: spark1pgssyuuuhnrrdjswal5c3s3rafw9w3y5dd4cjy3duxlf7hjzkp0rqx6dj6mrhu
+        invoice: lnbc15u1p3xnhl2pp5jptserfk3zk4qy42tlucycrfwxhydvlemu9pqr93tuzlv9cc7g3sdqsvfhkcap3xyhx7un8cqzpgxqzjcsp5f8c52y2stc300gl6s4xswtjpc37hrnnr3c9wvtgjfuvqmpm35evq9qyyssqy4lgd8tj637qcjp05rdpxxykjenthxftej7a2zzmwrmrl70fyj9hvj0rewhzj7jfyuwkwcg9g2jpwtk3wkjtwnkdks84hsnu8xps5vsq4gj5hs
   transactionId:
     type: string
     description: The ID of the transaction created from this quote.
     example: Transaction:019542f5-b3e7-1d02-0000-000000000005
   counterpartyInformation:
     $ref: ../transactions/CounterpartyInformation.yaml
-    description: >-
-      Additional information about the counterparty, if available and required
-      by the platform in their configuration.
+    description: Additional information about the counterparty, if available and required by the platform in their configuration.
   rateDetails:
     $ref: ../transactions/OutgoingRateDetails.yaml
     x-docs-hidden: true
     description: Details about the rate and fees for the transaction.
   exchangeRateDetails:
     $ref: ../transactions/ExchangeRateDetails.yaml
-    description: >-
-      The market rate behind the quote's currency conversion. Present when Grid
-      has a market rate for the currency pair.
+    description: The market rate behind the quote's currency conversion. Present when Grid has a market rate for the currency pair.
     x-docs-hidden: true
   purposeOfPayment:
     $ref: ./PurposeOfPayment.yaml
-    description: >-
-      The purpose of payment the quote was created with. Present only when the
-      quote request set `purposeOfPayment`.
+    description: The purpose of payment the quote was created with. Present only when the quote request set `purposeOfPayment`.
   documentIds:
     type: array
-    description: >-
-      IDs of the supporting documents attached to the payment behind this
-      quote, as passed in `documentIds` on `POST /quotes`. Present only when
-      the quote was created with `documentIds`. Grid returns such a quote only
-      after it has attached every document. Call
-      `GET /payment-documents/{paymentDocumentId}` for each document's details,
-      such as its `documentType` and its `ATTACHED` status.
+    description: IDs of the supporting documents attached to the payment behind this quote, as passed in `documentIds` on `POST /quotes`. Present only when the quote was created with `documentIds`. Grid returns such a quote only after it has attached every document. Call `GET /payment-documents/{paymentDocumentId}` for each document's details, such as its `documentType` and its `ATTACHED` status.
     items:
       type: string
     example:
-      - PaymentDocument:019542f5-b3e7-1d02-0000-000000000001
-      - PaymentDocument:019542f5-b3e7-1d02-0000-000000000002
-      - PaymentDocument:019542f5-b3e7-1d02-0000-000000000003
+    - PaymentDocument:019542f5-b3e7-1d02-0000-000000000001
+    - PaymentDocument:019542f5-b3e7-1d02-0000-000000000002
+    - PaymentDocument:019542f5-b3e7-1d02-0000-000000000003
   scaChallenge:
     $ref: ../sca/ScaChallenge.yaml
-    description: >-
-      Present only while `status` is `PENDING_AUTHORIZATION` for a customer in
-      an SCA-regulated region: the Strong Customer Authentication challenge to
-      satisfy before this quote can be executed. Omitted for customers outside
-      SCA-regulated regions (non-EU), and never present together with
-      `cardAuthentication`.
+    description: 'Present only while `status` is `PENDING_AUTHORIZATION` for a customer in an SCA-regulated region: the Strong Customer Authentication challenge to satisfy before this quote can be executed. Omitted for customers outside SCA-regulated regions (non-EU), and never present together with `cardAuthentication`.'
   cardAuthentication:
     $ref: ./CardAuthentication.yaml
-    description: >-
-      Present only while `status` is `PENDING_AUTHORIZATION` and the source is
-      `CARD`: the card issuer's authentication check for the customer to
-      complete before the card is charged. Never present together with
-      `scaChallenge`.
+    description: 'Present only while `status` is `PENDING_AUTHORIZATION` and the source is `CARD` or `GOOGLE_PAY`: the card issuer''s authentication check for the customer to complete before the card is charged. Never present on an `APPLE_PAY` quote, and never present together with `scaChallenge`.'
   requirements:
     type: array
     maxItems: 20
-    description: >-
-      What the quote still needs before it can be executed. The quote can be
-      executed when this is empty or absent. `GET /quotes/{quoteId}` returns
-      the current list, which shrinks as each requirement is met. A client
-      that meets a requirement `type` it does not recognize cannot execute the
-      quote.
+    description: What the quote still needs before it can be executed. The quote can be executed when this is empty or absent. `GET /quotes/{quoteId}` returns the current list, which shrinks as each requirement is met. A client that meets a requirement `type` it does not recognize cannot execute the quote.
     items:
       $ref: ../common/Requirement.yaml
     example:
-      - type: CARD_SECURITY_CODE
-        resourceId: Quote:019542f5-b3e7-1d02-0000-000000000006
-        fields:
-          - cvc
+    - type: CARD_SECURITY_CODE
+      resourceId: Quote:019542f5-b3e7-1d02-0000-000000000006
+      fields:
+      - cvc
   failureReason:
     $ref: ./QuoteFailureReason.yaml
     description: Why the quote failed. Present only when `status` is `FAILED`, and not on every failed quote.

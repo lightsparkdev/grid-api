@@ -23,14 +23,9 @@ parameters:
 post:
   summary: Answer an information request's questions
   description: |
-    Record the cardholder's answers to the questions of an information
-    request on a submitted dispute claim. Answer the questions by question
-    `id`, one at a time or several at once. The response carries the request
-    with the answers applied.
+    Record the cardholder's answers to the questions of an information request on a submitted dispute claim. Answer the questions by question `id`, one at a time or several at once. The response carries the request with the answers applied.
 
-    Nothing reaches Lightspark until you send the response with
-    `POST .../submit`. Until then, an answer can be changed by sending it
-    again.
+    Nothing reaches Lightspark until you send the response with `POST .../submit`. Until then, an answer can be changed by sending it again.
   operationId: answerCardDisputeClaimInformationRequest
   tags:
     - Cards

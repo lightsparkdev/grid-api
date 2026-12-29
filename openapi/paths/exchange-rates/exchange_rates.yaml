@@ -1,8 +1,7 @@
 get:
   summary: Get exchange rates
   description: |
-    Retrieve cached exchange rates for currency corridors. Returns FX rates that are cached
-    for approximately 5 minutes. Rates include fees specific to your platform for authenticated requests.
+    Retrieve cached exchange rates for currency corridors. Returns FX rates that are cached for approximately 5 minutes. Rates include fees specific to your platform for authenticated requests.
 
     **Filtering Options:**
     - Filter by source currency to get all available destination corridors

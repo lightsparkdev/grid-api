@@ -1,12 +1,9 @@
 get:
   summary: List available receiving institution names
   description: |
-    Retrieve available payment institution names for a given country and currency. Use this endpoint
-    to look up supported banks and payment providers for a specific corridor.
-    If no country and currency parameter are provided, all payment institutions will be returned
+    Retrieve available payment institution names for a given country and currency. Use this endpoint to look up supported banks and payment providers for a specific corridor. If no country and currency parameter are provided, all payment institutions will be returned
 
-    The `bankName` field in each result is the value to pass as `bankName` when
-    creating an external account via `POST /customers/external-accounts`.
+    The `bankName` field in each result is the value to pass as `bankName` when creating an external account via `POST /customers/external-accounts`.
   operationId: getDiscoveries
   tags:
     - Discoveries

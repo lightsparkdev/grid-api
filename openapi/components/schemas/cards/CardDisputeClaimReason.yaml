@@ -16,8 +16,7 @@ enum:
   - ATM_CASH_NOT_DISPENSED
   - ATM_DEPOSIT_WRONG_AMOUNT
 description: |
-  The card network reason the claim is filed under. The reason chooses the
-  questions the claim asks, and each `disputeType` allows only these reasons:
+  The card network reason the claim is filed under. The reason chooses the questions the claim asks, and each `disputeType` allows only these reasons:
 
   | `disputeType` | Allowed reasons |
   |---------------|-----------------|

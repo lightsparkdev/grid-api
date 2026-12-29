@@ -7,13 +7,9 @@ enum:
   - LIMIT_EXCEEDED
   - TRY_AGAIN_LATER
 description: |
-  Why the quote failed. Present only when the quote's `status` is `FAILED`. This
-  list may grow: treat a value you do not recognize as a generic failure that
-  should not be tried again with the same card.
+  Why the quote failed. Present only when the quote's `status` is `FAILED`. This list may grow: treat a value you do not recognize as a generic failure that should not be tried again with the same card.
 
-  A failed quote cannot be executed again. Where the last column says yes, a
-  new quote can charge the same card. Otherwise ask the customer for another
-  card.
+  A failed quote cannot be executed again. Where the last column says yes, a new quote can charge the same card. Otherwise ask the customer for another card. For an `APPLE_PAY` or `GOOGLE_PAY` quote, the card is the one the customer picked in Apple Pay or Google Pay, and trying again means a new quote and a new wallet token.
 
   | Reason | Description | Try the same card again |
   |--------|-------------|-------------------------|

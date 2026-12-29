@@ -1,10 +1,10 @@
-# Bundled into openapi.yaml + mintlify/openapi.yaml via `npm run build:openapi`.
 openapi: 3.1.0
 info:
   title: Grid API
-  description: >
-    API for managing global payments on the open Money Grid. Built by Lightspark. See the full documentation at https://docs.lightspark.com/.
-  version: "2025-10-13"
+  description: 'API for managing global payments on the open Money Grid. Built by Lightspark. See the full documentation at https://docs.lightspark.com/.
+
+    '
+  version: '2025-10-13'
   contact:
     name: Lightspark Support
     email: support@lightspark.com
@@ -12,263 +12,162 @@ info:
     name: Proprietary
     url: https://lightspark.com/terms
 tags:
-  - name: Platform Configuration
-    description: >-
-      Platform configuration endpoints for managing global settings. You can
-      also configure these settings in the Grid dashboard.
-  - name: Customers
-    description: Customer management endpoints for creating and updating customer information
-  - name: Contact Verification
-    description: >-
-      Endpoints for verifying a customer's email and phone via one-time codes.
-      Required only for customers whose payment provider mandates contact
-      verification (e.g. EU customers); other providers return 409.
-  - name: Strong Customer Authentication
-    description: >-
-      Endpoints for authorizing money-movement operations that require Strong
-      Customer Authentication. Relevant only for customers in a region where SCA is required (e.g. EU); customers outside SCA-regulated regions never see an SCA challenge and these endpoints return 409.
-  - name: KYC/KYB Verifications
-    description: >-
-      Endpoints for Know Your Customer (KYC) and Know Your Business (KYB)
-      verification, including managing beneficial owners and triggering
-      verification for customers.
-  - name: Documents
-    description: >-
-      Endpoints for uploading and managing verification documents for customers
-      and beneficial owners. Supports KYC and KYB document requirements.
-  - name: Internal Accounts
-    description: Internal account management endpoints for creating and managing internal accounts
-  - name: Periodic Statements
-    description: |
-      Build, deliver, and evidence a Regulation E periodic statement for a customer's internal account. A statement period is a calendar month in US Central time (`America/Chicago`).
+- name: Platform Configuration
+  description: Platform configuration endpoints for managing global settings. You can also configure these settings in the Grid dashboard.
+- name: Customers
+  description: Customer management endpoints for creating and updating customer information
+- name: Contact Verification
+  description: Endpoints for verifying a customer's email and phone via one-time codes. Required only for customers whose payment provider mandates contact verification (e.g. EU customers); other providers return 409.
+- name: Strong Customer Authentication
+  description: Endpoints for authorizing money-movement operations that require Strong Customer Authentication. Relevant only for customers in a region where SCA is required (e.g. EU); customers outside SCA-regulated regions never see an SCA challenge and these endpoints return 409.
+- name: KYC/KYB Verifications
+  description: Endpoints for Know Your Customer (KYC) and Know Your Business (KYB) verification, including managing beneficial owners and triggering verification for customers.
+- name: Documents
+  description: Endpoints for uploading and managing verification documents for customers and beneficial owners. Supports KYC and KYB document requirements.
+- name: Internal Accounts
+  description: Internal account management endpoints for creating and managing internal accounts
+- name: Periodic Statements
+  description: 'Build, deliver, and evidence a Regulation E periodic statement for a customer''s internal account. A statement period is a calendar month in US Central time (`America/Chicago`).
 
-      A statement is issued for each customer's own USD internal account and covers their whole balance. Money received through a rule-based account appears on its owner's statement; rule-based, bulk settlement and platform-owned accounts have no statement of their own.
 
-      **1. The statement — `GET /internal-accounts/{id}/balance-changes?startDate=&endDate=`**
+    A statement is issued for each customer''s own USD internal account and covers their whole balance. Money received through a rule-based account appears on its owner''s statement; rule-based, bulk settlement and platform-owned accounts have no statement of their own.
 
-      One row per change to the balance, in the order the money moved, with the opening and closing balances for the window in the same response. Page until `hasMore` is false, then assert this identity across every page before you render anything:
 
-      ```
-      openingBalance + Σ(data[].amount) == closingBalance
-      ```
+    **1. The statement — `GET /internal-accounts/{id}/balance-changes?startDate=&endDate=`**
 
-      If it does not hold, do not send the statement; contact support instead. `startDate` and `endDate` bound a half-open window `[startDate, endDate)`: for a monthly statement, pass the first instant of the month and the first instant of the following month, both in US Central time (for August 2026, `2026-08-01T00:00:00-05:00` and `2026-09-01T00:00:00-05:00`). Grid records a statement as fetched only for a window that is exactly one such month.
 
-      **2. The receipt — `POST /internal-accounts/{id}/confirm-statement`**
+    One row per change to the balance, in the order the money moved, with the opening and closing balances for the window in the same response. Page until `hasMore` is false, then assert this identity across every page before you render anything:
 
-      After you have pulled and issued a statement, send a receipt with the `statementMonth` it covers. Grid stores it as the delivery record for that account and month. Sending it again is harmless: the first receipt's time is kept.
 
-      A statement is due for each month in which the account had a transfer, and at least one each quarter for an account with no transfer all quarter. A receipt for any month of a calendar quarter in US Central time covers that quarter.
+    ```
 
-      **Timing**
+    openingBalance + Σ(data[].amount) == closingBalance
 
-      A window that is not final yet is refused with `409 NOT_YET_AVAILABLE` rather than answered with figures that could still change. For an account that has ever funded a card, a month is final at midnight US Central time on the 4th of the following month, because card transactions can still settle into it for a few days after it ends. For any other account, a month is final about a minute after it ends. Retry a `409` later.
-  - name: External Accounts
-    description: External account management endpoints for creating and managing external bank accounts
-  - name: Same-Currency Transfers
-    description: >-
-      Deprecated endpoints for transferring funds between internal and external
-      accounts with the same currency. Use the quote endpoints under
-      Cross-Currency Transfers instead, which now serve same-currency transfers
-      as well.
-  - name: Cross-Currency Transfers
-    description: >-
-      Endpoints for creating and confirming quotes for transfers, both
-      same-currency and cross-currency
-  - name: Payout Runs
-    description: >-
-      Endpoints for paying many recipients from one internal account in one
-      request, and for reconciling the result
-  - name: Settlement Rules
-    description: >-
-      Endpoints for standing instructions that split a customer's matching
-      incoming payments among recipients as soon as the payments complete
-  - name: Transactions
-    description: Endpoints for retrieving transaction information
-  - name: Webhooks
-    description: Webhook endpoints and configuration for receiving notifications
-  - name: Invitations
-    description: Endpoints for creating, claiming and managing UMA invitations
-  - name: Sandbox
-    description: Endpoints to trigger test cases in sandbox
-  - name: API Tokens
-    description: Endpoints to programmatically manage API tokens
-  - name: Exchange Rates
-    description: >-
-      Endpoints for retrieving cached foreign exchange rates. Rates are cached
-      for approximately 5 minutes and include platform-specific fees.
-  - name: Discoveries
-    description: >-
-      Endpoints for discovering available payment rails, banks, and providers
-      for a given country and currency corridor.
-  - name: Embedded Wallet Auth
-    description: >-
-      Endpoints for registering and verifying end-user authentication
-      credentials (email OTP, OAuth, passkey) used to sign Embedded Wallet
-      actions.
-  - name: Agent Management
-    description: >-
-      Endpoints for creating and managing agents, called by the partner's
-      backend using platform credentials. Covers the full agent lifecycle: creation,
-      policy configuration, pausing, deletion, the device code installation flow, and
-      approving or rejecting actions initiated by agents.
-  - name: Agent Operations
-    description: >-
-      Endpoints called by the agent itself using its own credentials
-      (obtained via device code redemption). Scoped to the agent's associated customer — all requests
-      automatically operate on behalf of that customer and are subject to the agent's
-      policy. When an action requires approval, Grid holds it as a pending agent action
-      that the platform approves or rejects via
-      `POST /agents/{agentId}/actions/{actionId}/approve` or `.../reject`.
-  - name: Claimable Payouts
-    description: >-
-      Endpoints the platform's claim page calls for a claimable payout an
-      agent sent to a person by phone number or email: issue the claim token
-      for the recipient's link, look the payout up by it, list how Grid can
-      pay her, lock a quote to her account and confirm it.
-  - name: Cards
-    description: >-
-      Card management endpoints. Issue debit cards against an internal
-      account, freeze / unfreeze, close, manage a card's funding source, and
-      list card transactions.
-  - name: Stablecoins
-    description: >-
-      Stablecoin issuance endpoints. Link provider accounts, register
-      provider-created stablecoins, create direct mint/burn issuer operations,
-      and track operation status.
-  - name: ACH
-    description: >-
-      Endpoints for monitoring ACH return rates across your platform and
-      individual customers.
-  - name: Embedded Care
-    description: |
-      A support chat between the cardholder and Lightspark's care agent, driven
-      from the partner's own app. The platform calls with its ordinary Grid
-      credential, but the person typing is the cardholder rather than the
-      caller, so reaching that cardholder's account takes a second proof: an
-      SMS code they send into the chat, after which the partner carries a
-      session token in the `X-Ls-Care-Session` header.
+    ```
 
-      **The surface is two routes, and verification happens inside the
-      conversation.**
 
-      1. **Open the chat.** `POST /care/chats/{chatId}/messages` with an empty
-         `message`, addressed to the cardholder as `Customer:<uuid>`. Returns
-         the chat's id and the agent's opening line in `reply`, which is what
-         a chat window renders before anybody has typed. Sends no SMS, needs
-         no `Idempotency-Key` and consumes none, and is safe to call again: a
-         widget that reloaded gets the same chat back, this time without a
-         `reply`.
-      2. **Send the cardholder's first message.** The same route with their
-         text and an `Idempotency-Key` header. One turn runs synchronously and
-         the agent's answer comes back in `reply`. On a chat that cannot yet
-         reach the account this call also texts the cardholder a code, and the
-         agent's `reply` asks for it.
-      3. **The cardholder sends the code as an ordinary message.** When it is
-         correct, the response to that turn carries `sessionToken` and
-         `expiresAt`. Send that token as the `X-Ls-Care-Session` header on
-         every message from then on. A code that does not match is answered in
-         `reply`, and the cardholder can simply send it again.
-      4. **Close the chat** with `DELETE /care/chats/{chatId}` when the
-         cardholder is done. Every response also carries `chatEnded`, and the
-         agent can end the chat itself: when `chatEnded` is true, the closing
-         line is in `reply` and the chat takes no further messages, so stop
-         sending to it. An opening addressed to that `CareChat:<id>` answers
-         `409 CARE_CHAT_ENDED`; address the cardholder as `Customer:<uuid>`
-         to open a new chat.
+    If it does not hold, do not send the statement; contact support instead. `startDate` and `endDate` bound a half-open window `[startDate, endDate)`: for a monthly statement, pass the first instant of the month and the first instant of the following month, both in US Central time (for August 2026, `2026-08-01T00:00:00-05:00` and `2026-09-01T00:00:00-05:00`). Grid records a statement as fetched only for a window that is exactly one such month.
 
-      **Render `redactedCustomerMessage` if present, then `reply` if
-      present.** That one rule covers an opening, a resume and a turn.
 
-      **A cardholder whose code never arrived asks the agent for another
-      one.** The agent sends a new code to the number on file and says so in
-      its `reply`. There is no separate route for it.
+    **2. The receipt — `POST /internal-accounts/{id}/confirm-statement`**
 
-      **The verification fields are optional hints.** `verificationRequired`
-      and `codeLength` let an app show a dedicated one-time-code input of the
-      right length, marked as a one-time code so iOS and Android offer to fill
-      it from the SMS. A partner can ignore them, since the agent asks for the
-      code in its reply and says where it went, and the app still sends the
-      code as an ordinary message.
 
-      Step 1 is optional. A message addressed to a `Customer:` id opens that
-      cardholder's chat if they have none, so a partner whose cardholder has
-      just typed something spends one call rather than two.
+    After you have pulled and issued a statement, send a receipt with the `statementMonth` it covers. Grid stores it as the delivery record for that account and month. Sending it again is harmless: the first receipt''s time is kept.
 
-      A cardholder who has not verified yet is never a `401`, because the
-      first message from every new cardholder is unverified and a `401` there
-      would be indistinguishable from a bad credential. On these endpoints a
-      `401` means the platform's Grid credential is wrong, the session token
-      presented is malformed, or a replay lacks the session token its original
-      request required.
 
-      **Verification expires, and a lost session is recoverable in the
-      chat.** A chat reaches the cardholder's account only while its
-      verification is newer than the session lifetime, fifteen minutes in the
-      default deployment, which is also how long a session token lives. Past
-      that window a message gets a fresh code, and the agent asks the
-      cardholder to send it back inside the conversation, which hands the
-      partner the next session token. A new message sent with no
-      `X-Ls-Care-Session` header, or with a token past its expiry, on a chat
-      whose verification is still current is treated the same way: the
-      verification is cancelled before the turn runs, a new code is sent, and
-      the agent asks for it. So a client that lost its token, or held one too
-      long, simply keeps sending messages. Only a token that is malformed, or
-      that was minted for another platform, chat or cardholder, is refused.
+    A statement is due for each month in which the account had a transfer, and at least one each quarter for an account with no transfer all quarter. A receipt for any month of a calendar quarter in US Central time covers that quarter.
 
-      Two things an integration has to get right:
 
-      - **Render `redactedCustomerMessage`, never your own copy of what was
-        typed.** Grid masks card numbers and other sensitive digit strings in
-        it. A UI that renders its own copy of the input instead puts a card
-        number the cardholder pasted back on their screen unmasked, and into
-        your logs.
-      - **The session token is returned once and is never re-readable.** No
-        endpoint hands it back, it cannot be revoked, and it is short-lived by
-        design. Hold it for the life of the cardholder's session. It arrives
-        on the message response to the turn in which the cardholder sent their
-        code, and on no other. Losing it costs the cardholder a new code, never
-        access to the chat.
+    **Timing**
 
-      Some things are absent by construction, so no integration can come to
-      depend on them: nothing returns a transcript or an earlier turn's reply
-      (retrying under the original `Idempotency-Key` is how an answer that was
-      produced but not delivered is recovered; a replay requires the same
-      session token its original request required and never carries a
-      `sessionToken`, so a lost token is recovered by sending the cardholder's
-      next message as a new message, which verifies them again), nothing sets
-      a verification state, and nothing changes the number a code is sent to.
 
-      Errors from these endpoints carry `code` and `reason` only (see the
-      `CareError` schema), unlike the `Error4xx` schemas used elsewhere in this
-      specification.
+    A window that is not final yet is refused with `409 NOT_YET_AVAILABLE` rather than answered with figures that could still change. For an account that has ever funded a card, a month is final at midnight US Central time on the 4th of the following month, because card transactions can still settle into it for a few days after it ends. For any other account, a month is final about a minute after it ends. Retry a `409` later.
+
+    '
+- name: External Accounts
+  description: External account management endpoints for creating and managing external bank accounts
+- name: Same-Currency Transfers
+  description: Deprecated endpoints for transferring funds between internal and external accounts with the same currency. Use the quote endpoints under Cross-Currency Transfers instead, which now serve same-currency transfers as well.
+- name: Cross-Currency Transfers
+  description: Endpoints for creating and confirming quotes for transfers, both same-currency and cross-currency
+- name: Payout Runs
+  description: Endpoints for paying many recipients from one internal account in one request, and for reconciling the result
+- name: Settlement Rules
+  description: Endpoints for standing instructions that split a customer's matching incoming payments among recipients as soon as the payments complete
+- name: Transactions
+  description: Endpoints for retrieving transaction information
+- name: Webhooks
+  description: Webhook endpoints and configuration for receiving notifications
+- name: Invitations
+  description: Endpoints for creating, claiming and managing UMA invitations
+- name: Sandbox
+  description: Endpoints to trigger test cases in sandbox
+- name: API Tokens
+  description: Endpoints to programmatically manage API tokens
+- name: Exchange Rates
+  description: Endpoints for retrieving cached foreign exchange rates. Rates are cached for approximately 5 minutes and include platform-specific fees.
+- name: Discoveries
+  description: Endpoints for discovering available payment rails, banks, and providers for a given country and currency corridor.
+- name: Embedded Wallet Auth
+  description: Endpoints for registering and verifying end-user authentication credentials (email OTP, OAuth, passkey) used to sign Embedded Wallet actions.
+- name: Agent Management
+  description: 'Endpoints for creating and managing agents, called by the partner''s backend using platform credentials. Covers the full agent lifecycle: creation, policy configuration, pausing, deletion, the device code installation flow, and approving or rejecting actions initiated by agents.'
+- name: Agent Operations
+  description: Endpoints called by the agent itself using its own credentials (obtained via device code redemption). Scoped to the agent's associated customer — all requests automatically operate on behalf of that customer and are subject to the agent's policy. When an action requires approval, Grid holds it as a pending agent action that the platform approves or rejects via `POST /agents/{agentId}/actions/{actionId}/approve` or `.../reject`.
+- name: Claimable Payouts
+  description: 'Endpoints the platform''s claim page calls for a claimable payout an agent sent to a person by phone number or email: issue the claim token for the recipient''s link, look the payout up by it, list how Grid can pay her, lock a quote to her account and confirm it.'
+- name: Cards
+  description: Card management endpoints. Issue debit cards against an internal account, freeze / unfreeze, close, manage a card's funding source, and list card transactions.
+- name: Stablecoins
+  description: Stablecoin issuance endpoints. Link provider accounts, register provider-created stablecoins, create direct mint/burn issuer operations, and track operation status.
+- name: ACH
+  description: Endpoints for monitoring ACH return rates across your platform and individual customers.
+- name: Embedded Care
+  description: 'A support chat between the cardholder and Lightspark''s care agent, driven from the partner''s own app. The platform calls with its ordinary Grid credential, but the person typing is the cardholder rather than the caller, so reaching that cardholder''s account takes a second proof: an SMS code they send into the chat, after which the partner carries a session token in the `X-Ls-Care-Session` header.
+
+
+    **The surface is two routes, and verification happens inside the conversation.**
+
+
+    1. **Open the chat.** `POST /care/chats/{chatId}/messages` with an empty `message`, addressed to the cardholder as `Customer:<uuid>`. Returns the chat''s id and the agent''s opening line in `reply`, which is what a chat window renders before anybody has typed. Sends no SMS, needs no `Idempotency-Key` and consumes none, and is safe to call again: a widget that reloaded gets the same chat back, this time without a `reply`.
+
+    2. **Send the cardholder''s first message.** The same route with their text and an `Idempotency-Key` header. One turn runs synchronously and the agent''s answer comes back in `reply`. On a chat that cannot yet reach the account this call also texts the cardholder a code, and the agent''s `reply` asks for it.
+
+    3. **The cardholder sends the code as an ordinary message.** When it is correct, the response to that turn carries `sessionToken` and `expiresAt`. Send that token as the `X-Ls-Care-Session` header on every message from then on. A code that does not match is answered in `reply`, and the cardholder can simply send it again.
+
+    4. **Close the chat** with `DELETE /care/chats/{chatId}` when the cardholder is done. Every response also carries `chatEnded`, and the agent can end the chat itself: when `chatEnded` is true, the closing line is in `reply` and the chat takes no further messages, so stop sending to it. An opening addressed to that `CareChat:<id>` answers `409 CARE_CHAT_ENDED`; address the cardholder as `Customer:<uuid>` to open a new chat.
+
+
+    **Render `redactedCustomerMessage` if present, then `reply` if present.** That one rule covers an opening, a resume and a turn.
+
+
+    **A cardholder whose code never arrived asks the agent for another one.** The agent sends a new code to the number on file and says so in its `reply`. There is no separate route for it.
+
+
+    **The verification fields are optional hints.** `verificationRequired` and `codeLength` let an app show a dedicated one-time-code input of the right length, marked as a one-time code so iOS and Android offer to fill it from the SMS. A partner can ignore them, since the agent asks for the code in its reply and says where it went, and the app still sends the code as an ordinary message.
+
+
+    Step 1 is optional. A message addressed to a `Customer:` id opens that cardholder''s chat if they have none, so a partner whose cardholder has just typed something spends one call rather than two.
+
+
+    A cardholder who has not verified yet is never a `401`, because the first message from every new cardholder is unverified and a `401` there would be indistinguishable from a bad credential. On these endpoints a `401` means the platform''s Grid credential is wrong, the session token presented is malformed, or a replay lacks the session token its original request required.
+
+
+    **Verification expires, and a lost session is recoverable in the chat.** A chat reaches the cardholder''s account only while its verification is newer than the session lifetime, fifteen minutes in the default deployment, which is also how long a session token lives. Past that window a message gets a fresh code, and the agent asks the cardholder to send it back inside the conversation, which hands the partner the next session token. A new message sent with no `X-Ls-Care-Session` header, or with a token past its expiry, on a chat whose verification is still current is treated the same way: the verification is cancelled before the turn runs, a new code is sent, and the agent asks for it. So a client that lost its token, or held one too long, simply keeps sending messages. Only a token that is malformed, or that was minted for another platform, chat or cardholder, is refused.
+
+
+    Two things an integration has to get right:
+
+
+    - **Render `redactedCustomerMessage`, never your own copy of what was typed.** Grid masks card numbers and other sensitive digit strings in it. A UI that renders its own copy of the input instead puts a card number the cardholder pasted back on their screen unmasked, and into your logs.
+
+    - **The session token is returned once and is never re-readable.** No endpoint hands it back, it cannot be revoked, and it is short-lived by design. Hold it for the life of the cardholder''s session. It arrives on the message response to the turn in which the cardholder sent their code, and on no other. Losing it costs the cardholder a new code, never access to the chat.
+
+
+    Some things are absent by construction, so no integration can come to depend on them: nothing returns a transcript or an earlier turn''s reply (retrying under the original `Idempotency-Key` is how an answer that was produced but not delivered is recovered; a replay requires the same session token its original request required and never carries a `sessionToken`, so a lost token is recovered by sending the cardholder''s next message as a new message, which verifies them again), nothing sets a verification state, and nothing changes the number a code is sent to.
+
+
+    Errors from these endpoints carry `code` and `reason` only (see the `CareError` schema), unlike the `Error4xx` schemas used elsewhere in this specification.
+
+    '
 servers:
-  - url: https://api.lightspark.com/grid/2025-10-13
-    description: Production server
+- url: https://api.lightspark.com/grid/2025-10-13
+  description: Production server
 components:
   securitySchemes:
     BasicAuth:
       type: http
       scheme: basic
-      description: >-
-        API token authentication using format `<api token id>:<api client
-        secret>`
+      description: API token authentication using format `<api token id>:<api client secret>`
     AgentAuth:
       type: http
       scheme: bearer
-      description: >-
-        Bearer token authentication for agent-scoped endpoints. The token is the
-        `accessToken` returned when redeeming a device code via
-        `POST /agents/device-codes/redeem`. Agent credentials are
-        user-scoped: all requests are automatically bound to the agent's
-        associated customer and subject to the agent's policy.
+      description: 'Bearer token authentication for agent-scoped endpoints. The token is the `accessToken` returned when redeeming a device code via `POST /agents/device-codes/redeem`. Agent credentials are user-scoped: all requests are automatically bound to the agent''s associated customer and subject to the agent''s policy.'
     WebhookSignature:
       type: apiKey
       in: header
       name: X-Grid-Signature
-      description: >
-        Secp256r1 (P-256) asymmetric signature of the webhook payload, which can
-        be used to verify that the webhook was sent by Grid.
+      description: 'Secp256r1 (P-256) asymmetric signature of the webhook payload, which can be used to verify that the webhook was sent by Grid.
 
         To verify the signature:
 
@@ -281,8 +180,9 @@ components:
         4. Verify the signature using the public key and the hash
 
 
-        If the signature verification succeeds, the webhook is authentic. If
-        not, it should be rejected.
+        If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
+
+        '
 paths:
   /config:
     $ref: paths/platform/config.yaml
@@ -572,7 +472,6 @@ paths:
     $ref: paths/agents/agents_me_transactions.yaml
   /agents/me/transactions/{transactionId}:
     $ref: paths/agents/agents_me_transactions_{transactionId}.yaml
-
   /agents/me/quotes:
     $ref: paths/agents/agents_me_quotes.yaml
   /agents/me/quotes/{quoteId}:
@@ -663,6 +562,10 @@ paths:
     $ref: paths/cards/cards_{id}_web_tokenize.yaml
   /card-disputes/{disputeId}:
     $ref: paths/card-disputes/card-disputes_{disputeId}.yaml
+  /cards/{id}/3ds-challenges:
+    $ref: paths/cards/cards_{id}_3ds_challenges.yaml
+  /cards/{id}/3ds-challenges/{challengeId}/respond:
+    $ref: paths/cards/cards_{id}_3ds_challenges_{challengeId}_respond.yaml
   /cards/{id}/set-pin:
     $ref: paths/cards/cards_{id}_set_pin.yaml
   /cards/{id}/pin-entry-url:
@@ -673,6 +576,8 @@ paths:
     $ref: paths/cards/cards_velocity_limits.yaml
   /cards/velocity-limits/{id}:
     $ref: paths/cards/cards_velocity_limits_{id}.yaml
+  /sandbox/cards/{id}/simulate/3ds-challenge:
+    $ref: paths/sandbox/cards/sandbox_cards_{id}_simulate_3ds_challenge.yaml
   /sandbox/cards/{id}/simulate/authorization:
     $ref: paths/sandbox/cards/sandbox_cards_{id}_simulate_authorization.yaml
   /sandbox/cards/{id}/simulate/clearing:
@@ -774,6 +679,8 @@ webhooks:
     $ref: webhooks/external-account-status.yaml
   verification-update:
     $ref: webhooks/verification-update.yaml
+  card-3ds-challenge:
+    $ref: webhooks/card-3ds-challenge.yaml
   card-status-change:
     $ref: webhooks/card-status-change.yaml
   card-pin-status-change:
@@ -795,5 +702,5 @@ webhooks:
   ach-return-rate:
     $ref: webhooks/ach-return-rate.yaml
 security:
-  - BasicAuth: []
-  - AgentAuth: []
+- BasicAuth: []
+- AgentAuth: []

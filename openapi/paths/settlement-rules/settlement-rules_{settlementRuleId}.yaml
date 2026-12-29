@@ -48,11 +48,7 @@ get:
 patch:
   summary: Update a settlement rule
   description: |
-    Change the fields sent and leave the rest as they are. `splits`
-    replaces every share, checked as on create. `limits` replaces both
-    limits, so a limit left out of it is removed, and `null` removes both.
-    A change applies to the payments whose execution has not yet fired,
-    held ones included.
+    Change the fields sent and leave the rest as they are. `splits` replaces every share, checked as on create. `limits` replaces both limits, so a limit left out of it is removed, and `null` removes both. A change applies to the payments whose execution has not yet fired, held ones included.
 
     Requires an API token with the `UMA_TRANSACT` permission.
   operationId: updateSettlementRule
@@ -112,9 +108,7 @@ patch:
 delete:
   summary: Delete a settlement rule
   description: |
-    The rule becomes `DELETED` and fires on no further payment. Its
-    executions still held are skipped with `CANCELLED`; one already
-    paying finishes. Deleting a deleted rule returns it unchanged.
+    The rule becomes `DELETED` and fires on no further payment. Its executions still held are skipped with `CANCELLED`; one already paying finishes. Deleting a deleted rule returns it unchanged.
 
     Requires an API token with the `UMA_TRANSACT` permission.
   operationId: deleteSettlementRule

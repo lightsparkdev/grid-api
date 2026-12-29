@@ -14,6 +14,5 @@ description: |-
   | `RETURNED` | The recipient's bank sent the wire back. The amount returned can be short of the original when banks deducted fees along the way; the wire still counts as fully returned. |
   | `FAILED` | Fedwire or the receiving bank rejected the wire and no funds moved. |
 
-  Each return is listed in `returns`. A return can arrive days after the wire settled,
-  and moves a payout to `FAILED`.
+  Each return is listed in `returns`. A return can arrive days after the wire settled, and moves a payout to `FAILED`.
 example: SETTLED

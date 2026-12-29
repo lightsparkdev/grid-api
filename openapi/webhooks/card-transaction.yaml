@@ -1,21 +1,9 @@
 post:
   summary: Card transaction
-  description: >
-    Webhook that is called on every lifecycle update of a card
-    `CardTransaction`. Fires when an authorization is approved
-    (`CARD_TRANSACTION.AUTHORIZED`), as clearings settle against it
-    (`CARD_TRANSACTION.PARTIALLY_SETTLED`, `CARD_TRANSACTION.SETTLED`), when
-    the authorization is declined (`CARD_TRANSACTION.DECLINED`), when an
-    authorization is fully reversed or expires (`CARD_TRANSACTION.VOIDED`),
-    and when a transaction settles to the card network but the funding-source
-    pull fails (`CARD_TRANSACTION.EXCEPTION`).
-    The payload carries the full `CardTransaction` resource.
+  description: 'Webhook that is called on every lifecycle update of a card `CardTransaction`. Fires when an authorization is approved (`CARD_TRANSACTION.AUTHORIZED`), as clearings settle against it (`CARD_TRANSACTION.PARTIALLY_SETTLED`, `CARD_TRANSACTION.SETTLED`), when the authorization is declined (`CARD_TRANSACTION.DECLINED`), when an authorization is fully reversed or expires (`CARD_TRANSACTION.VOIDED`), and when a transaction settles to the card network but the funding-source pull fails (`CARD_TRANSACTION.EXCEPTION`). The payload carries the full `CardTransaction` resource.
 
 
-    A merchant return is its own `CardTransaction` row (`direction: CREDIT`)
-    linked to the purchase via `originalTransactionId`, and fires its own
-    `CARD_TRANSACTION.*` deliveries on that row — the purchase row is not
-    re-fired for the return.
+    A merchant return is its own `CardTransaction` row (`direction: CREDIT`) linked to the purchase via `originalTransactionId`, and fires its own `CARD_TRANSACTION.*` deliveries on that row — the purchase row is not re-fired for the return.
 
 
     This endpoint should be implemented by clients of the Grid API.
@@ -24,8 +12,7 @@ post:
     ### Authentication
 
 
-    The webhook includes a signature in the `X-Grid-Signature` header that
-    allows you to verify that the webhook was sent by Grid.
+    The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
 
     To verify the signature:
 
@@ -38,13 +25,14 @@ post:
     4. Verify the signature using the public key and the hash
 
 
-    If the signature verification succeeds, the webhook is authentic. If not, it
-    should be rejected.
+    If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
+
+    '
   operationId: cardTransactionWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:
@@ -263,8 +251,9 @@ post:
                 updatedAt: '2026-05-09T16:05:00Z'
   responses:
     '200':
-      description: >
-        Webhook received successfully
+      description: 'Webhook received successfully
+
+        '
     '400':
       description: Bad request
       content:

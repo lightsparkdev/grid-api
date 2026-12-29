@@ -54,19 +54,9 @@ get:
 put:
   summary: Confirm an agent's spending rule
   description: |
-    Put a proposed draft in force for every card the agent issued, replacing
-    the agent's rule. Send the draft's `ruleHash` as you read it with the
-    restatement you showed. By calling, the platform confirms that the person
-    the rule is for has seen every sentence of that restatement and agreed to
-    it. A draft the agent proposed is confirmed by its owner through a
-    `SET_SPENDING_RULE` agent action instead.
+    Put a proposed draft in force for every card the agent issued, replacing the agent's rule. Send the draft's `ruleHash` as you read it with the restatement you showed. By calling, the platform confirms that the person the rule is for has seen every sentence of that restatement and agreed to it. A draft the agent proposed is confirmed by its owner through a `SET_SPENDING_RULE` agent action instead.
 
-    The draft must be the agent's, `PROPOSED`, unexpired, proposed while the
-    agent's current rule was in force (or while it had none), and hash to
-    `ruleHash`, and its rule's `validUntil` must not have passed. Confirming
-    withdraws the agent's other proposed drafts. Running totals and the
-    owner's answers about merchants are kept by bucket `key`, so they carry
-    on into the new rule for buckets of the same name.
+    The draft must be the agent's, `PROPOSED`, unexpired, proposed while the agent's current rule was in force (or while it had none), and hash to `ruleHash`, and its rule's `validUntil` must not have passed. Confirming withdraws the agent's other proposed drafts. Running totals and the owner's answers about merchants are kept by bucket `key`, so they carry on into the new rule for buckets of the same name.
   operationId: confirmAgentSpendingRule
   x-hidden: true
   tags:

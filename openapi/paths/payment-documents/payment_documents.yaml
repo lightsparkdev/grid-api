@@ -1,36 +1,19 @@
 post:
   summary: Upload a payment document
   description: |
-    Upload a supporting document for a payout that requires one. [Supporting
-    Documents](https://docs.lightspark.com/payouts-and-b2b/payment-flow/send-payment#supporting-documents)
-    lists which payouts need documents, the documents each
-    `purposeOfPayment` needs, and what the payout partner checks in them.
-    Upload each file here,
-    then pass the returned `id` values in `documentIds` on `POST /quotes`.
-    Grid attaches the files to the payment before it returns the quote.
+    Upload a supporting document for a payout that requires one. [Supporting Documents](https://docs.lightspark.com/payouts-and-b2b/payment-flow/send-payment#supporting-documents) lists which payouts need documents, the documents each `purposeOfPayment` needs, and what the payout partner checks in them. Upload each file here, then pass the returned `id` values in `documentIds` on `POST /quotes`. Grid attaches the files to the payment before it returns the quote.
 
-    The request must use multipart/form-data with the file in the `file`
-    field and metadata in the remaining fields. Each request uploads one file.
-    To upload several files, send one request per file. You can send them in
-    parallel. A quote accepts up to 3 documents.
+    The request must use multipart/form-data with the file in the `file` field and metadata in the remaining fields. Each request uploads one file. To upload several files, send one request per file. You can send them in parallel. A quote accepts up to 3 documents.
 
-    Supported formats are PDF, JPEG, and PNG. Grid detects the format from the
-    file contents, not the file name. The file must be from 1 to 8,000,000
-    bytes. An empty file, a larger file, and any other format return
-    `400 INVALID_INPUT`.
+    Supported formats are PDF, JPEG, and PNG. Grid detects the format from the file contents, not the file name. The file must be from 1 to 8,000,000 bytes. An empty file, a larger file, and any other format return `400 INVALID_INPUT`.
 
     A payment document:
 
     - can be used until its `expiresAt`, 24 hours after upload
-    - can be used on one quote only, and only on a quote for the customer in
-      `customerId`, or on the platform's own quote when `customerId` is
-      omitted
+    - can be used on one quote only, and only on a quote for the customer in `customerId`, or on the platform's own quote when `customerId` is omitted
     - has its file deleted by Grid once it is attached to the payment
 
-    Grid does not check what a document says. The payout partner reviews each
-    document after Grid attaches it, and may reject or delay the payout. A
-    successful attachment means the payout partner received the file, not
-    that it approved it.
+    Grid does not check what a document says. The payout partner reviews each document after Grid attaches it, and may reject or delay the payout. A successful attachment means the payout partner received the file, not that it approved it.
   operationId: uploadPaymentDocument
   tags:
     - Cross-Currency Transfers

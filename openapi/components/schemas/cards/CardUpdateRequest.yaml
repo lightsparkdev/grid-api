@@ -1,20 +1,5 @@
 type: object
-description: >-
-  Update request for `PATCH /cards/{id}`. At least one of `status`,
-  `fundingSource`, `maxNetworkRiskScore`, `allowedMccs`, `blockedMccs`,
-  `defaultMccBlocksLifted`, or `threeDSecurePassword` must be supplied.
-  `defaultMccBlocksLifted` counts only on a card issued for an
-  agent. Fields that do not count are ignored. Supplying `status` also requires
-  `substatus` and `reason`, so every card state change carries why it
-  happened. `status`
-  transitions include `ACTIVE ⇄ FROZEN`, `PENDING_AUTH → ACTIVE | FROZEN`, and
-  `ACTIVE | PENDING_AUTH | FROZEN → CLOSED`. Explicit activation requires completed
-  delegated signing authorization; otherwise it returns
-  `409 INVALID_STATE_TRANSITION`. Funding-source changes reconcile
-  `ACTIVE` / `PENDING_AUTH` automatically. `PENDING_AUTH` cannot be requested.
-  `CLOSED` is terminal and irreversible and cannot be combined with
-  `fundingSource` or `maxNetworkRiskScore`. Manage velocity limits through
-  `/cards/velocity-limits`.
+description: Update request for `PATCH /cards/{id}`. Supply at least one editable field. `defaultMccBlocksLifted` counts only on a card issued for an agent. Fields that do not count are ignored. Supplying `status` also requires `substatus` and `reason`, so every card state change carries why it happened. `status` transitions include `ACTIVE ⇄ FROZEN`, `PENDING_AUTH → ACTIVE | FROZEN`, and `ACTIVE | PENDING_AUTH | FROZEN → CLOSED`. Explicit activation requires completed delegated signing authorization; otherwise it returns `409 INVALID_STATE_TRANSITION`. Funding-source changes reconcile `ACTIVE` / `PENDING_AUTH` automatically. `PENDING_AUTH` cannot be requested. `CLOSED` is terminal and irreversible and cannot be combined with `fundingSource` or `maxNetworkRiskScore`. Manage velocity limits through `/cards/velocity-limits`.
 properties:
   status:
     $ref: ./CardUpdateStatus.yaml
@@ -23,84 +8,46 @@ properties:
   reason:
     type: string
     minLength: 1
-    description: >-
-      A short sentence naming why the card is moving. Required whenever
-      `status` is supplied, and recorded against the card so a later reader
-      can tell why it changed.
+    description: A short sentence naming why the card is moving. Required whenever `status` is supplied, and recorded against the card so a later reader can tell why it changed.
     example: Cardholder reported the card stolen.
   fundingSource:
     type: string
-    description: >-
-      Replaces the card's funding source. Must belong to the customer and be
-      denominated in a currency supported by the card's program, including
-      USDL for USD cards. Changing the funding source does not change the
-      card's currency or spending-limit units. Cannot be supplied alongside
-      `status: CLOSED`. To stop a card from spending, set `status: FROZEN` instead.
+    description: 'Replaces the card''s funding source. Must belong to the customer and be denominated in a currency supported by the card''s program, including USDL for USD cards. Changing the funding source does not change the card''s currency or spending-limit units. Cannot be supplied alongside `status: CLOSED`. To stop a card from spending, set `status: FROZEN` instead.'
     example: InternalAccount:019542f5-b3e7-1d02-0000-000000000002
   maxNetworkRiskScore:
     anyOf:
-      - type: integer
-        minimum: 0
-        maximum: 999
-      - type: 'null'
-    description: >-
-      Maximum normalized network risk score allowed for real-time card
-      authorizations. Scores range from 0 (lowest risk) to 999 (highest risk).
-      Visa scores are normalized by multiplying the raw 0–99 score by 10.
-      Scores equal to the ceiling are allowed. Authorizations without a
-      score are also allowed. The lowest configured card or platform ceiling
-      applies.
-      Omit to preserve the current setting or send null to clear this scope.
+    - type: integer
+      minimum: 0
+      maximum: 999
+    - type: 'null'
+    description: Maximum normalized network risk score allowed for real-time card authorizations. Scores range from 0 (lowest risk) to 999 (highest risk). Visa scores are normalized by multiplying the raw 0–99 score by 10. Scores equal to the ceiling are allowed. Authorizations without a score are also allowed. The lowest configured card or platform ceiling applies. Omit to preserve the current setting or send null to clear this scope.
     example: 700
   threeDSecurePassword:
     type: string
-    description: >-
-      Sets a new static 3-D Secure password on the card. Send it on its own,
-      and only when the card's `cardCapabilities.supports3dSecurePassword` is
-      true.
+    description: Sets a new static 3-D Secure password on the card. Send it on its own, and only when the card's `cardCapabilities.supports3dSecurePassword` is true.
     example: AbCd1234EfGh5678
   allowedMccs:
     anyOf:
-      - type: array
-        minItems: 1
-        items:
-          type: string
-          pattern: ^[0-9]{4}$
-      - type: 'null'
-    description: >-
-      Replacement list of merchant category codes the card may spend at.
-      Supply null to allow every
-      category not blocked, or omit to leave it unchanged. Rejected with
-      `INVALID_INPUT` on a card whose issuer makes authorization decisions.
-      Cannot be supplied alongside `status: CLOSED`. Changing or clearing
-      this list does not loosen Lightspark's global, platform, or card
-      controls: all configured allow lists intersect and all block lists combine.
+    - type: array
+      minItems: 1
+      items:
+        type: string
+        pattern: ^[0-9]{4}$
+    - type: 'null'
+    description: 'Replacement list of merchant category codes the card may spend at. Supply null to allow every category not blocked, or omit to leave it unchanged. Rejected with `INVALID_INPUT` on a card whose issuer makes authorization decisions. Cannot be supplied alongside `status: CLOSED`. Changing or clearing this list does not loosen Lightspark''s global, platform, or card controls: all configured allow lists intersect and all block lists combine.'
     example:
-      - '5411'
+    - '5411'
   blockedMccs:
     anyOf:
-      - type: array
-        items:
-          type: string
-          pattern: ^[0-9]{4}$
-      - type: 'null'
-    description: >-
-      Replacement list of merchant category codes the card declines.
-      Supply null to clear it, or omit to
-      leave it unchanged. On a card issued for an agent, Grid's default agent
-      blocks still apply on top of this list; lift them with
-      `defaultMccBlocksLifted`. Rejected with `INVALID_INPUT` on a card whose
-      issuer makes authorization decisions. Cannot be supplied alongside
-      `status: CLOSED`.
-      Clearing this list removes only the card's own blocks; Lightspark's
-      global, platform, and card controls still apply.
+    - type: array
+      items:
+        type: string
+        pattern: ^[0-9]{4}$
+    - type: 'null'
+    description: 'Replacement list of merchant category codes the card declines. Supply null to clear it, or omit to leave it unchanged. On a card issued for an agent, Grid''s default agent blocks still apply on top of this list; lift them with `defaultMccBlocksLifted`. Rejected with `INVALID_INPUT` on a card whose issuer makes authorization decisions. Cannot be supplied alongside `status: CLOSED`. Clearing this list removes only the card''s own blocks; Lightspark''s global, platform, and card controls still apply.'
     example:
-      - '7995'
+    - '7995'
   defaultMccBlocksLifted:
     type: boolean
-    description: >-
-      On a card issued for an agent, `true` lifts Grid's default agent
-      merchant-category blocks and `false` restores them. Ignored on a card
-      with no agent. Cannot be supplied alongside `status: CLOSED`.
-      Lifting agent defaults does not remove other MCC restrictions.
+    description: 'On a card issued for an agent, `true` lifts Grid''s default agent merchant-category blocks and `false` restores them. Ignored on a card with no agent. Cannot be supplied alongside `status: CLOSED`. Lifting agent defaults does not remove other MCC restrictions.'
     example: true

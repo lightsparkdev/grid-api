@@ -1,18 +1,13 @@
 post:
   summary: Incoming payment webhook and approval mechanism
-  description: >
-    Webhook that is called when an incoming payment is received by a customer —
-    over UMA to the customer's UMA address, or over a bank rail (e.g. a SWIFT
-    wire to the customer's funding coordinates from
-    `fundingPaymentInstructions`).
+  description: 'Webhook that is called when an incoming payment is received by a customer — over UMA to the customer''s UMA address, or over a bank rail (e.g. a SWIFT wire to the customer''s funding coordinates from `fundingPaymentInstructions`).
 
     This endpoint should be implemented by clients of the Grid API.
 
 
     ### Authentication
 
-    The webhook includes a signature in the `X-Grid-Signature` header that
-    allows you to verify that the webhook was sent by Grid.
+    The webhook includes a signature in the `X-Grid-Signature` header that allows you to verify that the webhook was sent by Grid.
 
     To verify the signature:
 
@@ -25,72 +20,48 @@ post:
     4. Verify the signature using the public key and the hash
 
 
-    If the signature verification succeeds, the webhook is authentic. If not, it
-    should be rejected.
+    If the signature verification succeeds, the webhook is authentic. If not, it should be rejected.
 
 
     ### Payment Approval Flow
 
-    When a transaction has `status: "PENDING"`, this webhook serves as an
-    approval mechanism:
+    When a transaction has `status: "PENDING"`, this webhook serves as an approval mechanism:
 
 
-    1. The client should check the `counterpartyInformation` against their
-    requirements
+    1. The client should check the `counterpartyInformation` against their requirements
 
     2. To APPROVE the payment synchronously, return a 200 OK response
 
-    3. To REJECT the payment, return a 403 Forbidden response with an Error
-    object
+    3. To REJECT the payment, return a 403 Forbidden response with an Error object
 
-    4. To request more information, return a 422 Unprocessable Entity with
-    specific missing fields
+    4. To request more information, return a 422 Unprocessable Entity with specific missing fields
 
-    5. To process the payment asynchronously, return a 202 Accepted response and
-    then call the `/transactions/{transactionId}/approve` or
-    `/transactions/{transactionId}/reject` endpoint within 5 seconds. Note that
-    synchronous approval/rejection is preferred where possible.
+    5. To process the payment asynchronously, return a 202 Accepted response and then call the `/transactions/{transactionId}/approve` or `/transactions/{transactionId}/reject` endpoint within 5 seconds. Note that synchronous approval/rejection is preferred where possible.
 
 
     The Grid system will proceed or cancel the payment based on your response.
 
 
-    For transactions with other statuses (COMPLETED, FAILED, REFUNDED), this
-    webhook is purely informational.
+    For transactions with other statuses (COMPLETED, FAILED, REFUNDED), this webhook is purely informational.
 
 
-    A card-funded payment into the customer's own account sends
-    `INCOMING_PAYMENT.PENDING_AUTHORIZATION` while the card issuer waits on the
-    customer's authentication check. Read the check from the quote's
-    `cardAuthentication`. A declined charge sends `INCOMING_PAYMENT.FAILED` with
-    the decline in `failureReason`.
+    A card-funded payment into the customer''s own account sends `INCOMING_PAYMENT.PENDING_AUTHORIZATION` while the card issuer waits on the customer''s authentication check. Read the check from the quote''s `cardAuthentication`. A declined charge sends `INCOMING_PAYMENT.FAILED` with the decline in `failureReason`.
 
 
-    An ACH deposit can be returned after `COMPLETED`, days after it settled.
-    The return takes the funds back, so the payment moves to `FAILED` and
-    `INCOMING_PAYMENT.FAILED` is sent with `source.railDetails.status` set to
-    `RETURNED` and `returnedAt` set. If the return is dishonored and the funds
-    come back, the payment moves to `COMPLETED` again and
-    `INCOMING_PAYMENT.COMPLETED` is sent with `railDetails.status` set to
-    `RETURN_DISHONORED` and `dishonoredAt` set. A contested dishonor sends
-    `INCOMING_PAYMENT.FAILED` once more with `RETURN_CONTESTED`.
+    An ACH deposit can be returned after `COMPLETED`, days after it settled. The return takes the funds back, so the payment moves to `FAILED` and `INCOMING_PAYMENT.FAILED` is sent with `source.railDetails.status` set to `RETURNED` and `returnedAt` set. If the return is dishonored and the funds come back, the payment moves to `COMPLETED` again and `INCOMING_PAYMENT.COMPLETED` is sent with `railDetails.status` set to `RETURN_DISHONORED` and `dishonoredAt` set. A contested dishonor sends `INCOMING_PAYMENT.FAILED` once more with `RETURN_CONTESTED`.
 
 
-    An agent `ACH_PULL` deposit (see `POST /agents/me/deposits`) credits the
-    destination USDL account when the debit is submitted. If the bank later
-    returns the debit, the payment's transaction follows the return rules
-    above, but the USDL already credited is not taken back. The deposit
-    reports `FAILED` with `achPull.returnCode`.
+    An agent `ACH_PULL` deposit (see `POST /agents/me/deposits`) credits the destination USDL account when the debit is submitted. If the bank later returns the debit, the payment''s transaction follows the return rules above, but the USDL already credited is not taken back. The deposit reports `FAILED` with `achPull.returnCode`.
 
 
-    Bank-rail incoming payments (e.g. SWIFT) are informational at every
-    status, including PENDING: the funds have already moved interbank, so the
-    approval mechanism and the 5-second response window do not apply.
+    Bank-rail incoming payments (e.g. SWIFT) are informational at every status, including PENDING: the funds have already moved interbank, so the approval mechanism and the 5-second response window do not apply.
+
+    '
   operationId: incomingPaymentWebhook
   tags:
-    - Webhooks
+  - Webhooks
   security:
-    - WebhookSignature: []
+  - WebhookSignature: []
   requestBody:
     required: true
     content:
@@ -130,10 +101,10 @@ post:
                 reconciliationInstructions:
                   reference: REF-123456789
                 requestedReceiverCustomerInfoFields:
-                  - name: NATIONALITY
-                    mandatory: true
-                  - name: POSTAL_ADDRESS
-                    mandatory: false
+                - name: NATIONALITY
+                  mandatory: true
+                - name: POSTAL_ADDRESS
+                  mandatory: false
           incomingCompletedPayment:
             summary: Completed payment notification
             value:
@@ -325,37 +296,25 @@ post:
                   reason: TRANSACTION_FAILED
   responses:
     '200':
-      description: >
-        Webhook received successfully.
+      description: 'Webhook received successfully.
 
-        For PENDING transactions on approval-mechanism rails, this indicates
-        approval to proceed with the payment. For bank-rail incoming payments
-        (e.g. SWIFT) a 200 only acknowledges receipt: there is nothing to
-        approve.
+        For PENDING transactions on approval-mechanism rails, this indicates approval to proceed with the payment. For bank-rail incoming payments (e.g. SWIFT) a 200 only acknowledges receipt: there is nothing to approve.
 
-        If `requestedReceiverCustomerInfoFields` were present in the webhook
-        request, the corresponding fields for the recipient must be included in
-        this response in the `receiverCustomerInfo` object.
+        If `requestedReceiverCustomerInfoFields` were present in the webhook request, the corresponding fields for the recipient must be included in this response in the `receiverCustomerInfo` object.
+
+        '
       content:
         application/json:
           schema:
             $ref: ../components/schemas/webhooks/IncomingPaymentWebhookResponse.yaml
-
     '202':
-      description: >
-        Webhook received and will be processed asynchronously. The synchronous
-        200 response should be preferred where possible. This asycnhronous path
-        should only be used in
+      description: 'Webhook received and will be processed asynchronously. The synchronous 200 response should be preferred where possible. This asycnhronous path should only be used in cases where the platform''s architecture requires async (but still very quick) processing before approving or rejecting the payment.
 
-        cases where the platform's architecture requires async (but still very
-        quick) processing before approving or rejecting the payment.
+        The platform must call the `/transactions/{transactionId}/approve` or `/transactions/{transactionId}/reject` endpoint to approve or reject the payment within 5 seconds or the payment will be automatically rejected.
 
-        The platform must call the `/transactions/{transactionId}/approve` or
-        `/transactions/{transactionId}/reject` endpoint to approve or reject the
-        payment within 5 seconds or the payment will be automatically rejected.
+        Bank-rail incoming payments (e.g. SWIFT) need no approve/reject call: a 202 is treated the same as a 200 acknowledgment.
 
-        Bank-rail incoming payments (e.g. SWIFT) need no approve/reject call: a
-        202 is treated the same as a 200 acknowledgment.
+        '
     '400':
       description: Bad request
       content:
@@ -369,11 +328,7 @@ post:
           schema:
             $ref: ../components/schemas/errors/Error401.yaml
     '403':
-      description: |
-        Forbidden - Payment rejected by the client.
-        Only applicable for PENDING transactions on approval-mechanism rails;
-        a bank-rail incoming payment (e.g. SWIFT) cannot be rejected through
-        this response because the funds have already moved interbank.
+      description: Forbidden - Payment rejected by the client. Only applicable for PENDING transactions on approval-mechanism rails; a bank-rail incoming payment (e.g. SWIFT) cannot be rejected through this response because the funds have already moved interbank.
       content:
         application/json:
           schema:
@@ -385,11 +340,7 @@ post:
           schema:
             $ref: ../components/schemas/errors/Error409.yaml
     '422':
-      description: |
-        Unprocessable Entity - Additional counterparty information required.
-        Only applicable for PENDING transactions on approval-mechanism rails;
-        for bank-rail incoming payments (e.g. SWIFT) this response has no
-        effect on the already-received funds.
+      description: Unprocessable Entity - Additional counterparty information required. Only applicable for PENDING transactions on approval-mechanism rails; for bank-rail incoming payments (e.g. SWIFT) this response has no effect on the already-received funds.
       content:
         application/json:
           schema:

@@ -1,5 +1,5 @@
 type: object
-description: |
+description: >-
   A pattern for the sender name Grid records on a bank deposit (the
   `accountHolderName` of the deposit's bank account). Set exactly one of
   `prefix` and `contains`. The comparison trims both names and ignores
