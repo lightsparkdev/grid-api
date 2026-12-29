@@ -89,8 +89,10 @@ post:
   responses:
     '200':
       description: >-
-        The customer already created under this `Idempotency-Key`. A repeated
-        request replays the original result and creates nothing.
+        An existing business customer whose `businessInfo.registrationNumber`
+        and `businessInfo.country` match the request. No customer is created
+        and no other details in the request are applied to it, but any
+        agreement consents sent replace earlier consents of the same type.
       content:
         application/json:
           schema:
