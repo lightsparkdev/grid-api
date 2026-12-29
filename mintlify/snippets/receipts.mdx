@@ -104,6 +104,7 @@ export const ReceiptExample = () => {
             <div style={secLabelMb}>Refund Policy</div>
             <p style={{ margin: 0 }}>See the <a href="https://www.lightspark.com/legal/grid/enduserterms" style={{ color: '#1a1a1a', fontWeight: 450 }}>refund policy</a> or call the number above.</p>
           </div>
+          <p style={{ margin: 0 }}>Lightspark Payments, LLC is licensed as a money transmitter (NMLS ID 2429193). If you have questions or complaints about Lightspark Payments, LLC, you can contact the state agency that licenses it in your state. Agency names, phone numbers and websites are listed at <a href="https://www.lightspark.com/licenses" style={{ color: '#1a1a1a', fontWeight: 450 }}>www.lightspark.com/licenses</a>.</p>
           <p style={{ margin: 0, fontSize: '11px', color: '#989898', borderTop: '1px solid rgba(38,38,35,0.08)', paddingTop: '10px' }}>Recipient may receive less than the total to recipient due to fees charged by the recipient's bank and any foreign taxes. <em>(Foreign remittance only.)</em></p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '12px', color: '#7c7c7c', lineHeight: 1.5, borderTop: '1px solid rgba(38,38,35,0.08)', paddingTop: '14px' }}>
             <span style={{ fontSize: '13px', fontWeight: 500, color: '#1a1a1a' }}>Lightspark Payments, LLC&nbsp;&nbsp;·&nbsp;&nbsp;NMLS ID 2429193</span>
@@ -150,7 +151,7 @@ A compliant receipt combines **Lightspark's regulatory disclosures** (fixed valu
 
 ### Lightspark regulatory disclosures
 
-Include these exactly as written on every receipt:
+Include these on every receipt. Use fixed values and quoted text exactly as written:
 
 | Field | Value |
 |-------|-------|
@@ -161,6 +162,37 @@ Include these exactly as written on every receipt:
 | Customer service phone | (855) 516-0103 |
 | Fraud reporting | "To report fraud or suspected fraud in connection with the money transmission services, please call customer services toll-free at (855) 516-0103." |
 | Refund policy | Link to Lightspark's End User Terms: https://www.lightspark.com/legal/grid/enduserterms |
+| Regulator statement | The standard or consumer international transfer statement. See [State regulator statement](#state-regulator-statement). |
+
+### State regulator statement
+
+Every receipt must tell the customer where to take questions or complaints about Lightspark Payments, LLC. The transaction determines which statement to use:
+
+| Transaction | Statement |
+|-------------|-----------|
+| An individual in the US sends money abroad for personal, family, or household purposes | Consumer international transfer statement |
+| All other transactions, including domestic transfers, transactions by business customers, and transfers from senders outside the US | Standard statement |
+
+**Standard statement**
+
+> Lightspark Payments, LLC is licensed as a money transmitter (NMLS ID 2429193). If you have questions or complaints about Lightspark Payments, LLC, you can contact the state agency that licenses it in your state. Agency names, phone numbers and websites are listed at www.lightspark.com/licenses.
+
+**Consumer international transfer statement**
+
+This statement replaces the standard statement. Print the agency's details on the receipt itself. A link to the licenses page isn't sufficient.
+
+> You can contact [State agency name] at [phone], [website], and the Consumer Financial Protection Bureau at 1-855-411-2372 (1-855-411-CFPB), www.consumerfinance.gov, with questions or complaints about Lightspark Payments, LLC.
+
+Fill in the agency for the state where the sender lives. Don't use one state's agency for every sender. For agency details, see [Lightspark's licenses](https://www.lightspark.com/licenses).
+
+The following states don't have an agency that licenses Lightspark Payments, LLC:
+
+| Sender's state | Agencies to list |
+|----------------|------------------|
+| California, Hawaii, Massachusetts, or New York | The agency for your partner bank, and the Consumer Financial Protection Bureau |
+| Montana | Consumer Financial Protection Bureau only |
+
+The agency for your partner bank is either the Missouri Division of Finance or the New Jersey Department of Banking and Insurance. To find out which one applies to your platform, contact your Lightspark representative.
 
 ### Transaction fields
 
@@ -223,6 +255,8 @@ app.post('/webhooks/grid', async (req, res) => {
       nmlsId: '2429193',
       address: '8605 Santa Monica Blvd, PMB 64461, West Hollywood, CA 90069',
       customerServicePhone: '(855) 516-0103',
+      // Standard or consumer international transfer statement, chosen per transaction
+      regulatorStatement: getRegulatorStatement(tx),
       // Transaction fields
       transactionId: tx.id,
       transactionType: tx.type,
