@@ -18,9 +18,11 @@ EU cards, contact Lightspark support.
    them to the cardholder and send their answers. Grid never answers for the
    cardholder.
 3. When `readyToSubmit` is `true`, you submit the claim.
-4. The card network opens a `CardDispute` for the charge. Grid sends you a
+4. If the card service needs a document, the claim lists it in
+   `requirements`. You upload it before or after you submit.
+5. The card network opens a `CardDispute` for the charge. Grid sends you a
    webhook on each change until it closes.
-5. If Lightspark needs more information, it adds an information request to
+6. If Lightspark needs more information, it adds an information request to
    the claim. You put the request to the cardholder and send their response.
 
 The diagram shows the process from the cardholder's report to the dispute's
@@ -36,8 +38,7 @@ sequenceDiagram
   C->>P: Reports a problem with a charge
   P->>G: POST /transactions/{transactionId}/dispute-claims
   G-->>P: 201 claim { status: OPENING }
-  P->>G: GET .../dispute-claims/{claimId}
-  G-->>P: 200 claim { status: NEEDS_ANSWERS, questions }
+  G->>P: Webhook CARD_DISPUTE_CLAIM.UPDATED<br/>{ status: NEEDS_ANSWERS, questions }
 
   loop Until readyToSubmit is true
     P->>C: Asks the open questions
@@ -47,8 +48,17 @@ sequenceDiagram
   end
 
   P->>G: POST .../dispute-claims/{claimId}/submit
+  G-->>P: 200 claim { status: PROCESSING }
   G->>N: Files the claim
-  G-->>P: 200 claim { status: SUBMITTED }
+  G->>P: Webhook CARD_DISPUTE_CLAIM.UPDATED<br/>{ status: SUBMITTED }
+
+  opt The card service needs a document, before or after the submit
+    G->>P: Webhook CARD_DISPUTE_CLAIM.UPDATED<br/>{ requirements }
+    P->>C: Asks for the document
+    C-->>P: File
+    P->>G: POST .../dispute-claims/{claimId}/documents
+    G->>P: Webhook CARD_DISPUTE_CLAIM.UPDATED<br/>{ documents }
+  end
 
   N->>G: Opens a dispute
   G->>P: Webhook CARD_DISPUTE.OPENED
@@ -101,8 +111,10 @@ The response is `201` with the new claim. If the transaction already has an
 open claim you filed, the response is `200` with that claim. A transaction
 has at most one open claim.
 
-A new claim is `OPENING` while the card service sets it up. Read it with
-`GET .../dispute-claims/{claimId}` until it is not.
+A new claim is `OPENING` while the card service sets it up. When its questions
+are ready, Grid sends a `CARD_DISPUTE_CLAIM.UPDATED` webhook with the whole
+claim in `data`. To read the claim at any time, use
+`GET .../dispute-claims/{claimId}`.
 
 ## Answer the questions
 
@@ -138,21 +150,106 @@ several at once.
 
 A `NOTICE` in `questions` is text to show the cardholder. It takes no answer.
 
+## Upload documents
+
+Once every question is answered, the claim lists each document the card
+service needs in `requirements`. More can appear after you submit. A document
+doesn't stop you from submitting the claim, but the card service needs it to
+finish investigating.
+
+```json
+{
+  "requirements": [
+    {
+      "id": "ProofOfCancellation",
+      "kind": "DOCUMENTS",
+      "description": "Proof that the recurring service was cancelled.",
+      "status": "AWAITING_DOCUMENT",
+      "acceptedContentTypes": ["application/pdf", "image/jpeg", "image/png"],
+      "maxSizeBytes": 10485760
+    }
+  ]
+}
+```
+
+For each requirement whose `status` is `AWAITING_DOCUMENT`, ask the cardholder
+for the file, then upload it with the requirement's `id`:
+
+```bash
+curl -X POST "$GRID_BASE_URL/transactions/Transaction:019542f5-b3e7-1d02-0000-000000000100/dispute-claims/CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300/documents" \
+  -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET" \
+  -H "Idempotency-Key: 2f8b6d04-91c3-4e7a-b5d2-6a7f8e9c0b13" \
+  -F "requirementId=ProofOfCancellation" \
+  -F "file=@cancellation-email.pdf;type=application/pdf"
+```
+
+- `acceptedContentTypes` and `maxSizeBytes` differ by requirement, so check
+  them before you ask for a file. No file can be larger than 10 MB.
+- Grid checks the `Content-Type` of the `file` part, not the file extension.
+  Convert a file in a format that isn't listed, such as an HEIC photo, before
+  you upload it.
+- If the requirement has a `templateUrl`, give the cardholder that form to
+  fill in, then upload the completed form.
+- A requirement can hold several files, such as one photo per page. Upload
+  each one separately.
+- To send extra evidence that no requirement asks for, leave out
+  `requirementId`.
+- With an `Idempotency-Key`, a retry returns the document the first request
+  uploaded. Without one, a retry adds a second document.
+
+The response is `201` with the document:
+
+```json
+{
+  "id": "CardDisputeClaimDocument:019542f5-b3e7-1d02-0000-000000000500",
+  "requirementId": "ProofOfCancellation",
+  "fileName": "cancellation-email.pdf",
+  "status": "VALIDATING"
+}
+```
+
+The card service then checks the file. Grid sends a
+`CARD_DISPUTE_CLAIM.UPDATED` webhook with the result in the claim's
+`documents`.
+
+| Document `status` | What to do |
+|-------------------|------------|
+| `PENDING` | Upload the file again. The card service didn't receive it |
+| `VALIDATING` | Wait. The card service is checking the file |
+| `ACCEPTED` | Nothing, unless the requirement returns to `AWAITING_DOCUMENT` |
+| `REJECTED` | Read `failureReason`, then upload a replacement |
+
+After a document is accepted, its requirement is `IN_REVIEW` while the card
+service reads it. If the document isn't enough, the requirement returns to
+`AWAITING_DOCUMENT`. Upload another document for it. You can't change or
+delete a document.
+
 ## Submit
 
-When `readyToSubmit` is `true`, file the claim:
+When `readyToSubmit` is `true`, submit the claim:
 
 ```bash
 curl -X POST "$GRID_BASE_URL/transactions/Transaction:019542f5-b3e7-1d02-0000-000000000100/dispute-claims/CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300/submit" \
   -u "$GRID_CLIENT_ID:$GRID_CLIENT_SECRET"
 ```
 
-The claim's `status` becomes `SUBMITTED`. Submitting again returns the
-submitted claim and files nothing more.
+The claim's `status` becomes `PROCESSING` until the claim is filed with the
+card network. Grid then sends a `CARD_DISPUTE_CLAIM.UPDATED` webhook with one
+of these statuses:
+
+- `SUBMITTED`: the claim is filed, and `submittedAt` says when.
+- `WITHDRAWN`: what the cardholder reported doesn't qualify as a dispute, so
+  the claim isn't filed.
+
+Some claims skip `PROCESSING`, and the response to the submit is already
+`SUBMITTED`. Handle both. While a claim is `PROCESSING`, you can still upload
+documents or withdraw it, but you can't change its answers.
+
+Submitting again returns the claim unchanged and files nothing more.
 
 ## Follow the dispute
 
-After you submit a claim, the card network opens a `CardDispute`. This can
+After a claim is `SUBMITTED`, the card network opens a `CardDispute`. This can
 take days. Its id appears in the claim's `disputeIds`.
 
 ```mermaid
@@ -275,23 +372,34 @@ a `dueAt`, submit before that time.
 
 ## Claim status
 
+Grid sends a `CARD_DISPUTE_CLAIM.UPDATED` webhook with the whole claim in
+`data` when:
+
+- the claim's questions are ready
+- what the card service needs changes
+- the card service accepts or rejects a document
+- the claim becomes `SUBMITTED` or `WITHDRAWN`
+
+Read `data.status` and `data.requirements` to find out what to do next.
+
 | `status` | What to do |
 |----------|------------|
-| `OPENING` | Wait, then read the claim again |
+| `OPENING` | Wait for the webhook |
 | `NEEDS_ANSWERS` | Ask the cardholder the open questions and send the answers |
-| `READY_TO_SUBMIT` | Submit the claim |
-| `SUBMITTED` | Follow the dispute through `disputeIds`, and respond to any `OPEN` request in `informationRequests` |
+| `READY_TO_SUBMIT` | Submit the claim, even if `requirements` still lists a document |
+| `PROCESSING` | Wait for the webhook. The claim isn't filed with the card network yet |
+| `SUBMITTED` | Follow the dispute through `disputeIds`, upload any document `requirements` asks for, and respond to any `OPEN` request in `informationRequests` |
 | `WITHDRAWN` | Nothing. You can open a new claim on the transaction |
 | `NEEDS_REVIEW` | Contact Lightspark support with the claim `id` |
 
 A claim is `NEEDS_REVIEW` when the card service wants something you can't
-send through the API, such as a document listed in `requirements`, or an
-answer to a `TRANSACTION` question.
+send through the API, such as an answer to a `TRANSACTION` question.
 
 ## Withdraw a claim
 
-Before it's submitted, you can withdraw a claim. For example, the cardholder
-may settle the charge with the merchant.
+Until a claim is `SUBMITTED`, you can withdraw it, including while it's
+`PROCESSING`. For example, the cardholder may settle the charge with the
+merchant, or recognize it after all.
 
 ```bash
 curl -X POST "$GRID_BASE_URL/transactions/Transaction:019542f5-b3e7-1d02-0000-000000000100/dispute-claims/CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300/withdraw" \
@@ -300,7 +408,7 @@ curl -X POST "$GRID_BASE_URL/transactions/Transaction:019542f5-b3e7-1d02-0000-00
 
 You can then open a new claim on the transaction, with a different reason if
 needed. The new claim has a new `id`, and the old one returns `404`. A
-submitted claim can't be withdrawn through the API. Contact Lightspark
+`SUBMITTED` claim can't be withdrawn through the API. Contact Lightspark
 support.
 
 ## Claims Lightspark support opened
@@ -313,6 +421,7 @@ it, but changing it returns `409 CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED`.
 
 | Status | `code` | What to do |
 |--------|--------|------------|
+| `400` | `INVALID_INPUT` | Correct the request. For a document, check the file's type and size, and that `requirementId` is in the claim's `requirements` |
 | `403` | `FORBIDDEN` | Use a token with `MANAGE`, or ask Lightspark to enable filing |
 | `409` | `NOT_SETTLED` | Wait until the charge settles, then open the claim |
 | `409` | `REFUNDED` | Nothing. The merchant refunded the charge in full |
@@ -324,10 +433,12 @@ it, but changing it returns `409 CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED`.
 | `409` | `CARD_DISPUTE_INFORMATION_REQUEST_CLOSED` | Nothing. The response is already submitted, or Lightspark closed the request |
 | `409` | `OPERATION_IN_PROGRESS` | Another change to the claim is running. Retry shortly |
 | `409` | `CONFLICT` | The `Idempotency-Key` was used for a different request, or the card service refused the change. Read the claim before trying again |
-| `503` | `SERVICE_UNAVAILABLE` | Nothing changed. Retry the same request |
+| `503` | `SERVICE_UNAVAILABLE` | Retry the same request, with the same `Idempotency-Key` if you sent one |
 
 Retrying after a `503` never files a claim twice. Grid checks whether the
-first request reached the card service before it sends another.
+first request reached the card service before it sends another. A document
+upload that returns `503` may have delivered the file, so send an
+`Idempotency-Key` with each upload to avoid adding it twice.
 
 ## Test in sandbox
 
@@ -335,3 +446,6 @@ On a sandbox platform, claims go to the card service's test environment. The
 questions, answers and submission work as in production. Nothing reaches a
 card network, so a submitted sandbox claim is never decided and no
 `CardDispute` is opened from it.
+
+Sandbox claims skip `PROCESSING` and become `SUBMITTED` when you submit them.
+Your production code must still handle `PROCESSING`.
