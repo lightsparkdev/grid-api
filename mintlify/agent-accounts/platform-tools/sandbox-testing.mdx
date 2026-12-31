@@ -10,7 +10,7 @@ The Grid sandbox runs the agent APIs with simulated money. Policies, spending po
 ## Sandbox setup
 
 1. Go to [app.lightspark.com](https://app.lightspark.com), create an account, and generate sandbox API keys from the dashboard.
-2. Ask your Lightspark contact to enable the Agents API for your sandbox platform, and any of spending pools, agent cards, purchase cards, stored cards, claimable payouts and payout runs you want to test.
+2. The Agents API is enabled per platform by Lightspark and is not currently generally available on self-serve sandbox platforms, so creating sandbox keys does not by itself let you run these tests: until it is enabled, agent endpoints answer `403`. To ask about access, and about spending pools, agent cards, purchase cards, stored cards, claimable payouts and payout runs, [book a demo](https://www.lightspark.com/contact) or reach out to your Lightspark contact.
 3. Use the normal base URL, `https://api.lightspark.com/grid/2025-10-13`, with your sandbox token over HTTP Basic auth.
 
 In sandbox, customers are KYC-approved on creation, and a Global Account is provisioned automatically when your platform has `USDL` in its supported currencies.
