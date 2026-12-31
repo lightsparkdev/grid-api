@@ -118,7 +118,8 @@ post:
           schema:
             $ref: ../../components/schemas/external_accounts/ExternalAccount.yaml
     '400':
-      description: Bad request
+      description: >-
+        Bad request - Invalid parameters. Also returned with `INVALID_INPUT` when the account is a crypto wallet whose currency and network cannot be paid out to in the customer's region.
       content:
         application/json:
           schema:

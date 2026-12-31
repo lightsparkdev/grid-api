@@ -13,6 +13,9 @@ properties:
       internal account — that account's own rule would sweep the funds on
       again. The destination may be denominated in a different currency, in
       which case the sweep is converted at the prevailing rate.
+      For customers in a region where Strong Customer Authentication is
+      required (the EU), it must be one of the customer's own external
+      accounts.
     example: ExternalAccount:e85dcbd6-dced-4ec4-b756-3c3a9ea3d965
   paymentRail:
     description: >-
