@@ -4,6 +4,12 @@ If you use Grid to serve EU customers, they have extra requirements: contact ver
 
 Confirm the customer's email and phone with the code `000000` on `verify-email/confirm` and `verify-phone/confirm`. Until both are `VERIFIED`, `POST /customers/{customerId}/kyc-link` returns `409`.
 
+Once a channel is `VERIFIED`, sending another code returns `400`. Confirming it again returns `200` and doesn't check the code.
+
+### Business verification
+
+Verify an EU business through the hosted link from `POST /customers/{customerId}/kyc-link`. For these businesses, creating or changing beneficial owners and documents, and `POST /verifications`, return `501`, as in production. The [`registrationNumber` suffix](/api-reference/sandbox-testing#business-customer-verification-kyb) decides the outcome when the applicant completes the hosted flow. With **Skip verification paperwork** on, it applies at creation instead.
+
 ### SCA codes
 
 | Code | Endpoint | Result |
