@@ -118,6 +118,14 @@ put:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error500.yaml
+    '501':
+      description: >-
+        This customer can't be verified through this endpoint. For an EU
+        business, use `POST /customers/{customerId}/kyc-link` instead.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error501.yaml
 delete:
   summary: Delete a document
   description: >
@@ -162,3 +170,11 @@ delete:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error500.yaml
+    '501':
+      description: >-
+        This customer can't be verified through this endpoint. For an EU
+        business, use `POST /customers/{customerId}/kyc-link` instead.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error501.yaml

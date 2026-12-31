@@ -1,9 +1,10 @@
 type: object
 description: >-
-  At least one of accountNumber or iban is always present: IBAN-only
-  corridors (e.g. BR, GB) use iban, other corridors use accountNumber,
-  and both appear when the bank exposes both identifiers for the same
-  account.
+  At least one of accountNumber or iban is always present. The bank's country
+  decides which one is required; see the description of each field. Both
+  appear when the bank exposes both identifiers for the same account. For an
+  account in IN, the beneficiary's address must include line1, city, state and
+  postalCode.
 required:
 - accountType
 - swiftCode
@@ -37,16 +38,20 @@ properties:
   accountNumber:
     type: string
     description: >-
-      The bank account number. Required for most corridors.
-      Use iban instead for IBAN-only corridors (e.g. BR, GB).
+      The bank account number. Required for countries that do not require
+      iban. Some countries that issue IBANs, such as EG and TN, still require
+      accountNumber.
     example: '1234567890'
     minLength: 1
     maxLength: 34
   iban:
     type: string
     description: >-
-      The IBAN of the bank account. Required for IBAN-only corridors (e.g. BR, GB).
-      Use accountNumber for all other corridors.
+      The IBAN of the bank account. Required when country is one of AE, AT,
+      AZ, BE, BG, BH, BR, CH, CR, CY, CZ, DE, DK, DO, EE, ES, FI, FO, FR, GB,
+      GE, GI, GL, GR, GT, HR, HU, IE, IL, IS, IT, JO, KW, KZ, LC, LI, LT, LU,
+      LV, MC, MD, MR, MT, MU, NL, NO, PK, PL, PT, QA, RO, SA, SC, SE, SI, SK,
+      TR, VG. Optional for all other countries.
     example: GB29NWBK60161331926819
     minLength: 15
     maxLength: 34

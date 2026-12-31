@@ -12,7 +12,7 @@ post:
 
     This endpoint is only meaningful for customers whose payment provider requires contact verification (e.g. EU customers); the customer's `contactVerification.phone` status reflects progress. For customers whose provider has no such requirement, this returns `409`.
 
-    Call `POST /customers/{customerId}/verify-phone/confirm` with the received code to complete verification. Re-POST this endpoint to resend the code.
+    Call `POST /customers/{customerId}/verify-phone/confirm` with the received code to complete verification. Re-POST this endpoint to resend the code. Once the phone is `VERIFIED`, this returns `409`.
 
     In sandbox, no SMS is sent and the code is always `000000`.
   operationId: sendCustomerPhoneVerification
@@ -36,9 +36,7 @@ post:
           schema:
             $ref: ../../components/schemas/errors/Error404.yaml
     '409':
-      description: >-
-        The customer's payment provider does not require contact verification,
-        or the phone is already verified.
+      description: The phone is already verified, or the customer's payment provider does not require contact verification.
       content:
         application/json:
           schema:

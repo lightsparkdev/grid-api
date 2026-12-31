@@ -12,6 +12,8 @@ post:
 
     Both email and phone must be `VERIFIED` before the customer can begin KYC.
 
+    Once the phone is `VERIFIED`, confirming again returns `200` with the customer unchanged and does not check the code.
+
     In sandbox, the code is always `000000`.
   operationId: confirmCustomerPhoneVerification
   tags:
@@ -50,9 +52,7 @@ post:
           schema:
             $ref: ../../components/schemas/errors/Error404.yaml
     '409':
-      description: >-
-        The customer's payment provider does not require contact verification,
-        or the phone is already verified.
+      description: The customer's payment provider does not require contact verification.
       content:
         application/json:
           schema:
