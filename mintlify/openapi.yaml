@@ -1072,7 +1072,7 @@ paths:
 
         This endpoint generates the link for both customer types; `customerType` selects which flow the provider runs. `INDIVIDUAL` runs identity verification (KYC), tracked on `kycStatus`. `BUSINESS` runs business verification (KYB), tracked on `kybStatus` — the flow confirms the company details, collects formation, ownership, and proof-of-address documents, and gathers the control person and every beneficial owner holding 25% or more. Business information already supplied via `POST /customers` or `PATCH /customers/{customerId}` is prefilled, so send what you have before generating the link.
 
-        The hosted link is one of two ways to verify a customer. To collect the data yourself instead, submit it through `POST /customers`, `POST /beneficial-owners` (business customers), and `POST /documents`, then call `POST /verifications`. Both paths produce the same status transitions and the same `CUSTOMER.KYC_*` / `CUSTOMER.KYB_*` webhooks.
+        The hosted link is one of two ways to verify a customer. To collect the data yourself instead, submit it through `POST /customers`, `POST /beneficial-owners` (business customers), and `POST /documents`, then call `POST /verifications`. Both paths produce the same status transitions and the same `CUSTOMER.KYC_*` / `CUSTOMER.KYB_*` webhooks. Some business customers, such as EU businesses, can only be verified through the hosted link. For them, creating, updating, or deleting beneficial owners and documents, and `POST /verifications`, return `501 NOT_IMPLEMENTED`.
 
         Each call returns a fresh link. Previously-issued links are not invalidated, but they remain single-use and will expire on their own.
       operationId: createCustomerKycLink
@@ -1857,7 +1857,7 @@ paths:
 
         This endpoint is only meaningful for customers whose payment provider requires contact verification (e.g. EU customers); the customer's `contactVerification.email` status reflects progress. For customers whose provider has no such requirement, this returns `409`.
 
-        Call `POST /customers/{customerId}/verify-email/confirm` with the received code to complete verification. Re-POST this endpoint to resend the code.
+        Call `POST /customers/{customerId}/verify-email/confirm` with the received code to complete verification. Re-POST this endpoint to resend the code. Once the email is `VERIFIED`, this returns `409`.
 
         In sandbox, no email is sent and the code is always `000000`.
       operationId: sendCustomerEmailVerification
@@ -1881,7 +1881,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error404'
         '409':
-          description: The customer's payment provider does not require contact verification, or the email is already verified.
+          description: The email is already verified, or the customer's payment provider does not require contact verification.
           content:
             application/json:
               schema:
@@ -1906,6 +1906,8 @@ paths:
         Submit the one-time code the customer received by email to mark their email as `VERIFIED`. On success, `contactVerification.email` becomes `VERIFIED`.
 
         Both email and phone must be `VERIFIED` before the customer can begin KYC.
+
+        Once the email is `VERIFIED`, confirming again returns `200` with the customer unchanged and does not check the code.
 
         In sandbox, the code is always `000000`.
       operationId: confirmCustomerEmailVerification
@@ -1945,7 +1947,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error404'
         '409':
-          description: The customer's payment provider does not require contact verification, or the email is already verified.
+          description: The customer's payment provider does not require contact verification.
           content:
             application/json:
               schema:
@@ -1971,7 +1973,7 @@ paths:
 
         This endpoint is only meaningful for customers whose payment provider requires contact verification (e.g. EU customers); the customer's `contactVerification.phone` status reflects progress. For customers whose provider has no such requirement, this returns `409`.
 
-        Call `POST /customers/{customerId}/verify-phone/confirm` with the received code to complete verification. Re-POST this endpoint to resend the code.
+        Call `POST /customers/{customerId}/verify-phone/confirm` with the received code to complete verification. Re-POST this endpoint to resend the code. Once the phone is `VERIFIED`, this returns `409`.
 
         In sandbox, no SMS is sent and the code is always `000000`.
       operationId: sendCustomerPhoneVerification
@@ -1995,7 +1997,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error404'
         '409':
-          description: The customer's payment provider does not require contact verification, or the phone is already verified.
+          description: The phone is already verified, or the customer's payment provider does not require contact verification.
           content:
             application/json:
               schema:
@@ -2020,6 +2022,8 @@ paths:
         Submit the one-time code the customer received via SMS to mark their phone as `VERIFIED`. On success, `contactVerification.phone` becomes `VERIFIED`.
 
         Both email and phone must be `VERIFIED` before the customer can begin KYC.
+
+        Once the phone is `VERIFIED`, confirming again returns `200` with the customer unchanged and does not check the code.
 
         In sandbox, the code is always `000000`.
       operationId: confirmCustomerPhoneVerification
@@ -2059,7 +2063,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error404'
         '409':
-          description: The customer's payment provider does not require contact verification, or the phone is already verified.
+          description: The customer's payment provider does not require contact verification.
           content:
             application/json:
               schema:
@@ -2790,7 +2794,7 @@ paths:
     post:
       summary: Start trusting a beneficiary
       description: |
-        Begin trusting an external account (an EUR IBAN or a USDC address), which marks it as a known payee. Sends to a trusted payee still need per-transaction SCA. A trusted account can't be deleted until it's untrusted. Returns the `scaChallenge` to satisfy (when one is issued). Complete with `POST /customers/external-accounts/{externalAccountId}/trust/confirm`.
+        Begin trusting an external account (an EUR IBAN or a USDC or EURC address), which marks it as a known payee. Sends to a trusted payee still need per-transaction SCA. A trusted account can't be deleted until it's untrusted. Returns the `scaChallenge` to satisfy (when one is issued). Complete with `POST /customers/external-accounts/{externalAccountId}/trust/confirm`.
 
         This endpoint is only meaningful for customers in a region where SCA is required (e.g. EU). For customers outside SCA-regulated regions, this returns `409`.
       operationId: startBeneficiaryTrust
@@ -2824,7 +2828,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error404'
         '409':
-          description: SCA is not required for this customer.
+          description: SCA is not required for this customer, or another of the customer's external accounts has the same destination and is already trusted, or may be. Only one account can be trusted per destination. The error names the other account; untrust it first to trust this one.
           content:
             application/json:
               schema:
@@ -4159,6 +4163,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '501':
+          description: This customer can't be verified through this endpoint. For an EU business, use `POST /customers/{customerId}/kyc-link` instead.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error501'
     get:
       summary: List beneficial owners
       description: |
@@ -4308,6 +4318,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '501':
+          description: This customer can't be verified through this endpoint. For an EU business, use `POST /customers/{customerId}/kyc-link` instead.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error501'
     delete:
       summary: Delete a beneficial owner
       description: Remove a beneficial owner from a business customer. The owner's uploaded documents are deleted with them, and the customer's verification status is recomputed without this owner. The request is rejected while a verification review that includes this owner is in progress; wait for the review to finish and retry.
@@ -4350,6 +4366,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '501':
+          description: This customer can't be verified through this endpoint. For an EU business, use `POST /customers/{customerId}/kyc-link` instead.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error501'
   /documents:
     post:
       summary: Upload a document
@@ -4431,6 +4453,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '501':
+          description: This customer can't be verified through this endpoint. For an EU business, use `POST /customers/{customerId}/kyc-link` instead.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error501'
     get:
       summary: List documents
       description: |
@@ -4605,6 +4633,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '501':
+          description: This customer can't be verified through this endpoint. For an EU business, use `POST /customers/{customerId}/kyc-link` instead.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error501'
     delete:
       summary: Delete a document
       description: |
@@ -4648,6 +4682,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '501':
+          description: This customer can't be verified through this endpoint. For an EU business, use `POST /customers/{customerId}/kyc-link` instead.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error501'
   /verifications:
     post:
       summary: Submit customer for verification
@@ -4758,6 +4798,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
+        '501':
+          description: This customer can't be verified through this endpoint. For an EU business, use `POST /customers/{customerId}/kyc-link` instead.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error501'
     get:
       summary: List verifications
       description: |
@@ -27353,7 +27399,7 @@ components:
               example: UMA-Q12345-REF
     SwiftAccountInfoBase:
       type: object
-      description: 'At least one of accountNumber or iban is always present: IBAN-only corridors (e.g. BR, GB) use iban, other corridors use accountNumber, and both appear when the bank exposes both identifiers for the same account.'
+      description: At least one of accountNumber or iban is always present. The bank's country decides which one is required; see the description of each field. Both appear when the bank exposes both identifiers for the same account. For an account in IN, the beneficiary's address must include line1, city, state and postalCode.
       required:
         - accountType
         - swiftCode
@@ -27386,13 +27432,13 @@ components:
           maxLength: 255
         accountNumber:
           type: string
-          description: The bank account number. Required for most corridors. Use iban instead for IBAN-only corridors (e.g. BR, GB).
+          description: The bank account number. Required for countries that do not require iban. Some countries that issue IBANs, such as EG and TN, still require accountNumber.
           example: '1234567890'
           minLength: 1
           maxLength: 34
         iban:
           type: string
-          description: The IBAN of the bank account. Required for IBAN-only corridors (e.g. BR, GB). Use accountNumber for all other corridors.
+          description: The IBAN of the bank account. Required when country is one of AE, AT, AZ, BE, BG, BH, BR, CH, CR, CY, CZ, DE, DK, DO, EE, ES, FI, FO, FR, GB, GE, GI, GL, GR, GT, HR, HU, IE, IL, IS, IT, JO, KW, KZ, LC, LI, LT, LU, LV, MC, MD, MR, MT, MU, NL, NO, PK, PL, PT, QA, RO, SA, SC, SE, SI, SK, TR, VG. Optional for all other countries.
           example: GB29NWBK60161331926819
           minLength: 15
           maxLength: 34

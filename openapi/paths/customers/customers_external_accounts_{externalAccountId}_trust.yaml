@@ -8,7 +8,7 @@ parameters:
 post:
   summary: Start trusting a beneficiary
   description: |
-    Begin trusting an external account (an EUR IBAN or a USDC address), which marks it as a known payee. Sends to a trusted payee still need per-transaction SCA. A trusted account can't be deleted until it's untrusted. Returns the `scaChallenge` to satisfy (when one is issued). Complete with `POST /customers/external-accounts/{externalAccountId}/trust/confirm`.
+    Begin trusting an external account (an EUR IBAN or a USDC or EURC address), which marks it as a known payee. Sends to a trusted payee still need per-transaction SCA. A trusted account can't be deleted until it's untrusted. Returns the `scaChallenge` to satisfy (when one is issued). Complete with `POST /customers/external-accounts/{externalAccountId}/trust/confirm`.
 
     This endpoint is only meaningful for customers in a region where SCA is required (e.g. EU). For customers outside SCA-regulated regions, this returns `409`.
   operationId: startBeneficiaryTrust
@@ -42,7 +42,11 @@ post:
           schema:
             $ref: ../../components/schemas/errors/Error404.yaml
     '409':
-      description: SCA is not required for this customer.
+      description: >-
+        SCA is not required for this customer, or another of the customer's
+        external accounts has the same destination and is already trusted, or
+        may be. Only one account can be trusted per destination. The error names
+        the other account; untrust it first to trust this one.
       content:
         application/json:
           schema:
