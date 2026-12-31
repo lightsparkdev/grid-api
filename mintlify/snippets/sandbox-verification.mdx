@@ -124,14 +124,17 @@ Fix-and-resubmit example — the standard integration loop on the default unregu
 
 <KybSandboxSuffixes />
 
-For direct API onboarding, `001` and `003` both require complete business information, business documents, and at least one beneficial owner before `POST /verifications` moves past `RESOLVE_ERRORS`. On an unregulated platform every suffix goes through that check first, so an incomplete `002` business reports its missing data before it rejects. For the hosted flow, see [Configuring customers](/payouts-and-b2b/onboarding/configuring-customers#hosted-kyc-and-kyb-link-flow).
+For direct API onboarding, `001` and `003` both require complete business information, business documents, and at least one beneficial owner before `POST /verifications` gets past the missing-data errors. On an unregulated platform with **Skip verification paperwork** off, every suffix goes through that check first, so an incomplete `002` business reports its missing data before it rejects. For the hosted flow, see [Configuring customers](/payouts-and-b2b/onboarding/configuring-customers#hosted-kyc-and-kyb-link-flow).
 
 ### Beneficial owner KYC
 
-When a business customer resolves terminally through its registration-number suffix, each of its beneficial owners is resolved at the same moment using the **last 3 characters** of the `lastName` in that owner's `personalInfo`:
+When `POST /verifications` resolves a business to `APPROVED` or `REJECTED`, each of its beneficial owners resolves at the same moment from the **last 3 characters** of the `lastName` in that owner's `personalInfo`:
 
 | Suffix | `kycStatus` | Behavior |
 |--------|------------|----------|
 | **001** | `PENDING` | KYC verification remains pending |
-| **002** | `REJECTED` | KYC verification is rejected |
+| **002** | `REJECTED` | KYC verification is rejected, and the business is rejected with it |
+| **003** | `UNVERIFIED` | KYC verification isn't completed |
 | **Any other** | `APPROVED` | KYC verification is approved |
+
+An owner's suffix has no effect when the business resolves at creation, because the business is already final before you add owners. To test a rejected owner with **Skip verification paperwork** on, give the business a `registrationNumber` ending in `003`, add an owner whose `lastName` ends in `002`, then submit. The business and the owner both resolve to `REJECTED`. A business ending in `001` stays `PENDING` whatever its owners' suffixes.
