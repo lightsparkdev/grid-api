@@ -343,7 +343,7 @@ While sandbox closely mimics production, there are some differences:
 
 - **Instant settlement**: All Bitcoin transfers complete instantly (success cases) or fail immediately (error cases), except timeout scenarios (005)
 - **Uses Regtest funds**: Spark bitcoin funds are regtest funds so that they're compatible with real regtest spark wallets.
-- **Simplified KYB**: KYB processes are simulated rather than reviewed for real. On an unregulated platform the result resolves after a complete packet is submitted; with **Skip verification paperwork** on, the suffix resolves the business at creation; on a regulated platform, a final suffix resolves on the first submission without packet validation
+- **Simplified KYB**: KYB processes are simulated rather than reviewed for real. On an unregulated platform the result resolves after a complete packet is submitted; with **Skip verification paperwork** on, the suffix resolves the business at creation; on a regulated platform where Grid runs KYB, a final suffix resolves on the first submission without packet validation. If your platform verifies its own customers, every business is `APPROVED` at creation and needs no submission
 - **Fixed exchange rates**: Currency conversion rates may not reflect real-time market rates
 
 <Warning>

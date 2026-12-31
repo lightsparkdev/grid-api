@@ -145,7 +145,7 @@ The response field is named `kycUrl` for both customer types; for a `BUSINESS` c
   - `POST /customers/{customerId}/verify-email`, then `POST /customers/{customerId}/verify-email/confirm` with `{ "code": "..." }`
   - `POST /customers/{customerId}/verify-phone`, then `POST /customers/{customerId}/verify-phone/confirm` with `{ "code": "..." }`
 
-  Re-POST the send endpoint to resend a code. Each channel moves `PENDING` → `VERIFIED`. (`verify-email`/`verify-phone` return `409` for a channel the provider doesn't require, and `400` for one that's already `VERIFIED`.)
+  Re-POST the send endpoint to resend a code. Each channel moves `PENDING` → `VERIFIED`. (`verify-email`/`verify-phone` return `409` for a channel that's already `VERIFIED` or that the provider doesn't require.)
 
   <Note>
   Generating the link before every present channel is `VERIFIED` returns `409`.

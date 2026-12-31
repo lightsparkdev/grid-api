@@ -10,7 +10,7 @@ If your platform is set up to verify its own customers, so Grid runs no KYB, eve
 |--------|----------------------|---------------------------------|
 | **001** | `PENDING` | `verificationStatus: IN_PROGRESS` — simulates a business waiting on review, and stays there. Through the hosted flow it's `PENDING_MANUAL_REVIEW` |
 | **002** | `REJECTED` | `verificationStatus: REJECTED` |
-| **003** | `UNVERIFIED` | `verificationStatus: RESOLVE_ERRORS` with a simulated `POOR_QUALITY_DOCUMENT` error — a correctable provider rejection. To clear it, change the `registrationNumber` suffix and resubmit |
+| **003** | `UNVERIFIED` | `verificationStatus: RESOLVE_ERRORS` with a simulated `POOR_QUALITY_DOCUMENT` error — a correctable provider rejection. To clear it, change the `registrationNumber` suffix and resubmit. If a beneficial owner's `lastName` ends in `002`, the business is `REJECTED` instead |
 | **Any other** | `APPROVED` | `verificationStatus: APPROVED` |
 
 <Warning>
