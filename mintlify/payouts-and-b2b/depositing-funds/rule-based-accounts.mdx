@@ -24,7 +24,7 @@ Rule-based accounts never hold a balance. Funds that land in one are always move
 
 - The account holder already has an internal account in the same currency. Funds go there when a sweep can't be completed and no refund destination applies.
 - The account holder is verified. For a platform-owned account, your platform's own customer record must be verified.
-- The sweep destination exists. It can be an external account or another internal account, but not another rule-based account.
+- The sweep destination exists. It can be an external account or another internal account, but not another rule-based account. For [EU customers](#eu-customers), it must be an external account.
 - Rule-based accounts are enabled for your platform. If `POST /internal-accounts` returns `403`, ask your Lightspark contact to enable them.
 
 ## Create a rule-based account
@@ -177,12 +177,12 @@ For customers in a region where Strong Customer Authentication (SCA) is required
 
 | Currency | What payers send to | Supported destinations |
 |----------|---------------------|------------------------|
-| `EUR` | A dedicated IBAN | A crypto external account owned by the account holder (for example, a USDC wallet), or the account holder's own `USDC`, `EURC` or `BTC` internal account |
-| `USDC` | A dedicated deposit address | An `EUR` external bank account owned by the account holder, or their own `EUR` internal account |
-| `EURC` | A dedicated deposit address on `ETHEREUM` or `SOLANA` | An `EUR` external bank account owned by the account holder, or their own `EUR` internal account |
-| `BTC` | A dedicated deposit address | An `EUR` external bank account owned by the account holder, or their own `EUR` internal account |
+| `EUR` | A dedicated IBAN | A `USDC` or `EURC` wallet external account owned by the account holder |
+| `USDC` | A dedicated deposit address | An `EUR` external bank account owned by the account holder |
+| `EURC` | A dedicated deposit address on `ETHEREUM` or `SOLANA` | An `EUR` external bank account owned by the account holder |
+| `BTC` | A dedicated deposit address | An `EUR` external bank account owned by the account holder |
 
-A same-currency destination isn't supported, and neither are `remittanceInformation` or `purposeOfPayment` on the sweep rule. A customer can hold up to 10 rule-based accounts.
+The destination must be an external account; a rule that sweeps to an internal account returns `400`. A same-currency destination isn't supported, and neither are `remittanceInformation` or `purposeOfPayment` on the sweep rule. A customer can hold up to 10 rule-based accounts.
 
 ### Authorize the account
 
@@ -193,8 +193,8 @@ The create request returns `202` with the account in `PENDING_AUTHORIZATION` and
   Make sure the customer has an active SCA login session. A missing session returns `409 SCA_SESSION_REQUIRED`.
 </Step>
 
-<Step title="Trust an external destination">
-  For an external destination, start beneficiary trust with `POST /customers/external-accounts/{externalAccountId}/trust`, then submit the customer's proof to `POST /customers/external-accounts/{externalAccountId}/trust/confirm`. Check that the response contains `trusted: true` before creating the account. An untrusted destination returns `409 BENEFICIARY_NOT_TRUSTED`.
+<Step title="Trust the destination">
+  Start beneficiary trust with `POST /customers/external-accounts/{externalAccountId}/trust`, then submit the customer's proof to `POST /customers/external-accounts/{externalAccountId}/trust/confirm`. Check that the response contains `trusted: true` before creating the account. An untrusted destination returns `409 BENEFICIARY_NOT_TRUSTED`.
 </Step>
 
 <Step title="Create the account">

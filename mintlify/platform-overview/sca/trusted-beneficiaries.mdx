@@ -1,7 +1,7 @@
 ---
 icon: "/images/icons/checkmark1.svg"
 title: "Trusted beneficiaries"
-description: "Mark an IBAN or USDC address as a known payee"
+description: "Mark an IBAN or a USDC or EURC address as a known payee"
 "og:image": "/images/og/pages/platform-overview/sca/trusted-beneficiaries.webp"
 ---
 
@@ -11,10 +11,10 @@ returns **`409`** for other customers.
 </Note>
 
 Trusting a beneficiary is a one-time, SCA-gated step that marks an external
-account as a known payee. You can trust an EUR IBAN or a USDC address. Sends to
+account as a known payee. You can trust an EUR IBAN or a USDC or EURC address. Sends to
 a trusted payee still need per-transaction SCA with `SMS_OTP` or `PASSKEY`, and a
 trusted account can't be deleted until it's untrusted. Trust is available to
-individual customers.
+individual and business customers.
 
 The beneficiary is identified end-to-end by its **`externalAccountId`** in the
 path, so there is no separate whitelist handle to track. All paths below are
