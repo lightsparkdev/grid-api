@@ -47,14 +47,6 @@ post:
         application/json:
           schema:
             $ref: ../../components/schemas/errors/Error409.yaml
-    '501':
-      description: >-
-        Not implemented. Returned for a business customer, which can't trust a
-        beneficiary yet.
-      content:
-        application/json:
-          schema:
-            $ref: ../../components/schemas/errors/Error501.yaml
     '500':
       description: Internal service error
       content:

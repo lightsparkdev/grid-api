@@ -2835,12 +2835,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error500'
-        '501':
-          description: Not implemented. Returned for a business customer, which can't trust a beneficiary yet.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error501'
   /customers/external-accounts/{externalAccountId}/trust/confirm:
     parameters:
       - name: externalAccountId
@@ -3537,7 +3531,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ExternalAccount'
         '400':
-          description: Bad request
+          description: Bad request - Invalid parameters. Also returned with `INVALID_INPUT` when the account is a crypto wallet whose currency and network cannot be paid out to in the customer's region.
           content:
             application/json:
               schema:
@@ -7223,6 +7217,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error404'
+        '409':
+          description: Conflict. Returned with `WALLET_NOT_PROVISIONED` when the customer has no provisioned wallet for this currency.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
         '500':
           description: Internal service error
           content:
@@ -7718,7 +7718,7 @@ paths:
         This endpoint is only for the sandbox environment and will fail for production platforms/keys.
         To fund a provisioned USDL Embedded Wallet, pass its internal account ID. The sandbox treasury sends regtest USDL on Spark before Grid credits the balance. An `amount` of 5000000 funds 5 USDL.
         ### Funding a rule-based account
-        Funding a `RULE_BASED` account triggers its sweep, exactly as a settled deposit does in production: the balance is swept to the rule's destination and the account is left at zero. A balance outside the corridor band moves to the account holder's own account in the same currency instead, and the transaction fails with `failureReason: SWEEP_AMOUNT_OUT_OF_RANGE` — fund a rule-based account with a very small amount to rehearse that path. Either way the rule-based account is left at zero; it never holds a balance.
+        Funding a `RULE_BASED` account triggers its sweep, exactly as a settled deposit does in production: the balance is swept to the rule's destination and the account is left at zero. A balance too small to cover the sweep's fees, or outside the corridor's range, moves to the account holder's own account in the same currency instead, and the transaction fails with `failureReason: SWEEP_AMOUNT_OUT_OF_RANGE` — fund a rule-based account with a very small amount to rehearse that path. Either way the rule-based account is left at zero; it never holds a balance.
         The sweep's transaction reports a placeholder ACH depositor as its `REALTIME_FUNDING` source and the funded account as its `ruleBasedAccountId`, matching what a production deposit reports.
         To simulate the information a depositor attaches to a payment, pass `remittanceInformation`. It appears on the swept transaction's `source` (see `remittanceInformation` in the request body for which field).
         `description` cannot be set when funding a rule-based account: the swept transaction's description comes from the account's sweep rule, exactly as it does for a production deposit. Sending it returns `400 INVALID_INPUT`.
@@ -8232,7 +8232,7 @@ paths:
 
         This endpoint is only meaningful for customers in a region where SCA is required (e.g. EU). For other customers, and for accounts with no pending challenge, this returns `409`.
 
-        In sandbox, the SMS code is always `123456`.
+        In sandbox, the SMS code is always `000000`.
       operationId: authorizeInternalAccount
       tags:
         - Internal Accounts
@@ -8310,7 +8310,7 @@ paths:
 
         Only meaningful for customers in a region where SCA is required (e.g. EU); a 409 is returned otherwise. `TOTP` and `PASSKEY` challenges cannot be re-sent and return 409.
 
-        In sandbox, the code is always `123456`.
+        In sandbox, the code is always `000000`.
       operationId: resendInternalAccountScaCode
       tags:
         - Internal Accounts
@@ -16992,7 +16992,7 @@ paths:
 
         The decisioning outcome is controlled by the last three characters of `merchant.descriptor`:
 
-        | Suffix | Outcome | | ------ | ------- | | `002`  | Declined, `cardDeclinedReason: INSUFFICIENT_FUNDS`, as production declines an authorization the funding source cannot cover | | `003`  | Declined, `cardDeclinedReason: CARD_NOT_ACTIVE`. Use against a `FROZEN` card to verify it refuses authorizations | | `005`  | Delayed pull (~30s) — exercises the `PENDING → CONFIRMED` path | | `006`  | Pull succeeds but the confirmation event reports `FAILED` — exercises the high-urgency `EXCEPTION` alert | | any other | Approved |
+        | Suffix | Outcome | | ------ | ------- | | `002`  | Declined, `cardDeclinedReason: INSUFFICIENT_FUNDS`, as production declines an authorization the funding source cannot cover | | `003`  | Declined, `cardDeclinedReason: CARD_NOT_ACTIVE`. Use against a `FROZEN` card to verify it refuses authorizations | | `005`  | Delayed pull (~30s) — exercises the `PENDING → CONFIRMED` path | | `006`  | Pull succeeds but the confirmation event reports `FAILED` — exercises the high-urgency `EXCEPTION` alert | | `007`  | Declined, `cardDeclinedReason: BLOCKED`, as production declines an authorization assessed as high risk | | any other | Approved |
 
         `merchant.descriptor` must be 1–25 characters — the width of the card network's acceptor-name field. A longer one is rejected with `400` `INVALID_INPUT`.
 
@@ -26949,7 +26949,7 @@ components:
       properties:
         accountId:
           type: string
-          description: Reference to the account that receives the swept funds. May be an external account or another internal account, but never a `RULE_BASED` internal account — that account's own rule would sweep the funds on again. The destination may be denominated in a different currency, in which case the sweep is converted at the prevailing rate.
+          description: Reference to the account that receives the swept funds. May be an external account or another internal account, but never a `RULE_BASED` internal account — that account's own rule would sweep the funds on again. The destination may be denominated in a different currency, in which case the sweep is converted at the prevailing rate. For customers in a region where Strong Customer Authentication is required (the EU), it must be one of the customer's own external accounts.
           example: ExternalAccount:e85dcbd6-dced-4ec4-b756-3c3a9ea3d965
         paymentRail:
           description: The payment rail to use when sweeping to an external account. Must be one of the rails supported by the destination account. If omitted, a rail is selected automatically for each sweep. Not accepted when the destination is an internal account, which settles without a payment rail.
@@ -37502,7 +37502,7 @@ components:
         - TRY_AGAIN_LATER
       description: |-
         Reason for failure of an incoming transaction. This is used to provide more context on why a transaction failed. If the transaction is not in a failed state, this field is omitted. COMPLIANCE_REJECTED means compliance blocked the incoming funds. COLLECTION_FAILED means an inbound bank-rail collection deposit (e.g. a SWIFT wire) failed after arrival and did not credit — most commonly a compliance-screening rejection or an unresolved request for information, on either the collection provider's side or Grid's. Failed collections are returned to the sender per the collection provider's process.
-        A payment that settled into a rule-based account but could not be swept to the destination of the account's rule fails with one of the `SWEEP_*` reasons. A rule-based account never holds a balance, so the funds are moved to the account holder's own account in the same currency. SWEEP_AMOUNT_OUT_OF_RANGE means the amount was outside the band the corridor to the destination can carry — the rule's minimumAmount and maximumAmount give the current band — and SWEEP_QUOTE_FAILED that Grid could not price it. A sweep that was priced and then failed on the way to settlement reports QUOTE_EXECUTION_FAILED, the same as any other payment.
+        A payment that settled into a rule-based account but could not be swept to the destination of the account's rule fails with one of the `SWEEP_*` reasons. A rule-based account never holds a balance, so the funds are moved to the account holder's own account in the same currency. SWEEP_AMOUNT_OUT_OF_RANGE means the amount was too small to cover the sweep's fees, or outside the range the corridor to the destination can carry — the rule's minimumAmount and maximumAmount, when present, give that range — and SWEEP_QUOTE_FAILED that Grid could not price it. A sweep that was priced and then failed on the way to settlement reports QUOTE_EXECUTION_FAILED, the same as any other payment.
         A card-funded payment into the customer's own account that the card issuer declined fails with the same reason as its quote's `failureReason`: INSUFFICIENT_FUNDS, CARD_DECLINED, AUTHENTICATION_FAILED, CARD_NOT_SUPPORTED, LIMIT_EXCEEDED or TRY_AGAIN_LATER. This list may grow: treat a value you do not recognize as a generic failure.
     IncomingTransaction:
       title: Incoming Transaction
@@ -37658,7 +37658,7 @@ components:
         | `COMPLIANCE_REJECTED` | The payout partner rejected the recipient on compliance grounds — sanctions, watchlist, or KYC/AML screening |
         | `LIGHTNING_PAYMENT_FAILED` | Deprecated — superseded by `QUOTE_EXECUTION_FAILED`. The Lightning settlement leg failed |
         | `COUNTERPARTY_POST_TX_FAILED` | Deprecated — coarse fallback retained for historical transactions when no granular payout reason is available |
-        | `SWEEP_AMOUNT_OUT_OF_RANGE` | The amount was outside the range the corridor to the rule's destination can carry — below its minimum or above its maximum. The rule's `minimumAmount` and `maximumAmount` give the current band |
+        | `SWEEP_AMOUNT_OUT_OF_RANGE` | The amount was too small to cover the sweep's fees, or outside the range the corridor to the rule's destination can carry. The rule's `minimumAmount` and `maximumAmount`, when present, give the corridor's current range |
         | `CANCELED` | The transaction was cancelled before its bank transfer settled, at the platform's request through `POST /transactions/{transactionId}/cancel` or by Lightspark support at the platform's request. A refund of any amount already debited starts automatically |
         | `SWEEP_QUOTE_FAILED` | Grid could not price the sweep to the rule's destination. A sweep that was priced and then failed on the way to settlement reports `QUOTE_EXECUTION_FAILED`, the same as any other payout |
         | `INSUFFICIENT_FUNDS` | Card-funded payment: the card's account did not have enough funds for the charge |
