@@ -1,0 +1,108 @@
+parameters:
+  - name: transactionId
+    in: path
+    description: The id of the card transaction.
+    required: true
+    schema:
+      type: string
+    example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+  - name: claimId
+    in: path
+    description: The id of the dispute claim.
+    required: true
+    schema:
+      type: string
+    example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+post:
+  summary: Upload a document to a dispute claim
+  description: |
+    Upload a file as evidence for a dispute claim, before or after the claim is submitted. The request must use multipart/form-data with the file in the `file` field.
+
+    To send a document the card service asked for, put the `id` of the entry in the claim's `requirements` in `requirementId`. Leave it out to send extra evidence. Requirements appear once every question is answered. A requirement can hold several documents, for example one photo per page.
+
+    The card service checks the file after it arrives. The result is in the claim's `documents`, and Grid sends a `CARD_DISPUTE_CLAIM.UPDATED` webhook when it is accepted or rejected. An accepted document can still turn out not to be enough. The requirement then returns to `AWAITING_DOCUMENT`; upload another document for it.
+  operationId: uploadCardDisputeClaimDocument
+  tags:
+    - Cards
+  security:
+    - BasicAuth: []
+  parameters:
+    - name: Idempotency-Key
+      in: header
+      description: >
+        A unique identifier for the request, up to 255 characters. A retry
+        carrying the same key returns the document the first request uploaded
+        and uploads nothing more. A retry sent while the first is still
+        running gets `409` with `OPERATION_IN_PROGRESS`. Reusing a key for a
+        different upload gets `409` with `CONFLICT`. Without a key, sending
+        the same file again adds a second document.
+      required: false
+      schema:
+        type: string
+        maxLength: 255
+        example: 550e8400-e29b-41d4-a716-446655440000
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          $ref: ../../components/schemas/cards/CardDisputeClaimEvidenceDocumentUploadRequest.yaml
+  responses:
+    '201':
+      description: The document was uploaded.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/cards/CardDisputeClaimEvidenceDocument.yaml
+    '400':
+      description: >-
+        The request is invalid, for example a malformed id, a file type or size
+        the card service does not accept, or a `requirementId` that is not one
+        of the claim's `requirements`.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error400.yaml
+    '401':
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error401.yaml
+    '403':
+      description: The API token cannot file disputes, or filing is not enabled for the platform.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error403.yaml
+    '404':
+      description: Transaction or claim not found
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error404.yaml
+    '409':
+      description: >-
+        `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support
+        opened, `CARD_DISPUTE_CLAIM_SUBMITTED` for a claim that was withdrawn,
+        `OPERATION_IN_PROGRESS` while an upload with the same
+        `Idempotency-Key` is running, or `CONFLICT` when the key was used for a
+        different upload or the card service refused the document.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error409.yaml
+    '500':
+      description: Internal service error
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error500.yaml
+    '503':
+      description: >-
+        `SERVICE_UNAVAILABLE`: the card service could not be reached, so the
+        file may not have been received. Retry the request.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/errors/Error503.yaml

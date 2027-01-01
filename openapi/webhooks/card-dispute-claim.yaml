@@ -1,6 +1,12 @@
 post:
   summary: Card dispute claim
-  description: 'Webhook that is called when Lightspark requests more information on a submitted dispute claim (`CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED`). The payload carries the full `CardDisputeClaim` resource. The new request is the entry in `data.informationRequests` whose `status` is `OPEN`.
+  description: 'Webhook that is called when a dispute claim changes. The payload carries the full `CardDisputeClaim` resource.
+
+
+    `CARD_DISPUTE_CLAIM.UPDATED` is sent when the claim''s questions are ready, when what the card service needs changes, when it accepts or rejects an uploaded document, and when the claim''s status becomes `SUBMITTED` or `WITHDRAWN`. Read `data.status` and `data.requirements` for what to do next: answer `data.questions` while the status is `NEEDS_ANSWERS`, submit the claim when it is `READY_TO_SUBMIT`, and upload a document for each requirement whose `status` is `AWAITING_DOCUMENT`, before or after the claim is submitted.
+
+
+    `CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED` is sent when Lightspark requests more information on a submitted claim. The new request is the entry in `data.informationRequests` whose `status` is `OPEN`.
 
 
     Put the request''s `message`, `questions` and `documentRequirements` to the cardholder. Send the answers with `POST .../information-requests/{informationRequestId}/answers` and the files with `POST .../information-requests/{informationRequestId}/documents`, then send the response with `POST .../information-requests/{informationRequestId}/submit`. When the request has a `dueAt`, submit the response before that time.
@@ -43,6 +49,52 @@ post:
         schema:
           $ref: ../components/schemas/webhooks/CardDisputeClaimWebhook.yaml
         examples:
+          documentNeeded:
+            summary: The card service needs a document for a submitted claim
+            value:
+              id: Webhook:019542f5-b3e7-1d02-0000-000000000061
+              type: CARD_DISPUTE_CLAIM.UPDATED
+              timestamp: '2026-11-02T15:00:02Z'
+              data:
+                id: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+                cardTransactionId: Transaction:019542f5-b3e7-1d02-0000-000000000100
+                status: SUBMITTED
+                filedBy: PLATFORM
+                disputeType: MERCHANT
+                reason: CANCELLED_RECURRING
+                questions:
+                - kind: QUESTION
+                  id: MerchantContacted
+                  text: Has the cardholder tried to resolve this with the merchant?
+                  answerType: SELECT
+                  required: true
+                  options:
+                  - value: 'Yes'
+                    label: 'Yes'
+                  - value: 'No'
+                    label: 'No'
+                  answer: 'Yes'
+                readyToSubmit: false
+                requirements:
+                - id: ProofOfCancellation
+                  kind: DOCUMENTS
+                  description: Proof that the recurring service was cancelled.
+                  status: AWAITING_DOCUMENT
+                  acceptedContentTypes:
+                  - application/pdf
+                  - image/jpeg
+                  - image/png
+                  maxSizeBytes: 10485760
+                documents:
+                - id: CardDisputeClaimDocument:019542f5-b3e7-1d02-0000-000000000500
+                  requirementId: ProofOfCancellation
+                  fileName: cancellation-email.pdf
+                  status: REJECTED
+                  failureReason: CORRUPT_FILE
+                disputeIds: []
+                submittedAt: '2026-10-30T10:00:00Z'
+                createdAt: '2026-10-29T15:05:00Z'
+                updatedAt: '2026-10-30T10:00:00Z'
           informationRequested:
             summary: Lightspark requested more information on a submitted claim
             value:

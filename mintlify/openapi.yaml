@@ -6761,6 +6761,100 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error503'
+  /transactions/{transactionId}/dispute-claims/{claimId}/documents:
+    parameters:
+      - name: transactionId
+        in: path
+        description: The id of the card transaction.
+        required: true
+        schema:
+          type: string
+        example: Transaction:019542f5-b3e7-1d02-0000-000000000100
+      - name: claimId
+        in: path
+        description: The id of the dispute claim.
+        required: true
+        schema:
+          type: string
+        example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+    post:
+      summary: Upload a document to a dispute claim
+      description: |
+        Upload a file as evidence for a dispute claim, before or after the claim is submitted. The request must use multipart/form-data with the file in the `file` field.
+
+        To send a document the card service asked for, put the `id` of the entry in the claim's `requirements` in `requirementId`. Leave it out to send extra evidence. Requirements appear once every question is answered. A requirement can hold several documents, for example one photo per page.
+
+        The card service checks the file after it arrives. The result is in the claim's `documents`, and Grid sends a `CARD_DISPUTE_CLAIM.UPDATED` webhook when it is accepted or rejected. An accepted document can still turn out not to be enough. The requirement then returns to `AWAITING_DOCUMENT`; upload another document for it.
+      operationId: uploadCardDisputeClaimDocument
+      tags:
+        - Cards
+      security:
+        - BasicAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: |
+            A unique identifier for the request, up to 255 characters. A retry carrying the same key returns the document the first request uploaded and uploads nothing more. A retry sent while the first is still running gets `409` with `OPERATION_IN_PROGRESS`. Reusing a key for a different upload gets `409` with `CONFLICT`. Without a key, sending the same file again adds a second document.
+          required: false
+          schema:
+            type: string
+            maxLength: 255
+            example: 550e8400-e29b-41d4-a716-446655440000
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CardDisputeClaimEvidenceDocumentUploadRequest'
+      responses:
+        '201':
+          description: The document was uploaded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDisputeClaimEvidenceDocument'
+        '400':
+          description: The request is invalid, for example a malformed id, a file type or size the card service does not accept, or a `requirementId` that is not one of the claim's `requirements`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error400'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error401'
+        '403':
+          description: The API token cannot file disputes, or filing is not enabled for the platform.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error403'
+        '404':
+          description: Transaction or claim not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error404'
+        '409':
+          description: '`CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, `CARD_DISPUTE_CLAIM_SUBMITTED` for a claim that was withdrawn, `OPERATION_IN_PROGRESS` while an upload with the same `Idempotency-Key` is running, or `CONFLICT` when the key was used for a different upload or the card service refused the document.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error409'
+        '500':
+          description: Internal service error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error500'
+        '503':
+          description: '`SERVICE_UNAVAILABLE`: the card service could not be reached, so the file may not have been received. Retry the request.'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error503'
   /transactions/{transactionId}/dispute-claims/{claimId}/submit:
     parameters:
       - name: transactionId
@@ -6779,7 +6873,10 @@ paths:
         example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
     post:
       summary: Submit a dispute claim
-      description: 'File the claim with the card network. Submitting a claim that is already submitted returns it unchanged and files nothing again. If a submit fails with `503`, submit again: Grid checks whether the first one reached the card network before sending another. The issuer opens a `CardDispute` afterwards; follow it through the claim''s `disputeIds`.'
+      description: |-
+        Submit the claim once every question is answered. Its status becomes `PROCESSING` until it is filed with the card network, then `SUBMITTED`. If what was reported does not qualify as a dispute, it becomes `WITHDRAWN` instead. Grid sends a `CARD_DISPUTE_CLAIM.UPDATED` webhook either way. Some claims are filed at once and return `SUBMITTED`, including every claim in sandbox.
+
+        Submitting a claim that is already submitted returns it unchanged and files nothing again. If a submit fails with `503`, submit again. The issuer opens a `CardDispute` after the claim is filed; follow it through the claim's `disputeIds`.
       operationId: submitCardDisputeClaim
       tags:
         - Cards
@@ -6827,7 +6924,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error404'
         '409':
-          description: '`CARD_DISPUTE_CLAIM_NOT_READY` while questions or requirements are outstanding, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, `CARD_DISPUTE_CLAIM_SUBMITTED` for a withdrawn claim, an eligibility code (`NOT_SETTLED`, `REFUNDED`, `PAST_NETWORK_WINDOW`, `CARD_SERVICE_UNSUPPORTED`) when the charge changed since the claim opened, `OPERATION_IN_PROGRESS`, or `CONFLICT` for a key used for another action, or when the card service refused the submission.'
+          description: '`CARD_DISPUTE_CLAIM_NOT_READY` while required questions are unanswered, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim Lightspark support opened, `CARD_DISPUTE_CLAIM_SUBMITTED` for a withdrawn claim, an eligibility code (`NOT_SETTLED`, `REFUNDED`, `PAST_NETWORK_WINDOW`, `CARD_SERVICE_UNSUPPORTED`) when the charge changed since the claim opened, `OPERATION_IN_PROGRESS`, or `CONFLICT` for a key used for another action, or when the card service refused the submission.'
           content:
             application/json:
               schema:
@@ -6862,7 +6959,7 @@ paths:
         example: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
     post:
       summary: Withdraw a dispute claim
-      description: Withdraw a claim that has not been submitted, for example when the cardholder resolves the charge with the merchant. A new claim can then be opened on the transaction. Withdrawing a claim that is already withdrawn returns it unchanged. A submitted claim cannot be withdrawn here; contact Lightspark support.
+      description: Withdraw a claim that has not been filed with the card network, for example when the cardholder resolves the charge with the merchant or recognizes it after all. A claim that is `PROCESSING` can still be withdrawn. A new claim can then be opened on the transaction. Withdrawing a claim that is already withdrawn returns it unchanged. A `SUBMITTED` claim cannot be withdrawn here; contact Lightspark support.
       operationId: withdrawCardDisputeClaim
       tags:
         - Cards
@@ -22531,7 +22628,11 @@ webhooks:
     post:
       summary: Card dispute claim
       description: |
-        Webhook that is called when Lightspark requests more information on a submitted dispute claim (`CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED`). The payload carries the full `CardDisputeClaim` resource. The new request is the entry in `data.informationRequests` whose `status` is `OPEN`.
+        Webhook that is called when a dispute claim changes. The payload carries the full `CardDisputeClaim` resource.
+
+        `CARD_DISPUTE_CLAIM.UPDATED` is sent when the claim's questions are ready, when what the card service needs changes, when it accepts or rejects an uploaded document, and when the claim's status becomes `SUBMITTED` or `WITHDRAWN`. Read `data.status` and `data.requirements` for what to do next: answer `data.questions` while the status is `NEEDS_ANSWERS`, submit the claim when it is `READY_TO_SUBMIT`, and upload a document for each requirement whose `status` is `AWAITING_DOCUMENT`, before or after the claim is submitted.
+
+        `CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED` is sent when Lightspark requests more information on a submitted claim. The new request is the entry in `data.informationRequests` whose `status` is `OPEN`.
 
         Put the request's `message`, `questions` and `documentRequirements` to the cardholder. Send the answers with `POST .../information-requests/{informationRequestId}/answers` and the files with `POST .../information-requests/{informationRequestId}/documents`, then send the response with `POST .../information-requests/{informationRequestId}/submit`. When the request has a `dueAt`, submit the response before that time.
 
@@ -22561,6 +22662,52 @@ webhooks:
             schema:
               $ref: '#/components/schemas/CardDisputeClaimWebhook'
             examples:
+              documentNeeded:
+                summary: The card service needs a document for a submitted claim
+                value:
+                  id: Webhook:019542f5-b3e7-1d02-0000-000000000061
+                  type: CARD_DISPUTE_CLAIM.UPDATED
+                  timestamp: '2026-11-02T15:00:02Z'
+                  data:
+                    id: CardDisputeClaim:019542f5-b3e7-1d02-0000-000000000300
+                    cardTransactionId: Transaction:019542f5-b3e7-1d02-0000-000000000100
+                    status: SUBMITTED
+                    filedBy: PLATFORM
+                    disputeType: MERCHANT
+                    reason: CANCELLED_RECURRING
+                    questions:
+                      - kind: QUESTION
+                        id: MerchantContacted
+                        text: Has the cardholder tried to resolve this with the merchant?
+                        answerType: SELECT
+                        required: true
+                        options:
+                          - value: 'Yes'
+                            label: 'Yes'
+                          - value: 'No'
+                            label: 'No'
+                        answer: 'Yes'
+                    readyToSubmit: false
+                    requirements:
+                      - id: ProofOfCancellation
+                        kind: DOCUMENTS
+                        description: Proof that the recurring service was cancelled.
+                        status: AWAITING_DOCUMENT
+                        acceptedContentTypes:
+                          - application/pdf
+                          - image/jpeg
+                          - image/png
+                        maxSizeBytes: 10485760
+                    documents:
+                      - id: CardDisputeClaimDocument:019542f5-b3e7-1d02-0000-000000000500
+                        requirementId: ProofOfCancellation
+                        fileName: cancellation-email.pdf
+                        status: REJECTED
+                        failureReason: CORRUPT_FILE
+                    disputeIds: []
+                    submittedAt: '2026-10-30T10:00:00Z'
+                    createdAt: '2026-10-29T15:05:00Z'
+                    updatedAt: '2026-10-30T10:00:00Z'
               informationRequested:
                 summary: Lightspark requested more information on a submitted claim
                 value:
@@ -39117,6 +39264,7 @@ components:
         - OPENING
         - NEEDS_ANSWERS
         - READY_TO_SUBMIT
+        - PROCESSING
         - SUBMITTED
         - WITHDRAWN
         - NEEDS_REVIEW
@@ -39125,11 +39273,12 @@ components:
 
         | Status | Meaning |
         |--------|---------|
-        | `OPENING` | The card service is still setting the claim up. Poll the claim. |
+        | `OPENING` | The card service is still setting the claim up. Grid sends a `CARD_DISPUTE_CLAIM.UPDATED` webhook when its questions are ready. |
         | `NEEDS_ANSWERS` | Required questions are unanswered. Answer them with `POST .../answers`. |
-        | `READY_TO_SUBMIT` | Every question is answered and the card service has the answers. Submit the claim. |
-        | `SUBMITTED` | The claim was filed with the card network. Follow it through `disputeIds`, and respond to any `OPEN` request in `informationRequests`. |
-        | `WITHDRAWN` | The claim was withdrawn before it was submitted. A new claim can be opened on the transaction. |
+        | `READY_TO_SUBMIT` | Every question is answered and the card service has the answers. Submit the claim, even if `requirements` still lists a document. |
+        | `PROCESSING` | The claim was submitted and has not been filed with the card network yet. The answers can no longer change. Documents can still be uploaded, and the claim can still be withdrawn. Some claims skip this status, including every claim in sandbox. |
+        | `SUBMITTED` | The claim was filed with the card network. Follow it through `disputeIds`, upload any document `requirements` asks for, and respond to any `OPEN` request in `informationRequests`. |
+        | `WITHDRAWN` | The claim was withdrawn before it was filed with the card network, by the platform or because what was reported does not qualify as a dispute. A new claim can be opened on the transaction. |
         | `NEEDS_REVIEW` | Lightspark must look at the claim before it can go further. Contact Lightspark support. |
       example: NEEDS_ANSWERS
     CardDisputeClaimFiler:
@@ -39247,22 +39396,110 @@ components:
           type: string
           description: The answer given so far, in the form it was sent.
           example: 'No'
+    CardDisputeClaimRequirementStatus:
+      type: string
+      enum:
+        - AWAITING_DOCUMENT
+        - IN_REVIEW
+      description: |
+        Where a document requirement stands.
+
+        | Status | Meaning |
+        |--------|---------|
+        | `AWAITING_DOCUMENT` | A document is needed. A requirement returns to this status when the documents sent so far were not enough. |
+        | `IN_REVIEW` | A document was accepted and is being reviewed. Nothing is needed for now. |
+      example: AWAITING_DOCUMENT
     CardDisputeClaimRequirement:
       title: Card Dispute Claim Requirement
       type: object
       required:
         - kind
         - description
-      description: Something the card service still needs before the claim can be submitted, beyond the answers. Lightspark collects documents; contact Lightspark support with the claim `id`.
+      description: Something the card service still needs for the claim, beyond the answers. A document does not stop the claim from being submitted, but the card service needs it to finish investigating. Upload it with `POST .../dispute-claims/{claimId}/documents`, before or after the claim is submitted.
       properties:
+        id:
+          type: string
+          description: The key to upload the document under. Absent when the card service has not said which document it needs.
+          example: ProofOfCancellation
         kind:
           type: string
           description: The card service's name for what it needs.
-          example: DOCUMENT
+          example: DOCUMENTS
         description:
           type: string
           description: What is needed, in words.
           example: A copy of the cardholder's correspondence with the merchant.
+        status:
+          $ref: '#/components/schemas/CardDisputeClaimRequirementStatus'
+        templateUrl:
+          type: string
+          description: A form for the cardholder to download, fill in and upload, when the card service has one for this requirement.
+          example: https://example.com/statement-of-dispute.pdf
+        acceptedContentTypes:
+          type: array
+          description: The file types accepted for this requirement. They differ by requirement, so check them before asking the cardholder for a file.
+          items:
+            type: string
+          example:
+            - application/pdf
+            - image/jpeg
+            - image/png
+        maxSizeBytes:
+          type: integer
+          description: The largest file accepted for this requirement, in bytes.
+          example: 10485760
+    CardDisputeClaimEvidenceDocumentStatus:
+      type: string
+      enum:
+        - PENDING
+        - VALIDATING
+        - ACCEPTED
+        - REJECTED
+      description: |
+        Where an uploaded document stands.
+
+        | Status | Meaning |
+        |--------|---------|
+        | `PENDING` | The card service has not received the file. An upload that failed part-way leaves its document here; upload the file again. |
+        | `VALIDATING` | The file arrived and is being checked. |
+        | `ACCEPTED` | The file passed the check. |
+        | `REJECTED` | The file failed the check. See `failureReason`, then upload a replacement. |
+      example: ACCEPTED
+    CardDisputeClaimEvidenceDocumentFailureReason:
+      type: string
+      enum:
+        - FILE_TOO_LARGE
+        - INVALID_MIME_TYPE
+        - FILE_EMPTY
+        - CORRUPT_FILE
+        - OTHER
+      description: Why the card service rejected a document.
+      example: CORRUPT_FILE
+    CardDisputeClaimEvidenceDocument:
+      title: Card Dispute Claim Evidence Document
+      type: object
+      required:
+        - id
+        - fileName
+      description: A file uploaded to a dispute claim with `POST .../dispute-claims/{claimId}/documents`. Documents cannot be changed or deleted; upload another one instead.
+      properties:
+        id:
+          type: string
+          description: System-generated unique document identifier.
+          readOnly: true
+          example: CardDisputeClaimDocument:019542f5-b3e7-1d02-0000-000000000500
+        requirementId:
+          type: string
+          description: The `id` of the requirement the file was uploaded for. Absent for a file sent without one.
+          example: ProofOfCancellation
+        fileName:
+          type: string
+          description: The file name sent with the upload.
+          example: cancellation-email.pdf
+        status:
+          $ref: '#/components/schemas/CardDisputeClaimEvidenceDocumentStatus'
+        failureReason:
+          $ref: '#/components/schemas/CardDisputeClaimEvidenceDocumentFailureReason'
     CardDisputeClaimWarning:
       type: string
       enum:
@@ -39457,13 +39694,18 @@ components:
             $ref: '#/components/schemas/CardDisputeClaimQuestion'
         readyToSubmit:
           type: boolean
-          description: Whether `POST .../submit` would file the claim now. Always `false` once the claim is submitted or withdrawn.
+          description: Whether `POST .../submit` would accept the claim now. Always `false` once the claim is submitted or withdrawn.
           example: false
         requirements:
           type: array
-          description: What the card service still needs besides the answers.
+          description: What the card service still needs besides the answers, before and after the claim is submitted.
           items:
             $ref: '#/components/schemas/CardDisputeClaimRequirement'
+        documents:
+          type: array
+          description: The files uploaded to the claim, including rejected ones. Absent while the claim is opening, after it is withdrawn, and when the card service could not be read.
+          items:
+            $ref: '#/components/schemas/CardDisputeClaimEvidenceDocument'
         warnings:
           type: array
           description: Facts about the charge that do not stop the claim.
@@ -39483,7 +39725,7 @@ components:
         submittedAt:
           type: string
           format: date-time
-          description: When the claim was submitted.
+          description: When the claim was filed with the card network. Absent while it is `PROCESSING`.
           example: '2026-10-30T10:00:00Z'
         createdAt:
           type: string
@@ -39570,6 +39812,20 @@ components:
           type: string
           description: The IANA time zone the cardholder gave dates in. Defaults to `UTC`.
           example: America/New_York
+    CardDisputeClaimEvidenceDocumentUploadRequest:
+      title: Card Dispute Claim Evidence Document Upload Request
+      type: object
+      required:
+        - file
+      properties:
+        file:
+          type: string
+          format: binary
+          description: The document file. The accepted types and size differ by requirement; see the requirement's `acceptedContentTypes` and `maxSizeBytes`. Grid matches on the `Content-Type` of the multipart part, not the file extension. No file can be larger than 10 MB.
+        requirementId:
+          type: string
+          description: The `id` of the requirement the file is for, from the claim's `requirements`. Leave it out to send extra evidence that no requirement asks for.
+          example: ProofOfCancellation
     CardDisputeClaimInformationRequestAnswersRequest:
       title: Card Dispute Claim Information Request Answers Request
       type: object
@@ -48303,6 +48559,7 @@ components:
         - CARD_DISPUTE.PROVISIONAL_CREDIT_GRANTED
         - CARD_DISPUTE.PROVISIONAL_CREDIT_REVERSED
         - CARD_DISPUTE.CLOSED
+        - CARD_DISPUTE_CLAIM.UPDATED
         - CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED
         - WALLET_OPERATION.COMPLETED
         - WALLET_OPERATION.FAILED
@@ -48763,6 +49020,7 @@ components:
     CardDisputeClaimWebhookEventType:
       type: string
       enum:
+        - CARD_DISPUTE_CLAIM.UPDATED
         - CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED
     CardDisputeClaimWebhook:
       allOf:

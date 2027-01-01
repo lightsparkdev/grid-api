@@ -42,14 +42,24 @@ properties:
   readyToSubmit:
     type: boolean
     description: >-
-      Whether `POST .../submit` would file the claim now. Always `false` once
+      Whether `POST .../submit` would accept the claim now. Always `false` once
       the claim is submitted or withdrawn.
     example: false
   requirements:
     type: array
-    description: What the card service still needs besides the answers.
+    description: >-
+      What the card service still needs besides the answers, before and after
+      the claim is submitted.
     items:
       $ref: ./CardDisputeClaimRequirement.yaml
+  documents:
+    type: array
+    description: >-
+      The files uploaded to the claim, including rejected ones. Absent while
+      the claim is opening, after it is withdrawn, and when the card service
+      could not be read.
+    items:
+      $ref: ./CardDisputeClaimEvidenceDocument.yaml
   warnings:
     type: array
     description: Facts about the charge that do not stop the claim.
@@ -75,7 +85,9 @@ properties:
   submittedAt:
     type: string
     format: date-time
-    description: When the claim was submitted.
+    description: >-
+      When the claim was filed with the card network. Absent while it is
+      `PROCESSING`.
     example: '2026-10-30T10:00:00Z'
   createdAt:
     type: string

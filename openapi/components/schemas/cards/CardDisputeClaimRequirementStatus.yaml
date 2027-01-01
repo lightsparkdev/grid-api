@@ -1,0 +1,12 @@
+type: string
+enum:
+  - AWAITING_DOCUMENT
+  - IN_REVIEW
+description: |
+  Where a document requirement stands.
+
+  | Status | Meaning |
+  |--------|---------|
+  | `AWAITING_DOCUMENT` | A document is needed. A requirement returns to this status when the documents sent so far were not enough. |
+  | `IN_REVIEW` | A document was accepted and is being reviewed. Nothing is needed for now. |
+example: AWAITING_DOCUMENT

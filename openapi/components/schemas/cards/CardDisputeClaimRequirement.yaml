@@ -4,15 +4,46 @@ required:
   - kind
   - description
 description: >-
-  Something the card service still needs before the claim can be submitted,
-  beyond the answers. Lightspark collects documents; contact Lightspark
-  support with the claim `id`.
+  Something the card service still needs for the claim, beyond the answers. A
+  document does not stop the claim from being submitted, but the card service
+  needs it to finish investigating. Upload it with
+  `POST .../dispute-claims/{claimId}/documents`, before or after the claim is
+  submitted.
 properties:
+  id:
+    type: string
+    description: >-
+      The key to upload the document under. Absent when the card service has not
+      said which document it needs.
+    example: ProofOfCancellation
   kind:
     type: string
     description: The card service's name for what it needs.
-    example: DOCUMENT
+    example: DOCUMENTS
   description:
     type: string
     description: What is needed, in words.
     example: A copy of the cardholder's correspondence with the merchant.
+  status:
+    $ref: ./CardDisputeClaimRequirementStatus.yaml
+  templateUrl:
+    type: string
+    description: >-
+      A form for the cardholder to download, fill in and upload, when the card
+      service has one for this requirement.
+    example: https://example.com/statement-of-dispute.pdf
+  acceptedContentTypes:
+    type: array
+    description: >-
+      The file types accepted for this requirement. They differ by requirement,
+      so check them before asking the cardholder for a file.
+    items:
+      type: string
+    example:
+      - application/pdf
+      - image/jpeg
+      - image/png
+  maxSizeBytes:
+    type: integer
+    description: The largest file accepted for this requirement, in bytes.
+    example: 10485760

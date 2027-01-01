@@ -1,0 +1,9 @@
+type: string
+enum:
+  - FILE_TOO_LARGE
+  - INVALID_MIME_TYPE
+  - FILE_EMPTY
+  - CORRUPT_FILE
+  - OTHER
+description: Why the card service rejected a document.
+example: CORRUPT_FILE

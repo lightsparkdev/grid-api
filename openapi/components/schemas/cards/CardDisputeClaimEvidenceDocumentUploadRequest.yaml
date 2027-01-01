@@ -1,0 +1,20 @@
+title: Card Dispute Claim Evidence Document Upload Request
+type: object
+required:
+  - file
+properties:
+  file:
+    type: string
+    format: binary
+    description: >-
+      The document file. The accepted types and size differ by requirement; see
+      the requirement's `acceptedContentTypes` and `maxSizeBytes`. Grid matches
+      on the `Content-Type` of the multipart part, not the file extension. No
+      file can be larger than 10 MB.
+  requirementId:
+    type: string
+    description: >-
+      The `id` of the requirement the file is for, from the claim's
+      `requirements`. Leave it out to send extra evidence that no requirement
+      asks for.
+    example: ProofOfCancellation

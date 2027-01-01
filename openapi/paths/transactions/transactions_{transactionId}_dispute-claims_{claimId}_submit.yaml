@@ -16,11 +16,18 @@ parameters:
 post:
   summary: Submit a dispute claim
   description: >-
-    File the claim with the card network. Submitting a claim that is already
-    submitted returns it unchanged and files nothing again. If a submit fails
-    with `503`, submit again: Grid checks whether the first one reached the
-    card network before sending another. The issuer opens a `CardDispute`
-    afterwards; follow it through the claim's `disputeIds`.
+    Submit the claim once every question is answered. Its status becomes
+    `PROCESSING` until it is filed with the card network, then `SUBMITTED`. If
+    what was reported does not qualify as a dispute, it becomes `WITHDRAWN`
+    instead. Grid sends a `CARD_DISPUTE_CLAIM.UPDATED` webhook either way. Some
+    claims are filed at once and return `SUBMITTED`, including every claim in
+    sandbox.
+
+
+    Submitting a claim that is already submitted returns it unchanged and files
+    nothing again. If a submit fails with `503`, submit again. The issuer opens
+    a `CardDispute` after the claim is filed; follow it through the claim's
+    `disputeIds`.
   operationId: submitCardDisputeClaim
   tags:
     - Cards
@@ -72,8 +79,8 @@ post:
             $ref: ../../components/schemas/errors/Error404.yaml
     '409':
       description: >-
-        `CARD_DISPUTE_CLAIM_NOT_READY` while questions or requirements are
-        outstanding, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim
+        `CARD_DISPUTE_CLAIM_NOT_READY` while required questions are
+        unanswered, `CARD_DISPUTE_CLAIM_NOT_PLATFORM_FILED` for a claim
         Lightspark support opened, `CARD_DISPUTE_CLAIM_SUBMITTED` for a
         withdrawn claim, an eligibility code (`NOT_SETTLED`, `REFUNDED`,
         `PAST_NETWORK_WINDOW`, `CARD_SERVICE_UNSUPPORTED`) when the charge
