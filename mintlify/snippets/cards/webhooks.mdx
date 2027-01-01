@@ -20,6 +20,7 @@ retry behavior are identical to the rest of Grid — see
 | `CARD_DISPUTE.PROVISIONAL_CREDIT_GRANTED` | A provisional credit is granted to the cardholder on an open dispute. |
 | `CARD_DISPUTE.PROVISIONAL_CREDIT_REVERSED` | A provisional credit is reversed. |
 | `CARD_DISPUTE.CLOSED` | The dispute closes. The payload carries `disposition`. |
+| `CARD_DISPUTE_CLAIM.UPDATED` | A dispute claim's questions are ready, what the card service needs changes, a document is accepted or rejected, or the claim becomes `SUBMITTED` or `WITHDRAWN`. |
 | `CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED` | Lightspark requests more information on a submitted dispute claim. |
 
 All of them carry the standard envelope:
@@ -193,11 +194,17 @@ for the underlying event model.
 ## Disputes
 
 A `CARD_DISPUTE.*` delivery carries the whole post-change `CardDispute`
-resource, the same shape `GET /card-disputes/{disputeId}` returns. A
-`CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED` delivery carries the whole
-`CardDisputeClaim`, and the new request is the entry in
-`data.informationRequests` whose `status` is `OPEN`. For how to respond,
-see [Disputes](/cards/transactions/disputes#respond-to-an-information-request).
+resource, the same shape `GET /card-disputes/{disputeId}` returns.
+
+A `CARD_DISPUTE_CLAIM.*` delivery carries the whole `CardDisputeClaim`. Grid
+also sends `CARD_DISPUTE_CLAIM.UPDATED` for claims Lightspark support opened.
+For what to do in each `status`, see
+[Claim status](/cards/transactions/disputes#claim-status).
+
+In a `CARD_DISPUTE_CLAIM.INFORMATION_REQUESTED` delivery, the new request is
+the entry in `data.informationRequests` whose `status` is `OPEN`. For how to
+respond, see
+[Respond to an information request](/cards/transactions/disputes#respond-to-an-information-request).
 
 ## Idempotency & retries
 
