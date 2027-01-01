@@ -9,6 +9,7 @@ allOf:
       reference:
         type: string
         description: >-
-          Unique reference code that must be included with the payment to properly
-          credit it
+          Identifies the payment, so you can find its transaction in the Grid
+          dashboard. The payer doesn't need to include it, because the CLABE is
+          unique to the quote.
         example: UMA-Q12345-REF
