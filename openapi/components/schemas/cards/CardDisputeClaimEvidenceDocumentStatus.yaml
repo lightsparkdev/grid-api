@@ -1,0 +1,16 @@
+type: string
+enum:
+  - PENDING
+  - VALIDATING
+  - ACCEPTED
+  - REJECTED
+description: |
+  Where an uploaded document stands.
+
+  | Status | Meaning |
+  |--------|---------|
+  | `PENDING` | The card service has not received the file. An upload that failed part-way leaves its document here; upload the file again. |
+  | `VALIDATING` | The file arrived and is being checked. |
+  | `ACCEPTED` | The file passed the check. |
+  | `REJECTED` | The file failed the check. See `failureReason`, then upload a replacement. |
+example: ACCEPTED

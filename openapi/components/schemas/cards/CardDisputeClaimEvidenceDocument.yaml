@@ -1,0 +1,29 @@
+title: Card Dispute Claim Evidence Document
+type: object
+required:
+  - id
+  - fileName
+description: >-
+  A file uploaded to a dispute claim with
+  `POST .../dispute-claims/{claimId}/documents`. Documents cannot be changed or
+  deleted; upload another one instead.
+properties:
+  id:
+    type: string
+    description: System-generated unique document identifier.
+    readOnly: true
+    example: CardDisputeClaimDocument:019542f5-b3e7-1d02-0000-000000000500
+  requirementId:
+    type: string
+    description: >-
+      The `id` of the requirement the file was uploaded for. Absent for a file
+      sent without one.
+    example: ProofOfCancellation
+  fileName:
+    type: string
+    description: The file name sent with the upload.
+    example: cancellation-email.pdf
+  status:
+    $ref: ./CardDisputeClaimEvidenceDocumentStatus.yaml
+  failureReason:
+    $ref: ./CardDisputeClaimEvidenceDocumentFailureReason.yaml

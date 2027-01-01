@@ -334,6 +334,8 @@ paths:
     $ref: paths/transactions/transactions_{transactionId}_dispute-claims_{claimId}.yaml
   /transactions/{transactionId}/dispute-claims/{claimId}/answers:
     $ref: paths/transactions/transactions_{transactionId}_dispute-claims_{claimId}_answers.yaml
+  /transactions/{transactionId}/dispute-claims/{claimId}/documents:
+    $ref: paths/transactions/transactions_{transactionId}_dispute-claims_{claimId}_documents.yaml
   /transactions/{transactionId}/dispute-claims/{claimId}/submit:
     $ref: paths/transactions/transactions_{transactionId}_dispute-claims_{claimId}_submit.yaml
   /transactions/{transactionId}/dispute-claims/{claimId}/withdraw:

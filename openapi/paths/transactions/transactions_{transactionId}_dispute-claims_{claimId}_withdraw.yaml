@@ -16,11 +16,12 @@ parameters:
 post:
   summary: Withdraw a dispute claim
   description: >-
-    Withdraw a claim that has not been submitted, for example when the
-    cardholder resolves the charge with the merchant. A new claim can then be
-    opened on the transaction. Withdrawing a claim that is already withdrawn
-    returns it unchanged. A submitted claim cannot be withdrawn here; contact
-    Lightspark support.
+    Withdraw a claim that has not been filed with the card network, for example
+    when the cardholder resolves the charge with the merchant or recognizes it
+    after all. A claim that is `PROCESSING` can still be withdrawn. A new claim
+    can then be opened on the transaction. Withdrawing a claim that is already
+    withdrawn returns it unchanged. A `SUBMITTED` claim cannot be withdrawn
+    here; contact Lightspark support.
   operationId: withdrawCardDisputeClaim
   tags:
     - Cards
