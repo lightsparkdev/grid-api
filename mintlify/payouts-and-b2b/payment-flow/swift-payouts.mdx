@@ -100,6 +100,10 @@ curl -X POST 'https://api.lightspark.com/grid/2025-10-13/customers/external-acco
 | `iban` | One of the two | The IBAN. Required in countries that use IBAN. An `accountNumber` alone is rejected there |
 | `beneficiary` | Yes | The account holder. A `BUSINESS` beneficiary uses `legalName` instead of `fullName` |
 
+<Note>
+  For accounts in India (`country` is `IN`), the beneficiary's address must include `line1`, `city`, `state`, and `postalCode`.
+</Note>
+
 </Step>
 
 <Step title="Create a quote">

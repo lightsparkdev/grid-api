@@ -16,6 +16,11 @@ a trusted payee still need per-transaction SCA with `SMS_OTP` or `PASSKEY`, and 
 trusted account can't be deleted until it's untrusted. Trust is available to
 individual and business customers.
 
+Only one account can be trusted per destination. If another of the customer's
+external accounts has the same destination and is already trusted (or trust is
+in progress), starting a trust returns **`409`**. The error names the other
+account; untrust it first to trust this one.
+
 The beneficiary is identified end-to-end by its **`externalAccountId`** in the
 path, so there is no separate whitelist handle to track. All paths below are
 relative to `https://api.lightspark.com/grid/2025-10-13`.
